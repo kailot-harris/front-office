@@ -9,8 +9,9 @@ import type { LeaderMethodologyMinimum, LeaderMethodologyPayload } from '@/lib/l
 import { LeaderMethodologyCharts } from '@/components/LeaderMethodologyCharts';
 import { DefensiveReliabilitySection } from '@/components/DefensiveReliabilitySection';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
-import type { LeaderCard } from '@/lib/playerLeadersTypes';
+import type { LeaderCard, LeaderWindow, LeaderWindowCard, LeaderWindowMethods } from '@/lib/playerLeadersTypes';
 import { standardScoreMethodRows } from '@/lib/standardScoreDisplay';
+import { zTypeWords } from '@/components/fo-shared/standardScores';
 
 /** The published ZS-1 blocks the percentile section reads (front-office#383). */
 export interface StandardScoresMethodologyData {
@@ -119,6 +120,114 @@ function StandardScoresSection({ data }: { data: StandardScoresMethodologyData }
   );
 }
 
+/** What section 10 reads from player_leaders.json: methods.windows, the windows and the card labels. */
+export interface WindowsMethodologyData {
+  methods: LeaderWindowMethods;
+  windows: LeaderWindow[];
+  cards: Pick<LeaderCard, 'key' | 'label'>[];
+}
+
+const WINDOW_STATUS: Record<NonNullable<LeaderWindowCard['reliability_status']>, string> = {
+  ranked: 'Ranked',
+  early_read: 'Early read',
+  hidden: 'Hidden',
+  pending_335: 'Hidden',
+};
+
+/**
+ * 10. Recent games: the Last 5 / 9 / 18 games options. Rules and bars come from
+ * methods.windows; the table from each window card's reliability_status, reliability
+ * and z_type. No figure is typed in.
+ */
+function WindowsSection({ data }: { data: WindowsMethodologyData }) {
+  const m = data.methods;
+  const windows = [...data.windows].sort((a, b) => a.games - b.games);
+  const keys: string[] = [];
+  for (const w of windows) for (const k of Object.keys(w.cards ?? {})) if (!keys.includes(k)) keys.push(k);
+  const label = (k: string) => data.cards.find((c) => c.key === k)?.label ?? k;
+  const zOf = (k: string) => windows.map((w) => w.cards?.[k]?.z_type ?? null).find((z) => z) ?? null;
+  const hasBars = typeof m.ranked_bar === 'number' && typeof m.early_read_bar === 'number';
+  return (
+    <section id="recent-games" aria-labelledby="recent-games-h" className="space-y-3">
+      <h2 id="recent-games-h" className="text-lg font-semibold text-slate-100">
+        10. Recent games: last {m.games.join(', ').replace(/, (\d+)$/, ' and $1')} games
+      </h2>
+      <div className={`${card} space-y-3`}>
+        <ul className="list-disc pl-5 space-y-2">
+          <li data-testid="windows-description">
+            <strong className="text-slate-100">What the windows show:</strong> {m.description}
+          </li>
+          <li data-testid="windows-qualifying">
+            <strong className="text-slate-100">Qualifying:</strong> {m.qualifying_text}
+          </li>
+          <li data-testid="windows-opens">
+            <strong className="text-slate-100">When they open:</strong> {m.opens_text}
+          </li>
+          <li data-testid="windows-study">
+            <strong className="text-slate-100">Reliability:</strong> {m.study}
+            {hasBars && (
+              <>
+                {' '}
+                A stat is ranked over a window at split-half agreement of {m.ranked_bar!.toFixed(2)} or more, is an
+                early read from {m.early_read_bar!.toFixed(2)} (shown greyed, unranked, with no percentile) and is
+                hidden below that.
+              </>
+            )}
+          </li>
+        </ul>
+      </div>
+      {keys.length > 0 && (
+        <div className={tableWrap} role="region" aria-label="Reliability per stat and window">
+          <table className="w-full text-xs" data-testid="windows-table">
+            <thead className="bg-slate-900/80 text-slate-400">
+              <tr>
+                <th scope="col" className={th}>Stat</th>
+                {windows.map((w) => (
+                  <th key={w.games} scope="col" className={th}>
+                    Last {w.games} games
+                    {w.status === 'waiting' && (
+                      <span data-testid={`windows-waiting-${w.games}`} className="block font-normal text-slate-500">
+                        opens after {w.opens_after_league_games.toLocaleString('en-US')} league games
+                      </span>
+                    )}
+                  </th>
+                ))}
+                <th scope="col" className={th}>z type</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/70">
+              {keys.map((k) => {
+                const z = zOf(k);
+                return (
+                  <tr key={k} data-testid={`windows-row-${k}`}>
+                    <th scope="row" className={`${td} text-left font-medium text-slate-100`}>{label(k)}</th>
+                    {windows.map((w) => {
+                      const c = w.cards?.[k];
+                      const st = c?.reliability_status ?? null;
+                      const r = typeof c?.reliability === 'number' && Number.isFinite(c.reliability) ? c.reliability : null;
+                      return (
+                        <td key={w.games} data-testid={`windows-cell-${k}-${w.games}`} className={td}>
+                          {st ? WINDOW_STATUS[st] : '—'}
+                          {r !== null && <span className={`${mono} text-slate-400`}> · {r.toFixed(2)}</span>}
+                        </td>
+                      );
+                    })}
+                    <td className={td}>{z ? zTypeWords(z) : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="text-xs text-slate-400">
+        Each cell is the stat&rsquo;s status over that many games and its split-half agreement in the game-window
+        reliability study. Percentiles and z-scores on a window card compare the players who qualify for that window.
+      </p>
+    </section>
+  );
+}
+
 const card = 'rounded-xl border border-slate-800 bg-surface-raised/60 p-4';
 // `relative` makes the scroll box the containing block for the absolutely
 // positioned sr-only null reasons in the cells; without it they escape the
@@ -166,10 +275,13 @@ function formatSeasonSpan(seasons: number[]): string {
 export function LeaderMethodology({
   data,
   standardScores = null,
+  windows = null,
 }: {
   data: LeaderMethodologyPayload;
   /** ZS-1 blocks for section 9 (front-office#383); the section is left out without them. */
   standardScores?: StandardScoresMethodologyData | null;
+  /** player_leaders.json game windows for section 10; the section is left out without them. */
+  windows?: WindowsMethodologyData | null;
 }) {
   const noiseRows = data.minimums.filter((m) => m.noise_note);
   const { scaling_example: ex } = data;
@@ -462,6 +574,8 @@ export function LeaderMethodology({
       {data.defensive && <DefensiveReliabilitySection study={data.defensive} bars={data.settings.reference_bars} />}
 
       {standardScores && <StandardScoresSection data={standardScores} />}
+
+      {windows && <WindowsSection data={windows} />}
     </article>
   );
 }

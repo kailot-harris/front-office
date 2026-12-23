@@ -109,21 +109,6 @@
       "static_reason": "Frozen halftime comeback study results (front-office#380; study run date, source commit and games-through date inside the file); built by tools/build_halftime_comebacks.R when the study is re-run, never by the daily pipeline.",
       "lifecycle": "live"
     },
-    "hot_players.json": {
-      "description": "Players' last 5, 9 and 18 games compared with the league, beside their usual level (Hot Players page).",
-      "generated_at": "2026-12-23T07:24:11Z",
-      "through_date": null,
-      "through_date_source": "not_game_dated",
-      "stamp_source": "payload:generated_at",
-      "content_sha256": "2be2bc768f57bb853aee361a482b9e2d89b280d1b188152a860faf57e43e6834",
-      "coverage_note": "Regular-season games only, so its own through_date stands still in the All-Star break and playoffs; aged by when it was built.",
-      "source_season": "2026-27",
-      "builder": "build_hot_players.R",
-      "max_lag_days": 2,
-      "static": false,
-      "static_reason": null,
-      "lifecycle": "live"
-    },
     "landing_digest.json": {
       "description": "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
       "generated_at": "2026-12-23T07:26:47Z",

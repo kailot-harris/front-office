@@ -72,6 +72,26 @@ test.describe('league leaders panel', () => {
     }
   });
 
+  test('/players/?window=9#leaders lands on the panel with Last 9 pressed; All season clears the URL', async ({ page }) => {
+    test.skip(!DATA.windows?.length, 'schema-1 file: no game windows');
+    await page.goto('/players/?window=9#leaders', { waitUntil: 'networkidle' });
+    const panel = page.locator('#leaders');
+    await expect(panel).toBeInViewport();
+    await expect(page.getByTestId('leader-window-9')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('leader-card-pts').getByTestId('leader-window-subtitle')).toContainText('Last 9 games');
+    await expect(page.getByTestId('leader-card-ft_pct').getByTestId('leader-season-only')).toHaveText('All season only');
+    if (DATA.methods?.windows) {
+      await expect(page.getByTestId('leader-card-pts').getByTestId('leader-window-qualifying')).toHaveText(
+        `Qualifying: 9+ games, ${DATA.methods.windows.min_minutes_per_game}+ minutes a game over the last 9 and a game in the last ${DATA.methods.windows.active_days} days`,
+      );
+    }
+    await page.getByTestId('leader-window-season').click();
+    await expect(page.getByTestId('leader-window-season')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).not.toHaveURL(/window=/);
+    await page.getByTestId('leader-window-18').click();
+    await expect(page).toHaveURL(/[?&]window=18/);
+  });
+
   test('links from the methods note to the methodology page', async ({ page }) => {
     const methods = page.getByTestId('leader-methods');
     await methods.locator('summary').click();

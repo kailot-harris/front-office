@@ -26,7 +26,6 @@ const cases: [string, string, string][] = [
   ['/momentum/', 'today', 'Momentum'],
   ['/players/', 'players', 'Ratings'],
   ['/players/leaders/methodology/', 'players', 'Ratings'],
-  ['/hot-players/', 'players', 'Hot Players'],
   ['/change/', 'players', 'Change'],
   ['/player-dna/', 'players', 'Play Style'],
   ['/clutch/methodology/', 'players', 'Clutch'],

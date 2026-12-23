@@ -1,5 +1,5 @@
 # ==============================================================================
-# R/hot_players.R - the Hot Players board's calculations
+# R/hot_players.R - window, score and board-file helpers (the retired Hot Players board's)
 #
 # How far a player's average over his last 5, 9 or 18 games sits from the
 # league's, as a z-score, with his usual level (earlier games this season) on
@@ -122,4 +122,68 @@ hp_score <- function(now, usual, z_type) {
   z <- round((t_now - mean(t_now)) / s, 2)
   u <- round((z_transform(usual, z_type) - mean(t_now)) / s, 2)
   data.frame(z = z, usual_z = u, diff = round(z - u, 2), percentile = percentile_midrank(now))
+}
+
+# ---- Shared with the Change board (moved from the retired build_hot_players.R, no body changes) ----
+HP_ABBR <- c(GS = "GSW", SA = "SAS", NY = "NYK", UTAH = "UTA", NO = "NOP", WSH = "WAS")
+HP_NEW_ID_FLOOR <- 4000000  # ESPN ids below this were issued before the prior list starts (2016-17)
+
+hp_site_team <- function(x) { hit <- x %in% names(HP_ABBR); x[hit] <- HP_ABBR[x[hit]]; unname(x) }
+
+# TRUE, FALSE or NA (not known). prior: data frame player_id, last_season.
+hp_rookie <- function(ids, prior, season) {
+  if (!nrow(prior) || max(prior$last_season) != season - 1L) return(rep(NA, length(ids)))
+  out <- !(ids %in% as.character(prior$player_id))
+  out[out & as.numeric(ids) < HP_NEW_ID_FLOOR] <- NA
+  out
+}
+
+# The parts a board file must have besides its season. A file holding only a season
+# (or a season and a date) is not a board: it is never kept, rolled back to or
+# replaced as if it were one.
+HP_BOARD_PARTS <- c("windows", "boards")
+
+# The board on disk, or NULL when it is not a board: unreadable, no "YYYY-YY" season,
+# any of `parts` missing or not a list, or `check(board)` not TRUE (the change board
+# passes its own).
+hp_read_board <- function(path, parts = HP_BOARD_PARTS, check = NULL) {
+  old <- tryCatch(fromJSON(path, simplifyVector = FALSE), error = function(e) NULL)
+  if (!is.list(old) || !is.character(old$season) || length(old$season) != 1L || !grepl("^\\d{4}-\\d{2}$", old$season)) return(NULL)
+  if (!all(vapply(parts, function(k) is.list(old[[k]]), logical(1)))) return(NULL)
+  if (!is.null(check) && !isTRUE(check(old))) return(NULL)
+  old
+}
+
+# An empty board is written only before the season's first game: when there is no
+# board yet, the board is another season's, or it is this season's empty board.
+# Otherwise no games means bad input, so the run stops and the last good file stays.
+# `parts`: the board's own structure (the change board passes its own).
+hp_may_write_empty <- function(output_json, season_label, parts = HP_BOARD_PARTS, check = NULL) {
+  if (!file.exists(output_json)) return(TRUE)
+  old <- hp_read_board(output_json, parts, check)
+  # An unreadable board, or one without a "YYYY-YY" season or its parts, is not proof
+  # the season has not started: stop rather than overwrite it.
+  if (is.null(old)) return(FALSE)
+  !identical(old$season, season_label) || is.null(old$through_date)
+}
+
+# TRUE when this season's board on disk already runs past `through` (owner 2026-12-21,
+# "Fix first"): a shorter input must not roll the board back to an older date. The
+# same date (a rerun) writes. An empty board (null date), another season's, one that
+# is not a board, or a through_date that is not a date never trips it.
+hp_board_is_newer <- function(output_json, season_label, through, parts = HP_BOARD_PARTS, check = NULL) {
+  if (!file.exists(output_json)) return(FALSE)
+  old <- hp_read_board(output_json, parts, check)
+  if (is.null(old) || !identical(old$season, season_label) || !is.character(old$through_date) || length(old$through_date) != 1L) return(FALSE)
+  isTRUE(as.Date(old$through_date, format = "%Y-%m-%d") > as.Date(through))
+}
+
+# All 30 teams appear once the season is two weeks old; fewer means team codes
+# changed (e.g. GS to GSW) and a team is being dropped without notice.
+# `who`: the stage named in the error (the Change board passes its own).
+hp_check_teams <- function(d, who = "build_hot_players") {
+  if (nrow(d) && as.numeric(max(d$date) - min(d$date)) >= 14 && length(unique(d$team)) < length(HP_NBA_TEAMS))
+    stop(sprintf("%s: only %d of %d teams in two weeks of games; missing %s", who, length(unique(d$team)),
+                 length(HP_NBA_TEAMS), paste(setdiff(HP_NBA_TEAMS, d$team), collapse = ", ")), call. = FALSE)
+  invisible(TRUE)
 }

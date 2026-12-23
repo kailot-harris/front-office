@@ -1,10 +1,11 @@
+import { Suspense } from 'react';
 import { getPlayersData } from '@/lib/data';
 import { PlayersClient } from '@/components/PlayersClient';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
-import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
+import { LeagueLeadersPanel, LeagueLeadersPanelStatic } from '@/components/LeagueLeadersPanel';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { ScoreViewProvider } from '@/components/fo-shared/ScoreViewContext';
 import { ScoreViewSwitcher } from '@/components/fo-shared/ScoreViewSwitcher';
@@ -79,7 +80,11 @@ export default function PlayersPage() {
         <div className="space-y-6">
           <ScoreViewSwitcher />
 
-          <LeagueLeadersPanel data={leaders} />
+          {/* ?window= (last 5 / 9 / 18 games) is read with useSearchParams, so the panel sits in a
+              Suspense boundary; the static export renders the All season stand-in. */}
+          <Suspense fallback={<LeagueLeadersPanelStatic data={leaders} />}>
+            <LeagueLeadersPanel data={leaders} />
+          </Suspense>
 
           <HowToReadDisclosure pageKey="players">
             The PRA (Points + Rebounds + Assists) <GlossaryTerm term="z-score" /> measures how far a

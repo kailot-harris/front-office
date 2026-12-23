@@ -309,27 +309,13 @@ run_stage("tools/log_momentum_forward.R", "Append Momentum Board Forward Log (to
 run_stage("build_player_leaders.R", "Build League Leaders Panel (scaled owner minimums)",
           output = WEB_JSON_PLAYER_LEADERS)
 
-# 9.175. Hot Players board. Reads the current-season player box (ingest) and writes
-# web/public/data/hot_players.json: last 5, 9 and 18 games against the league.
-# ISOLATED, like the cap sheet: on a failure the last good file stays, and
-# publish_web.R does not block the other pages when it sees ">>> [HOT-PLAYERS-FAILED]".
-# Its own tryCatch, not run_stage(): run_stage() would also log ">>> [FAILED]",
-# which assertion D counts as fatal under --strict-warnings.
-tryCatch({
-  message("\n>>> [STAGE] Hot Players board (build_hot_players.R)...")
-  source("build_hot_players.R", local = FALSE)
-  message(">>> [COMPLETED] Hot Players board.")
-}, error = function(e) {
-  message(sprintf(">>> [HOT-PLAYERS-FAILED] keeping the last good hot_players.json: %s",
-                  gsub("[\r\n]+", " ", conditionMessage(e))))
-})
-
 # 9.177. Change board. Reads the current-season player box (ingest) and writes
 # web/public/data/change_board.json: players whose per-minute level over their last
 # 9 or 18 games differs from their own earlier games by more than chance explains.
-# ISOLATED like Hot Players: on a failure the last good file stays, and
+# ISOLATED, like the cap sheet: on a failure the last good file stays, and
 # publish_web.R does not block the other pages when it sees ">>> [CHANGE-BOARD-FAILED]".
-# Its own tryCatch, not run_stage(), for the same reason as the stage above.
+# Its own tryCatch, not run_stage(): run_stage() would also log ">>> [FAILED]",
+# which assertion D counts as fatal under --strict-warnings.
 tryCatch({
   message("\n>>> [STAGE] Change board (build_change_board.R)...")
   source("build_change_board.R", local = FALSE)

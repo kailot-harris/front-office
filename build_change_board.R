@@ -18,8 +18,8 @@
 # the same night is identical. Each player's tests and start date add their own
 # offset (cb_player_seed), as in the #613 study.
 #
-# The Hot Players stage's helpers (cleaning, team codes, rookies and the guards
-# that keep a good board on disk) are reused from build_hot_players.R.
+# The Hot Players helpers (cleaning, team codes, rookies and the guards that keep a
+# good board on disk) are reused from R/hot_players.R.
 # ==============================================================================
 .CB_DIR <- local({
   f <- sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])
@@ -27,15 +27,9 @@
   if (file.exists(file.path(d, "R", "change_board.R"))) d else getwd()
 })
 suppressPackageStartupMessages(library(jsonlite))
-.cb_env <- environment()
-# Load build_hot_players.R's functions without running the Hot Players stage.
-local({
-  old <- Sys.getenv("NBA_SKIP_STAGE_AUTORUN", unset = NA)
-  Sys.setenv(NBA_SKIP_STAGE_AUTORUN = "1")
-  on.exit(if (is.na(old)) Sys.unsetenv("NBA_SKIP_STAGE_AUTORUN") else Sys.setenv(NBA_SKIP_STAGE_AUTORUN = old))
-  sys.source(file.path(.CB_DIR, "build_hot_players.R"), envir = .cb_env)
-})
-if (!exists("WEB_JSON_CHANGE_BOARD")) source(file.path(.CB_DIR, "config.R"), local = TRUE)
+if (!exists("WEB_JSON_CHANGE_BOARD") || !exists("write_json_atomic")) source(file.path(.CB_DIR, "config.R"), local = TRUE)
+source(file.path(.CB_DIR, "R", "standard_scores.R"), local = TRUE)
+source(file.path(.CB_DIR, "R", "hot_players.R"), local = TRUE)
 source(file.path(.CB_DIR, "R", "change_board.R"), local = TRUE)
 
 # The parts a change_board.json must have besides its season (see hp_read_board).

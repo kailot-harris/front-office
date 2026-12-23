@@ -7,21 +7,35 @@
 import React from 'react';
 import fs from 'fs';
 import path from 'path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LeagueLeadersPanel, formatLeaderValue } from '@/components/LeagueLeadersPanel';
-import type { LeaderCard, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
+import type { LeaderCard, LeaderWindow, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
+import { viewRows } from '@/lib/playerLeadersViews';
 import {
   leaderCardReliability,
   type LeaderRowWithScores,
   type PlayerLeadersWithScores,
 } from '@/lib/standardScoreDisplay';
-import { standardScoreLines, type StandardScoreData } from '@/components/fo-shared/standardScores';
+import { standardScoreLines, zTypeWords, type StandardScoreData } from '@/components/fo-shared/standardScores';
 import { ScoreViewProvider, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
 
+// ?window= in the URL: a per-test search string and a router.replace spy.
+const nav = vi.hoisted(() => ({ search: '', replace: (() => undefined) as (url: string, opts?: unknown) => void }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/players',
+  useRouter: () => ({ replace: (url: string, opts?: unknown) => nav.replace(url, opts), push: () => undefined, prefetch: () => undefined, back: () => undefined }),
+  useSearchParams: () => new URLSearchParams(nav.search),
+}));
+afterEach(() => {
+  nav.search = '';
+  nav.replace = () => undefined;
+});
+
+// PLAYER_LEADERS_FILE: run against another written file (e.g. a schema-2 build in a temp folder).
 const DATA: PlayerLeadersPayload = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'player_leaders.json'), 'utf8'),
+  fs.readFileSync(process.env.PLAYER_LEADERS_FILE ?? path.join(process.cwd(), 'public', 'data', 'player_leaders.json'), 'utf8'),
 );
 /** The panel under the page's score-view provider, starting in the given view. */
 const renderIn = (view: ScoreView, data: PlayerLeadersPayload | null = DATA) =>
@@ -325,6 +339,279 @@ describe('LeagueLeadersPanel', () => {
     expect(within(row).getByTestId('leader-z')).toHaveTextContent(`z ${sign}${Math.abs(top.z_position!).toFixed(2)}`);
     expect(within(row).queryByTestId('leader-percentile')).toBeNull();
     expect(within(row).getByTestId('leader-score-tooltip')).toHaveTextContent(/^\d+\.\d points per game/);
+  });
+
+
+  // Needs a schema-2 file (windows and the player table). The committed file can
+  // be schema 1 until the 09:00 build writes schema 2; then this block is skipped,
+  // as the contract's content-gated blocks are.
+  describe.skipIf(!DATA.windows || !DATA.players)('game windows and filters (leaders windows)', () => {
+    const WINDOW_STATS = ['pts', 'fg3m', 'ast', 'reb', 'stl', 'blk'];
+    const w9 = DATA.windows?.find((w) => w.games === 9) as NonNullable<PlayerLeadersPayload['windows']>[number];
+
+    it('default render: All season pressed, cards equal today\'s output', () => {
+      render(<LeagueLeadersPanel data={DATA} />);
+      expect(screen.getByTestId('league-leaders')).toHaveAttribute('id', 'leaders');
+      expect(screen.getByTestId('leader-window-season')).toHaveAttribute('aria-pressed', 'true');
+      for (const k of [5, 9, 18]) expect(screen.getByTestId(`leader-window-${k}`)).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getByTestId('leader-conf-all')).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByTestId('leader-players-all')).toHaveAttribute('aria-pressed', 'true');
+      for (const c of DATA.cards) {
+        const shown = names(c.key);
+        const block = (DATA as PlayerLeadersWithScores).standard_scores ?? null;
+        const expected = leaderCardReliability(c, block) === 'hidden' ? [] : c.leaders.all.slice(0, 3);
+        expect(shown, c.key).toHaveLength(expected.length);
+        expected.forEach((r, i) => expect(shown[i], c.key).toContain(r.player));
+      }
+      expect(screen.queryAllByTestId('leader-season-only')).toHaveLength(0);
+      expect(screen.queryAllByTestId('leader-short-list')).toHaveLength(0);
+      expect(screen.queryAllByTestId('leader-window-subtitle')).toHaveLength(0);
+    });
+
+    it('Last 9 shows window rows for the six stats and "All season only" on the other cards', async () => {
+      const replace = vi.fn();
+      nav.replace = replace;
+      render(<LeagueLeadersPanel data={DATA} />);
+      await userEvent.click(screen.getByTestId('leader-window-9'));
+      expect(screen.getByTestId('leader-window-9')).toHaveAttribute('aria-pressed', 'true');
+      expect(replace).toHaveBeenCalledWith('/players?window=9', { scroll: false });
+      for (const c of DATA.cards) {
+        const el = card(c.key);
+        if (WINDOW_STATS.includes(c.key)) {
+          const wc = w9.cards![c.key];
+          expect(within(el).queryByTestId('leader-season-only'), c.key).toBeNull();
+          expect(within(el).getByTestId('leader-window-subtitle')).toHaveTextContent(`Last 9 games, through ${w9.through_date}`);
+          if (wc.reliability_status === 'hidden') continue;
+          const expected = viewRows(DATA, wc, 'all', 'all', 'all').slice(0, 3);
+          const shown = names(c.key);
+          expect(shown, c.key).toHaveLength(expected.length);
+          expected.forEach((r, i) => expect(shown[i], c.key).toContain(r.player));
+        } else {
+          expect(within(el).getByTestId('leader-season-only'), c.key).toHaveTextContent('All season only');
+          expect(within(el).queryByTestId('leader-window-subtitle')).toBeNull();
+        }
+      }
+      // A ranked window card ranks; back to All season restores the season rows.
+      expect(within(card('pts')).getAllByTestId('leader-rank')[0]).toHaveTextContent('1');
+      await userEvent.click(screen.getByTestId('leader-window-season'));
+      expect(replace).toHaveBeenLastCalledWith('/players', { scroll: false });
+      expect(names('pts')[0]).toContain(DATA.cards.find((c) => c.key === 'pts')!.leaders.all[0].player);
+    });
+
+    it('East + Rookies shows the East.rookies.all rows, with "N qualify" on a short list', async () => {
+      render(<LeagueLeadersPanel data={DATA} />);
+      await userEvent.click(screen.getByTestId('leader-conf-East'));
+      await userEvent.click(screen.getByTestId('leader-players-rookies'));
+      expect(screen.getByTestId('leader-conf-East')).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByTestId('leader-players-rookies')).toHaveAttribute('aria-pressed', 'true');
+      let short = 0;
+      for (const key of ['pts', 'reb', 'fg3_pct', 'tov']) {
+        const c = DATA.cards.find((x) => x.key === key)!;
+        const view = c.views!['East.rookies.all']!;
+        const expected = viewRows(DATA, c, 'East', 'rookies', 'all').slice(0, 3);
+        const shown = names(key);
+        expect(shown, key).toHaveLength(expected.length);
+        expected.forEach((r, i) => expect(shown[i], key).toContain(r.player));
+        const note = within(card(key)).queryByTestId('leader-short-list');
+        if (view.count < 10) {
+          expect(note, key).toHaveTextContent(`${view.count} qualify`);
+          short++;
+        } else expect(note, key).toBeNull();
+      }
+      expect(short).toBeGreaterThan(0);
+    });
+
+    it('filters apply in a window view too', async () => {
+      render(<LeagueLeadersPanel data={DATA} />);
+      await userEvent.click(screen.getByTestId('leader-window-9'));
+      await userEvent.click(screen.getByTestId('leader-conf-West'));
+      const expected = viewRows(DATA, w9.cards!.pts, 'West', 'all', 'all').slice(0, 3);
+      expect(expected.length).toBeGreaterThan(0);
+      const shown = names('pts');
+      expected.forEach((r, i) => expect(shown[i]).toContain(r.player));
+    });
+
+    it('a waiting window shows "Opens after 150 league games"', async () => {
+      const waiting: LeaderWindow = { games: 5, status: 'waiting', league_games: 40, opens_after_league_games: 150, through_date: null };
+      const data = { ...DATA, windows: [waiting, ...DATA.windows!.filter((w) => w.games !== 5)] };
+      render(<LeagueLeadersPanel data={data} />);
+      await userEvent.click(screen.getByTestId('leader-window-5'));
+      expect(screen.getByTestId('leader-window-waiting')).toHaveTextContent('Opens after 150 league games');
+      // Cards keep their season rows meanwhile.
+      expect(names('pts')[0]).toContain(DATA.cards.find((c) => c.key === 'pts')!.leaders.all[0].player);
+    });
+
+    it('?window=7 renders All season with no console error; ?window=18 opens Last 18', () => {
+      const err = vi.spyOn(console, 'error');
+      nav.search = 'window=7';
+      const { unmount } = render(<LeagueLeadersPanel data={DATA} />);
+      expect(screen.getByTestId('leader-window-season')).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.queryAllByTestId('leader-window-subtitle')).toHaveLength(0);
+      expect(err).not.toHaveBeenCalled();
+      err.mockRestore();
+      unmount();
+      nav.search = 'window=18';
+      render(<LeagueLeadersPanel data={DATA} />);
+      expect(screen.getByTestId('leader-window-18')).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('an early-read window card greys its rows, shows no ranks and its note; a hidden one says why', async () => {
+      render(<LeagueLeadersPanel data={DATA} />);
+      await userEvent.click(screen.getByTestId('leader-window-5'));
+      const w5 = DATA.windows!.find((w) => w.games === 5)!;
+      const early = Object.values(w5.cards!).filter((c) => c.reliability_status === 'early_read');
+      const hidden = Object.values(w5.cards!).filter((c) => c.reliability_status === 'hidden');
+      expect(early.length).toBeGreaterThan(0);
+      for (const wc of early) {
+        const el = card(wc.key);
+        const rows = within(el).getAllByTestId('leader-row');
+        expect(rows.length).toBeGreaterThan(0);
+        for (const r of within(el).getAllByTestId('leader-rank')) expect(r).toHaveTextContent(/^–unranked$/);
+        expect(within(rows[0]).getByTestId('leader-value')).toHaveClass('text-fo-muted');
+        expect(within(el).getByTestId('leader-reliability-note')).toHaveTextContent(wc.note!);
+      }
+      for (const wc of hidden) {
+        const el = card(wc.key);
+        expect(within(el).queryAllByTestId('leader-row')).toHaveLength(0);
+        expect(within(el).getByTestId('leader-hidden')).toHaveTextContent('Not stable enough over the last 5 games');
+      }
+    });
+
+    it('score views use the window rows\' own percentile', async () => {
+      renderIn('percentile');
+      await userEvent.click(screen.getByTestId('leader-window-9'));
+      const top = viewRows(DATA, w9.cards!.pts, 'all', 'all', 'all')[0] as LeaderRowWithScores;
+      const row = within(card('pts')).getAllByTestId('leader-row')[0];
+      expect(within(row).getByTestId('leader-percentile')).toHaveTextContent(
+        `${Math.min(99, Math.max(1, Math.round(top.percentile_position!)))}`,
+      );
+    });
+
+    it('window tooltips describe the window: its label and peer count, never the season\'s or the season minimum', async () => {
+      renderIn('percentile');
+      await userEvent.click(screen.getByTestId('leader-window-9'));
+      const block = (DATA as PlayerLeadersWithScores).standard_scores!;
+      const wc = w9.cards!.pts;
+      const top = viewRows(DATA, wc, 'all', 'all', 'all')[0];
+      const pos = top.position_group!;
+      const windowCount = wc.views![`all.all.${pos}`]!.count;
+      const seasonCount = block.stats.pts.peer_groups.position![pos];
+      expect(windowCount).not.toBe(seasonCount);
+      const tip = within(within(card('pts')).getAllByTestId('leader-row')[0]).getByTestId('leader-score-tooltip');
+      const text = tip.textContent ?? '';
+      expect(text).toContain(`(${windowCount.toLocaleString('en-US')} qualified, last 9 games)`);
+      expect(text).not.toContain(block.season);
+      expect(text).not.toContain(`${seasonCount.toLocaleString('en-US')} qualified`);
+      expect(text).not.toMatch(/minimum/i);
+      expect(text).toContain('Sample: 9 games');
+      // The z line names the window's own scale (the season's pts scale differs).
+      expect(wc.z_type).toBeTruthy();
+      expect(text).toContain(`(${zTypeWords(wc.z_type)})`);
+      // A season-only card keeps its season wording.
+      const ft = within(within(card('ft_pct')).getAllByTestId('leader-row')[0]).queryByTestId('leader-score-tooltip');
+      if (ft) expect(ft.textContent).toContain(block.season);
+    });
+
+    it('window tooltips leave out the z line and the league z when the window card has no z_type', async () => {
+      const cards = Object.fromEntries(Object.entries(w9.cards!).map(([k, c]) => [k, { ...c, z_type: null }]));
+      const data = { ...DATA, windows: DATA.windows!.map((w) => (w.games === 9 ? { ...w, cards } : w)) };
+      renderIn('percentile', data);
+      await userEvent.click(screen.getByTestId('leader-window-9'));
+      const tip = within(within(card('pts')).getAllByTestId('leader-row')[0]).getByTestId('leader-score-tooltip');
+      const text = tip.textContent ?? '';
+      expect(text).toContain('last 9 games');
+      expect(text).not.toMatch(/z = /);
+      expect(text).not.toMatch(/\((standard|square-root scale|log scale|log-odds scale|rank-based)\)/);
+    });
+
+    it('window cards show the qualifying line from methods.windows; season cards keep their minimum', async () => {
+      const mw = DATA.methods.windows!;
+      expect(mw).toBeTruthy();
+      const first = render(<LeagueLeadersPanel data={DATA} />);
+      expect(screen.queryAllByTestId('leader-window-qualifying')).toHaveLength(0);
+      await userEvent.click(screen.getByTestId('leader-window-9'));
+      expect(within(card('pts')).getByTestId('leader-window-qualifying')).toHaveTextContent(
+        `Qualifying: 9+ games, ${mw.min_minutes_per_game}+ minutes a game over the last 9 and a game in the last ${mw.active_days} days`,
+      );
+      expect(within(card('pts')).queryByTestId('leader-minimum')).toBeNull();
+      // A season-only card in a window view keeps its season minimum and no window line.
+      expect(within(card('ft_pct')).queryByTestId('leader-window-qualifying')).toBeNull();
+      expect(within(card('ft_pct')).getByTestId('leader-minimum')).toBeInTheDocument();
+      first.unmount();
+      // No window rules in the file: no qualifying line.
+      const { windows: _w, ...methods } = DATA.methods;
+      void _w;
+      render(<LeagueLeadersPanel data={{ ...DATA, methods }} />);
+      await userEvent.click(screen.getByTestId('leader-window-9'));
+      expect(within(card('pts')).getByTestId('leader-window-subtitle')).toBeInTheDocument();
+      expect(screen.queryAllByTestId('leader-window-qualifying')).toHaveLength(0);
+    });
+
+    it('an early-read window card with no note uses the game-window study text, not the season one', async () => {
+      const w5 = DATA.windows!.find((w) => w.games === 5)!;
+      const earlyKey = Object.values(w5.cards!).find((c) => c.reliability_status === 'early_read')!.key;
+      const cards = { ...w5.cards!, [earlyKey]: { ...w5.cards![earlyKey], note: null } };
+      const data = { ...DATA, windows: DATA.windows!.map((w) => (w.games === 5 ? { ...w, cards } : w)) };
+      render(<LeagueLeadersPanel data={data} />);
+      await userEvent.click(screen.getByTestId('leader-window-5'));
+      const note = within(card(earlyKey)).getByTestId('leader-reliability-note');
+      expect(note).toHaveTextContent(DATA.methods.windows!.early_read_text!);
+      expect(note).not.toHaveTextContent(/season/i);
+      const seasonCard = DATA.cards.find((c) => c.key === earlyKey)!;
+      if (seasonCard.reliability_note) expect(note).not.toHaveTextContent(seasonCard.reliability_note);
+    });
+
+    it('the score note names the window in a window view, and the season otherwise', async () => {
+      const block = (DATA as PlayerLeadersWithScores).standard_scores!;
+      for (const v of ['percentile', 'z'] as const) {
+        const { unmount } = renderIn(v);
+        expect(screen.getByTestId('leader-percentile-note')).toHaveTextContent(block.season);
+        expect(screen.getByTestId('leader-percentile-note')).not.toHaveTextContent('last 9 games');
+        await userEvent.click(screen.getByTestId('leader-window-9'));
+        const note = screen.getByTestId('leader-percentile-note');
+        expect(note, v).toHaveTextContent('over the last 9 games');
+        expect(note, v).not.toHaveTextContent(`(G, F or C), ${block.season}`);
+        expect(note, v).toHaveTextContent('All season only');
+        unmount();
+      }
+    });
+
+    it('a hidden window card with no note says "Not stable enough" once', async () => {
+      const w5 = DATA.windows!.find((w) => w.games === 5)!;
+      const hiddenKey = Object.values(w5.cards!).find((c) => c.reliability_status === 'hidden')!.key;
+      const cards = { ...w5.cards!, [hiddenKey]: { ...w5.cards![hiddenKey], note: null } };
+      const data = { ...DATA, windows: DATA.windows!.map((w) => (w.games === 5 ? { ...w, cards } : w)) };
+      render(<LeagueLeadersPanel data={data} />);
+      await userEvent.click(screen.getByTestId('leader-window-5'));
+      const text = card(hiddenKey).textContent ?? '';
+      expect(text.split('Not stable enough over the last 5 games').length - 1).toBe(1);
+      // No note: no note paragraph repeating the box.
+      expect(within(card(hiddenKey)).queryByTestId('leader-reliability-note')).toBeNull();
+    });
+
+    it('schema-1 data (no windows, views or player table) renders All season and hides the new controls', () => {
+      const { windows, players, filters, default_window, team_conferences, recent_games, ...rest } = DATA;
+      void windows; void players; void filters; void default_window; void team_conferences; void recent_games;
+      const v1 = { ...rest, schema_version: 1, cards: DATA.cards.map(({ views, ...c }) => (void views, c)) } as PlayerLeadersPayload;
+      nav.search = 'window=9';
+      render(<LeagueLeadersPanel data={v1} />);
+      expect(screen.queryByTestId('leader-window-season')).toBeNull();
+      expect(screen.queryByTestId('leader-window-9')).toBeNull();
+      expect(screen.queryByTestId('leader-conf-all')).toBeNull();
+      expect(screen.queryByTestId('leader-players-all')).toBeNull();
+      expect(screen.getByTestId('leader-filter-all')).toBeInTheDocument();
+      expect(names('pts')[0]).toContain(DATA.cards.find((c) => c.key === 'pts')!.leaders.all[0].player);
+      expect(screen.queryAllByTestId('leader-season-only')).toHaveLength(0);
+    });
+
+    it('no betting or "hot"/"predict"/"trend" wording in any view', async () => {
+      render(<LeagueLeadersPanel data={DATA} />);
+      for (const k of [5, 9, 18]) {
+        await userEvent.click(screen.getByTestId(`leader-window-${k}`));
+        const text = screen.getByTestId('league-leaders').textContent ?? '';
+        expect(text).not.toMatch(/\b(hot|predict\w*|trend\w*|bets?|betting|wagers?)\b/i);
+      }
+    });
   });
 
   it('missing file renders an unavailable note', () => {

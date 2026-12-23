@@ -69,6 +69,15 @@
 # reader (and the aggregator's gate 7) can find the stat in the top-level
 # `standard_scores` block. No existing value changes.
 #
+# GAME WINDOWS (League Leaders game windows design, 2026-12-22): `windows` holds
+# Last 5 / 9 / 18 game cards for points, threes, assists, rebounds, steals and
+# blocks, computed as the retired Hot Players board did (R/leaders_windows.R),
+# with ranked / early read / hidden and every figure read from
+# docs/research/hot_players_reliability.json. `recent_games` holds each
+# player's newest 18 games (every player with a game this season, however long
+# ago) so the evening refresh can roll the windows forward.
+# The whole file must stay under LW_MAX_BYTES (1.5 MB); a larger file stops.
+#
 # Set NBA_SKIP_STAGE_AUTORUN=1 to source this file for its definitions only.
 # ==============================================================================
 
@@ -96,19 +105,32 @@ if (!exists("CACHE_DIR") || !exists("WEB_JSON_PLAYER_LEADERS") ||
 # Looked up beside this file, then in the working directory and PROJECT_DIR
 # (tools/refresh_live_results.R sources this file from the repo root while its
 # own frame points .LEADERS_DIR at tools/).
-.ss_file <- file.path(unique(c(.LEADERS_DIR, getwd(), if (exists("PROJECT_DIR")) PROJECT_DIR)),
-                      "R", "standard_scores.R")
-.ss_file <- .ss_file[file.exists(.ss_file)]
-if (!length(.ss_file)) stop("build_player_leaders.R: cannot find R/standard_scores.R", call. = FALSE)
-source(.ss_file[1], local = TRUE)
-rm(.ss_file)
+# R/hot_players.R (hp_rookie and the Hot Players window rules), R/leaders_filters.R
+# (conference and rookie lists) and R/leaders_windows.R (last 5/9/18 game
+# windows) are found the same way, in that order after R/standard_scores.R.
+for (.ss_name in c("standard_scores.R", "hot_players.R", "leaders_filters.R", "leaders_windows.R")) {
+  .ss_file <- file.path(unique(c(.LEADERS_DIR, getwd(), if (exists("PROJECT_DIR")) PROJECT_DIR)),
+                        "R", .ss_name)
+  .ss_file <- .ss_file[file.exists(.ss_file)]
+  if (!length(.ss_file)) stop(sprintf("build_player_leaders.R: cannot find R/%s", .ss_name), call. = FALSE)
+  source(.ss_file[1], local = TRUE)
+}
+rm(.ss_file, .ss_name)
+# The game-window reliability file, found the same way (the evening refresh
+# rebuilds the windows with it); NA when none is found.
+PL_RELIABILITY_FILE <- local({
+  f <- file.path(unique(c(.LEADERS_DIR, getwd(), if (exists("PROJECT_DIR")) PROJECT_DIR)),
+                 "docs", "research", "hot_players_reliability.json")
+  f <- f[file.exists(f)]
+  if (length(f)) normalizePath(f[1], winslash = "/") else NA_character_
+})
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
 # ------------------------------------------------------------------------------
 # Definitions
 # ------------------------------------------------------------------------------
-PL_SCHEMA_VERSION <- 1L
+PL_SCHEMA_VERSION <- 2L
 PL_TOP_N <- 10L
 PL_POSITIONS <- c("all", "G", "F", "C")
 PL_POSITION_LABELS <- c(all = "All", G = "Guards", F = "Forwards", C = "Centers")
@@ -631,7 +653,10 @@ pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
     leaders = leaders,
     # Internal: this card's standard_scores block entry; pl_build_payload moves
     # it into the block and drops it from the card.
-    ss_meta = ss$meta)
+    ss_meta = ss$meta,
+    # Internal: what pl_card_views() needs; pl_build_payload turns it into the
+    # card's `views` (conference x player group x position) and drops it.
+    view_source = list(q = q, gate = gate))
 }
 
 # Box-score cards (everything except impact) from season totals.
@@ -784,7 +809,49 @@ pl_rapm_cards <- function(rapm, team_games, totals, season = CURRENT_SEASON,
 # ------------------------------------------------------------------------------
 # Payload
 # ------------------------------------------------------------------------------
-pl_methods <- function() {
+# The game windows' rules (League Leaders game windows design, 2026-12-22): every
+# figure from the HP_* constants (R/hot_players.R) and, when given, the
+# reliability file's bars (docs/research/hot_players_reliability.json). Without
+# the file there is no early-read text.
+# "5, 9 and 18" from the window sizes (as the methodology heading joins them).
+pl_join_and <- function(x) {
+  x <- as.character(x)
+  if (length(x) <= 1L) return(paste(x, collapse = ""))
+  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+}
+
+pl_window_methods <- function(reliability = NULL, windows = HP_WINDOWS) {
+  bars <- reliability$bars
+  out <- list(
+    games = windows,
+    min_minutes_per_game = HP_MIN_MPG,
+    active_days = HP_ACTIVE_DAYS,
+    opens_after_league_games = HP_MIN_LEAGUE_GAMES,
+    qualifying_text = sprintf(paste0(
+      "A player qualifies for a last-n-games card with at least n games this season, %s+ minutes a game over ",
+      "those n games and a game in the last %d days to the card's through date."),
+      format(HP_MIN_MPG), as.integer(HP_ACTIVE_DAYS)),
+    opens_text = sprintf("The windows open after %d league games; before that each one waits and the cards show the whole season.",
+                         as.integer(HP_MIN_LEAGUE_GAMES)),
+    description = paste0(
+      "The Last ", pl_join_and(windows), " games options describe games already played: each card averages the player's ",
+      "most recent n games, for any team, and ranks qualifying players by that average. ",
+      "Percentiles and z-scores compare the window's qualifying players with each other."),
+    study = paste0(
+      "Each stat and window is ranked, an early read or hidden by the game-window reliability study ",
+      "(split-half agreement over n games, past regular seasons)."))
+  if (!is.null(bars$ranked) && !is.null(bars$early_read)) {
+    out$ranked_bar <- bars$ranked
+    out$early_read_bar <- bars$early_read
+    out$early_read_text <- sprintf(paste0(
+      "Early read, not ranked: in the game-window reliability study this stat's split-half agreement over this ",
+      "many games is at least %.2f but below the %.2f needed to rank."),
+      as.numeric(bars$early_read), as.numeric(bars$ranked))
+  }
+  out
+}
+
+pl_methods <- function(reliability = NULL) {
   mins <- lapply(PL_STATS, function(st) list(
     key = st$key, label = st$label, unit = st$unit, unit_label = PL_UNIT_LABELS[[st$unit]],
     minimum_full_season = pl_minimum(st), constant = st$min,
@@ -830,23 +897,59 @@ pl_methods <- function() {
     study_source_commit = LEADERS_STUDY_SOURCE_COMMIT,
     base_games = LEADERS_FULL_SEASON_GAMES,
     minimums = unname(mins),
-    nulls = "Values that cannot be supported are null with a reason; nothing is imputed or synthesised.")
+    nulls = "Values that cannot be supported are null with a reason; nothing is imputed or synthesised.",
+    windows = pl_window_methods(reliability))
 }
 
 .pl_cols <- function(df) lapply(as.list(df), function(x) I(if (is.numeric(x)) round(x, 4) else x))
 
+# `players`: pl_player_table() (conference and rookie per player), or NULL for
+# no filtered lists (cards then carry no `views`). Players listed on a card but
+# not in the table (an unmatched RAPM fit row) are added with rookie unknown and
+# the conference of their team in `team_conferences`.
 pl_build_payload <- function(totals, team_games, game_ids, impact_cards, sources,
                              now = Sys.time(), season = CURRENT_SEASON,
-                             prev_standard_scores = NULL) {
+                             prev_standard_scores = NULL, players = NULL, team_conferences = NULL,
+                             windows_input = NULL) {
   through <- if (nrow(totals)) max(totals$last_game_date, na.rm = TRUE) else NULL
   box <- pl_box_cards(totals, team_games, through)
   all_cards <- c(box, impact_cards)
   order_keys <- names(PL_STATS)
   cards <- unname(all_cards[order_keys[order_keys %in% names(all_cards)]])
   ss_block <- pl_standard_scores_block(cards, season_label(season), prev_standard_scores)
-  cards <- lapply(cards, function(cd) { cd$ss_meta <- NULL; cd })
+  if (!is.null(players)) {
+    extra <- do.call(rbind, lapply(cards, function(cd) {
+      q <- cd$view_source$q
+      if (is.null(q) || !nrow(q)) return(NULL)
+      data.frame(player_id = as.character(q$player_id), player = as.character(q$player), team = as.character(q$team),
+                 position = as.character(q$position), stringsAsFactors = FALSE)
+    }))
+    if (!is.null(extra)) {
+      extra$position_group <- pl_position_group(extra$position)
+      extra$conference <- .pl_conference_of(extra$team, team_conferences)
+      extra$rookie <- NA
+      players <- pl_merge_players(players, extra)
+    }
+    cards <- lapply(cards, function(cd) {
+      if (!is.null(cd$view_source))
+        cd$views <- pl_card_views(cd$view_source$q, players, cd$lower_is_better, cd$view_source$gate)
+      cd
+    })
+  }
+  cards <- lapply(cards, function(cd) { cd$ss_meta <- NULL; cd$view_source <- NULL; cd })
   tg <- team_games[order(team_games$team), , drop = FALSE]
-  list(
+  views_meta <- if (is.null(players)) NULL else list(
+    players = pl_players_block(players),
+    team_conferences = if (is.null(team_conferences)) NULL else as.list(team_conferences[order(names(team_conferences))]),
+    filters = pl_filters_block())
+  # Game windows (needs the final player table): windows_input is
+  # list(recent, league_games, as_of, reliability), or NULL for none. A failure
+  # here drops windows and recent_games only (ruling R12, pl_windows_guard()).
+  windows_meta <- if (is.null(players) || is.null(windows_input)) NULL else pl_windows_guard(list(
+    windows = lw_windows(windows_input$recent, windows_input$league_games, windows_input$as_of,
+                         windows_input$reliability, players),
+    recent_games = lw_recent_block(windows_input$recent)))
+  c(list(
     schema_version = PL_SCHEMA_VERSION,
     generated_at = format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
     season = season_label(season),
@@ -854,7 +957,7 @@ pl_build_payload <- function(totals, team_games, game_ids, impact_cards, sources
     position_filters = lapply(PL_POSITIONS, function(p) list(key = p, label = PL_POSITION_LABELS[[p]])),
     groups = PL_GROUPS,
     cards = cards,
-    methods = pl_methods(),
+    methods = pl_methods(if (is.null(windows_meta)) NULL else windows_input$reliability),
     sources = sources,
     season_totals = list(
       description = paste0("Per-player season sums behind the box-score cards (numerators, denominators and samples), ",
@@ -862,7 +965,23 @@ pl_build_payload <- function(totals, team_games, game_ids, impact_cards, sources
       game_ids = I(sort(unique(as.character(game_ids)))),
       team_games = .pl_cols(tg),
       players = .pl_cols(totals[order(totals$player_id), , drop = FALSE])),
-    standard_scores = ss_block)
+    standard_scores = ss_block,
+    default_window = PL_DEFAULT_WINDOW), views_meta, windows_meta)
+}
+
+# Ruling R12 (League Leaders game windows): a failure anywhere in the game
+# windows (their inputs, the reliability file, the window cards) never stops the
+# leaders stage. The payload is written without `windows` and `recent_games`
+# (season cards, players and views as usual), one WARN line names the error and
+# a ">>> [LEADERS] game windows skipped:" line goes to the run log, where publish
+# check D lists it as isolated and never fatal (tools/publish_web.R).
+# Returns `expr`'s value, or NULL after an error.
+pl_windows_guard <- function(expr) {
+  tryCatch(expr, error = function(e) {
+    message(sprintf("[WARN] leaders windows skipped: %s", conditionMessage(e)))
+    cat(sprintf(">>> [LEADERS] game windows skipped: %s\n", conditionMessage(e)))
+    NULL
+  })
 }
 
 pl_json_text <- function(payload) {
@@ -870,9 +989,17 @@ pl_json_text <- function(payload) {
                                 null = "null", na = "null", digits = NA))
 }
 
+# Stops, writing nothing, when the file as written (line ending included) is
+# over LW_MAX_BYTES (owner limit). The size is measured on write_lines_atomic()'s
+# temp file, so the target is left as it was.
 pl_write_payload <- function(payload, path) {
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  writeLines(pl_json_text(payload), path, useBytes = TRUE)
+  txt <- pl_json_text(payload)
+  write_lines_atomic(txt, path, useBytes = TRUE, check = "json", writer = function(text, tmp) {
+    writeLines(text, tmp, useBytes = TRUE)
+    size <- file.size(tmp)
+    if (size > LW_MAX_BYTES) stop(sprintf("player_leaders.json is %s bytes, over the 1.5 MB limit",
+                                          format(size, scientific = FALSE)), call. = FALSE)
+  })
   invisible(path)
 }
 
@@ -889,6 +1016,41 @@ pl_read_totals <- function(payload) {
   tg$team_id <- as.character(tg$team_id); tg$team <- as.character(tg$team); tg$games <- as.numeric(tg$games)
   list(players = players[, c(PL_ID_FIELDS, PL_SUM_FIELDS)], team_games = tg[, c("team_id", "team", "games")],
        game_ids = as.character(unlist(st$game_ids)))
+}
+
+# The payload's `recent_games` block -> data frame (LW_RECENT_FIELDS), or NULL
+# when the payload has none (schema 1).
+pl_read_recent <- function(payload) {
+  blk <- payload$recent_games
+  if (is.null(blk) || is.null(blk$fields)) return(NULL)
+  f <- unlist(blk$fields)
+  if (!identical(f, LW_RECENT_FIELDS)) stop("pl_read_recent: recent_games fields are not LW_RECENT_FIELDS", call. = FALSE)
+  if (!length(blk$rows)) return(lw_recent(NULL, NA))
+  out <- as.data.frame(stats::setNames(lapply(seq_along(f), function(k) {
+    v <- lapply(blk$rows, function(r) r[[k]])
+    v[vapply(v, is.null, logical(1))] <- NA
+    if (f[k] %in% c("min", LW_STATS)) as.numeric(unlist(v)) else as.character(unlist(v))
+  }), f), stringsAsFactors = FALSE)
+  out
+}
+
+# The payload's player table (pl_read_player_table()), or NULL (schema 1).
+pl_read_players <- function(payload) pl_read_player_table(payload)
+
+# The refresh's player table: one row per player in `totals`, team and
+# position from his newest NBA v NBA game tonight (pl_nba_identity()), else his
+# row in the old table, else team NA (only non-NBA games so far); plus the old
+# table's other rows (RAPM-only players). Rookie flags come from the old table
+# (NA for a player new to it). A new player on an NBA team missing from
+# team_conferences stops (pl_player_table()).
+pl_refresh_player_table <- function(totals, conf, old_players, night_rows) {
+  table <- pl_player_table(totals, conf, prior = NULL, season = CURRENT_SEASON,
+                           identity = pl_nba_identity(totals, night_rows, fallback = old_players))
+  if (!is.null(old_players)) {
+    table$rookie <- old_players$rookie[match(table$player_id, old_players$player_id)]
+    table <- pl_merge_players(table, old_players)
+  }
+  table
 }
 
 # ------------------------------------------------------------------------------
@@ -974,7 +1136,14 @@ PL_REFRESH_MAX_GAMES <- 30L
 #' left exactly as it was (and the caller's score patching is unaffected).
 #' @param matchups Matchup rows (game_id, game_date, is_completed).
 #' @param fetch_summary function(game_id) -> parsed ESPN summary or NULL.
-#' @return list(status, n_games, file)
+#' Also rolls the Last 5/9/18 game windows forward from the payload's
+#' `recent_games` (schema 2); a payload without them (schema 1) is patched
+#' without windows.
+#' A failure in the windows block (ruling R12) writes the file without windows
+#' and recent_games and logs one "[WARN] leaders windows skipped:" line.
+#' @return list(status, n_games, file, windows): windows is "updated",
+#'   "skipped_old_schema" or "skipped_error" when the file was written, absent
+#'   otherwise.
 pl_refresh_leaders <- function(path, matchups, fetch_summary = pl_espn_fetch_summary,
                                max_games = PL_REFRESH_MAX_GAMES, now = Sys.time()) {
   if (!file.exists(path)) return(list(status = "no_file", n_games = 0L, file = NULL))
@@ -1005,10 +1174,63 @@ pl_refresh_leaders <- function(path, matchups, fetch_summary = pl_espn_fetch_sum
   names(impact) <- vapply(impact, `[[`, "", "key")
   sources <- payload$sources
   sources$evening_refresh <- sprintf("%d game(s) added from ESPN's public game summary by tools/refresh_live_results.R", length(batches))
+  # Filtered lists: the player table is rebuilt from the payload's own rows and
+  # team_conferences (no prior-ids file here). Rookie flags are kept; a player new
+  # to the table gets rookie unknown. Without team_conferences (schema 1), no views.
+  # Every player in recent_games and in tonight's rows is in `players` (season
+  # totals), so the table is complete before any p index is assigned.
+  conf <- if (is.null(payload$team_conferences)) NULL else unlist(payload$team_conferences)
+  old_players <- pl_read_players(payload)
+  table <- if (is.null(conf)) NULL else pl_refresh_player_table(players, conf, old_players, g)
+  # Game windows: tonight's rows (Hot Players cleaning) join recent_games; the
+  # as-of date is the newest game there, and league games grow by tonight's
+  # cleaned (NBA v NBA) game ids, the build's count, so an All-Star game in
+  # season_totals$game_ids is never counted.
+  old_recent <- pl_read_recent(payload)
+  windows_input <- NULL
+  windows_status <- "skipped_old_schema"
+  if (!is.null(old_recent) && !is.null(payload$windows) && !is.null(table)) {
+    windows_status <- "updated"
+    windows_input <- pl_windows_guard({
+      if (is.na(PL_RELIABILITY_FILE)) stop("pl_refresh_leaders: cannot find docs/research/hot_players_reliability.json", call. = FALSE)
+      night <- lw_clean_rows(g)
+      night <- night[!(night$game_id %in% tot$game_ids), LW_RECENT_FIELDS, drop = FALSE]
+      all_recent <- rbind(old_recent[!(old_recent$game_id %in% night$game_id), , drop = FALSE], night)
+      miss <- setdiff(unique(all_recent$player_id), table$player_id)
+      if (length(miss)) stop(sprintf("pl_refresh_leaders: recent_games player(s) not in the player table: %s",
+                                     paste(utils::head(miss, 5L), collapse = ", ")), call. = FALSE)
+      as_of <- if (nrow(all_recent)) max(as.character(all_recent$game_date)) else NA_character_
+      old_league <- unique(vapply(payload$windows, function(w) as.integer(w$league_games %||% NA_integer_), 0L))
+      if (length(old_league) != 1L || is.na(old_league)) stop("pl_refresh_leaders: windows disagree on league_games", call. = FALSE)
+      list(recent = lw_recent(all_recent, as_of),
+           league_games = old_league + length(unique(night$game_id)), as_of = as_of,
+           reliability = jsonlite::fromJSON(PL_RELIABILITY_FILE, simplifyVector = FALSE))
+    })
+    if (is.null(windows_input)) windows_status <- "skipped_error"
+  } else if (!is.null(payload$windows)) {
+    message(sprintf("[LEADERS] evening refresh: game windows dropped (the payload has no %s); the 09:00 build restores them",
+                    if (is.null(table)) "player table or team conferences" else "recent_games"))
+  }
+  # The copied-through RAPM cards' views point into the old table's order.
+  impact <- lapply(impact, function(cd) {
+    if (is.null(table) || is.null(old_players)) cd$views <- NULL
+    else if (!is.null(cd$views)) cd$views <- pl_remap_views(cd$views, old_players$player_id, table$player_id)
+    cd
+  })
   out <- pl_build_payload(players, team_games, c(tot$game_ids, ids[new]), impact, sources, now = now,
-                          prev_standard_scores = payload$standard_scores$stats)
+                          prev_standard_scores = payload$standard_scores$stats,
+                          players = table, team_conferences = conf, windows_input = windows_input)
+  # The remap above assumes pl_build_payload added no player to the table.
+  if (!is.null(table) && length(out$players$rows) != nrow(table))
+    stop("pl_refresh_leaders: the player table grew after p indices were assigned", call. = FALSE)
+  # pl_build_payload() dropped the windows after an error (it logged the WARN).
+  if (!is.null(windows_input) && is.null(out$windows)) windows_status <- "skipped_error"
+  # Nothing schema 2 written (no player table, so no views, and no windows): the
+  # file keeps the input's schema_version rather than claiming schema 2.
+  if (is.null(out$players) && is.null(out$windows))
+    out$schema_version <- as.integer(payload$schema_version %||% 1L)
   pl_write_payload(out, path)
-  list(status = "updated", n_games = length(batches), file = path)
+  list(status = "updated", n_games = length(batches), file = path, windows = windows_status)
 }
 
 # ------------------------------------------------------------------------------
@@ -1081,13 +1303,33 @@ build_player_leaders <- function(season = CURRENT_SEASON,
                                  rapm_path = file.path(CACHE_DIR, LEADERS_RAPM_CACHE_FILE),
                                  output_json = WEB_JSON_PLAYER_LEADERS,
                                  fit_rapm = TRUE,
+                                 prior_path = file.path(PROJECT_DIR, "data", "nba_prior_player_ids.csv"),
+                                 teams_path = WEB_JSON_PROJECTIONS_SEASON_TEAMS,
+                                 reliability_path = file.path(PROJECT_DIR, "docs", "research", "hot_players_reliability.json"),
                                  now = Sys.time()) {
-  for (p in c(player_box_path, team_box_path)) {
-    if (!file.exists(p)) stop(sprintf("build_player_leaders: missing current-season input %s", p), call. = FALSE)
+  inputs <- list(
+    list(path = player_box_path, what = "current-season input"),
+    list(path = team_box_path, what = "current-season input"),
+    list(path = prior_path, what = "input (prior-season player ids, data/nba_prior_player_ids.csv)"),
+    list(path = teams_path, what = "input (team conferences, projections_season_teams.json)"))
+  # The game-window reliability file is read inside the windows guard below: a
+  # missing or bad one skips the windows only (ruling R12).
+  for (inp in inputs) {
+    if (!file.exists(inp$path)) stop(sprintf("build_player_leaders: missing %s %s", inp$what, inp$path), call. = FALSE)
   }
   pb <- readRDS(player_box_path); tb <- readRDS(team_box_path)
   g <- pl_game_rows_from_box(pb, tb)
   totals <- pl_add_games(pl_empty_totals(), g)
+  conferences <- pl_team_conferences(teams_path)
+  # Team and conference from each player's newest NBA v NBA game (an All-Star
+  # game never moves a player; a player with only non-NBA games has team NA).
+  players <- pl_player_table(totals, conferences,
+                             utils::read.csv(prior_path, colClasses = c("character", "integer")), season,
+                             identity = pl_nba_identity(totals, g))
+  if (anyNA(players$rookie)) cat(sprintf(paste0("[LEADERS] rookie status not known for %d of %d players; they are ",
+                                                "listed under All players only (after a new season starts, run ",
+                                                "tools/update_prior_player_ids.R)\n"),
+                                         sum(is.na(players$rookie)), nrow(players)))
   tb2 <- as.data.frame(tb)
   if ("season_type" %in% names(tb2)) tb2 <- tb2[tb2$season_type %in% 2L, , drop = FALSE]
   team_games <- pl_team_games_from_rows(data.frame(
@@ -1102,8 +1344,31 @@ build_player_leaders <- function(season = CURRENT_SEASON,
     team_box = sprintf("cache/matchups_team_box_%d.rds (hoopR, regular season)", season),
     rapm = sprintf("cache/%s (%s)", basename(rapm_path), if (is.null(rapm)) "missing" else
       paste(unique(as.character(rapm$data_source)), collapse = "; ")))
-  payload <- pl_build_payload(totals, team_games, unique(g$game_id), impact, sources, now = now, season = season)
+  sources$prior_player_ids <- sprintf("data/%s (rookie status)", basename(prior_path))
+  sources$team_conferences <- sprintf("%s (conference of each player's current team)", basename(teams_path))
+  sources$window_reliability <- sprintf("docs/research/%s (game windows: ranked, early read or hidden, and scale)",
+                                        basename(reliability_path))
+  # Game windows: Hot Players cleaning and qualifying on the same box scores.
+  # Any failure skips the windows only (ruling R12, pl_windows_guard()).
+  windows_input <- pl_windows_guard({
+    if (!file.exists(reliability_path))
+      stop(sprintf("missing input (game-window reliability, hot_players_reliability.json) %s", reliability_path), call. = FALSE)
+    clean <- lw_clean_rows(g)
+    as_of <- if (nrow(clean)) max(as.character(clean$game_date)) else NA_character_
+    list(recent = lw_recent(clean, as_of), league_games = length(unique(clean$game_id)),
+         as_of = as_of, reliability = jsonlite::fromJSON(reliability_path, simplifyVector = FALSE))
+  })
+  payload <- pl_build_payload(totals, team_games, unique(g$game_id), impact, sources, now = now, season = season,
+                              players = players, team_conferences = conferences, windows_input = windows_input)
   pl_write_payload(payload, output_json)
+  for (w in payload$windows) {
+    # Qualifier count from the first card that lists anyone (every shown card counts the same pool).
+    n_q <- Filter(Negate(is.null), lapply(w$cards, function(cd) cd$views$all.all.all$count))
+    cat(sprintf(">>> [LEADERS] Last %d games: %s\n", w$games, if (identical(w$status, "open"))
+      sprintf("open through %s, %s players qualify", w$through_date,
+              if (length(n_q)) as.character(n_q[[1]]) else "n/a (every card hidden)")
+      else sprintf("waiting (%d of %d league games)", w$league_games, w$opens_after_league_games)))
+  }
   ok <- vapply(payload$cards, function(cd) cd$status == "ok", logical(1))
   cat(sprintf(">>> [LEADERS] Wrote %s (through %s): %d of %d cards have qualifiers; empty: %s\n",
               output_json, payload$through_date %||% "n/a", sum(ok), length(ok),

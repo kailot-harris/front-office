@@ -285,11 +285,8 @@ WEB_JSON_MOMENTUM_BOARD              <- file.path(WEB_DATA_DIR, "momentum_board.
 # League leaders panel on /players (NBA_analytics#254), written by build_player_leaders.R
 # and patched with new box scores by tools/refresh_live_results.R.
 WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.json")
-# Hot Players board (/hot-players), written by build_hot_players.R. Its stage declares
-# it as output; not a WEB_DATA_FILES member (like player_wpa.json).
-WEB_JSON_HOT_PLAYERS                 <- file.path(WEB_DATA_DIR, "hot_players.json")
 # Change board page, written by build_change_board.R in its own isolated stage;
-# not a WEB_DATA_FILES member (like hot_players.json).
+# not a WEB_DATA_FILES member (like player_wpa.json).
 WEB_JSON_CHANGE_BOARD                <- file.path(WEB_DATA_DIR, "change_board.json")
 # In-game companion inputs (NBA_analytics#350), written every run by
 # tools/export_live_params.R: model constants for the browser's live win
