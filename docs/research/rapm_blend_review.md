@@ -1,0 +1,9 @@
+# Independent Review Summary: NBA_analytics#261
+
+First-pass PR #618 (`fa6ad0e19e28790931ec2d40c32284d62792b9a3`) was returned **NOT READY** by independent review. Core math, leakage, and data-mapping fixes were applied in `a4b4ec2a7110832816f17615e0bc1e5ec71904a9`, and remaining Recipe 1 / disclosure / test-mutation fixes were applied in the v3 follow-up:
+
+- **C1 (Defense sign bug):** Fixed `R/rapm_blend.R` to use `+1/+1` design matrix matching `rapm_engine.R` (`beta0_def = -drapm/100`, `drapm = -beta_def * 100`), verified with synthetic `d_good` vs `d_bad` and non-zero prior tests.
+- **C2 (Future-game leakage in date mapping):** Fixed `map_possessions_to_dates()` to match `(sorted_team_pair, home_pts, away_pts)` 1-to-1 against `matchups_schedule_2027.rds` box scores (424/424 unique 1-to-1 matches).
+- **C3 (Automated source check):** Replaced hardcoded `verdict <- "verified"` with an automated 30-game check against `matchups_schedule_2027.rds` final scores and `prediction_accuracy_log.rds` pre-game probabilities (`row_id, reader, source, seen, verdict`), and relabeled it as an automated check (no manual human reading).
+- **C4 (Look-ahead & mutation tests):** Strengthened `tests/test_rapm_blend_lookahead.R` with asymmetric mutations, `map_possessions_to_dates()` test, and negative controls (0-row filter, `<=` off-by-one, disabled gauge check, `beta0_def` sign flip).
+- **H1–H6, M1–M4:** Centered `y` on `league_ppp`; matched `season_simulator.R` top-10 rotation-weight team aggregation; implemented uniform `s = n_games / 1230` season-share mix; upgraded `tools/rapm_blend_render.R` to Recipe 1 (`typed_numbers()`, `check_literals()`, `BANNED` words, `posted_body`, null-key failure); filtered `count_as_possession` and `points %in% 0:8`; added Recipe 4 half-width `detectable_size`, `prediction_accuracy_log.rds` waterfall counts, and `STUDIES.md` v2 CI update.
