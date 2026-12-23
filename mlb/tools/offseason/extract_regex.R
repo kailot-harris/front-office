@@ -71,6 +71,34 @@ validate_zero_betting <- function(text_vector) {
   }
 }
 
+# Wire-item path only (MLB-Analytics#322). League transaction text is checked
+# with the same pattern list, with one narrowing: a short whole-word pattern
+# does not count when every match lies inside the transaction's own player
+# name (the wire item's `player_name`, from the league record's
+# person.fullName at ingest). Rules and the shared helper:
+# R/zero_betting_names.R. Any other match stops the run after an [ERROR] line
+# naming the wire item id and the pattern's position; the text is never logged.
+source(file.path(PROJECT_DIR, "R", "zero_betting_names.R"), local = TRUE)
+WIRE_NAME_EXEMPT_PATTERNS <- zb_name_exempt_patterns(FORBIDDEN_BETTING_TERMS)
+
+# Position in FORBIDDEN_BETTING_TERMS of the first pattern that should stop
+# this wire item, or NA when none does.
+first_wire_guard_violation <- function(raw_text, player_name = NULL) {
+  nm <- if (is.null(player_name) || length(player_name) != 1L) NULL else player_name
+  zb_first_violation(raw_text, FORBIDDEN_BETTING_TERMS, nm)
+}
+
+validate_zero_betting_wire <- function(raw_text, player_name = NULL, transaction_id = NULL) {
+  i <- first_wire_guard_violation(raw_text, player_name)
+  if (is.na(i)) return(invisible(TRUE))
+  item_id <- if (is.null(transaction_id) || length(transaction_id) < 1L || is.na(transaction_id[[1]])) {
+    "unknown"
+  } else {
+    as.character(transaction_id[[1]])
+  }
+  zb_stop(sprintf("wire item %s", item_id), i, length(FORBIDDEN_BETTING_TERMS), "extract_regex.R")
+}
+
 # Team mapping helper
 TEAM_NAME_TO_ABBREV <- c(
   "Arizona Diamondbacks" = "ARI", "Diamondbacks" = "ARI", "D-backs" = "ARI",
@@ -337,7 +365,7 @@ extract_regex_from_text <- function(raw_text, baseline, as_of_date = "2026-10-31
   }
 
   raw_text <- enc2utf8(as.character(raw_text))
-  validate_zero_betting(raw_text)
+  validate_zero_betting_wire(raw_text, player_name, transaction_id)
   deltas <- list()
   resolved_source_url <- build_wire_source_url(source_url, team_id, transaction_id, as_of_date)
 

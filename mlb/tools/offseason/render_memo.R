@@ -60,6 +60,12 @@ validate_zero_betting <- function(text_vector) {
   }
 }
 
+# Text that carries confirmed players' names (State of Play, memo) is checked
+# with zb_validate(): a short whole-word match wholly inside a confirmed
+# change's own playerName is allowed (MLB-Analytics#322, owner: "Exempt the
+# name"). Rules: R/zero_betting_names.R. Fixed text keeps validate_zero_betting().
+source(file.path(PROJECT_DIR, "R", "zero_betting_names.R"), local = TRUE)
+
 .format_date_heading <- function(date_str) {
   d <- tryCatch(as.Date(date_str), error = function(e) Sys.Date())
   if (is.na(d)) d <- Sys.Date()
@@ -154,7 +160,8 @@ build_state_of_play_summary <- function(edition) {
   summary_text <- sprintf("%s By transaction type: %s. Notable moves: %s.",
                           lead_sentence, type_summary, notable_summary)
   
-  validate_zero_betting(summary_text)
+  zb_validate(summary_text, FORBIDDEN_BETTING_TERMS, zb_change_names(changes),
+              "State of Play summary", "render_memo.R")
   return(summary_text)
 }
 
@@ -165,7 +172,8 @@ render_memo_normal <- function(edition) {
   
   state_of_play <- if (!is.null(edition$stateOfPlay) && nzchar(trimws(edition$stateOfPlay)) &&
                        !grepl("free agency declarations, contract option filings", edition$stateOfPlay, fixed = TRUE)) {
-    validate_zero_betting(edition$stateOfPlay)
+    zb_validate(edition$stateOfPlay, FORBIDDEN_BETTING_TERMS, zb_change_names(edition$confirmedChanges),
+                sprintf("State of Play for week %s", week_num), "render_memo.R")
     edition$stateOfPlay
   } else {
     build_state_of_play_summary(edition)
@@ -305,7 +313,8 @@ render_memo_normal <- function(edition) {
   lines <- c(lines, "")
   
   rendered <- paste(lines, collapse = "\n")
-  validate_zero_betting(rendered)
+  zb_validate(rendered, FORBIDDEN_BETTING_TERMS, zb_change_names(edition$confirmedChanges),
+              sprintf("memo for week %s", week_num), "render_memo.R")
   rendered
 }
 

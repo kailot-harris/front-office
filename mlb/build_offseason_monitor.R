@@ -85,6 +85,7 @@ source("config.R")
 source("tools/offseason/extract_regex.R")
 source("tools/offseason/reconcile_state.R")
 source("tools/offseason/render_memo.R")
+source(file.path(MLB_ROOT_DIR, "R", "zero_betting_names.R"), local = TRUE)
 
 # Zero-betting policy guard check
 FORBIDDEN_BETTING_TERMS <- c("sportsbook", "betmgm", "draftkings", "fanduel",
@@ -426,7 +427,8 @@ build_offseason_monitor <- function(allow_degraded = FALSE,
       baseline$.player_index <- build_player_index(baseline$players)
       for (f in fixtures) {
         ext <- extract_regex_from_text(f$raw_text, baseline, f$date, f$source_url,
-                                        team_id = f$team_id, transaction_id = f$transaction_id)
+                                        team_id = f$team_id, transaction_id = f$transaction_id,
+                                        player_name = f$player_name)
         deltas <- c(deltas, ext)
       }
     } else {
@@ -462,7 +464,8 @@ build_offseason_monitor <- function(allow_degraded = FALSE,
       baseline$.player_index <- build_player_index(baseline$players)
       for (f in wire_items) {
         ext <- extract_regex_from_text(f$raw_text, baseline, f$date, f$source_url,
-                                        team_id = f$team_id, transaction_id = f$transaction_id)
+                                        team_id = f$team_id, transaction_id = f$transaction_id,
+                                        player_name = f$player_name)
         deltas <- c(deltas, ext)
       }
     }
@@ -650,7 +653,9 @@ build_offseason_monitor <- function(allow_degraded = FALSE,
   state_of_play_msg <- build_state_of_play_summary(edition_obj)
   edition_obj$stateOfPlay <- state_of_play_msg
   memo_md <- render_memo(edition_obj, operating_status = operating_status)
-  validate_zero_betting(memo_md)
+  # Name-aware (MLB-Analytics#322): see R/zero_betting_names.R.
+  zb_validate(memo_md, FORBIDDEN_BETTING_TERMS, zb_change_names(edition_obj$confirmedChanges),
+              sprintf("memo for week %s", current_week_num), "build_offseason_monitor.R")
   
   # Step 7: Update availableEditions Catalog and Payload Partitioning
   new_summary <- list(
@@ -773,7 +778,9 @@ build_offseason_monitor <- function(allow_degraded = FALSE,
   )
   
   # Validate text inside dataset for zero-betting compliance
-  validate_zero_betting(c(state_of_play_msg, memo_md))
+  zb_validate(c(state_of_play_msg, memo_md), FORBIDDEN_BETTING_TERMS,
+              zb_change_names(edition_obj$confirmedChanges),
+              sprintf("State of Play and memo, week %s", current_week_num), "build_offseason_monitor.R")
   
   # Export JSON
   dir.create(dirname(output_json_path), recursive = TRUE, showWarnings = FALSE)
@@ -862,7 +869,8 @@ consolidate_offseason_files <- function(
   }
 
   for (ed in consolidated) {
-    validate_zero_betting(ed$stateOfPlay)
+    zb_validate(ed$stateOfPlay, FORBIDDEN_BETTING_TERMS, zb_change_names(ed$confirmedChanges),
+                sprintf("State of Play for edition week %s", ed$weekNumber), "build_offseason_monitor.R")
   }
 
   write_lines_atomic(toJSON(monitor, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = 6),

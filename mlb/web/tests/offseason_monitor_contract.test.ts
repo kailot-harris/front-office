@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { DATA_DIR } from './helpers/datasets';
 import { OffseasonMonitorDataset } from '../lib/offseasonTypes';
+import { shortWholeWordTerms, zeroBettingHits } from './helpers/playerNameExempt';
 
 const ConfirmedChangeSchema = z.object({
   date: z.string(),
@@ -221,11 +222,11 @@ describe('MLB Off-Season Dynamics Monitor Contract Suite', () => {
   });
 
   it('complies with zero-betting policy with no gambling terminology', () => {
-    const raw = fs.readFileSync(filePath, 'utf-8').toLowerCase();
+    const text = fs.readFileSync(filePath, 'utf-8');
+    // MLB-Analytics#322: a short whole-word term is ignored only inside a
+    // name this file lists in a playerName field (tests/helpers/playerNameExempt.ts).
     const forbiddenWords = ['sportsbook', 'moneyline', 'runline', 'over/under', 'parlay', 'vig', 'prop bet', 'draftkings', 'fanduel'];
-    forbiddenWords.forEach((term) => {
-      expect(raw).not.toContain(term);
-    });
+    expect(zeroBettingHits(text, forbiddenWords, new Set(shortWholeWordTerms()))).toEqual([]);
   });
 
   it('wire sourceUrl identifies the specific transaction (teamId + transactionIds), not a bare endpoint', () => {
