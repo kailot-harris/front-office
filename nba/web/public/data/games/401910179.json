@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-24T07:27:20Z",
+  "generated_at": "2026-12-24T14:10:25Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -8,7 +8,7 @@
   "data": {
     "game_id": "401910179",
     "slate": 10,
-    "slate_label": "Week 10",
+    "slate_label": "Week 10 · Dec 22 – Dec 28",
     "game_date": "2026-12-23",
     "weekday": "Wed",
     "is_completed": true,
@@ -1141,10 +1141,83 @@
       "logged_forecast": {
         "prediction_timestamp": "2026-12-22T07:21:28Z",
         "log_source": "LOGGED_PREGAME",
-        "brier_component": null,
-        "log_loss_component": null
+        "brier_component": 0.225055,
+        "log_loss_component": 0.643215
       },
-      "entering_baselines": null,
+      "entering_baselines": [
+        {
+          "teamAbbr": "HOU",
+          "prior_games_n": 29,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 56.3,
+              "realized": 62.3,
+              "difference": 6
+            },
+            {
+              "key": "tov_pct",
+              "entering": 12.9,
+              "realized": 16.7,
+              "difference": 3.8
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 31.7,
+              "realized": 32.4,
+              "difference": 0.7
+            },
+            {
+              "key": "fta_rate",
+              "entering": 29.3,
+              "realized": 38.3,
+              "difference": 9
+            },
+            {
+              "key": "ortg",
+              "entering": 120.4,
+              "realized": 125.9,
+              "difference": 5.5
+            }
+          ]
+        },
+        {
+          "teamAbbr": "PHI",
+          "prior_games_n": 29,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 52.5,
+              "realized": 48.2,
+              "difference": -4.3
+            },
+            {
+              "key": "tov_pct",
+              "entering": 11,
+              "realized": 12.2,
+              "difference": 1.2
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 22.3,
+              "realized": 17.8,
+              "difference": -4.5
+            },
+            {
+              "key": "fta_rate",
+              "entering": 29,
+              "realized": 25,
+              "difference": -4
+            },
+            {
+              "key": "ortg",
+              "entering": 112.8,
+              "realized": 98.5,
+              "difference": -14.3
+            }
+          ]
+        }
+      ],
       "xgboost_shap": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "XGBoost Feature Fusion (TreeSHAP)",
@@ -1263,7 +1336,969 @@
         ]
       }
     },
-    "game_flow": null
-  },
-  "source": "nightly_preliminary"
+    "game_flow": {
+      "linescore": {
+        "periods": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "away_period_pts": [
+          27,
+          38,
+          32,
+          27
+        ],
+        "home_period_pts": [
+          20,
+          27,
+          20,
+          30
+        ]
+      },
+      "largest_lead_home": 2,
+      "largest_lead_away": 32,
+      "lead_changes": 1,
+      "times_tied": 2,
+      "timeline": [
+        {
+          "elapsed_sec": 0,
+          "period": 1,
+          "home_score": 0,
+          "away_score": 0,
+          "margin": 0,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 90,
+          "period": 1,
+          "home_score": 2,
+          "away_score": 0,
+          "margin": 2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 111,
+          "period": 1,
+          "home_score": 2,
+          "away_score": 1,
+          "margin": 1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 111,
+          "period": 1,
+          "home_score": 2,
+          "away_score": 2,
+          "margin": 0,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 165,
+          "period": 1,
+          "home_score": 4,
+          "away_score": 2,
+          "margin": 2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 173,
+          "period": 1,
+          "home_score": 4,
+          "away_score": 4,
+          "margin": 0,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 201,
+          "period": 1,
+          "home_score": 4,
+          "away_score": 6,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 233,
+          "period": 1,
+          "home_score": 4,
+          "away_score": 9,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 303,
+          "period": 1,
+          "home_score": 6,
+          "away_score": 9,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 326,
+          "period": 1,
+          "home_score": 6,
+          "away_score": 11,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 351,
+          "period": 1,
+          "home_score": 8,
+          "away_score": 11,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 379,
+          "period": 1,
+          "home_score": 8,
+          "away_score": 13,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 399,
+          "period": 1,
+          "home_score": 9,
+          "away_score": 13,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 399,
+          "period": 1,
+          "home_score": 10,
+          "away_score": 13,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 413,
+          "period": 1,
+          "home_score": 10,
+          "away_score": 15,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 448,
+          "period": 1,
+          "home_score": 10,
+          "away_score": 16,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 448,
+          "period": 1,
+          "home_score": 10,
+          "away_score": 17,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 471,
+          "period": 1,
+          "home_score": 10,
+          "away_score": 18,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 471,
+          "period": 1,
+          "home_score": 10,
+          "away_score": 19,
+          "margin": -9,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 489,
+          "period": 1,
+          "home_score": 12,
+          "away_score": 19,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 506,
+          "period": 1,
+          "home_score": 12,
+          "away_score": 20,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 506,
+          "period": 1,
+          "home_score": 12,
+          "away_score": 21,
+          "margin": -9,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 542,
+          "period": 1,
+          "home_score": 14,
+          "away_score": 21,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 611,
+          "period": 1,
+          "home_score": 16,
+          "away_score": 21,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 626,
+          "period": 1,
+          "home_score": 16,
+          "away_score": 24,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 639,
+          "period": 1,
+          "home_score": 18,
+          "away_score": 24,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 665.4,
+          "period": 1,
+          "home_score": 20,
+          "away_score": 24,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 681.2,
+          "period": 1,
+          "home_score": 20,
+          "away_score": 27,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 730,
+          "period": 2,
+          "home_score": 20,
+          "away_score": 30,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 741,
+          "period": 2,
+          "home_score": 21,
+          "away_score": 30,
+          "margin": -9,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 758,
+          "period": 2,
+          "home_score": 21,
+          "away_score": 32,
+          "margin": -11,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 768,
+          "period": 2,
+          "home_score": 23,
+          "away_score": 32,
+          "margin": -9,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 838,
+          "period": 2,
+          "home_score": 23,
+          "away_score": 35,
+          "margin": -12,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 852,
+          "period": 2,
+          "home_score": 25,
+          "away_score": 35,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 876,
+          "period": 2,
+          "home_score": 27,
+          "away_score": 35,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 898,
+          "period": 2,
+          "home_score": 27,
+          "away_score": 37,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 907,
+          "period": 2,
+          "home_score": 29,
+          "away_score": 37,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 919,
+          "period": 2,
+          "home_score": 29,
+          "away_score": 40,
+          "margin": -11,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 944,
+          "period": 2,
+          "home_score": 29,
+          "away_score": 42,
+          "margin": -13,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 983,
+          "period": 2,
+          "home_score": 32,
+          "away_score": 42,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1004,
+          "period": 2,
+          "home_score": 32,
+          "away_score": 44,
+          "margin": -12,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1027,
+          "period": 2,
+          "home_score": 35,
+          "away_score": 44,
+          "margin": -9,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1049,
+          "period": 2,
+          "home_score": 35,
+          "away_score": 47,
+          "margin": -12,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1093,
+          "period": 2,
+          "home_score": 36,
+          "away_score": 47,
+          "margin": -11,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1093,
+          "period": 2,
+          "home_score": 37,
+          "away_score": 47,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1106,
+          "period": 2,
+          "home_score": 37,
+          "away_score": 48,
+          "margin": -11,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1106,
+          "period": 2,
+          "home_score": 37,
+          "away_score": 49,
+          "margin": -12,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1144,
+          "period": 2,
+          "home_score": 37,
+          "away_score": 50,
+          "margin": -13,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1158,
+          "period": 2,
+          "home_score": 40,
+          "away_score": 50,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1177,
+          "period": 2,
+          "home_score": 40,
+          "away_score": 53,
+          "margin": -13,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1233,
+          "period": 2,
+          "home_score": 41,
+          "away_score": 53,
+          "margin": -12,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1256,
+          "period": 2,
+          "home_score": 41,
+          "away_score": 55,
+          "margin": -14,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1303,
+          "period": 2,
+          "home_score": 43,
+          "away_score": 55,
+          "margin": -12,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1336,
+          "period": 2,
+          "home_score": 44,
+          "away_score": 55,
+          "margin": -11,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1336,
+          "period": 2,
+          "home_score": 45,
+          "away_score": 55,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1349,
+          "period": 2,
+          "home_score": 45,
+          "away_score": 56,
+          "margin": -11,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1349,
+          "period": 2,
+          "home_score": 45,
+          "away_score": 57,
+          "margin": -12,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1358,
+          "period": 2,
+          "home_score": 47,
+          "away_score": 57,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1379,
+          "period": 2,
+          "home_score": 47,
+          "away_score": 60,
+          "margin": -13,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1397.5,
+          "period": 2,
+          "home_score": 47,
+          "away_score": 63,
+          "margin": -16,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1414.2,
+          "period": 2,
+          "home_score": 47,
+          "away_score": 65,
+          "margin": -18,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1485,
+          "period": 3,
+          "home_score": 48,
+          "away_score": 65,
+          "margin": -17,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1485,
+          "period": 3,
+          "home_score": 49,
+          "away_score": 65,
+          "margin": -16,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1602,
+          "period": 3,
+          "home_score": 49,
+          "away_score": 67,
+          "margin": -18,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1652,
+          "period": 3,
+          "home_score": 49,
+          "away_score": 69,
+          "margin": -20,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1662,
+          "period": 3,
+          "home_score": 52,
+          "away_score": 69,
+          "margin": -17,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1696,
+          "period": 3,
+          "home_score": 52,
+          "away_score": 71,
+          "margin": -19,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1724,
+          "period": 3,
+          "home_score": 52,
+          "away_score": 73,
+          "margin": -21,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1746,
+          "period": 3,
+          "home_score": 53,
+          "away_score": 73,
+          "margin": -20,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1746,
+          "period": 3,
+          "home_score": 54,
+          "away_score": 73,
+          "margin": -19,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1767,
+          "period": 3,
+          "home_score": 54,
+          "away_score": 76,
+          "margin": -22,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1780,
+          "period": 3,
+          "home_score": 57,
+          "away_score": 76,
+          "margin": -19,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1803,
+          "period": 3,
+          "home_score": 57,
+          "away_score": 78,
+          "margin": -21,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1882,
+          "period": 3,
+          "home_score": 57,
+          "away_score": 80,
+          "margin": -23,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1887,
+          "period": 3,
+          "home_score": 59,
+          "away_score": 80,
+          "margin": -21,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1943,
+          "period": 3,
+          "home_score": 59,
+          "away_score": 83,
+          "margin": -24,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1974,
+          "period": 3,
+          "home_score": 59,
+          "away_score": 86,
+          "margin": -27,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1993,
+          "period": 3,
+          "home_score": 59,
+          "away_score": 88,
+          "margin": -29,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2033,
+          "period": 3,
+          "home_score": 61,
+          "away_score": 88,
+          "margin": -27,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2033,
+          "period": 3,
+          "home_score": 62,
+          "away_score": 88,
+          "margin": -26,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2058,
+          "period": 3,
+          "home_score": 62,
+          "away_score": 90,
+          "margin": -28,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2067,
+          "period": 3,
+          "home_score": 65,
+          "away_score": 90,
+          "margin": -25,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2084,
+          "period": 3,
+          "home_score": 65,
+          "away_score": 91,
+          "margin": -26,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2084,
+          "period": 3,
+          "home_score": 65,
+          "away_score": 92,
+          "margin": -27,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2097,
+          "period": 3,
+          "home_score": 65,
+          "away_score": 94,
+          "margin": -29,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2121.7,
+          "period": 3,
+          "home_score": 65,
+          "away_score": 95,
+          "margin": -30,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2121.7,
+          "period": 3,
+          "home_score": 65,
+          "away_score": 96,
+          "margin": -31,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2128,
+          "period": 3,
+          "home_score": 67,
+          "away_score": 96,
+          "margin": -29,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2147.8,
+          "period": 3,
+          "home_score": 67,
+          "away_score": 97,
+          "margin": -30,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2190,
+          "period": 4,
+          "home_score": 67,
+          "away_score": 99,
+          "margin": -32,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2211,
+          "period": 4,
+          "home_score": 69,
+          "away_score": 99,
+          "margin": -30,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2301,
+          "period": 4,
+          "home_score": 71,
+          "away_score": 99,
+          "margin": -28,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2301,
+          "period": 4,
+          "home_score": 72,
+          "away_score": 99,
+          "margin": -27,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2326,
+          "period": 4,
+          "home_score": 74,
+          "away_score": 99,
+          "margin": -25,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2332,
+          "period": 4,
+          "home_score": 74,
+          "away_score": 100,
+          "margin": -26,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2361,
+          "period": 4,
+          "home_score": 74,
+          "away_score": 103,
+          "margin": -29,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2384,
+          "period": 4,
+          "home_score": 77,
+          "away_score": 103,
+          "margin": -26,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2408,
+          "period": 4,
+          "home_score": 77,
+          "away_score": 106,
+          "margin": -29,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2426,
+          "period": 4,
+          "home_score": 80,
+          "away_score": 106,
+          "margin": -26,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2447,
+          "period": 4,
+          "home_score": 80,
+          "away_score": 108,
+          "margin": -28,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2469,
+          "period": 4,
+          "home_score": 82,
+          "away_score": 108,
+          "margin": -26,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2502,
+          "period": 4,
+          "home_score": 85,
+          "away_score": 108,
+          "margin": -23,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2572,
+          "period": 4,
+          "home_score": 85,
+          "away_score": 110,
+          "margin": -25,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2572,
+          "period": 4,
+          "home_score": 85,
+          "away_score": 111,
+          "margin": -26,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2606,
+          "period": 4,
+          "home_score": 85,
+          "away_score": 113,
+          "margin": -28,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2646,
+          "period": 4,
+          "home_score": 85,
+          "away_score": 116,
+          "margin": -31,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2660,
+          "period": 4,
+          "home_score": 88,
+          "away_score": 116,
+          "margin": -28,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2691,
+          "period": 4,
+          "home_score": 91,
+          "away_score": 116,
+          "margin": -25,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2716,
+          "period": 4,
+          "home_score": 91,
+          "away_score": 119,
+          "margin": -28,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2753,
+          "period": 4,
+          "home_score": 91,
+          "away_score": 120,
+          "margin": -29,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2753,
+          "period": 4,
+          "home_score": 91,
+          "away_score": 121,
+          "margin": -30,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2770,
+          "period": 4,
+          "home_score": 93,
+          "away_score": 121,
+          "margin": -28,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2811,
+          "period": 4,
+          "home_score": 95,
+          "away_score": 121,
+          "margin": -26,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2843.7,
+          "period": 4,
+          "home_score": 95,
+          "away_score": 123,
+          "margin": -28,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2843.7,
+          "period": 4,
+          "home_score": 95,
+          "away_score": 124,
+          "margin": -29,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2857.6,
+          "period": 4,
+          "home_score": 96,
+          "away_score": 124,
+          "margin": -28,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2857.6,
+          "period": 4,
+          "home_score": 97,
+          "away_score": 124,
+          "margin": -27,
+          "model_home_win_prob": null
+        }
+      ]
+    }
+  }
 }
