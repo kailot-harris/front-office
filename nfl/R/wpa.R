@@ -22,7 +22,9 @@
 #   Scrimmage plays (side with the ball = the play's `side`):
 #     offence  - completions and incompletions: passer 1/2, targeted receiver
 #                1/2; interceptions and sacks: passer; rushes: rusher. A pass
-#                with no named target goes to the passer.
+#                with no named target goes to the passer. Interception or sack
+#                is read from the type and participant roles (wpa_pass_outcome,
+#                NFL_analytics#474), the sentence only as a provider-text fall-back.
 #     defence  - the named defenders (tackler, assisted tackler, sacker, pass
 #                defender, forced fumble, recoverer, interceptor/returner,
 #                blocker, scorer) share it equally (ASSUMPTION 1). No named
@@ -92,7 +94,7 @@ wpa_play_class <- function(type, text = "", penalty = FALSE, fields = NULL, site
   if (isTRUE(penalty)) {
     if (!is.null(fields)) {
       if (wpa_penalty_from_fields(fields)) return("penalty")
-    } else if (isTRUE(site_text) || wpa_penalty_from_text(text)) return("penalty")
+    } else if (!isFALSE(site_text) || wpa_penalty_from_text(text)) return("penalty")
   }
   if (grepl("Field Goal", t)) return("field_goal")
   if (grepl("Kickoff|Punt", t)) return("kick")
@@ -250,6 +252,42 @@ wpa_named <- function(p, team, roles, player_side) {
   ids[!is.na(player_side[ids]) & player_side[ids] == team]
 }
 
+#' Who gets the offence's change on a pass play with a named passer
+#' (NFL_analytics#474, front-office#505): "passer" (interception or sack: the
+#' whole change), "split" (passer and receiver) or "unknown" (credited to no one).
+#'
+#' Structured fields first: the play type, a `sackedBy` participant, or a
+#' `returner` on the other side from the passer (an interception return). The
+#' roles decide unless a returner's side is not known; only then is the sentence
+#' read, and only when the archive holds the provider's own text. On a site-text
+#' archive (`site_text`) such a play fails closed as "unknown": the offence's
+#' change goes to `unattributed`, because giving it to the passer alone or
+#' sharing it with the receiver would each be a guess (counted by
+#' wpa_attribute_game). Only a site_text of exactly FALSE counts as provider
+#' text (NA, NULL or a string fail closed). A fall-back result carries
+#' attr(, "fallback") = TRUE so the harness can count it.
+#'
+#' Known gap: a real sack whose feed row names no `sackedBy` and whose type is
+#' not a sack type (2 of 15,492 pass plays on the 224 archives, both Fumble
+#' Recovery (Own)) is labelled "split". Credit is unchanged there only because
+#' no receiver is named; no structured field found so far tells these apart from
+#' a fumbled exchange, so the sentence is not read for them.
+wpa_pass_outcome <- function(p, ball, player_side) {
+  if (grepl("Interception|Sack", p$type)) return("passer")
+  roles <- p$roles %||% character(0)
+  if (any(roles == "sackedBy", na.rm = TRUE)) return("passer")
+  ret <- p$ids[!is.na(p$ids) & !is.na(roles) & roles == "returner"]
+  if (!length(ret)) return("split")
+  rs <- unname(player_side[ret])
+  if (any(!is.na(rs) & rs != ball)) return("passer")
+  if (!anyNA(rs)) return("split")
+  if (!isFALSE(p$site_text)) return("unknown")
+  structure(if (wpa_pass_outcome_from_text(p$text)) "passer" else "split", fallback = TRUE)
+}
+
+#' The old rule on the sentence (fall-back only, provider text only).
+wpa_pass_outcome_from_text <- function(text) grepl("INTERCEPTED|sacked", as.character(text %||% ""))
+
 #' Credit split for one team on one play: list of list(ids, part, share), shares
 #' summing to 1, or an empty list (the change goes to `unattributed`).
 wpa_play_split <- function(p, team, cls, player_side) {
@@ -261,7 +299,9 @@ wpa_play_split <- function(p, team, cls, player_side) {
     if (team != ball) return(one(named(WPA_DEFENDER_ROLES), "defense_events"))
     passer <- named("passer")
     if (length(passer)) {
-      if (grepl("Interception|Sack", p$type) || grepl("INTERCEPTED|sacked", p$text)) return(one(passer, "offense"))
+      outcome <- wpa_pass_outcome(p, ball, player_side)
+      if (outcome == "passer") return(one(passer, "offense"))
+      if (outcome == "unknown") return(list())
       recv <- named("receiver")
       if (!length(recv)) return(one(passer, "offense"))
       return(list(list(ids = passer, part = "offense", share = 0.5), list(ids = recv, part = "offense", share = 0.5)))
@@ -295,7 +335,7 @@ wpa_attribute_game <- function(g, importance, floor = WPA_NEUTRAL_FLOOR) {
     d <- g$wp[i] - prev
     prev <- g$wp[i]
     nd <- d / max(importance[i], floor)
-    cls <- wpa_play_class(p$type, p$text, p$penalty, p$fields, isTRUE(p$site_text))
+    cls <- wpa_play_class(p$type, p$text, p$penalty, p$fields, p$site_text)
     classes[i] <- cls
     for (team in c("home", "away")) {
       sgn <- if (team == "home") 1 else -1
@@ -309,6 +349,15 @@ wpa_attribute_game <- function(g, importance, floor = WPA_NEUTRAL_FLOOR) {
                           play = rep(i, m))
       }
     }
+  }
+  if (!isFALSE(g$site_text)) {
+    blind <- sum(vapply(seq_len(n), function(i) {
+      p <- g$plays[[i]]
+      classes[i] == "scrimmage" && !is.na(p$side) && length(wpa_named(p, p$side, "passer", g$player_side)) > 0L &&
+        wpa_pass_outcome(p, p$side, g$player_side) == "unknown"
+    }, logical(1)))
+    if (blind > 0L) message(sprintf("wpa_attribute_game: %s: %d pass play(s) with a returner of unknown side in a site-text archive; offence credited to no one",
+                                    g$game_id %||% "?", blind))
   }
   # The curve's last play and the official result can disagree (a late
   # correction the feed missed); that jump names nobody, so it is team-level.

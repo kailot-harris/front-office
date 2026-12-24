@@ -163,7 +163,7 @@ pt <- function(ids, roles, sides) list(ids = ids, roles = roles, sides = sides, 
 play <- function(order, type, side, parts = pt(character(0), character(0), character(0)), text = type,
                  penalty = FALSE, period = 1L, clock = 800) {
   c(list(order = as.integer(order), period = as.integer(period), clock = clock, side = side, type = type,
-         text = text, penalty = penalty, athlete_ids = parts$ids), parts)
+         text = text, penalty = penalty, athlete_ids = parts$ids, site_text = FALSE), parts)
 }
 plays <- list(
   play(0, "Kickoff", "away", pt(c("a_k", "h_kr", "a_gun"), c("kicker", "returner", "tackler"), c("away", "home", "away"))),
@@ -230,6 +230,97 @@ ok("special-teams credit is offence for kicker and returner, defence events for 
    all(cr$part[cr$player_id %in% c("h_kr", "h_k")] == "offense") && all(cr$part[cr$player_id == "a_gun"] == "defense_events"))
 ok("no shared on-field part is ever credited", !any(cr$part == "defense_shared"))
 ok("the timeout and the end of game credit nobody", !any(cr$play %in% c(8L, 11L)))
+
+# ---- 2b. Pass outcome from structured fields (NFL_analytics#474) --------------------
+# Sentences below are written for this test. Home passer h_qb; away a_cb, a_s.
+po_side <- c(h_qb = "home", h_wr = "home", a_cb = "away", a_s = "away")
+po_play <- function(type, ids, roles, text = type, site_text = FALSE)
+  list(type = type, side = "home", ids = ids, roles = roles, text = text, site_text = site_text)
+ok("pass outcome: an interception or sack type goes to the passer with no roles at all",
+   wpa_pass_outcome(po_play("Pass Interception Return", "h_qb", "passer"), "home", po_side) == "passer" &&
+     wpa_pass_outcome(po_play("Sack", "h_qb", "passer"), "home", po_side) == "passer")
+ok("pass outcome: a sackedBy participant on another type (own fumble recovery) goes to the passer",
+   wpa_pass_outcome(po_play("Fumble Recovery (Own)", c("h_qb", "a_cb"), c("passer", "sackedBy"), text = "Q went down and kept it."),
+                    "home", po_side) == "passer")
+ok("pass outcome: a returner on the other side goes to the passer",
+   wpa_pass_outcome(po_play("Pass Incompletion", c("h_qb", "h_wr", "a_s"), c("passer", "receiver", "returner"),
+                            text = "Q threw it and S ran it back."), "home", po_side) == "passer")
+ok("pass outcome: a returner on the passer's own side is a split",
+   wpa_pass_outcome(po_play("Fumble Recovery (Own)", c("h_qb", "h_wr", "h_wr"), c("passer", "receiver", "returner")),
+                    "home", po_side) == "split")
+ok("reversed play: the old ruling's words in the sentence do not decide when the roles do (split)",
+   wpa_pass_outcome(po_play("Pass Incompletion", c("h_qb", "h_wr", "a_cb"), c("passer", "receiver", "passDefender"),
+                            text = "Q was sacked, ruling REVERSED, pass to W incomplete."), "home", po_side) == "split")
+unk <- c("h_qb", "h_wr", "x_unknown")
+ok("provider text, returner of unknown side: the sentence decides (fall-back)",
+   wpa_pass_outcome(po_play("Pass Incompletion", unk, c("passer", "receiver", "returner"), text = "Q pass INTERCEPTED by X."),
+                    "home", po_side) == "passer" &&
+     wpa_pass_outcome(po_play("Pass Incompletion", unk, c("passer", "receiver", "returner"), text = "Q pass to W, X returned a fumble."),
+                      "home", po_side) == "split")
+ok("site text, returner of unknown side: fails closed (unknown), never reads the sentence",
+   wpa_pass_outcome(po_play("Pass Incompletion", unk, c("passer", "receiver", "returner"), text = "Q pass INTERCEPTED by X.", site_text = TRUE),
+                    "home", po_side) == "unknown" &&
+     wpa_pass_outcome(po_play("Pass Incompletion", unk, c("passer", "receiver", "returner"), text = "nothing", site_text = TRUE),
+                      "home", po_side) == "unknown")
+ok("pass outcome: other interception and sack type strings go to the passer",
+   wpa_pass_outcome(po_play("Interception Return Touchdown", "h_qb", "passer"), "home", po_side) == "passer" &&
+     wpa_pass_outcome(po_play("Sack Opp Fumble Recovery", "h_qb", "passer"), "home", po_side) == "passer")
+ok("pass outcome: two returners on different sides go to the passer",
+   wpa_pass_outcome(po_play("Fumble Recovery (Own)", c("h_qb", "h_wr", "a_s"), c("passer", "returner", "returner")), "home", po_side) == "passer" &&
+     wpa_pass_outcome(po_play("Fumble Recovery (Own)", c("h_qb", "a_s", "h_wr"), c("passer", "returner", "returner")), "home", po_side) == "passer")
+ok("pass outcome: a known own-side returner is a split even when the sentence has the old words",
+   wpa_pass_outcome(po_play("Pass Reception", c("h_qb", "h_wr", "h_wr"), c("passer", "receiver", "returner"), text = "Q was sacked? no, INTERCEPTED? no, W kept it."),
+                    "home", po_side) == "split" &&
+     wpa_pass_outcome(po_play("Pass Reception", c("h_qb", "h_wr", "h_wr"), c("passer", "receiver", "returner"), site_text = TRUE),
+                      "home", po_side) == "split")
+ok("site text, roles decide: no returner or own-side returner -> split; other-side returner or sackedBy -> passer",
+   wpa_pass_outcome(po_play("Pass Reception", c("h_qb", "h_wr"), c("passer", "receiver"), site_text = TRUE), "home", po_side) == "split" &&
+     wpa_pass_outcome(po_play("Fumble Recovery (Own)", c("h_qb", "h_wr"), c("passer", "returner"), site_text = TRUE), "home", po_side) == "split" &&
+     wpa_pass_outcome(po_play("Pass Incompletion", c("h_qb", "a_s"), c("passer", "returner"), site_text = TRUE), "home", po_side) == "passer" &&
+     wpa_pass_outcome(po_play("Fumble Recovery (Own)", c("h_qb", "a_cb"), c("passer", "sackedBy"), site_text = TRUE), "home", po_side) == "passer")
+ok("pass outcome: a site_text that is not exactly FALSE (NA, NULL, a string) fails closed; so does the penalty fall-back",
+   all(vapply(list(NA, NULL, "TRUE", "FALSE"), function(st) {
+     q <- po_play("Pass Incompletion", unk, c("passer", "receiver", "returner"), text = "Q pass INTERCEPTED by X.")
+     q["site_text"] <- list(st)
+     wpa_pass_outcome(q, "home", po_side) == "unknown"
+   }, logical(1))) &&
+     all(vapply(list(NA, NULL, "TRUE"), function(st) wpa_play_class("Rush", "R ran.", TRUE, NULL, site_text = st) == "penalty", logical(1))) &&
+     wpa_play_class("Rush", "R ran.", TRUE, NULL, site_text = FALSE) == "scrimmage")
+ok("pass outcome: the fall-back result is marked as such; a roles result is not",
+   isTRUE(attr(wpa_pass_outcome(po_play("Pass Incompletion", unk, c("passer", "receiver", "returner"), text = "x"), "home", po_side), "fallback")) &&
+     is.null(attr(wpa_pass_outcome(po_play("Pass Incompletion", c("h_qb", "a_s"), c("passer", "returner")), "home", po_side), "fallback")))
+local({
+  gp <- list(c(list(order = 1L, period = 1L, clock = 800, side = "home", type = "Pass Incompletion", text = "Q pass INTERCEPTED by X.",
+                    penalty = FALSE, athlete_ids = unk, site_text = TRUE),
+               list(ids = unk, roles = c("passer", "receiver", "returner"), sides = c("home", "home", NA), names = unk)),
+             c(list(order = 2L, period = 1L, clock = 790, side = "away", type = "Rush", text = "R ran.", penalty = FALSE,
+                    athlete_ids = c("a_rb", "h_lb"), site_text = TRUE),
+               list(ids = c("a_rb", "h_lb"), roles = c("rusher", "tackler"), sides = c("away", "home"), names = c("a_rb", "h_lb"))))
+  # A second site-text game: a pass the roles decide, and a kick-class play with a passer and a returner of unknown side.
+  gq <- list(c(list(order = 1L, period = 1L, clock = 780, side = "home", type = "Pass Reception", text = "Q to W.", penalty = FALSE,
+                    athlete_ids = c("h_qb", "h_wr"), site_text = TRUE),
+               list(ids = c("h_qb", "h_wr"), roles = c("passer", "receiver"), sides = c("home", "home"), names = c("h_qb", "h_wr"))),
+             c(list(order = 2L, period = 1L, clock = 770, side = "home", type = "Punt", text = "P punted.", penalty = FALSE,
+                    athlete_ids = c("h_qb", "y_unknown"), site_text = TRUE),
+               list(ids = c("h_qb", "y_unknown"), roles = c("passer", "returner"), sides = c("home", NA), names = c("h_qb", "y_unknown"))))
+  gs <- list(game_id = "401000002", game_date = "2026-10-05", season = 2026L, home = "HOM", away = "AWY", site_text = TRUE,
+             start = 0.5, wp = c(0.45, 0.47), plays = gp, home_end = 1)
+  gs2 <- list(game_id = "401000003", game_date = "2026-10-12", season = 2026L, home = "HOM", away = "AWY", site_text = TRUE,
+              start = 0.5, wp = c(0.58, 0.59), plays = gq, home_end = 1)
+  gs$player_side <- wpa_player_sides(gs)
+  gs2$player_side <- wpa_player_sides(gs2)
+  msg <- character(0)
+  keep <- function(m) { msg <<- c(msg, conditionMessage(m)); invokeRestart("muffleMessage") }
+  a <- withCallingHandlers(wpa_attribute_game(gs, c(1, 1)), message = keep)
+  b <- withCallingHandlers(wpa_attribute_game(gs2, c(1, 1)), message = keep)
+  ok("site text, unknown returner: the offence's change is unattributed (no passer, no receiver) and counted once; a kick play is not counted",
+     !any(a$credits$play == 1L & a$credits$side == "home") &&
+       near(a$unattributed[["home"]] - (1 - 0.47), -0.05) &&
+       length(msg) == 1L && grepl("401000002: 1 pass play", msg))
+  ok("site text, roles decide: a pass with no returner credits passer and receiver half each",
+     near(sum(b$credits$value[b$credits$play == 1L & b$credits$player_id == "h_qb"]), 0.04) &&
+       near(sum(b$credits$value[b$credits$play == 1L & b$credits$player_id == "h_wr"]), 0.04))
+})
 
 # ---- 3. Sum to team -------------------------------------------------------------------
 team_sum <- function(a, side) sum(a$credits$value[a$credits$side == side]) + a$unattributed[[side]]
