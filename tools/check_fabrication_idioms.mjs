@@ -35,11 +35,15 @@
  * `exclusions` inside `tools/fabrication_guard_allowlist.json`.
  *
  * Skipped files are reported, not hidden (front-office#491 part 1): every R
- * script under the four sport folders that is not scanned gets a `[SKIPPED]`
- * line with its reason (`no class matched`, or `exclusions entry` with the
- * justification), the final line gives scanned and skipped counts, and when
- * `GITHUB_STEP_SUMMARY` is set the same counts and paths go to the job
- * summary. Files under the skipped directories above are not listed.
+ * script under the four sport folders that matched no class gets a
+ * `[SKIPPED] <file> (reason: no class matched)` line (excluded files keep
+ * their `[EXCLUDED]` line), the final OK or FAILED line gives scanned and
+ * skipped counts, and when `GITHUB_STEP_SUMMARY` is set the counts, the
+ * violation count and every skipped path (both reasons) are appended to the
+ * job summary, on passing and failing runs. A summary that cannot be written
+ * is reported on stderr and never changes the exit code. Not listed at all:
+ * files under the skipped directories above, symbolic links, and folders that
+ * cannot be read (the walk drops those silently).
  *
  * R `#` comments are stripped in-place (preserving line numbers and `#` inside
  * quoted strings) so explanatory comments never false-trigger.
@@ -941,15 +945,16 @@ function main() {
   for (const ex of report.excludedFiles) {
     console.log(`  [EXCLUDED] ${ex.file} (reasons: ${ex.reasons.join(', ')}; justification: ${ex.justification})`);
   }
+  // Excluded files already have their [EXCLUDED] line; [SKIPPED] lists the rest.
   for (const sk of report.skippedFiles) {
-    const why = sk.justification ? `${sk.reason}; justification: ${sk.justification}` : sk.reason;
-    console.log(`  [SKIPPED] ${sk.file} (reason: ${why})`);
+    if (sk.reason !== SKIP_REASONS.NO_CLASS) continue;
+    console.log(`  [SKIPPED] ${sk.file} (reason: ${sk.reason})`);
   }
   writeJobSummary(report);
 
   if (report.violations.length > 0) {
     console.error(
-      `check_fabrication_idioms: FAILED -- ${report.violations.length} unreviewed fabrication idiom(s) detected across ${report.filesScanned} file(s):`
+      `check_fabrication_idioms: FAILED -- ${report.violations.length} unreviewed fabrication idiom(s) detected across ${report.filesScanned} file(s), ${skippedCountText(report)}:`
     );
     for (const v of report.violations) {
       const note = v.note ? ` [${v.note}]` : '';
