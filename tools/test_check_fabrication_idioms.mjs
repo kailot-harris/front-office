@@ -71,6 +71,19 @@ function test(name, fn) {
   tests.push({ name, fn });
 }
 
+test('childEnv() drops an inherited GITHUB_STEP_SUMMARY, keeps one set on purpose', () => {
+  const had = Object.prototype.hasOwnProperty.call(process.env, 'GITHUB_STEP_SUMMARY');
+  const saved = process.env.GITHUB_STEP_SUMMARY;
+  process.env.GITHUB_STEP_SUMMARY = 'inherited-summary.md';
+  try {
+    assert.equal('GITHUB_STEP_SUMMARY' in childEnv(), false);
+    assert.equal(childEnv({ GITHUB_STEP_SUMMARY: 'mine.md' }).GITHUB_STEP_SUMMARY, 'mine.md');
+  } finally {
+    if (had) process.env.GITHUB_STEP_SUMMARY = saved;
+    else delete process.env.GITHUB_STEP_SUMMARY;
+  }
+});
+
 test('passes (exit 0) on current repository tree', () => {
   const out = execFileSync(process.execPath, [GUARD_SCRIPT, '--root', REPO_ROOT, '--allowlist', REAL_ALLOWLIST], {
     cwd: REPO_ROOT,
