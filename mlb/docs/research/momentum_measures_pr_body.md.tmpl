@@ -1,0 +1,12 @@
+## Summary
+Research study for `kailot-harris/MLB-Analytics#{{settings.issue|%d}}` ({{audit.skill_version}}, seed `{{settings.seed|%d}}`): does an MLB team's recent momentum predict its next ten games beyond team strength alone?
+
+- **Verdict:** **{{verdicts.primary}}**
+- **Fit ({{settings.fit_seasons}}, {{fit.n_rows|%d}} team-games):** {{fit.n_fdr_pass|%d}} of {{fit.n_features_screened|%d}} features passed FDR. Top feature `{{fit.best_feature}}` changed `win{{settings.n_10|%d}}_beyond_elo` RMSE by {{fit.win10_rmse_diff|%+.5f}} (MSE diff {{fit.win10_mse_diff|%+.6f}}, {{settings.level|%d}}% team-season CI [{{fit.win10_ci_ts.1|%+.6f}}, {{fit.win10_ci_ts.2|%+.6f}}] across {{fit.win10_n_blocks_ts|%d}} blocks; permutation p = {{fit.perm_p|%.3f}}). Co-primary `rd{{settings.n_10|%d}}_beyond_elo` RMSE diff: {{fit.rd10_rmse_diff|%+.5f}}.
+- **Holdout ({{settings.holdout_season}}, {{holdout.n_rows|%d}} team-games, owner-approved rerun):** `win{{settings.n_10|%d}}_beyond_elo` RMSE diff {{holdout.rmse_diff|%+.5f}} (MSE diff {{holdout.mse_diff|%+.6f}}, {{settings.level|%d}}% team-season CI [{{holdout.ci_ts.1|%+.6f}}, {{holdout.ci_ts.2|%+.6f}}] across {{holdout.n_blocks_ts|%d}} blocks). Co-primary `rd{{settings.n_10|%d}}_beyond_elo` RMSE diff: {{holdout.rd10_rmse_diff|%+.5f}}.
+
+## Artifacts
+- Study write-up: `docs/research/momentum_measures_study.md`
+- Rules & frozen spec: `docs/research/momentum_measures_rules.md`, `docs/research/momentum_measures_rules.json`, `docs/research/momentum_measures_frozen.json`
+- Results & tables: `docs/research/momentum_measures_study_results.json`, `docs/research/momentum_measures_screening.csv`, `docs/research/momentum_measures_handcheck.csv`
+- Review & look-ahead test: `docs/research/momentum_measures_review.md`, `tests/testthat/test-momentum-measures-lookahead.R`

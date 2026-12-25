@@ -1,0 +1,44 @@
+# MLB Team Momentum Beyond Team Strength
+
+- **Issue:** `kailot-harris/MLB-Analytics#{{settings.issue|%d}}`
+- **Skill:** {{audit.skill_version}}
+- **Source commit:** `{{audit.source_commit}}`
+- **Run date:** {{audit.run_date}}
+
+## Answer
+**{{verdicts.primary}}.** Recent team momentum does not reliably predict the next ten games beyond pregame Elo and season-to-date run differential.
+
+## Question
+Does an MLB team's recent momentum predict how it plays over its next ten games beyond team strength alone?
+
+## Data
+- **Fit ({{settings.fit_seasons}}):** Retrosheet regular-season `gameinfo.csv` (with three-year Elo burn-in).
+- **Holdout ({{settings.holdout_season}}):** Schedule/Elo-derived series (`mlb_elo_history.rds`, deduplicated). Boxscore-only series are excluded as `mlb_boxscores_2026.rds` is incomplete.
+- **Notice:** The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at "www.retrosheet.org".
+
+## Method
+Sixty-seven causal features (six series × eleven measures plus rolling Pythagorean) were screened via leave-one-season-out on `win10_beyond_elo` and co-primary `rd10_beyond_elo`, with Benjamini-Hochberg FDR, block bootstraps over `team_season` and `series` ({{settings.n_boot|%d}} resamples), and {{settings.n_perm|%d}} out-of-sample LOSO team-season block permutations.
+
+## Verification
+Rendered from `docs/research/momentum_measures_study_results.json` via `tools/momentum_measures_render.R --check` with zero unapproved literals and zero null keys. Look-ahead and mutation tests pass in `tests/testthat/test-momentum-measures-lookahead.R`.
+
+## Data quality
+- **2012–2025 Retrosheet:** Regular-season completed games loaded from `gameinfo.csv` (2012–2014 Elo burn-in; 2015–2025 fit). Ties (`PIT201609290`) scored half-win in both Elo and `win10_beyond_elo`. Shortened 2020 season and 2020–2021 seven-inning doubleheaders are included and tested in the without-2020 sensitivity check. Neutral/shared parks are counted at the listed home team.
+- **2026 Holdout:** Duplicate `game_pk` (`824912`) deduplicated before Elo calculation; cancelled game (`823490`, BAL/NYY 161 games) excluded from `mlb_elo_history.rds`. All 30 canonical franchises carry over Elo from 2025 to 2026.
+
+## Findings
+- **Fit ({{settings.fit_seasons}}, {{fit.n_rows|%d}} team-games):** {{fit.n_fdr_pass|%d}} of {{fit.n_features_screened|%d}} features passed FDR. Top feature `{{fit.best_feature}}` changed `win{{settings.n_10|%d}}_beyond_elo` RMSE from {{fit.win10_rmse_base|%.5f}} to {{fit.win10_rmse_full|%.5f}} (diff {{fit.win10_rmse_diff|%+.5f}}, MSE diff {{fit.win10_mse_diff|%+.6f}}, {{settings.level|%d}}% team-season CI [{{fit.win10_ci_ts.1|%+.6f}}, {{fit.win10_ci_ts.2|%+.6f}}] across {{fit.win10_n_blocks_ts|%d}} blocks; series CI [{{fit.win10_ci_ser.1|%+.6f}}, {{fit.win10_ci_ser.2|%+.6f}}] across {{fit.win10_n_blocks_ser|%d}} blocks; permutation p = {{fit.perm_p|%.3f}}). Co-primary `rd{{settings.n_10|%d}}_beyond_elo` RMSE diff: {{fit.rd10_rmse_diff|%+.5f}} (MSE diff {{fit.rd10_mse_diff|%+.6f}}, CI [{{fit.rd10_ci_ts.1|%+.6f}}, {{fit.rd10_ci_ts.2|%+.6f}}] across {{fit.rd10_n_blocks_ts|%d}} blocks).
+- **Holdout ({{settings.holdout_season}}, {{holdout.n_rows|%d}} team-games, owner-approved rerun):** `win{{settings.n_10|%d}}_beyond_elo` RMSE diff {{holdout.rmse_diff|%+.5f}} (MSE diff {{holdout.mse_diff|%+.6f}}, CI [{{holdout.ci_ts.1|%+.6f}}, {{holdout.ci_ts.2|%+.6f}}] across {{holdout.n_blocks_ts|%d}} blocks; series CI [{{holdout.ci_ser.1|%+.6f}}, {{holdout.ci_ser.2|%+.6f}}] across {{holdout.n_blocks_ser|%d}} blocks). Co-primary `rd{{settings.n_10|%d}}_beyond_elo` RMSE diff: {{holdout.rd10_rmse_diff|%+.5f}} (MSE diff {{holdout.rd10_mse_diff|%+.6f}}, CI [{{holdout.rd10_ci_ts.1|%+.6f}}, {{holdout.rd10_ci_ts.2|%+.6f}}]).
+- **Sensitivity:** Without shortened-season check: {{fit.no2020_rmse_diff|%+.5f}} ({{fit.no2020_n_blocks_ts|%d}} blocks). Leave-each-season-out range: [{{fit.loso_drop_min|%+.5f}}, {{fit.loso_drop_max|%+.5f}}]. Rolling Pythagorean: {{fit.pythag10_rmse_diff|%+.5f}}. `rd{{settings.n_5|%d}}_beyond_elo`: {{fit.rd5_rmse_diff|%+.5f}}.
+
+## What could be shown
+Minimum detectable MSE difference (widest {{settings.level|%d}}% CI half-width across fit and holdout block choices) is {{verdicts.detectable_size_mse|%.6f}}.
+
+## Limits
+- **Holdout seen once:** The {{settings.holdout_season}} holdout was scored once on the prior rules commit and re-run with owner approval after fixing the holdout Elo path.
+
+## Not checked
+- `docs/research/momentum_measures_handcheck.csv` rows were sampled by `automated_script` (`verdict = unverified_by_human`) and not yet spot-checked by a human.
+
+## Reproduce
+Run `Rscript tools/momentum_measures_study.R --holdout` and `Rscript tools/momentum_measures_render.R --check`.

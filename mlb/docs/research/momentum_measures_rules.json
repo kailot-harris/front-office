@@ -1,0 +1,55 @@
+{
+  "issue": 156,
+  "seed": 156,
+  "skill_version": "stat-study v1.3",
+  "question": "Does an MLB team's recent momentum predict how it plays over its next 10 games beyond team strength alone?",
+  "unit": "team-game (post-game k state predicting games k+1..k+10)",
+  "population": "MLB regular-season games, fit seasons 2015-2025 (2012-2014 Elo burn-in), 2026 holdout",
+  "primary": "win10_beyond_elo and rd10_beyond_elo: baseline (pregame Elo + season-to-date RD/G) vs baseline + momentum features",
+  "secondary": [
+    "rd5_beyond_elo",
+    "next_game_win (log-loss and ROC-AUC)",
+    "calc_rolling_pythag (window=10, exp=1.83)",
+    "starting_pitcher_elo_adj_control_2026"
+  ],
+  "smallest_difference": {
+    "win10_beyond_elo": 0.015,
+    "rd10_beyond_elo": 0.15,
+    "rationale": "1.5 percentage points over 10 games (~2.4 wins per 162 games) or 0.15 runs per game"
+  },
+  "blocks": ["team_season", "series"],
+  "n_boot": 2000,
+  "n_perm": 200,
+  "checks": [
+    "loso_2015_2025",
+    "sensitivity_without_2020",
+    "era_breakdown_pre2020_2020_2022_2023_2025",
+    "permutation_baseline_200",
+    "selection_stability",
+    "holdout_2026_once"
+  ],
+  "known_scores": "nothing was seen",
+  "rehearsal": "synthetic 6-team x 60-game season in tests/testthat/test-momentum-measures-lookahead.R, excluded from fit and holdout",
+  "data_files": [
+    {"name": "2012csvs.zip", "size": 9949081, "md5": "f48c7f696d5195477438ce8a61660b0f"},
+    {"name": "2013csvs.zip", "size": 9920139, "md5": "6b87d2c0deeb368cf9452781e155b1a3"},
+    {"name": "2014csvs.zip", "size": 9882715, "md5": "fcb3c3aa1db9abd2ceff619c882ec31d"},
+    {"name": "2015csvs.zip", "size": 9946366, "md5": "8eef6ca31e7c351dadf583a394017a6a"},
+    {"name": "2016csvs.zip", "size": 10000036, "md5": "86ebb5397ae413dbcc41802826ef6454"},
+    {"name": "2017csvs.zip", "size": 10059265, "md5": "3230b22bf5193e2730f1832263f4e503"},
+    {"name": "2018csvs.zip", "size": 10084098, "md5": "2cfcc18c5f6e8be72effc611c3692dcb"},
+    {"name": "2019csvs.zip", "size": 10140843, "md5": "e80b78f326fb75eb7950302386d3dcdf"},
+    {"name": "2020csvs.zip", "size": 3803819, "md5": "3f9ec2cc019840b5b63638bb25b65538"},
+    {"name": "2021csvs.zip", "size": 10002418, "md5": "f1a8d8800ea9e94035ef06778a167a41"},
+    {"name": "2022csvs.zip", "size": 9783836, "md5": "84dadec53dc80d62fca68aee1c2f439f"},
+    {"name": "2023csvs.zip", "size": 9939843, "md5": "2d853d9eef5736f4f7abbebe6a3085da"},
+    {"name": "2024csvs.zip", "size": 9879666, "md5": "149b19f38b333a9211c1254954c557a6"},
+    {"name": "2025csvs.zip", "size": 9943553, "md5": "9780d3c99322a5cb1b4bc7cb71870ff8"},
+    {"name": "biodata.zip", "size": 1417525, "md5": "068c7f4cef1cf96542a80ea960342a22"},
+    {"name": "mlb_schedule_2026.rds", "size": 223962, "md5": "3fa698bad6f29fd63d7ea86538e7b053"},
+    {"name": "mlb_boxscores_2026.rds", "size": 3419, "md5": "03bd2fc9f0941bbf8527c42fbd4cde27"},
+    {"name": "pythag_baseline_2026.rds", "size": 3012, "md5": "d353b8a7e8ed7100f4d48642e8e919af"},
+    {"name": "mlb_elo_history.rds", "size": 88556, "md5": "adabd530b0352875f4fa9be827e2d30e"},
+    {"name": "pitcher_starts_2026.rds", "size": 72403, "md5": "04b16f9bdf5ad632c3070fe3a9e74201"}
+  ]
+}
