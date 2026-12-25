@@ -3,19 +3,19 @@
   "sport": "nfl",
   "season": 2026,
   "next_season": 2027,
-  "generated_at": "2026-12-24T23:05:54Z",
+  "generated_at": "2026-12-25T07:05:11Z",
   "phase": "regular_season",
   "sources": {
     "contracts": "OverTheCap via nflreadr::load_contracts()",
-    "contracts_fetched_at": "2026-12-24T23:05:53Z",
+    "contracts_fetched_at": "2026-12-25T07:05:10Z",
     "trades": "nflverse via nflreadr::load_trades()",
-    "trades_fetched_at": "2026-12-24T23:05:53Z",
+    "trades_fetched_at": "2026-12-25T07:05:10Z",
     "schedule": "nflverse via nflreadr::load_schedules()"
   },
   "free_agents": {
     "final_season": 2026,
-    "total": 1305,
-    "total_apy": 2539.13,
+    "total": 1307,
+    "total_apy": 2541.76,
     "per_team_limit": 15,
     "league_top": [
       {
@@ -2368,16 +2368,6 @@
           "years": 1
         },
         {
-          "player": "Spencer Shrader",
-          "position": "K",
-          "team": "IND",
-          "apy": 1.25,
-          "value": 2.51,
-          "guaranteed": 0.75,
-          "year_signed": 2025,
-          "years": 2
-        },
-        {
           "player": "Harrison Bryant",
           "position": "TE",
           "team": "IND",
@@ -2390,6 +2380,16 @@
         {
           "player": "Kevin Givens",
           "position": "IDL",
+          "team": "IND",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Quez Watkins",
+          "position": "WR",
           "team": "IND",
           "apy": 1.22,
           "value": 1.22,
@@ -2510,6 +2510,16 @@
           "years": 1
         },
         {
+          "player": "Geron Christian",
+          "position": "LT",
+          "team": "JAX",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
           "player": "J.K. Dobbins",
           "position": "RB",
           "team": "JAX",
@@ -2535,16 +2545,6 @@
           "team": "JAX",
           "apy": 1.22,
           "value": 1.22,
-          "guaranteed": 0,
-          "year_signed": 2026,
-          "years": 1
-        },
-        {
-          "player": "Kaevon Merriweather",
-          "position": "S",
-          "team": "JAX",
-          "apy": 1.15,
-          "value": 1.15,
           "guaranteed": 0,
           "year_signed": 2026,
           "years": 1
@@ -2662,6 +2662,16 @@
           "years": 1
         },
         {
+          "player": "Joshua Ezeudu",
+          "position": "LG",
+          "team": "KC",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0.41,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
           "player": "Justin Tucker",
           "position": "K",
           "team": "KC",
@@ -2690,16 +2700,6 @@
           "guaranteed": 0.75,
           "year_signed": 2023,
           "years": 4
-        },
-        {
-          "player": "John FitzPatrick",
-          "position": "TE",
-          "team": "KC",
-          "apy": 1.15,
-          "value": 1.15,
-          "guaranteed": 0,
-          "year_signed": 2026,
-          "years": 1
         }
       ],
       "LA": [
@@ -3270,6 +3270,16 @@
           "years": 1
         },
         {
+          "player": "Malik Herring",
+          "position": "ED",
+          "team": "MIA",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
           "player": "Tucker Addington",
           "position": "LS",
           "team": "MIA",
@@ -3298,16 +3308,6 @@
           "guaranteed": 0,
           "year_signed": 2026,
           "years": 1
-        },
-        {
-          "player": "Andrew Meyer",
-          "position": "C",
-          "team": "MIA",
-          "apy": 0.95,
-          "value": 2.85,
-          "guaranteed": 0.09,
-          "year_signed": 2024,
-          "years": 3
         }
       ],
       "MIN": [
@@ -5173,8 +5173,8 @@
         "committed": 346.46,
         "players_under_contract": 44,
         "cap_space": null,
-        "pending_fa_count": 29,
-        "pending_fa_apy": 60.7
+        "pending_fa_count": 30,
+        "pending_fa_apy": 60.95
       },
       {
         "team": "CAR",
@@ -5182,8 +5182,8 @@
         "committed": 321.96,
         "players_under_contract": 37,
         "cap_space": null,
-        "pending_fa_count": 42,
-        "pending_fa_apy": 90.35
+        "pending_fa_count": 41,
+        "pending_fa_apy": 90.11
       },
       {
         "team": "CHI",
@@ -5209,8 +5209,8 @@
         "committed": 193.14,
         "players_under_contract": 34,
         "cap_space": null,
-        "pending_fa_count": 43,
-        "pending_fa_apy": 115.23
+        "pending_fa_count": 42,
+        "pending_fa_apy": 114.99
       },
       {
         "team": "DAL",
@@ -5236,8 +5236,8 @@
         "committed": 268.59,
         "players_under_contract": 29,
         "cap_space": null,
-        "pending_fa_count": 53,
-        "pending_fa_apy": 61.93
+        "pending_fa_count": 54,
+        "pending_fa_apy": 62.87
       },
       {
         "team": "GB",
@@ -5261,10 +5261,10 @@
         "team": "IND",
         "name": "Indianapolis Colts",
         "committed": 201.56,
-        "players_under_contract": 30,
+        "players_under_contract": 34,
         "cap_space": null,
-        "pending_fa_count": 46,
-        "pending_fa_apy": 63.78
+        "pending_fa_count": 45,
+        "pending_fa_apy": 61.97
       },
       {
         "team": "JAX",
@@ -5272,8 +5272,8 @@
         "committed": 347.29,
         "players_under_contract": 41,
         "cap_space": null,
-        "pending_fa_count": 37,
-        "pending_fa_apy": 76.71
+        "pending_fa_count": 38,
+        "pending_fa_apy": 78.01
       },
       {
         "team": "KC",
@@ -5281,8 +5281,8 @@
         "committed": 344.2,
         "players_under_contract": 41,
         "cap_space": null,
-        "pending_fa_count": 37,
-        "pending_fa_apy": 72.16
+        "pending_fa_count": 38,
+        "pending_fa_apy": 73.46
       },
       {
         "team": "LA",
@@ -5290,8 +5290,8 @@
         "committed": 235.06,
         "players_under_contract": 35,
         "cap_space": null,
-        "pending_fa_count": 49,
-        "pending_fa_apy": 160.6
+        "pending_fa_count": 48,
+        "pending_fa_apy": 159.52
       },
       {
         "team": "LAC",
@@ -5317,8 +5317,8 @@
         "committed": 176.35,
         "players_under_contract": 40,
         "cap_space": null,
-        "pending_fa_count": 35,
-        "pending_fa_apy": 34.39
+        "pending_fa_count": 36,
+        "pending_fa_apy": 35.61
       },
       {
         "team": "MIN",
@@ -5353,8 +5353,8 @@
         "committed": 300.09,
         "players_under_contract": 36,
         "cap_space": null,
-        "pending_fa_count": 47,
-        "pending_fa_apy": 57.45
+        "pending_fa_count": 48,
+        "pending_fa_apy": 58.45
       },
       {
         "team": "NYJ",
@@ -5413,7 +5413,7 @@
       {
         "team": "TEN",
         "name": "Tennessee Titans",
-        "committed": 266.06,
+        "committed": 267.18,
         "players_under_contract": 37,
         "cap_space": null,
         "pending_fa_count": 35,

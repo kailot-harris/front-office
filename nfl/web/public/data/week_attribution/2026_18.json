@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T07:05:07Z",
+  "generated_at": "2026-12-25T07:05:01Z",
   "season": 2026,
   "week": 18,
   "games": [
@@ -9,11 +9,11 @@
       "season": 2026,
       "week": 18,
       "projection_basis": "logged_pregame",
-      "predicted_margin": -13.63,
-      "predicted_home_win_prob": 0.14,
+      "predicted_margin": -12.03,
+      "predicted_home_win_prob": 0.17,
       "waterfall": {
-        "projected_margin": -13.63,
-        "home_win_prob": 0.14,
+        "projected_margin": -12.03,
+        "home_win_prob": 0.17,
         "steps": [
           {
             "key": "step_current_epa",
@@ -42,17 +42,17 @@
           {
             "key": "step_qb_adjustment",
             "label": "Starting Quarterback",
-            "points": -1.6,
+            "points": 0,
             "description": "Quarterback availability and injury adjustment"
           },
           {
             "key": "step_rounding",
             "label": "Rounding",
-            "points": -0,
+            "points": 0,
             "description": "Decomposition residual"
           }
         ],
-        "rounding": -0,
+        "rounding": 0,
         "sigma": 12.6,
         "intercept": 2.24
       },
@@ -108,13 +108,13 @@
           {
             "feature": "qb_diff",
             "label": "Quarterback Status Differential",
-            "value": -1,
+            "value": 0,
             "shap_value": 0
           },
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": -13.632,
+            "value": -12.032,
             "shap_value": 0
           },
           {
@@ -138,10 +138,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -275,13 +275,13 @@
         {
           "key": "step_qb_adjustment",
           "label": "Starting Quarterback",
-          "points": -1.6,
+          "points": 0,
           "description": "Quarterback availability and injury adjustment"
         },
         {
           "key": "step_rounding",
           "label": "Rounding",
-          "points": -0,
+          "points": 0,
           "description": "Decomposition residual"
         }
       ]
@@ -420,10 +420,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -573,11 +573,11 @@
       "season": 2026,
       "week": 18,
       "projection_basis": "logged_pregame",
-      "predicted_margin": 12.06,
-      "predicted_home_win_prob": 0.831,
+      "predicted_margin": 10.46,
+      "predicted_home_win_prob": 0.797,
       "waterfall": {
-        "projected_margin": 12.06,
-        "home_win_prob": 0.831,
+        "projected_margin": 10.46,
+        "home_win_prob": 0.797,
         "steps": [
           {
             "key": "step_current_epa",
@@ -606,7 +606,7 @@
           {
             "key": "step_qb_adjustment",
             "label": "Starting Quarterback",
-            "points": 1.6,
+            "points": 0,
             "description": "Quarterback availability and injury adjustment"
           },
           {
@@ -672,13 +672,13 @@
           {
             "feature": "qb_diff",
             "label": "Quarterback Status Differential",
-            "value": 1,
+            "value": 0,
             "shap_value": 0
           },
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": 12.062,
+            "value": 10.462,
             "shap_value": 0
           },
           {
@@ -702,10 +702,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -839,7 +839,7 @@
         {
           "key": "step_qb_adjustment",
           "label": "Starting Quarterback",
-          "points": 1.6,
+          "points": 0,
           "description": "Quarterback availability and injury adjustment"
         },
         {
@@ -855,11 +855,11 @@
       "season": 2026,
       "week": 18,
       "projection_basis": "logged_pregame",
-      "predicted_margin": 9.85,
-      "predicted_home_win_prob": 0.783,
+      "predicted_margin": 8.25,
+      "predicted_home_win_prob": 0.744,
       "waterfall": {
-        "projected_margin": 9.85,
-        "home_win_prob": 0.783,
+        "projected_margin": 8.25,
+        "home_win_prob": 0.744,
         "steps": [
           {
             "key": "step_current_epa",
@@ -888,7 +888,7 @@
           {
             "key": "step_qb_adjustment",
             "label": "Starting Quarterback",
-            "points": 1.6,
+            "points": 0,
             "description": "Quarterback availability and injury adjustment"
           },
           {
@@ -954,13 +954,13 @@
           {
             "feature": "qb_diff",
             "label": "Quarterback Status Differential",
-            "value": 1,
+            "value": 0,
             "shap_value": 0
           },
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": 9.848,
+            "value": 8.248,
             "shap_value": 0
           },
           {
@@ -984,10 +984,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -1121,7 +1121,7 @@
         {
           "key": "step_qb_adjustment",
           "label": "Starting Quarterback",
-          "points": 1.6,
+          "points": 0,
           "description": "Quarterback availability and injury adjustment"
         },
         {
@@ -1266,10 +1266,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -1548,10 +1548,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -1830,10 +1830,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -1983,16 +1983,16 @@
       "season": 2026,
       "week": 18,
       "projection_basis": "logged_pregame",
-      "predicted_margin": 6.22,
-      "predicted_home_win_prob": 0.689,
+      "predicted_margin": 6.77,
+      "predicted_home_win_prob": 0.705,
       "waterfall": {
-        "projected_margin": 6.22,
-        "home_win_prob": 0.689,
+        "projected_margin": 6.77,
+        "home_win_prob": 0.705,
         "steps": [
           {
             "key": "step_current_epa",
             "label": "Current-Season EPA",
-            "points": -0.09,
+            "points": 0.19,
             "description": "Current season rolling EPA net differential"
           },
           {
@@ -2004,7 +2004,7 @@
           {
             "key": "step_elo_diff",
             "label": "Elo Differential",
-            "points": 3.21,
+            "points": 3.47,
             "description": "Elo rating points differential"
           },
           {
@@ -2022,11 +2022,11 @@
           {
             "key": "step_rounding",
             "label": "Rounding",
-            "points": -0.01,
+            "points": -0,
             "description": "Decomposition residual"
           }
         ],
-        "rounding": -0.01,
+        "rounding": -0,
         "sigma": 12.6,
         "intercept": 2.24
       },
@@ -2040,7 +2040,7 @@
           {
             "feature": "diff_raw",
             "label": "Overall EPA/Play Differential",
-            "value": -0.54,
+            "value": 1.108,
             "shap_value": 0
           },
           {
@@ -2070,7 +2070,7 @@
           {
             "feature": "gp_avg",
             "label": "Sample Maturity (Avg Games Played)",
-            "value": 14,
+            "value": 14.5,
             "shap_value": 0
           },
           {
@@ -2088,13 +2088,13 @@
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": 6.225,
+            "value": 6.773,
             "shap_value": 0
           },
           {
             "feature": "elo_margin",
             "label": "Primary Elo Model Projection",
-            "value": 6.412,
+            "value": 6.949,
             "shap_value": 0
           },
           {
@@ -2112,10 +2112,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -2173,50 +2173,50 @@
           "metric_key": "epa_per_play",
           "metric_label": "EPA / Play",
           "team_abbr": "HOU",
-          "entering_baseline": 0,
+          "entering_baseline": -0.007,
           "realized_value": null,
           "delta": null,
-          "prior_games_n": 14,
+          "prior_games_n": 15,
           "is_low_sample": false
         },
         {
           "metric_key": "success_rate",
           "metric_label": "Success Rate",
           "team_abbr": "HOU",
-          "entering_baseline": 42.743,
+          "entering_baseline": 42.165,
           "realized_value": null,
           "delta": null,
-          "prior_games_n": 14,
+          "prior_games_n": 15,
           "is_low_sample": false
         },
         {
           "metric_key": "dropback_epa",
           "metric_label": "Dropback EPA",
           "team_abbr": "HOU",
-          "entering_baseline": 0.133,
+          "entering_baseline": 0.12,
           "realized_value": null,
           "delta": null,
-          "prior_games_n": 14,
+          "prior_games_n": 15,
           "is_low_sample": false
         },
         {
           "metric_key": "rush_epa",
           "metric_label": "Rush EPA",
           "team_abbr": "HOU",
-          "entering_baseline": -0.137,
+          "entering_baseline": -0.136,
           "realized_value": null,
           "delta": null,
-          "prior_games_n": 14,
+          "prior_games_n": 15,
           "is_low_sample": false
         },
         {
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "HOU",
-          "entering_baseline": 1.258,
+          "entering_baseline": 0.995,
           "realized_value": null,
           "delta": null,
-          "prior_games_n": 14,
+          "prior_games_n": 15,
           "is_low_sample": false
         }
       ],
@@ -2225,7 +2225,7 @@
         {
           "key": "step_current_epa",
           "label": "Current-Season EPA",
-          "points": -0.09,
+          "points": 0.19,
           "description": "Current season rolling EPA net differential"
         },
         {
@@ -2237,7 +2237,7 @@
         {
           "key": "step_elo_diff",
           "label": "Elo Differential",
-          "points": 3.21,
+          "points": 3.47,
           "description": "Elo rating points differential"
         },
         {
@@ -2255,7 +2255,7 @@
         {
           "key": "step_rounding",
           "label": "Rounding",
-          "points": -0.01,
+          "points": -0,
           "description": "Decomposition residual"
         }
       ]
@@ -2265,11 +2265,11 @@
       "season": 2026,
       "week": 18,
       "projection_basis": "logged_pregame",
-      "predicted_margin": -8.29,
-      "predicted_home_win_prob": 0.255,
+      "predicted_margin": -6.69,
+      "predicted_home_win_prob": 0.298,
       "waterfall": {
-        "projected_margin": -8.29,
-        "home_win_prob": 0.255,
+        "projected_margin": -6.69,
+        "home_win_prob": 0.298,
         "steps": [
           {
             "key": "step_current_epa",
@@ -2298,17 +2298,17 @@
           {
             "key": "step_qb_adjustment",
             "label": "Starting Quarterback",
-            "points": -1.6,
+            "points": 0,
             "description": "Quarterback availability and injury adjustment"
           },
           {
             "key": "step_rounding",
             "label": "Rounding",
-            "points": 0,
+            "points": -0,
             "description": "Decomposition residual"
           }
         ],
-        "rounding": 0,
+        "rounding": -0,
         "sigma": 12.6,
         "intercept": 2.24
       },
@@ -2364,13 +2364,13 @@
           {
             "feature": "qb_diff",
             "label": "Quarterback Status Differential",
-            "value": -1,
+            "value": 0,
             "shap_value": 0
           },
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": -8.289,
+            "value": -6.689,
             "shap_value": 0
           },
           {
@@ -2394,10 +2394,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -2531,13 +2531,13 @@
         {
           "key": "step_qb_adjustment",
           "label": "Starting Quarterback",
-          "points": -1.6,
+          "points": 0,
           "description": "Quarterback availability and injury adjustment"
         },
         {
           "key": "step_rounding",
           "label": "Rounding",
-          "points": 0,
+          "points": -0,
           "description": "Decomposition residual"
         }
       ]
@@ -2547,11 +2547,11 @@
       "season": 2026,
       "week": 18,
       "projection_basis": "logged_pregame",
-      "predicted_margin": 10.4,
-      "predicted_home_win_prob": 0.795,
+      "predicted_margin": 8.8,
+      "predicted_home_win_prob": 0.757,
       "waterfall": {
-        "projected_margin": 10.4,
-        "home_win_prob": 0.795,
+        "projected_margin": 8.8,
+        "home_win_prob": 0.757,
         "steps": [
           {
             "key": "step_current_epa",
@@ -2580,7 +2580,7 @@
           {
             "key": "step_qb_adjustment",
             "label": "Starting Quarterback",
-            "points": 1.6,
+            "points": 0,
             "description": "Quarterback availability and injury adjustment"
           },
           {
@@ -2646,13 +2646,13 @@
           {
             "feature": "qb_diff",
             "label": "Quarterback Status Differential",
-            "value": 1,
+            "value": 0,
             "shap_value": 0
           },
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": 10.398,
+            "value": 8.798,
             "shap_value": 0
           },
           {
@@ -2676,10 +2676,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -2813,7 +2813,7 @@
         {
           "key": "step_qb_adjustment",
           "label": "Starting Quarterback",
-          "points": 1.6,
+          "points": 0,
           "description": "Quarterback availability and injury adjustment"
         },
         {
@@ -2958,10 +2958,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -3111,11 +3111,11 @@
       "season": 2026,
       "week": 18,
       "projection_basis": "logged_pregame",
-      "predicted_margin": -0.45,
-      "predicted_home_win_prob": 0.486,
+      "predicted_margin": 1.15,
+      "predicted_home_win_prob": 0.536,
       "waterfall": {
-        "projected_margin": -0.45,
-        "home_win_prob": 0.486,
+        "projected_margin": 1.15,
+        "home_win_prob": 0.536,
         "steps": [
           {
             "key": "step_current_epa",
@@ -3144,7 +3144,7 @@
           {
             "key": "step_qb_adjustment",
             "label": "Starting Quarterback",
-            "points": -1.6,
+            "points": 0,
             "description": "Quarterback availability and injury adjustment"
           },
           {
@@ -3210,13 +3210,13 @@
           {
             "feature": "qb_diff",
             "label": "Quarterback Status Differential",
-            "value": -1,
+            "value": 0,
             "shap_value": 0
           },
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": -0.45,
+            "value": 1.15,
             "shap_value": 0
           },
           {
@@ -3238,12 +3238,12 @@
             "shap_value": 0.0032
           }
         ],
-        "agreement": "differ",
+        "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -3377,7 +3377,7 @@
         {
           "key": "step_qb_adjustment",
           "label": "Starting Quarterback",
-          "points": -1.6,
+          "points": 0,
           "description": "Quarterback availability and injury adjustment"
         },
         {
@@ -3522,10 +3522,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -3804,10 +3804,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -3957,16 +3957,16 @@
       "season": 2026,
       "week": 18,
       "projection_basis": "logged_pregame",
-      "predicted_margin": 7.26,
-      "predicted_home_win_prob": 0.718,
+      "predicted_margin": 8.05,
+      "predicted_home_win_prob": 0.739,
       "waterfall": {
-        "projected_margin": 7.26,
-        "home_win_prob": 0.718,
+        "projected_margin": 8.05,
+        "home_win_prob": 0.739,
         "steps": [
           {
             "key": "step_current_epa",
             "label": "Current-Season EPA",
-            "points": 0.65,
+            "points": 1.17,
             "description": "Current season rolling EPA net differential"
           },
           {
@@ -3978,7 +3978,7 @@
           {
             "key": "step_elo_diff",
             "label": "Elo Differential",
-            "points": 4.13,
+            "points": 4.4,
             "description": "Elo rating points differential"
           },
           {
@@ -4014,7 +4014,7 @@
           {
             "feature": "diff_raw",
             "label": "Overall EPA/Play Differential",
-            "value": 3.925,
+            "value": 6.94,
             "shap_value": 0
           },
           {
@@ -4044,7 +4044,7 @@
           {
             "feature": "gp_avg",
             "label": "Sample Maturity (Avg Games Played)",
-            "value": 14,
+            "value": 14.5,
             "shap_value": 0
           },
           {
@@ -4062,13 +4062,13 @@
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": 7.263,
+            "value": 8.052,
             "shap_value": 0
           },
           {
             "feature": "elo_margin",
             "label": "Primary Elo Model Projection",
-            "value": 8.259,
+            "value": 8.796,
             "shap_value": 0
           },
           {
@@ -4086,10 +4086,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
@@ -4097,50 +4097,50 @@
           "metric_key": "epa_per_play",
           "metric_label": "EPA / Play",
           "team_abbr": "PHI",
-          "entering_baseline": -0.075,
+          "entering_baseline": -0.083,
           "realized_value": null,
           "delta": null,
-          "prior_games_n": 14,
+          "prior_games_n": 15,
           "is_low_sample": false
         },
         {
           "metric_key": "success_rate",
           "metric_label": "Success Rate",
           "team_abbr": "PHI",
-          "entering_baseline": 39.408,
+          "entering_baseline": 39.092,
           "realized_value": null,
           "delta": null,
-          "prior_games_n": 14,
+          "prior_games_n": 15,
           "is_low_sample": false
         },
         {
           "metric_key": "dropback_epa",
           "metric_label": "Dropback EPA",
           "team_abbr": "PHI",
-          "entering_baseline": -0.05,
+          "entering_baseline": -0.07,
           "realized_value": null,
           "delta": null,
-          "prior_games_n": 14,
+          "prior_games_n": 15,
           "is_low_sample": false
         },
         {
           "metric_key": "rush_epa",
           "metric_label": "Rush EPA",
           "team_abbr": "PHI",
-          "entering_baseline": -0.105,
+          "entering_baseline": -0.103,
           "realized_value": null,
           "delta": null,
-          "prior_games_n": 14,
+          "prior_games_n": 15,
           "is_low_sample": false
         },
         {
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "PHI",
-          "entering_baseline": -3.45,
+          "entering_baseline": -3.795,
           "realized_value": null,
           "delta": null,
-          "prior_games_n": 14,
+          "prior_games_n": 15,
           "is_low_sample": false
         },
         {
@@ -4199,7 +4199,7 @@
         {
           "key": "step_current_epa",
           "label": "Current-Season EPA",
-          "points": 0.65,
+          "points": 1.17,
           "description": "Current season rolling EPA net differential"
         },
         {
@@ -4211,7 +4211,7 @@
         {
           "key": "step_elo_diff",
           "label": "Elo Differential",
-          "points": 4.13,
+          "points": 4.4,
           "description": "Elo rating points differential"
         },
         {
@@ -4368,10 +4368,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 224,
-          "accuracy": 61.2,
-          "brier": 0.2199,
-          "logloss": 0.6283
+          "n_games": 225,
+          "accuracy": 61.3,
+          "brier": 0.22,
+          "logloss": 0.6286
         }
       },
       "entering_baselines": [
