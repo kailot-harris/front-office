@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-25T09:39:20Z",
+  "generated_at": "2026-12-25T23:10:01Z",
   "slate_date": "2026-12-25",
   "season_state": "regular",
   "next_milestone": {
@@ -14,15 +14,15 @@
       "start_time_utc": "2026-12-25T18:00:00Z",
       "home": "CHI",
       "away": "GB",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.681,
       "away_win_prob": 0.319,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 21,
+      "away_score": 19,
+      "final": true,
       "predicted_winner": "CHI",
-      "hit": null
+      "hit": true
     },
     {
       "game_id": "2026_16_BUF_DEN",
@@ -140,21 +140,21 @@
             "delta": 1.19
           },
           {
+            "team": "GB",
+            "previous": 2.32,
+            "current": 2.51,
+            "delta": 0.19
+          },
+          {
+            "team": "CHI",
+            "previous": 5.32,
+            "current": 5.42,
+            "delta": 0.1
+          },
+          {
             "team": "ARI",
             "previous": -15.71,
             "current": -15.68,
-            "delta": 0.03
-          },
-          {
-            "team": "JAX",
-            "previous": 9.49,
-            "current": 9.52,
-            "delta": 0.03
-          },
-          {
-            "team": "MIN",
-            "previous": 7.81,
-            "current": 7.85,
             "delta": 0.03
           }
         ]
@@ -165,8 +165,8 @@
           {
             "team": "GB",
             "previous": -6.74,
-            "current": 2.35,
-            "delta": 9.09
+            "current": 2.51,
+            "delta": 9.25
           },
           {
             "team": "NYJ",
