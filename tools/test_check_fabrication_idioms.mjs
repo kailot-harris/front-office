@@ -272,6 +272,65 @@ test('skips archive/ and renv/ directories and non-builder R files', () => {
   );
 });
 
+test('reports every skipped R file with its reason, plus scanned/skipped counts (front-office#491 part 1)', () => {
+  const allow = JSON.stringify({
+    schema_version: '1.0',
+    entries: [],
+    exclusions: [{ file: 'nba/tests/build_fixture.R', justification: 'Test fixture writer into a temp dir.' }],
+  });
+  withTempWorkspace(
+    {
+      'nba/build_ok.R': 'x <- 1 + 1\n',
+      'nba/helper_utils.R': 'x <- sample(1:5, 1)\n',
+      'nba/tests/build_fixture.R': 'x <- runif(1)\n',
+      'nba/archive/build_old.R': 'x <- runif(1)\n',
+    },
+    (root, allowPath) => {
+      const res = runGuard({ rootDir: root, allowlistPath: allowPath });
+      assert.equal(res.status, 0, `Expected pass, got:\n${res.output}`);
+      assert.match(res.output, /\[SKIPPED\] nba\/helper_utils\.R \(reason: no class matched\)/);
+      assert.match(res.output, /\[SKIPPED\] nba\/tests\/build_fixture\.R \(reason: exclusions entry; justification: Test fixture writer/);
+      // Skipped directories (archive/, renv/) are not R scripts the guard considers at all.
+      assert.doesNotMatch(res.output, /build_old\.R/);
+      assert.match(res.output, /scanned 1 R file\(s\), skipped 2 \(1 no class matched, 1 excluded\)/);
+    },
+    allow
+  );
+});
+
+test('writes scanned and skipped lists to the job summary when GITHUB_STEP_SUMMARY is set', () => {
+  withTempWorkspace(
+    { 'nba/build_ok.R': 'x <- 1\n', 'nba/helper_utils.R': 'x <- 2\n' },
+    (root, allowPath) => {
+      const summary = join(root, 'summary.md');
+      const res = spawnSync(process.execPath, [GUARD_SCRIPT, '--root', root, '--allowlist', allowPath], {
+        encoding: 'utf8',
+        env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
+      });
+      assert.equal(res.status, 0, res.stderr);
+      const text = readFileSync(summary, 'utf8');
+      assert.match(text, /Scanned: 1/);
+      assert.match(text, /Skipped: 1/);
+      assert.match(text, /`nba\/helper_utils\.R` \| no class matched/);
+    }
+  );
+});
+
+test('a real published writer with runif( still fails while skipped files are reported', () => {
+  withTempWorkspace(
+    {
+      'nba/publish_custom_metrics.R': 'p <- list(s = runif(5))\njsonlite::write_json(p, "web/public/data/c.json")\n',
+      'nba/helper_utils.R': 'x <- 2\n',
+    },
+    (root, allowPath) => {
+      const res = runGuard({ rootDir: root, allowlistPath: allowPath });
+      assert.equal(res.status, 1);
+      assert.match(res.output, /publish_custom_metrics\.R:1 \[unreviewed_rng\]/);
+      assert.match(res.output, /\[SKIPPED\] nba\/helper_utils\.R/);
+    }
+  );
+});
+
 test('flags (exit 1) non-build_ writer to web/public/data with runif(', () => {
   withTempWorkspace(
     {
@@ -325,7 +384,8 @@ test('does not scan research script outside published path or pipeline', () => {
       const res = runGuard({ rootDir: root, allowlistPath: allowPath });
       assert.equal(res.status, 0, `Expected pass, got:\n${res.output}`);
       assert.match(res.output, /\[SCAN\] nba\/build_ok\.R \(reasons: build_or_export_floor\)/);
-      assert.doesNotMatch(res.output, /backtest_experiment\.R/);
+      assert.doesNotMatch(res.output, /\[SCAN\] nba\/research\/backtest_experiment\.R/);
+      assert.match(res.output, /\[SKIPPED\] nba\/research\/backtest_experiment\.R \(reason: no class matched\)/);
       assert.match(res.output, /scanned 1 R file\(s\)/);
     }
   );
