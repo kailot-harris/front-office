@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-26T09:26:58Z",
+  "generated_at": "2026-12-26T23:09:46Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -37,7 +37,80 @@
       "away_power_rating": 0.8,
       "prediction_correct": true
     },
-    "efficiency_factors": null,
+    "efficiency_factors": [
+      {
+        "key": "epa_per_play",
+        "label": "EPA / Play",
+        "away_value": -0.026,
+        "home_value": 0.048,
+        "unit": "epa",
+        "higher_is_better": true,
+        "description": "Expected Points Added per offensive play"
+      },
+      {
+        "key": "success_rate",
+        "label": "Success Rate",
+        "away_value": 51.3,
+        "home_value": 46.8,
+        "unit": "pct",
+        "higher_is_better": true,
+        "description": "Percentage of plays with positive Expected Points Added"
+      },
+      {
+        "key": "dropback_epa",
+        "label": "Dropback EPA",
+        "away_value": -0.098,
+        "home_value": 0.113,
+        "unit": "epa",
+        "higher_is_better": true,
+        "description": "Expected Points Added per dropback pass play"
+      },
+      {
+        "key": "rush_epa",
+        "label": "Rush EPA",
+        "away_value": 0.058,
+        "home_value": 0.017,
+        "unit": "epa",
+        "higher_is_better": true,
+        "description": "Expected Points Added per rushing play"
+      },
+      {
+        "key": "cpoe",
+        "label": "CPOE",
+        "away_value": -6.04,
+        "home_value": 13.3,
+        "unit": "pct",
+        "higher_is_better": true,
+        "description": "Completion Percentage Over Expected on pass attempts"
+      },
+      {
+        "key": "yards_per_play",
+        "label": "Yards / Play",
+        "away_value": 3.3,
+        "home_value": 4.1,
+        "unit": "yards",
+        "higher_is_better": true,
+        "description": "Total offensive yards gained per play"
+      },
+      {
+        "key": "early_down_epa",
+        "label": "Early Down EPA",
+        "away_value": -0.029,
+        "home_value": 0.054,
+        "unit": "epa",
+        "higher_is_better": true,
+        "description": "Expected Points Added on 1st and 2nd downs"
+      },
+      {
+        "key": "late_down_success_rate",
+        "label": "Late Down Success Rate",
+        "away_value": 55,
+        "home_value": 47.8,
+        "unit": "pct",
+        "higher_is_better": true,
+        "description": "Percentage of 3rd and 4th down plays converted successfully"
+      }
+    ],
     "team_stats": [
       {
         "stat_key": "total_yards",
@@ -78,8 +151,8 @@
       {
         "stat_key": "first_downs",
         "label": "First Downs",
-        "away_value": 19,
-        "home_value": 20
+        "away_value": 15,
+        "home_value": 18
       },
       {
         "stat_key": "sacks_yards_lost",
@@ -92,56 +165,56 @@
       {
         "category": "passing",
         "teamAbbr": "LA",
-        "playerId": "12483",
+        "playerId": "00-0026498",
         "playerName": "Matthew Stafford",
         "stat_line": "24/41, 191 YDS, 0 TD"
       },
       {
         "category": "rushing",
         "teamAbbr": "LA",
-        "playerId": "4429096",
+        "playerId": "00-0039738",
         "playerName": "Blake Corum",
         "stat_line": "13 CAR, 56 YDS, 1 TD"
       },
       {
         "category": "receiving",
         "teamAbbr": "LA",
-        "playerId": "4710855",
+        "playerId": "00-0040590",
         "playerName": "Konata Mumpfield",
         "stat_line": "6 REC, 73 YDS, 0 TD"
       },
       {
         "category": "defense",
         "teamAbbr": "LA",
-        "playerId": "4430919",
+        "playerId": "00-0041404",
         "playerName": "Wesley Bailey",
         "stat_line": "1.0 SCK, 1 TKL"
       },
       {
         "category": "passing",
         "teamAbbr": "SEA",
-        "playerId": "3912547",
+        "playerId": "00-0034869",
         "playerName": "Sam Darnold",
         "stat_line": "19/23, 173 YDS, 1 TD"
       },
       {
         "category": "rushing",
         "teamAbbr": "SEA",
-        "playerId": "4887558",
+        "playerId": "00-0038797",
         "playerName": "Emanuel Wilson",
         "stat_line": "24 CAR, 113 YDS, 0 TD"
       },
       {
         "category": "receiving",
         "teamAbbr": "SEA",
-        "playerId": "4430878",
+        "playerId": "00-0038543",
         "playerName": "Jaxon Smith-Njigba",
         "stat_line": "9 REC, 121 YDS, 1 TD"
       },
       {
         "category": "defense",
         "teamAbbr": "SEA",
-        "playerId": "4575431",
+        "playerId": "00-0039169",
         "playerName": "Devon Witherspoon",
         "stat_line": "1 INT, 3 TKL"
       }
@@ -149,15 +222,12 @@
     "box_score": {
       "away_players": [
         {
-          "playerId": "12483",
+          "playerId": "00-0026498",
           "playerName": "Matthew Stafford",
           "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "passing",
-            "rushing"
-          ],
-          "snap_pct": null,
+          "position": "QB",
+          "categories": ["passing", "rushing"],
+          "snap_pct": 100,
           "completions": 24,
           "attempts": 41,
           "passing_yards": 191,
@@ -165,997 +235,1121 @@
           "passing_interceptions": 2,
           "sacks_suffered": 0,
           "sack_yards_lost": 0,
+          "passing_epa": -6.48,
+          "passing_cpoe": -6.04,
           "carries": 1,
           "rushing_yards": 0,
-          "rushing_tds": 0
-        },
-        {
-          "playerId": "4429096",
-          "playerName": "Blake Corum",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "rushing",
-            "receiving"
-          ],
-          "snap_pct": null,
-          "carries": 13,
-          "rushing_yards": 56,
-          "rushing_tds": 1,
-          "receptions": 3,
-          "targets": 4,
-          "receiving_yards": 9,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "4430737",
-          "playerName": "Kyren Williams",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "rushing",
-            "receiving"
-          ],
-          "snap_pct": null,
-          "carries": 4,
-          "rushing_yards": 14,
           "rushing_tds": 0,
-          "receptions": 6,
-          "targets": 9,
-          "receiving_yards": 32,
-          "receiving_tds": 0
+          "rushing_fumbles": 0,
+          "rushing_fumbles_lost": 0,
+          "rushing_first_downs": 0,
+          "rushing_epa": -2.51
         },
         {
-          "playerId": "4710855",
-          "playerName": "Konata Mumpfield",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "receiving",
-            "defense"
-          ],
-          "snap_pct": null,
-          "receptions": 6,
-          "targets": 12,
-          "receiving_yards": 73,
-          "receiving_tds": 0,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4242557",
-          "playerName": "Colby Parkinson",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "receiving"
-          ],
-          "snap_pct": null,
-          "receptions": 4,
-          "targets": 5,
-          "receiving_yards": 30,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "2573401",
-          "playerName": "Tyler Higbee",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "receiving",
-            "defense"
-          ],
-          "snap_pct": null,
-          "receptions": 2,
-          "targets": 4,
-          "receiving_yards": 24,
-          "receiving_tds": 0,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4360797",
-          "playerName": "Tutu Atwell",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "receiving"
-          ],
-          "snap_pct": null,
-          "receptions": 1,
-          "targets": 1,
-          "receiving_yards": 15,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "4386544",
-          "playerName": "Xavier Smith",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "receiving"
-          ],
-          "snap_pct": null,
-          "receptions": 1,
-          "targets": 1,
-          "receiving_yards": 5,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "4605951",
-          "playerName": "CJ Daniels",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "receiving"
-          ],
-          "snap_pct": null,
-          "receptions": 1,
-          "targets": 1,
-          "receiving_yards": 3,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "4833029",
-          "playerName": "Max Klare",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "receiving"
-          ],
-          "snap_pct": null,
-          "receptions": 0,
-          "targets": 1,
-          "receiving_yards": 0,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "4242154",
-          "playerName": "Kam Curl",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 5,
-          "def_tackle_assists": 2,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4250621",
-          "playerName": "Kobie Turner",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 3,
-          "def_tackle_assists": 4,
-          "def_tackles_for_loss": 2,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4249128",
-          "playerName": "Quentin Lake",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 4,
-          "def_tackle_assists": 2,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 1,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4693848",
-          "playerName": "Shaun Dolac",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 3,
-          "def_tackle_assists": 3,
-          "def_tackles_for_loss": 1,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4243181",
-          "playerName": "Nate Landman",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 2,
-          "def_tackle_assists": 4,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "16716",
-          "playerName": "Aaron Donald",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 5,
-          "def_tackles_for_loss": 1,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4426405",
-          "playerName": "Trent McDuffie",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 5,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 1,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 1,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4875196",
-          "playerName": "Byron Young",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 4,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 1,
-          "def_pass_defended": 1,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4572371",
-          "playerName": "Josh Wallace",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 4,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4427120",
-          "playerName": "Jaylen McCollough",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 2,
-          "def_tackle_assists": 1,
-          "def_tackles_for_loss": 1,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4682983",
-          "playerName": "Josaiah Stewart",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 2,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4362245",
-          "playerName": "Braden Fiske",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 0,
-          "def_tackle_assists": 3,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4429767",
-          "playerName": "Emmanuel Forbes Jr.",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 2,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "3122132",
-          "playerName": "Myles Garrett",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 1,
-          "def_tackles_for_loss": 1,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4568217",
-          "playerName": "Tyler Davis",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 1,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4596363",
-          "playerName": "Kamren Kinchens",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 0,
-          "def_tackle_assists": 2,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4430919",
-          "playerName": "Wesley Bailey",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 1,
-          "def_sacks": 1,
-          "def_qb_hits": 1,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4240255",
-          "playerName": "Grant Stuard",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4431118",
-          "playerName": "Ty Hamilton",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 0,
-          "def_tackle_assists": 1,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4427752",
-          "playerName": "Cam Lampkin",
-          "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 0,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 1,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "16339",
+          "playerId": "00-0029822",
           "playerName": "Brandon McManus",
           "teamAbbr": "LA",
-          "position": null,
-          "categories": [
-            "kicking"
-          ],
-          "snap_pct": null,
+          "position": "K",
+          "categories": ["kicking"],
+          "snap_pct": 18,
           "fg_made": 2,
           "fg_att": 2,
           "fg_long": 51,
           "pat_made": 1,
           "pat_att": 1
+        },
+        {
+          "playerId": "00-0031388",
+          "playerName": "Aaron Donald",
+          "teamAbbr": "LA",
+          "position": "DE",
+          "categories": ["defense"],
+          "snap_pct": 65,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 5,
+          "def_tackles_for_loss": 1,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0033110",
+          "playerName": "Tyler Higbee",
+          "teamAbbr": "LA",
+          "position": "TE",
+          "categories": ["receiving", "defense"],
+          "snap_pct": 68,
+          "receptions": 2,
+          "targets": 4,
+          "receiving_yards": 24,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 1,
+          "receiving_epa": -0.62,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0033868",
+          "playerName": "Myles Garrett",
+          "teamAbbr": "LA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 40,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 1,
+          "def_tackles_for_loss": 1,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0036244",
+          "playerName": "Colby Parkinson",
+          "teamAbbr": "LA",
+          "position": "TE",
+          "categories": ["receiving"],
+          "snap_pct": 79,
+          "receptions": 4,
+          "targets": 5,
+          "receiving_yards": 30,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 3,
+          "receiving_epa": 1.56
+        },
+        {
+          "playerId": "00-0036349",
+          "playerName": "Kam Curl",
+          "teamAbbr": "LA",
+          "position": "SAF",
+          "categories": ["defense"],
+          "snap_pct": 100,
+          "def_tackles_solo": 5,
+          "def_tackle_assists": 2,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0036672",
+          "playerName": "Grant Stuard",
+          "teamAbbr": "LA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 86,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0036849",
+          "playerName": "Tutu Atwell",
+          "teamAbbr": "LA",
+          "position": "WR",
+          "categories": ["receiving"],
+          "snap_pct": 40,
+          "receptions": 1,
+          "targets": 1,
+          "receiving_yards": 15,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 1,
+          "receiving_epa": 0.94
+        },
+        {
+          "playerId": "00-0037191",
+          "playerName": "Trent McDuffie",
+          "teamAbbr": "LA",
+          "position": "CB",
+          "categories": ["defense"],
+          "snap_pct": 100,
+          "def_tackles_solo": 5,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 1,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 1,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0037557",
+          "playerName": "Ronnie Rivers",
+          "teamAbbr": "LA",
+          "position": "RB",
+          "categories": [],
+          "snap_pct": 27
+        },
+        {
+          "playerId": "00-0037587",
+          "playerName": "Nate Landman",
+          "teamAbbr": "LA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 53,
+          "def_tackles_solo": 2,
+          "def_tackle_assists": 4,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0037840",
+          "playerName": "Kyren Williams",
+          "teamAbbr": "LA",
+          "position": "RB",
+          "categories": ["rushing", "receiving"],
+          "snap_pct": 69,
+          "carries": 4,
+          "rushing_yards": 14,
+          "rushing_tds": 0,
+          "rushing_fumbles": 0,
+          "rushing_fumbles_lost": 0,
+          "rushing_first_downs": 1,
+          "rushing_epa": 1.84,
+          "receptions": 6,
+          "targets": 9,
+          "receiving_yards": 32,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 1,
+          "receiving_epa": -1.67
+        },
+        {
+          "playerId": "00-0037841",
+          "playerName": "Quentin Lake",
+          "teamAbbr": "LA",
+          "position": "SAF",
+          "categories": ["defense"],
+          "snap_pct": 100,
+          "def_tackles_solo": 4,
+          "def_tackle_assists": 2,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 1,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0038359",
+          "playerName": "Xavier Smith",
+          "teamAbbr": "LA",
+          "position": "WR",
+          "categories": ["receiving"],
+          "snap_pct": 41,
+          "receptions": 1,
+          "targets": 1,
+          "receiving_yards": 5,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 0,
+          "receiving_epa": -0.03
+        },
+        {
+          "playerId": "00-0038610",
+          "playerName": "Bryce Baringer",
+          "teamAbbr": "LA",
+          "position": "P",
+          "categories": [],
+          "snap_pct": 32
+        },
+        {
+          "playerId": "00-0039137",
+          "playerName": "Byron Young",
+          "teamAbbr": "LA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 84,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 4,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 1,
+          "def_interceptions": 0,
+          "def_pass_defended": 1,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039138",
+          "playerName": "Kobie Turner",
+          "teamAbbr": "LA",
+          "position": "DE",
+          "categories": ["defense"],
+          "snap_pct": 71,
+          "def_tackles_solo": 3,
+          "def_tackle_assists": 4,
+          "def_tackles_for_loss": 2,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039151",
+          "playerName": "Emmanuel Forbes",
+          "teamAbbr": "LA",
+          "position": "CB",
+          "categories": ["defense"],
+          "snap_pct": 29,
+          "def_tackles_solo": 2,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039734",
+          "playerName": "Braden Fiske",
+          "teamAbbr": "LA",
+          "position": "DE",
+          "categories": ["defense"],
+          "snap_pct": 69,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 3,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039738",
+          "playerName": "Blake Corum",
+          "teamAbbr": "LA",
+          "position": "RB",
+          "categories": ["rushing", "receiving"],
+          "snap_pct": 53,
+          "carries": 13,
+          "rushing_yards": 56,
+          "rushing_tds": 1,
+          "rushing_fumbles": 0,
+          "rushing_fumbles_lost": 0,
+          "rushing_first_downs": 3,
+          "rushing_epa": 1.36,
+          "receptions": 3,
+          "targets": 4,
+          "receiving_yards": 9,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 0,
+          "receiving_epa": -1.33
+        },
+        {
+          "playerId": "00-0039749",
+          "playerName": "Tyler Davis",
+          "teamAbbr": "LA",
+          "position": "DE",
+          "categories": ["defense"],
+          "snap_pct": 34,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 1,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039750",
+          "playerName": "Joshua Karty",
+          "teamAbbr": "LA",
+          "position": "K",
+          "categories": [],
+          "snap_pct": 9
+        },
+        {
+          "playerId": "00-0039772",
+          "playerName": "Josh Wallace",
+          "teamAbbr": "LA",
+          "position": "CB",
+          "categories": ["defense"],
+          "snap_pct": 97,
+          "def_tackles_solo": 4,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039776",
+          "playerName": "Jaylen McCollough",
+          "teamAbbr": "LA",
+          "position": "SAF",
+          "categories": ["defense"],
+          "snap_pct": 73,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 1,
+          "def_tackles_for_loss": 1,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039780",
+          "playerName": "Cam Lampkin",
+          "teamAbbr": "LA",
+          "position": "DB",
+          "categories": ["defense"],
+          "snap_pct": 45,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 1,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039834",
+          "playerName": "Kamren Kinchens",
+          "teamAbbr": "LA",
+          "position": "SAF",
+          "categories": ["defense"],
+          "snap_pct": 79,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 2,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0040580",
+          "playerName": "Josaiah Stewart",
+          "teamAbbr": "LA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 44,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 2,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0040585",
+          "playerName": "Ty Hamilton",
+          "teamAbbr": "LA",
+          "position": "DT",
+          "categories": ["defense"],
+          "snap_pct": 32,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 1,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0040590",
+          "playerName": "Konata Mumpfield",
+          "teamAbbr": "LA",
+          "position": "WR",
+          "categories": ["receiving", "defense"],
+          "snap_pct": 87,
+          "receptions": 6,
+          "targets": 12,
+          "receiving_yards": 73,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 4,
+          "receiving_epa": -4.35,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0040613",
+          "playerName": "Shaun Dolac",
+          "teamAbbr": "LA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 86,
+          "def_tackles_solo": 3,
+          "def_tackle_assists": 3,
+          "def_tackles_for_loss": 1,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0041399",
+          "playerName": "CJ Daniels",
+          "teamAbbr": "LA",
+          "position": "WR",
+          "categories": ["receiving"],
+          "snap_pct": 50,
+          "receptions": 1,
+          "targets": 1,
+          "receiving_yards": 3,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 1,
+          "receiving_epa": 0.45
+        },
+        {
+          "playerId": "00-0041404",
+          "playerName": "Wesley Bailey",
+          "teamAbbr": "LA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 41,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 1,
+          "def_sacks": 1,
+          "def_qb_hits": 1,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0041510",
+          "playerName": "Max Klare",
+          "teamAbbr": "LA",
+          "position": "TE",
+          "categories": ["receiving"],
+          "snap_pct": 29,
+          "receptions": 0,
+          "targets": 1,
+          "receiving_yards": 0,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 0,
+          "receiving_epa": -0.65
         }
       ],
       "home_players": [
         {
-          "playerId": "3912547",
+          "playerId": "00-0031411",
+          "playerName": "DeMarcus Lawrence",
+          "teamAbbr": "SEA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 45,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 1,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 1,
+          "def_interceptions": 0,
+          "def_pass_defended": 1,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0031492",
+          "playerName": "Jason Myers",
+          "teamAbbr": "SEA",
+          "position": "K",
+          "categories": ["kicking"],
+          "snap_pct": 41,
+          "fg_made": 2,
+          "fg_att": 2,
+          "fg_long": 57,
+          "pat_made": 2,
+          "pat_att": 2
+        },
+        {
+          "playerId": "00-0031933",
+          "playerName": "Leonard Williams",
+          "teamAbbr": "SEA",
+          "position": "DE",
+          "categories": ["defense"],
+          "snap_pct": 76,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 2,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 1,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0032052",
+          "playerName": "Dante Fowler Jr.",
+          "teamAbbr": "SEA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 31,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 1,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0032387",
+          "playerName": "Jarran Reed",
+          "teamAbbr": "SEA",
+          "position": "DT",
+          "categories": ["defense"],
+          "snap_pct": 34,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 1,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0033897",
+          "playerName": "Joe Mixon",
+          "teamAbbr": "SEA",
+          "position": "RB",
+          "categories": ["rushing", "receiving"],
+          "snap_pct": 16,
+          "carries": 7,
+          "rushing_yards": 13,
+          "rushing_tds": 0,
+          "rushing_fumbles": 0,
+          "rushing_fumbles_lost": 0,
+          "rushing_first_downs": 0,
+          "rushing_epa": -1.97,
+          "receptions": 1,
+          "targets": 1,
+          "receiving_yards": 4,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 0,
+          "receiving_epa": -0.08
+        },
+        {
+          "playerId": "00-0033908",
+          "playerName": "Cooper Kupp",
+          "teamAbbr": "SEA",
+          "position": "WR",
+          "categories": ["receiving"],
+          "snap_pct": 40,
+          "receptions": 1,
+          "targets": 3,
+          "receiving_yards": 12,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 1,
+          "receiving_epa": -1.42
+        },
+        {
+          "playerId": "00-0034160",
+          "playerName": "Michael Dickson",
+          "teamAbbr": "SEA",
+          "position": "P",
+          "categories": [],
+          "snap_pct": 32
+        },
+        {
+          "playerId": "00-0034342",
+          "playerName": "Quenton Nelson",
+          "teamAbbr": "SEA",
+          "position": "G",
+          "categories": [],
+          "snap_pct": 100
+        },
+        {
+          "playerId": "00-0034350",
+          "playerName": "Uchenna Nwosu",
+          "teamAbbr": "SEA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 55,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 2,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0034869",
           "playerName": "Sam Darnold",
           "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "passing",
-            "rushing"
-          ],
-          "snap_pct": null,
+          "position": "QB",
+          "categories": ["passing", "rushing"],
+          "snap_pct": 100,
           "completions": 19,
           "attempts": 23,
           "passing_yards": 173,
           "passing_tds": 1,
           "passing_interceptions": 0,
           "sacks_suffered": 1,
-          "sack_yards_lost": 1,
+          "sack_yards_lost": -1,
+          "passing_epa": 3,
+          "passing_cpoe": 13.3,
           "carries": 2,
           "rushing_yards": 3,
-          "rushing_tds": 0
-        },
-        {
-          "playerId": "4887558",
-          "playerName": "Emanuel Wilson",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "rushing",
-            "receiving"
-          ],
-          "snap_pct": null,
-          "carries": 24,
-          "rushing_yards": 113,
           "rushing_tds": 0,
-          "receptions": 2,
-          "targets": 2,
-          "receiving_yards": 6,
-          "receiving_tds": 0
+          "rushing_fumbles": 0,
+          "rushing_fumbles_lost": 0,
+          "rushing_first_downs": 0,
+          "rushing_epa": -1.43
         },
         {
-          "playerId": "3116385",
-          "playerName": "Joe Mixon",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "rushing",
-            "receiving"
-          ],
-          "snap_pct": null,
-          "carries": 7,
-          "rushing_yards": 13,
-          "rushing_tds": 0,
-          "receptions": 1,
-          "targets": 1,
-          "receiving_yards": 4,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "4032473",
-          "playerName": "Rashid Shaheed",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "rushing",
-            "receiving"
-          ],
-          "snap_pct": null,
-          "carries": 2,
-          "rushing_yards": 9,
-          "rushing_tds": 0,
-          "receptions": 2,
-          "targets": 2,
-          "receiving_yards": 11,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "4576297",
-          "playerName": "AJ Barner",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "rushing",
-            "receiving"
-          ],
-          "snap_pct": null,
-          "carries": 1,
-          "rushing_yards": 1,
-          "rushing_tds": 1,
-          "receptions": 3,
-          "targets": 3,
-          "receiving_yards": 12,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "4430878",
-          "playerName": "Jaxon Smith-Njigba",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "rushing",
-            "receiving"
-          ],
-          "snap_pct": null,
-          "carries": 1,
-          "rushing_yards": 1,
-          "rushing_tds": 0,
-          "receptions": 9,
-          "targets": 11,
-          "receiving_yards": 121,
-          "receiving_tds": 1
-        },
-        {
-          "playerId": "2977187",
-          "playerName": "Cooper Kupp",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "receiving"
-          ],
-          "snap_pct": null,
-          "receptions": 1,
-          "targets": 3,
-          "receiving_yards": 12,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "4035693",
-          "playerName": "Velus Jones Jr.",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "receiving"
-          ],
-          "snap_pct": null,
-          "receptions": 1,
-          "targets": 1,
-          "receiving_yards": 7,
-          "receiving_tds": 0
-        },
-        {
-          "playerId": "4362851",
-          "playerName": "Ernest Jones IV",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 5,
-          "def_tackle_assists": 8,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4428659",
-          "playerName": "Drake Thomas",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 3,
-          "def_tackle_assists": 4,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 1,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4046675",
+          "playerId": "00-0034974",
           "playerName": "Julian Love",
           "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
+          "position": "SAF",
+          "categories": ["defense"],
+          "snap_pct": 100,
           "def_tackles_solo": 2,
           "def_tackle_assists": 5,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
+          "def_interceptions": 0,
           "def_pass_defended": 0,
-          "def_interceptions": 0
+          "def_fumbles_forced": 0
         },
         {
-          "playerId": "4869523",
-          "playerName": "Nick Emmanwori",
+          "playerId": "00-0036994",
+          "playerName": "Ernest Jones",
           "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 4,
-          "def_tackle_assists": 1,
-          "def_tackles_for_loss": 1,
-          "def_sacks": 0,
-          "def_qb_hits": 1,
-          "def_pass_defended": 1,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4575431",
-          "playerName": "Devon Witherspoon",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 3,
-          "def_tackle_assists": 2,
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 100,
+          "def_tackles_solo": 5,
+          "def_tackle_assists": 8,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
-          "def_pass_defended": 1,
-          "def_interceptions": 1
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
         },
         {
-          "playerId": "4247808",
+          "playerId": "00-0037323",
+          "playerName": "Rodney Thomas",
+          "teamAbbr": "SEA",
+          "position": "SAF",
+          "categories": ["defense"],
+          "snap_pct": 77,
+          "def_tackles_solo": 2,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0037545",
+          "playerName": "Rashid Shaheed",
+          "teamAbbr": "SEA",
+          "position": "WR",
+          "categories": ["rushing", "receiving"],
+          "snap_pct": 47,
+          "carries": 2,
+          "rushing_yards": 9,
+          "rushing_tds": 0,
+          "rushing_fumbles": 0,
+          "rushing_fumbles_lost": 0,
+          "rushing_first_downs": 1,
+          "rushing_epa": 0.24,
+          "receptions": 2,
+          "targets": 2,
+          "receiving_yards": 11,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 1,
+          "receiving_epa": 1.03
+        },
+        {
+          "playerId": "00-0037745",
+          "playerName": "Velus Jones Jr.",
+          "teamAbbr": "SEA",
+          "position": "RB",
+          "categories": ["receiving"],
+          "snap_pct": 59,
+          "receptions": 1,
+          "targets": 1,
+          "receiving_yards": 7,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 0,
+          "receiving_epa": 0.33
+        },
+        {
+          "playerId": "00-0037821",
+          "playerName": "Charles Cross",
+          "teamAbbr": "SEA",
+          "position": "OT",
+          "categories": [],
+          "snap_pct": 100
+        },
+        {
+          "playerId": "00-0038488",
+          "playerName": "Brady Russell",
+          "teamAbbr": "SEA",
+          "position": "RB",
+          "categories": ["defense"],
+          "snap_pct": 100,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0038543",
+          "playerName": "Jaxon Smith-Njigba",
+          "teamAbbr": "SEA",
+          "position": "WR",
+          "categories": ["rushing", "receiving"],
+          "snap_pct": 77,
+          "carries": 1,
+          "rushing_yards": 1,
+          "rushing_tds": 0,
+          "rushing_fumbles": 0,
+          "rushing_fumbles_lost": 0,
+          "rushing_first_downs": 0,
+          "rushing_epa": -0.42,
+          "receptions": 9,
+          "targets": 11,
+          "receiving_yards": 121,
+          "receiving_tds": 1,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 7,
+          "receiving_epa": 5.16
+        },
+        {
+          "playerId": "00-0038591",
+          "playerName": "Mike Morris",
+          "teamAbbr": "SEA",
+          "position": "DE",
+          "categories": ["defense"],
+          "snap_pct": 64,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0038764",
+          "playerName": "Patrick O'Connell",
+          "teamAbbr": "SEA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 68,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0038765",
           "playerName": "Ty Okada",
           "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
+          "position": "SAF",
+          "categories": ["defense"],
+          "snap_pct": 100,
           "def_tackles_solo": 2,
           "def_tackle_assists": 3,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
+          "def_interceptions": 1,
           "def_pass_defended": 1,
-          "def_interceptions": 1
+          "def_fumbles_forced": 0
         },
         {
-          "playerId": "4567222",
-          "playerName": "Nehemiah Pritchett",
+          "playerId": "00-0038797",
+          "playerName": "Emanuel Wilson",
           "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 2,
+          "position": "RB",
+          "categories": ["rushing", "receiving"],
+          "snap_pct": 69,
+          "carries": 24,
+          "rushing_yards": 113,
+          "rushing_tds": 0,
+          "rushing_fumbles": 0,
+          "rushing_fumbles_lost": 0,
+          "rushing_first_downs": 7,
+          "rushing_epa": 0.62,
+          "receptions": 2,
+          "targets": 2,
+          "receiving_yards": 6,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 0,
+          "receiving_epa": -0.52
+        },
+        {
+          "playerId": "00-0038922",
+          "playerName": "Drake Thomas",
+          "teamAbbr": "SEA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 95,
+          "def_tackles_solo": 3,
+          "def_tackle_assists": 4,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4248455",
-          "playerName": "Rodney Thomas II",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 2,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "3115312",
-          "playerName": "Jarran Reed",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 1,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "2971622",
-          "playerName": "Leonard Williams",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 0,
-          "def_tackle_assists": 2,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 1,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "3120358",
-          "playerName": "Uchenna Nwosu",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 0,
-          "def_tackle_assists": 2,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4570040",
-          "playerName": "Byron Murphy II",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 0,
-          "def_tackle_assists": 2,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 1,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4243176",
-          "playerName": "Brady Russell",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4364623",
-          "playerName": "Patrick O'Connell",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4572055",
-          "playerName": "Mike Morris",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "4605491",
-          "playerName": "Connor O'Toole",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_pass_defended": 0,
-          "def_interceptions": 0
-        },
-        {
-          "playerId": "16802",
-          "playerName": "DeMarcus Lawrence",
-          "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
-          "def_tackles_solo": 0,
-          "def_tackle_assists": 1,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 1,
+          "def_interceptions": 0,
           "def_pass_defended": 1,
-          "def_interceptions": 0
+          "def_fumbles_forced": 0
         },
         {
-          "playerId": "4567226",
+          "playerId": "00-0039047",
           "playerName": "Derick Hall",
           "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 44,
           "def_tackles_solo": 0,
           "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 2,
+          "def_interceptions": 0,
           "def_pass_defended": 0,
-          "def_interceptions": 0
+          "def_fumbles_forced": 0
         },
         {
-          "playerId": "2980100",
-          "playerName": "Dante Fowler Jr.",
+          "playerId": "00-0039169",
+          "playerName": "Devon Witherspoon",
           "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "defense"
-          ],
-          "snap_pct": null,
+          "position": "CB",
+          "categories": ["defense"],
+          "snap_pct": 100,
+          "def_tackles_solo": 3,
+          "def_tackle_assists": 2,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 1,
+          "def_pass_defended": 1,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039309",
+          "playerName": "Byron Murphy II",
+          "teamAbbr": "SEA",
+          "position": "DT",
+          "categories": ["defense"],
+          "snap_pct": 84,
           "def_tackles_solo": 0,
+          "def_tackle_assists": 2,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 1,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039793",
+          "playerName": "AJ Barner",
+          "teamAbbr": "SEA",
+          "position": "TE",
+          "categories": ["rushing", "receiving"],
+          "snap_pct": 89,
+          "carries": 1,
+          "rushing_yards": 1,
+          "rushing_tds": 1,
+          "rushing_fumbles": 0,
+          "rushing_fumbles_lost": 0,
+          "rushing_first_downs": 1,
+          "rushing_epa": 0.91,
+          "receptions": 3,
+          "targets": 3,
+          "receiving_yards": 12,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 0,
+          "receiving_epa": -0.97
+        },
+        {
+          "playerId": "00-0039795",
+          "playerName": "Nehemiah Pritchett",
+          "teamAbbr": "SEA",
+          "position": "CB",
+          "categories": ["defense"],
+          "snap_pct": 97,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 2,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0040061",
+          "playerName": "Connor O'Toole",
+          "teamAbbr": "SEA",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 77,
+          "def_tackles_solo": 1,
           "def_tackle_assists": 0,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
-          "def_pass_defended": 1,
-          "def_interceptions": 0
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
         },
         {
-          "playerId": "2473037",
-          "playerName": "Jason Myers",
+          "playerId": "00-0040733",
+          "playerName": "Nick Emmanwori",
           "teamAbbr": "SEA",
-          "position": null,
-          "categories": [
-            "kicking"
-          ],
-          "snap_pct": null,
-          "fg_made": 2,
-          "fg_att": 2,
-          "fg_long": 57,
-          "pat_made": 2,
-          "pat_att": 2
+          "position": "SAF",
+          "categories": ["defense"],
+          "snap_pct": 94,
+          "def_tackles_solo": 4,
+          "def_tackle_assists": 1,
+          "def_tackles_for_loss": 1,
+          "def_sacks": 0,
+          "def_qb_hits": 1,
+          "def_interceptions": 0,
+          "def_pass_defended": 1,
+          "def_fumbles_forced": 0
         }
       ]
     },
-    "injury_designations": null,
+    "injury_designations": [
+      {
+        "playerId": "00-0031381",
+        "playerName": "Davante Adams",
+        "position": null,
+        "designation": "Out",
+        "body_part": "Hamstring",
+        "played": false
+      },
+      {
+        "playerId": "00-0033868",
+        "playerName": "Myles Garrett",
+        "position": null,
+        "designation": "Questionable",
+        "body_part": "Knee",
+        "played": true
+      },
+      {
+        "playerId": "00-0039774",
+        "playerName": "Omar Speights",
+        "position": null,
+        "designation": "Out",
+        "body_part": "Knee",
+        "played": false
+      },
+      {
+        "playerId": "00-0037137",
+        "playerName": "Josh Jobe",
+        "position": null,
+        "designation": "Out",
+        "body_part": "Knee",
+        "played": false
+      },
+      {
+        "playerId": "00-0037156",
+        "playerName": "Irvin Charles",
+        "position": null,
+        "designation": "Questionable",
+        "body_part": "Ribs",
+        "played": false
+      },
+      {
+        "playerId": "00-0039165",
+        "playerName": "Zach Charbonnet",
+        "position": null,
+        "designation": "Out",
+        "body_part": "Concussion",
+        "played": false
+      },
+      {
+        "playerId": "00-0040873",
+        "playerName": "Julian Neal",
+        "position": null,
+        "designation": "Out",
+        "body_part": "Hamstring",
+        "played": false
+      }
+    ],
     "explainability": {
       "game_id": "2026_16_LA_SEA",
       "season": 2026,
@@ -1211,8 +1405,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.61,
-        "logit": 0.4491,
+        "model_win_prob": 0.829,
+        "logit": 1.5788,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1230,20 +1424,20 @@
           {
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
-            "value": 0,
-            "shap_value": -0.0012
+            "value": 0.05,
+            "shap_value": -0.0063
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
-            "value": 0,
-            "shap_value": 0.021
+            "value": 0.211,
+            "shap_value": -0.0766
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 0,
-            "shap_value": 0.0546
+            "value": 11.284,
+            "shap_value": 1.3075
           },
           {
             "feature": "gp_avg",
@@ -1279,13 +1473,13 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.84,
-            "shap_value": 0.1267
+            "shap_value": 0.109
           },
           {
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": 1,
-            "shap_value": -0.0019
+            "shap_value": -0.0047
           }
         ],
         "agreement": "agree"
@@ -1296,8 +1490,8 @@
           "metric_label": "EPA / Play",
           "team_abbr": "LA",
           "entering_baseline": 0.007,
-          "realized_value": null,
-          "delta": null,
+          "realized_value": -0.026,
+          "delta": -0.033,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1306,8 +1500,8 @@
           "metric_label": "Success Rate",
           "team_abbr": "LA",
           "entering_baseline": 47.891,
-          "realized_value": null,
-          "delta": null,
+          "realized_value": 51.282,
+          "delta": 3.391,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1316,8 +1510,8 @@
           "metric_label": "Dropback EPA",
           "team_abbr": "LA",
           "entering_baseline": 0.094,
-          "realized_value": null,
-          "delta": null,
+          "realized_value": -0.098,
+          "delta": -0.192,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1326,8 +1520,8 @@
           "metric_label": "Rush EPA",
           "team_abbr": "LA",
           "entering_baseline": -0.063,
-          "realized_value": null,
-          "delta": null,
+          "realized_value": 0.058,
+          "delta": 0.121,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1336,8 +1530,8 @@
           "metric_label": "CPOE",
           "team_abbr": "LA",
           "entering_baseline": 1.127,
-          "realized_value": null,
-          "delta": null,
+          "realized_value": -6.036,
+          "delta": -7.163,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1346,8 +1540,8 @@
           "metric_label": "EPA / Play",
           "team_abbr": "SEA",
           "entering_baseline": 0.027,
-          "realized_value": null,
-          "delta": null,
+          "realized_value": 0.048,
+          "delta": 0.021,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1356,8 +1550,8 @@
           "metric_label": "Success Rate",
           "team_abbr": "SEA",
           "entering_baseline": 46.275,
-          "realized_value": null,
-          "delta": null,
+          "realized_value": 46.753,
+          "delta": 0.478,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1366,8 +1560,8 @@
           "metric_label": "Dropback EPA",
           "team_abbr": "SEA",
           "entering_baseline": 0.182,
-          "realized_value": null,
-          "delta": null,
+          "realized_value": 0.113,
+          "delta": -0.068,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1376,8 +1570,8 @@
           "metric_label": "Rush EPA",
           "team_abbr": "SEA",
           "entering_baseline": -0.069,
-          "realized_value": null,
-          "delta": null,
+          "realized_value": 0.017,
+          "delta": 0.086,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1386,13 +1580,13 @@
           "metric_label": "CPOE",
           "team_abbr": "SEA",
           "entering_baseline": 3.84,
-          "realized_value": null,
-          "delta": null,
+          "realized_value": 13.303,
+          "delta": 9.463,
           "prior_games_n": 14,
           "is_low_sample": false
         }
       ],
-      "divergence_note": null,
+      "divergence_note": "SEA CPOE (+13.303) showed the largest divergence from entering baseline (+3.840).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",
@@ -1432,6 +1626,5 @@
         }
       ]
     }
-  },
-  "source": "espn_preliminary"
+  }
 }
