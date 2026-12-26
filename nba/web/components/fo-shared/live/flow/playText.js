@@ -33,7 +33,7 @@ import * as mlb from './playText.mlb.js';
  * The wording version written to an archive's top-level `textVersion` (PLAY-TEXT-FIELDS.md
  * section 1). Bump it with any change that alters a sentence for the same stored fields.
  */
-export const PLAY_TEXT_VERSION = 1;
+export const PLAY_TEXT_VERSION = 2; // 2: basketball overtime periods worded as overtimes (front-office#523)
 
 export class PlayTextError extends Error {
   constructor(message) {

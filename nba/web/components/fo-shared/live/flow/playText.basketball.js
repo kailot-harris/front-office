@@ -12,6 +12,9 @@
  * front-office/tools/sync-fo-shared-ui.mjs. Never edit a sport repo copy.
  */
 
+/** Regulation periods per league (four quarters in both). Not read from the game: see the end-period branch. */
+export const REGULATION_PERIODS = Object.freeze({ nba: 4, wnba: 4 });
+
 /** Shot kinds, first match wins: [label pattern, site word]. Checked against the lower-case label. */
 export const SHOT_KINDS = Object.freeze([
   [/alley oop.*dunk|dunk.*alley oop/, 'alley-oop dunk'],
@@ -187,8 +190,11 @@ export function describe(sport, row, game, g) {
   }
 
   if (label === 'end period') {
-    const regular = Number.isInteger(game.periods) ? game.periods : 4;
-    const p = Number.isInteger(row.period) ? row.period : null;
+    // Overtime is any period past the league's regulation count. That count is fixed per league
+    // (REGULATION_PERIODS); it is never read from the game, because `game.periods` is the number
+    // of periods played, which already includes the overtimes (front-office#523).
+    const regular = REGULATION_PERIODS[sport] ?? REGULATION_PERIODS.nba;
+    const p = Number.isInteger(row.period) && row.period >= 1 ? row.period : null;
     if (p === null) return done('end-period', 'The period ended');
     return done('end-period', p <= regular ? `The ${g.ordinalWord(p)} quarter ended` : `The ${g.ordinalWord(p - regular)} overtime ended`);
   }
