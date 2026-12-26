@@ -22,6 +22,9 @@
 #   ranked     shots faced >= the 0.7 minimum
 #   early_read shots faced >= the 0.5 minimum (greyed, unranked, with count)
 #   hidden     otherwise, or when RS-1 found no minimum: values are not published
+# A number can also be HELD (TSD_HOLDS): it has enough shots, but the number itself
+# is under review. Held numbers publish tier "hidden", no values and a `hold`
+# reason, so the page never says "not enough shots" about them.
 # Wording is descriptive ("against this defence"); nothing here estimates why.
 # ==============================================================================
 
@@ -38,6 +41,15 @@ TSD_ZONE_LABELS <- c(rim = "Rim", paint = "Paint (non-rim)", mid_range = "Mid-ra
 TSD_EB_PRIOR_WEIGHT <- 15
 TSD_INTERVAL_LEVEL <- 0.95
 TSD_TIERS <- c("ranked", "early_read", "hidden")
+# Numbers not published for now, by measure and zone, with the reason
+# (NBA_analytics#626). Rim and paint shares, and accuracy at the rim, appear to
+# include how each home arena records shot distance. RS-1's odd/even split cannot
+# see that: both halves hold the same home arena. To lift a hold, remove its entry
+# here, its caveat in build_team_shot_defence.R, and its mention in the panel note
+# and the "Under review" text on the methodology page.
+TSD_HOLDS <- list(share = c(rim = "arena_recording", paint = "arena_recording"),
+                  contest = c(rim = "arena_recording"))
+TSD_HOLD_ISSUE <- "NBA_analytics#626"
 
 # ESPN play-by-play raw coordinates (feet; x 0..50 across, y from the backboard
 # plane with the hoop at (25, 1.25), see build_shot_chart_dataset.R) to NBA Stats
@@ -189,7 +201,21 @@ tsd_measure <- function(k, n, prior, sample, mins, key, defensive) {
       z_league = if (tiers[i] == "ranked") .tsd_r(z[i], 3) else NULL,
       attempts = as.integer(n[i]),
       minimums = list(early_read = mins$early_read, ranked = mins$ranked),
-      agreement = ag)
+      agreement = ag,
+      hold = NULL)
+  })
+}
+
+# Withholds a list of measures: tier hidden, every derived value null, `hold` set.
+# The league rate, sample and minimums stay (they are not about this defence's
+# number); RS-1's agreement goes, because it is the figure in question.
+tsd_hold <- function(measures, reason) {
+  lapply(measures, function(m) {
+    m$tier <- "hidden"
+    for (f in c("value", "raw", "team_rate", "interval_lo", "interval_hi", "se",
+                "percentile", "z_league", "agreement")) m[f] <- list(NULL)
+    m$hold <- reason
+    m
   })
 }
 
@@ -199,7 +225,7 @@ tsd_measure <- function(k, n, prior, sample, mins, key, defensive) {
 tsd_lower_tier <- function(a, b) TSD_TIERS[max(match(a, TSD_TIERS), match(b, TSD_TIERS))]
 
 # All measures for all defences. counts: tsd_team_counts(); league: tsd_league().
-tsd_build <- function(counts, league, defensive) {
+tsd_build <- function(counts, league, defensive, holds = TSD_HOLDS) {
   mins <- tsd_minimums(defensive)
   per_zone <- list()
   for (z in TSD_ZONES) {
@@ -209,6 +235,9 @@ tsd_build <- function(counts, league, defensive) {
                           mins[[kd]], kd, defensive),
       contest = tsd_measure(counts[[paste0("made_", z)]], counts[[paste0("att_", z)]], league[[z]]$accuracy,
                             counts$att_all, mins[[kc]], kc, defensive))
+    for (kind in names(holds)) if (z %in% names(holds[[kind]])) {
+      per_zone[[z]][[kind]] <- tsd_hold(per_zone[[z]][[kind]], holds[[kind]][[z]])
+    }
   }
   # Combined 3-point share for the scatter's y axis.
   k3 <- counts$att_corner_3 + counts$att_above_break_3

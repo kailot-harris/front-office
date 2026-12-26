@@ -40,9 +40,14 @@ test.describe('team shot defence', () => {
     await expect(page.getByTestId('tsd-court')).toHaveAttribute('data-kind', 'share');
     await expect(page.getByTestId('tsd-sentence')).toContainText('Against this defense, opponents');
     await expect(panel).toContainText('not accounted for');
+    // Rim and paint shares and rim accuracy are held (NBA_analytics#626).
+    await expect(page.getByTestId('tsd-hold-note')).toContainText('under review');
+    await expect(page.getByTestId('tsd-row-rim')).toContainText('Under review');
+    await expect(page.getByTestId('tsd-scatter-held')).toBeVisible();
     await page.getByTestId('tsd-toggle-contest').click();
     await expect(page.getByTestId('tsd-court')).toHaveAttribute('data-kind', 'contest');
     await expect(page.getByTestId('tsd-court')).toContainText('not enough shots');
+    await expect(page.getByTestId('tsd-sentence')).toContainText('How well opponents shot at the rim against this defense is under review');
     const shown = index.scatter.filter((r) => r.rim.value !== null && r.three.value !== null).length;
     await expect(page.getByTestId('tsd-scatter-dot')).toHaveCount(shown);
     await expect(page.getByTestId('tsd-idea-rim')).toContainText('Idea 1');

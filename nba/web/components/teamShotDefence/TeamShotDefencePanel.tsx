@@ -9,7 +9,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { TeamShotDefenceCourt } from './TeamShotDefenceCourt';
 import { TeamShotDefenceScatter } from './TeamShotDefenceScatter';
-import type { TeamShotDefenceFile, TeamShotDefenceIndex } from '@/lib/teamShotDefenceTypes';
+import { TSD_HOLD_NOTE, type TeamShotDefenceFile, type TeamShotDefenceIndex } from '@/lib/teamShotDefenceTypes';
 import { followedFirst, useFollowedNba } from '@/lib/myTeams';
 
 export interface TeamShotDefencePanelProps {
@@ -52,6 +52,11 @@ export function TeamShotDefencePanel({ index, teams, fixedTeam, initialTeam }: T
             The opponents&rsquo; own shooting tendencies are not accounted for, and the numbers describe what happened,
             not why.
           </p>
+          {index.holds.length > 0 ? (
+            <p className="text-xs text-slate-300" data-testid={`${prefix}-hold-note`}>
+              <strong className="text-slate-100">Rim and paint shot shares, and accuracy at the rim, are under review.</strong> {TSD_HOLD_NOTE}
+            </p>
+          ) : null}
         </div>
         {!fixedTeam ? (
           <label className="text-xs text-slate-300">
@@ -76,8 +81,8 @@ export function TeamShotDefencePanel({ index, teams, fixedTeam, initialTeam }: T
         Reliability rule: a number is ranked (with its percentile) once the defense has faced enough opponent shots for
         split-half agreement of {index.method.bars.ranked}, from the defensive reliability study; from{' '}
         {index.method.bars.early_read} it is shown grayed as an early read with its count; below that it is not shown.
-        Rim share: early read from {mins.rim.share.early_read?.toLocaleString('en-US') ?? 'never'}, ranked from{' '}
-        {mins.rim.share.ranked?.toLocaleString('en-US') ?? 'never in one season'} shots faced. Minimums are the
+        Corner 3 share: early read from {mins.corner_3.share.early_read?.toLocaleString('en-US') ?? 'never'}, ranked from{' '}
+        {mins.corner_3.share.ranked?.toLocaleString('en-US') ?? 'never in one season'} shots faced. Minimums are the
         study&rsquo;s recommendations, pending owner confirmation.{' '}
         <Link href="/defense/methodology/#team-shot-defence" className="underline underline-offset-2">
           How this is measured

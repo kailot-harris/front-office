@@ -313,6 +313,58 @@ ok("per-player shot file normalizes H:MM:SS clock and matches catalog total_shot
      identical(p101$shots$clock[1], "08:45"))
 
 # ------------------------------------------------------------------------------
+section("2b. Point value of a shot: a missed corner three is a three")
+# ------------------------------------------------------------------------------
+# A miss scores 0, and a corner three is about 22 ft from the hoop, so a single
+# distance cutoff stored missed corner threes as twos.
+local({
+  # One made-up shot per line. `points` is its true value, `gappy` is a feed value
+  # that may be missing or impossible, and `clear` is FALSE where location alone
+  # cannot tell a two from a three.
+  shot <- function(x, y, score, points, gappy, clear = TRUE) {
+    data.frame(coordinate_x_raw = x, coordinate_y_raw = y, score_value = score,
+               scoring_play = score > 0, points = points, gappy = gappy, clear = clear)
+  }
+  shots <- rbind(
+    shot(47,   3,    score = 0, points = 3, gappy = NA),                # missed corner three
+    shot(3,    3,    score = 3, points = 3, gappy = NA),                # made corner three
+    shot(46.6, 3,    score = 0, points = 2, gappy = 2, clear = FALSE),  # missed two, foot on the corner line
+    shot(38,   20.4, score = 0, points = 3, gappy = 3, clear = FALSE),  # missed three just inside 23.5 ft
+    shot(35,   18,   score = 0, points = 2, gappy = NA),                # missed long two
+    shot(25,   27,   score = 0, points = 3, gappy = 0))                 # missed three from the top
+  build_vals <- function(points_attempted) {
+    root <- file.path(tempdir(), "shot_value_sandbox")
+    unlink(root, recursive = TRUE)
+    on.exit(unlink(root, recursive = TRUE), add = TRUE)
+    cache <- file.path(root, "cache"); web <- file.path(root, "web_data")
+    dir.create(cache, recursive = TRUE); dir.create(web, recursive = TRUE)
+    write_json(data.frame(player_id = "101", player_name = "Alpha Guard", team = "LAL"),
+               file.path(web, "projections_season_players.json"), auto_unbox = TRUE)
+    d <- data.frame(
+      athlete_id_1 = "101", athlete_name_1 = "Alpha Guard", team_abbrev = "LAL",
+      shots[c("coordinate_x_raw", "coordinate_y_raw", "score_value", "scoring_play")],
+      type_text = "Jump Shot", period_number = 1L, clock_display_value = sprintf("%d:00", 6:1),
+      season = cur_season, game_date = "2026-11-15", stringsAsFactors = FALSE)
+    d$points_attempted <- points_attempted
+    saveRDS(d, file.path(cache, sprintf("nba_shots_%d.rds", cur_season)))
+    suppressMessages(capture.output(
+      env_default$build_shot_chart_dataset(season = cur_season, cache_dir = cache, web_data_dir = web)))
+    fromJSON(file.path(web, "shots", "101.json"))$shots
+  }
+  recorded <- build_vals(shots$points)
+  ok("the feed's points_attempted decides every shot's value",
+     identical(as.numeric(recorded$val), shots$points))
+  ok("a recorded three just inside 23.5 ft lands in a three-point zone",
+     identical(recorded$zone[4], "Right Wing 3"))
+  absent <- build_vals(NULL)
+  ok("without points_attempted, a missed corner three is still a three",
+     identical(as.numeric(absent$val)[shots$clear], shots$points[shots$clear]))
+  gaps <- build_vals(shots$gappy)
+  ok("a missing or impossible points_attempted falls back row by row",
+     identical(as.numeric(gaps$val), shots$points))
+})
+
+# ------------------------------------------------------------------------------
 section("3. through_date JSON null fallback, env override, and fetch_fn caching")
 # ------------------------------------------------------------------------------
 

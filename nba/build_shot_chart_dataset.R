@@ -42,6 +42,22 @@ resolve_shot_chart_season <- function(default_season = CURRENT_SEASON) {
 
 SHOT_CHART_SEASON <- resolve_shot_chart_season(CURRENT_SEASON)
 
+# Point value (2 or 3) of field-goal attempts. A miss has score_value 0, so its
+# value comes from ESPN's points_attempted. Where that is absent, the location
+# decides: beyond 23.5 ft, or in the corner-three area classify_14_zones() uses
+# (a corner three is about 22 ft from the hoop, so distance alone calls it a two).
+shot_point_value <- function(points_attempted, score_value, x, y, dist) {
+  beyond_arc <- dist >= 23.5 | (abs(x) >= 21.5 & y <= 14.2)
+  pa <- if (is.null(points_attempted)) rep(NA_real_, length(x))
+        else suppressWarnings(as.numeric(points_attempted))
+  case_when(
+    pa %in% c(2, 3) ~ pa,
+    score_value %in% c(2, 3) ~ as.numeric(score_value),
+    beyond_arc ~ 3,
+    TRUE ~ 2
+  )
+}
+
 # 14 Discrete Zone Classification
 # Basketball half-court dimensions:
 # Width: 50 ft (-25 to +25)
@@ -375,7 +391,7 @@ build_shot_chart_dataset <- function(
       y = round(pmax(0, pmin(47, coordinate_y_raw + 4.0)), 1),
       dist = round(sqrt(x^2 + (y - 5.25)^2), 1),
       made = !is.na(scoring_play) & as.logical(scoring_play),
-      val = ifelse((!is.na(score_value) & score_value == 3) | (dist >= 23.5 & !grepl("Free Throw", type_text)), 3, 2),
+      val = shot_point_value(fga_shots$points_attempted, score_value, x, y, dist),
       zone = as.character(mapply(classify_14_zones, x, y, dist, val, USE.NAMES = FALSE))
     )
 

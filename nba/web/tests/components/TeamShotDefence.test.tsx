@@ -28,13 +28,19 @@ const INDEX = read<TeamShotDefenceIndex>('index.json');
 const TEAMS: Record<string, TeamShotDefenceFile> = Object.fromEntries(
   INDEX.teams.map((t) => [t.team, read<TeamShotDefenceFile>(t.file)]),
 );
+// The scatter's own code, with no hold: mid-range shifts stand in for the rim ones.
+const UNHELD: TeamShotDefenceIndex = {
+  ...INDEX,
+  holds: [],
+  scatter: INDEX.scatter.map((r) => ({ ...r, rim: r.mid_range })),
+};
 const CAUSAL = /\b(caused|causes|forced|forces|because of (the|this) defense)\b/i;
 
 const zone = (over: Partial<TsdZone['share']>, z: Partial<TsdZone> = {}): TsdZone => {
   const m = {
     key: 'det_team_rim', tier: 'ranked' as const, value: -0.041, raw: -0.04, team_rate: 0.25, league_rate: 0.291,
     interval_lo: -0.06, interval_hi: -0.02, se: 0.01, percentile: 10, z_league: -1.2, attempts: 2600,
-    minimums: { early_read: 1100, ranked: 2500 }, agreement: { n: 2500, r: 0.71 }, ...over,
+    minimums: { early_read: 1100, ranked: 2500 }, agreement: { n: 2500, r: 0.71 }, hold: null, ...over,
   };
   return { zone: 'rim', label: 'Rim', opponent_attempts: 650, opponent_made: 400, share: m, contest: { ...m, key: 'con_team_rim' }, ...z };
 };
@@ -51,6 +57,13 @@ describe('sentence and helpers', () => {
   it('says "not enough" with the count when hidden', () => {
     expect(tsdSentence(zone({ tier: 'hidden', value: null }), 'share')).toMatch(/^Not enough opponent shots yet .* \(2,600 shots faced\)\.$/);
   });
+  it('a held number says it is under review, never that shots are lacking', () => {
+    const s = tsdSentence(zone({ tier: 'hidden', value: null, hold: 'arena_recording' }), 'share');
+    expect(s).toMatch(/under review/);
+    expect(s).not.toMatch(/not enough/i);
+    const c = tsdSentence(zone({ tier: 'hidden', value: null, hold: 'arena_recording' }), 'contest');
+    expect(c).toMatch(/^How well opponents shot at the rim against this defense is under review\./);
+  });
   it('signs labels with a real minus', () => {
     expect(signedPoints(-0.041)).toBe('−4.1');
     expect(signedPoints(0.051)).toBe('+5.1');
@@ -65,12 +78,25 @@ describe('sentence and helpers', () => {
 
 describe('court map on the committed data', () => {
   const team = INDEX.teams[0].team;
+  it('held rim and paint shares read "under review" on the map and in the table', () => {
+    render(<TeamShotDefenceCourt data={TEAMS[team]} />);
+    for (const z of ['rim', 'paint']) {
+      expect(screen.getByTestId(`tsd-zone-${z}`).getAttribute('data-sign')).toBe('none');
+      expect(screen.getByTestId(`tsd-row-${z}`).textContent).toMatch(/—Under review/);
+    }
+    fireEvent.change(screen.getByTestId('tsd-zone-select'), { target: { value: 'rim' } });
+    expect(screen.getByTestId('tsd-detail-tier').textContent).toBe('Under review');
+    expect(screen.getByTestId('tsd-sentence').textContent).toMatch(/under review/);
+  });
+
   it('shows the plain sentence, signs and tiers, and toggles to contest', () => {
     render(<TeamShotDefenceCourt data={TEAMS[team]} />);
     const court = screen.getByTestId('tsd-court');
     expect(court.getAttribute('data-kind')).toBe('share');
-    const rim = TEAMS[team].zones.find((z) => z.zone === 'rim')!;
-    expect(screen.getByTestId('tsd-sentence').textContent).toBe(tsdSentence(rim, 'share'));
+    const first = TEAMS[team].zones.find((z) => z.share.value !== null)!;
+    // Rim accuracy is held and no other zone has a minimum, so contest opens on the rim's "under review".
+    const firstContest = TEAMS[team].zones.find((z) => z.contest.value !== null) ?? TEAMS[team].zones.find((z) => z.zone === 'rim')!;
+    expect(screen.getByTestId('tsd-sentence').textContent).toBe(tsdSentence(first, 'share'));
     for (const z of TEAMS[team].zones) {
       const g = screen.getByTestId(`tsd-zone-${z.zone}`);
       expect(g.getAttribute('data-tier')).toBe(z.share.tier);
@@ -79,14 +105,16 @@ describe('court map on the committed data', () => {
     fireEvent.click(screen.getByTestId('tsd-toggle-contest'));
     expect(court.getAttribute('data-kind')).toBe('contest');
     expect(screen.getByTestId('tsd-toggle-contest').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByTestId('tsd-sentence').textContent).toBe(tsdSentence(rim, 'contest'));
+    expect(screen.getByTestId('tsd-sentence').textContent).toBe(tsdSentence(firstContest, 'contest'));
     // Hidden contest zones are labelled, not drawn.
-    const hidden = TEAMS[team].zones.filter((z) => z.contest.tier === 'hidden');
+    expect(screen.getByTestId('tsd-zone-rim').getAttribute('data-sign')).toBe('none');
+    expect(within(court).getByText('under review')).toBeTruthy();
+    const hidden = TEAMS[team].zones.filter((z) => z.contest.tier === 'hidden' && !z.contest.hold);
     if (hidden.length) expect(within(court).getAllByText('not enough shots').length).toBeGreaterThanOrEqual(hidden.length);
   });
 
   it('labels an early read with its sample count in the detail', () => {
-    const early = Object.values(TEAMS).find((t) => t.zones[0].share.tier === 'early_read');
+    const early = Object.values(TEAMS).find((t) => t.zones.find((z) => z.share.value !== null)?.share.tier === 'early_read');
     if (!early) return;
     render(<TeamShotDefenceCourt data={early} testIdPrefix="x" />);
     expect(screen.getByTestId('x-detail-tier').textContent).toContain(`Early read, unranked (${early.opponent_shots.toLocaleString('en-US')} opponent shots faced`);
@@ -94,11 +122,20 @@ describe('court map on the committed data', () => {
 });
 
 describe('Defense tab panel and team-page section', () => {
+  it('while the rim share is held, a note replaces the scatter and Idea 1 gives no result', () => {
+    render(<TeamShotDefencePanel index={INDEX} teams={TEAMS} />);
+    expect(screen.getByTestId('tsd-hold-note').textContent).toMatch(/Rim and paint shot shares, and accuracy at the rim, are under review/);
+    expect(screen.getByTestId('tsd-scatter-held')).toBeTruthy();
+    expect(screen.queryAllByTestId('tsd-scatter-dot')).toHaveLength(0);
+    expect(screen.getByTestId('tsd-idea-rim').getAttribute('data-verdict')).toBe('held');
+    expect(screen.getByTestId('tsd-idea-mid').getAttribute('data-verdict')).not.toBe('held');
+  });
+
   it('renders the court, the scatter with tiers and both idea cards, without causal wording', () => {
-    const { container } = render(<TeamShotDefencePanel index={INDEX} teams={TEAMS} />);
+    const { container } = render(<TeamShotDefencePanel index={UNHELD} teams={TEAMS} />);
     expect(screen.getByTestId('tsd-court')).toBeTruthy();
     const dots = screen.getAllByTestId('tsd-scatter-dot');
-    const shown = INDEX.scatter.filter((r) => r.rim.value !== null && r.three.value !== null);
+    const shown = UNHELD.scatter.filter((r) => r.rim.value !== null && r.three.value !== null);
     expect(dots.length).toBe(shown.length);
     const ranked = shown.filter((r) => r.rim.tier === 'ranked' && r.three.tier === 'ranked').length;
     expect(dots.filter((d) => d.getAttribute('data-tier') === 'ranked').length).toBe(ranked);

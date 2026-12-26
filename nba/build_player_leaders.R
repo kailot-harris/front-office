@@ -985,8 +985,59 @@ pl_windows_guard <- function(expr) {
 }
 
 pl_json_text <- function(payload) {
-  as.character(jsonlite::toJSON(payload, auto_unbox = TRUE, pretty = FALSE,
-                                null = "null", na = "null", digits = NA))
+  # json_verbatim = TRUE would also change how a value the caller had already classed "json" is
+  # written, so such a payload takes the old path whole.
+  if (pl_json_has_class(payload)) {
+    return(as.character(jsonlite::toJSON(payload, auto_unbox = TRUE, pretty = FALSE,
+                                         null = "null", na = "null", digits = NA)))
+  }
+  as.character(jsonlite::toJSON(pl_json_prep(payload), auto_unbox = TRUE, pretty = FALSE,
+                                null = "null", na = "null", digits = NA, json_verbatim = TRUE))
+}
+pl_json_has_class <- function(x) {   # unclass(): a classed list such as POSIXlt is walked as plain fields
+  inherits(x, "json") || (is.list(x) && any(vapply(unclass(x), pl_json_has_class, logical(1))))
+}
+
+# Speed only; the bytes written are the same. jsonlite dispatches per element on a nested list,
+# so the payload's many "rows" blocks (lists of short lists of scalars) took most of a write: 7.7 s
+# of 8 for the 1.1 MB file on 2026-12-24, and most of tests/test_leaders_windows.R's run time.
+# pl_json_prep() writes each such block in one vectorised call, as a data frame of values, and
+# hands it to toJSON() as verbatim JSON. A block it is not sure about (a cell longer than 1 or with
+# attributes, an empty vector or list, a column mixing types, a logical NA among numbers) keeps
+# the per-element path, so the output is
+# byte-identical (tests/test_leaders_windows.R compares the two on its payloads and edge cases).
+pl_json_rows_df <- function(x) {
+  if (!is.list(x) || !is.null(attributes(x)) || !length(x)) return(NULL)
+  if (!all(vapply(x, function(r) is.list(r) && is.null(attributes(r)), logical(1)))) return(NULL)
+  w <- unique(lengths(x)); if (length(w) != 1L || w < 1L) return(NULL)
+  flat <- unlist(x, recursive = FALSE, use.names = FALSE)
+  len <- lengths(flat); typ <- vapply(flat, typeof, "")
+  if (any(len > 1L) || !all(vapply(flat, function(v) is.null(attributes(v)), logical(1)))) return(NULL)
+  if (any(len == 0L & typ != "NULL")) return(NULL)   # an empty vector or list writes [], not null
+  typ[typ %in% c("integer", "double")] <- "num"
+  if (!all(typ %in% c("num", "character", "logical", "NULL"))) return(NULL)
+  m <- matrix(seq_along(flat), nrow = w)   # column j of the rows is row j of m
+  cols <- vector("list", w)
+  for (j in seq_len(w)) {
+    k <- m[j, ]; tk <- typ[k]; kind <- setdiff(unique(tk), "NULL")
+    if (length(kind) > 1L) return(NULL)
+    vals <- flat[k[tk != "NULL"]]; v <- unlist(vals, use.names = FALSE)   # a typed NA writes null both ways
+    na <- if (!length(kind)) NA else switch(kind, character = NA_character_, logical = NA,
+                                            num = if (all(vapply(vals, is.integer, NA))) NA_integer_ else NA_real_)
+    col <- rep(na, length(k)); col[tk != "NULL"] <- v
+    cols[[j]] <- col
+  }
+  names(cols) <- paste0("V", seq_len(w))
+  as.data.frame(cols, stringsAsFactors = FALSE, optional = TRUE)
+}
+pl_json_prep <- function(x) {
+  # Anything with a class (data frames, dates, versions) or with dimensions is left as it is, so
+  # jsonlite writes it, and everything inside it, exactly as before.
+  if (!is.list(x) || is.object(x) || !is.null(dim(x))) return(x)
+  df <- pl_json_rows_df(x)
+  if (!is.null(df)) return(structure(as.character(jsonlite::toJSON(df, dataframe = "values", na = "null", digits = NA)),
+                                     class = "json"))
+  y <- lapply(x, pl_json_prep); attributes(y) <- attributes(x); y
 }
 
 # Stops, writing nothing, when the file as written (line ending included) is

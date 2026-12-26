@@ -71,22 +71,37 @@ defensive <- list(recommended_minimums = unlist(lapply(TSD_ZONES, function(z) li
   list(key = paste0("det_team_", z), unit = "opp_shots",
        early_read = list(recommended_minimum = 100), ranked = list(recommended_minimum = 300, status = "recommended")),
   list(key = paste0("con_team_", z), unit = "opp_shots",
-       early_read = list(recommended_minimum = NULL), ranked = list(recommended_minimum = NULL, status = "recommended")))),
+       early_read = list(recommended_minimum = if (z == "rim") 100), ranked = list(recommended_minimum = NULL, status = "recommended")))),
   recursive = FALSE),
   stats = list(det_team_rim = list(split_half = list(list(n = 100, r = 0.4), list(n = 200, r = 0.6)))))
 shots <- data.frame(game_id = rep(c("g1", "g2"), length.out = 1200),
   defense_team_id = rep(c("A", "B", "C"), times = c(400, 200, 600)),
   zone = sample(TSD_ZONES, 1200, replace = TRUE), made = runif(1200) < 0.45, stringsAsFactors = FALSE)
 counts <- tsd_team_counts(shots)
-built <- tsd_build(counts, tsd_league(shots), defensive)
+built <- tsd_build(counts, tsd_league(shots), defensive, holds = list())
 rimA <- built$per_zone$rim$share[[1]]
 ok("A (400 shots) is ranked on rim share", rimA$tier == "ranked")
 ok("B (200 shots) is an early read with no percentile", built$per_zone$rim$share[[2]]$tier == "early_read" &&
      is.null(built$per_zone$rim$share[[2]]$percentile))
-ok("contest with no RS-1 minimum is hidden and unpublished", all(vapply(built$per_zone$rim$contest, function(x)
+ok("contest with no RS-1 minimum is hidden and unpublished", all(vapply(built$per_zone$paint$contest, function(x)
   x$tier == "hidden" && is.null(x$value) && is.null(x$interval_lo), logical(1))))
 ok("agreement read at the largest grid point not above the sample", rimA$agreement$n == 200 && rimA$agreement$r == 0.6)
 ok("shift interval brackets the shift", rimA$interval_lo <= rimA$value && rimA$value <= rimA$interval_hi)
+held <- tsd_build(counts, tsd_league(shots), defensive)
+gone <- c("value", "raw", "team_rate", "interval_lo", "interval_hi", "se", "percentile", "z_league", "agreement")
+ok("the unheld rim accuracy has a value, so the hold below is what removes it",
+   !is.null(built$per_zone$rim$contest[[1]]$value) && is.null(built$per_zone$rim$contest[[1]]$hold))
+ok("rim and paint shares and rim accuracy are held by default: hidden, reason set, every value null but still a key",
+   identical(lapply(TSD_HOLDS, function(h) sort(names(h))), list(share = c("paint", "rim"), contest = "rim")) &&
+   all(vapply(c(held$per_zone$rim$share, held$per_zone$paint$share, held$per_zone$rim$contest), function(x)
+     x$tier == "hidden" && identical(x$hold, "arena_recording") && all(gone %in% names(x)) &&
+       all(vapply(x[gone], is.null, logical(1))), logical(1))))
+ok("a hold touches nothing else", identical(held$per_zone$paint$contest, built$per_zone$paint$contest) &&
+     identical(held$per_zone[c("mid_range", "corner_3", "above_break_3")], built$per_zone[c("mid_range", "corner_3", "above_break_3")]) &&
+     identical(held$three, built$three))
+ht <- tsd_hypothesis_test(held, counts$team_id)
+ok("with the rim share held, the rim test has no result", ht$idea_rim_pushes_out$n == 0 && is.null(ht$idea_rim_pushes_out$r) &&
+     length(ht$teams_in_test) == 0)
 tc <- tsd_tier_counts(built)
 ok("tier counts add up to the defences", sum(unlist(tc$rim$share)) == 3)
 shares <- vapply(TSD_ZONES, function(z) tsd_league(shots)[[z]]$share, numeric(1))
@@ -106,7 +121,9 @@ if (dir.exists(dir)) {
     for (zz in t$zones) for (ms in c("share", "contest")) {
       x <- zz[[ms]]
       key <- paste0(if (ms == "share") "det_team_" else "con_team_", zz$zone)
-      if (!identical(x$tier, tsd_tier(t$opponent_shots, mins[[key]]))) bad <- bad + 1L
+      is_held <- zz$zone %in% names(TSD_HOLDS[[ms]])
+      if (!identical(x$tier, if (is_held) "hidden" else tsd_tier(t$opponent_shots, mins[[key]]))) bad <- bad + 1L
+      if (is_held != !is.null(x$hold)) bad <- bad + 1L
       if (identical(x$tier, "hidden") && !is.null(x$value)) bad <- bad + 1L
       if (!identical(x$tier, "ranked") && !is.null(x$percentile)) bad <- bad + 1L
     }

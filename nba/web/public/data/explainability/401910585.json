@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910585",
-  "generated_at": "2026-12-24T14:11:07Z",
+  "generated_at": "2026-12-26T23:29:50Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 2.17,
-    "predicted_home_win_prob": 0.5728,
-    "sigma_game": 11.8321,
+    "predicted_margin": 2.18,
+    "predicted_home_win_prob": 0.5731,
+    "sigma_game": 11.8317,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 0.09,
-        "detail": "20% Shot/Fatigue blend (DET +4.63 vs NYK +4.18)"
+        "points": 0.1,
+        "detail": "20% Shot/Fatigue blend (DET +4.68 vs NYK +4.17)"
       },
       {
         "key": "embeddings",
@@ -53,82 +53,82 @@
       "model_label": "XGBoost Feature Fusion (TreeSHAP)",
       "train_seasons_label": "2018-19..2025-26",
       "window_games": 18,
-      "away_prior_games_n": 30,
+      "away_prior_games_n": 31,
       "home_prior_games_n": 30,
       "base_value_log_odds": 0.23286,
-      "total_log_odds": 0.04085,
-      "predicted_home_win_prob": 0.5102,
+      "total_log_odds": 0.00649,
+      "predicted_home_win_prob": 0.5016,
       "factors": [
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": -4.2222,
-          "z_score": -1.3834,
-          "shap_log_odds": -0.40688,
-          "shap_prob_approx": -0.1013
+          "feature_value": -4.2778,
+          "z_score": -1.4016,
+          "shap_log_odds": -0.40504,
+          "shap_prob_approx": -0.1009
         },
         {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
-          "feature_value": 2.5556,
-          "z_score": 1.5782,
-          "shap_log_odds": 0.26314,
-          "shap_prob_approx": 0.0636
+          "feature_value": 2.6111,
+          "z_score": 1.6124,
+          "shap_log_odds": 0.26739,
+          "shap_prob_approx": 0.0646
         },
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": 0.0053,
-          "z_score": 0.1771,
-          "shap_log_odds": 0.10008,
-          "shap_prob_approx": 0.0245
+          "feature_value": 0.0093,
+          "z_score": 0.2997,
+          "shap_log_odds": 0.11346,
+          "shap_prob_approx": 0.0278
+        },
+        {
+          "feature": "diff_roll_tovp",
+          "label": "18-Game Turnover Rate Diff",
+          "feature_value": 0.0055,
+          "z_score": 0.2945,
+          "shap_log_odds": -0.07716,
+          "shap_prob_approx": -0.0191
         },
         {
           "feature": "diff_fatigue_index",
           "label": "Schedule Fatigue Index Diff",
           "feature_value": 0.5,
           "z_score": 0.4929,
-          "shap_log_odds": -0.06448,
-          "shap_prob_approx": -0.016
+          "shap_log_odds": -0.06438,
+          "shap_prob_approx": -0.0159
         },
         {
-          "feature": "diff_roll_tovp",
-          "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0047,
-          "z_score": 0.2516,
-          "shap_log_odds": -0.05148,
-          "shap_prob_approx": -0.0127
+          "feature": "diff_roll_pts",
+          "label": "18-Game Scoring Diff (PPG)",
+          "feature_value": 0.6667,
+          "z_score": 0.114,
+          "shap_log_odds": -0.05678,
+          "shap_prob_approx": -0.014
         },
         {
           "feature": "style_similarity",
           "label": "16-D Style Embedding Cosine Sim",
           "feature_value": 0.1208,
           "z_score": 0.5437,
-          "shap_log_odds": -0.04112,
-          "shap_prob_approx": -0.0102
-        },
-        {
-          "feature": "diff_roll_pts",
-          "label": "18-Game Scoring Diff (PPG)",
-          "feature_value": -0.5,
-          "z_score": -0.0489,
-          "shap_log_odds": -0.0387,
-          "shap_prob_approx": -0.0096
+          "shap_log_odds": -0.04559,
+          "shap_prob_approx": -0.0113
         },
         {
           "feature": "diff_is_b2b",
           "label": "Back-to-Back Diff",
           "feature_value": 0,
           "z_score": 0.0726,
-          "shap_log_odds": 0.02174,
+          "shap_log_odds": 0.02184,
           "shap_prob_approx": 0.0054
         },
         {
           "feature": "diff_roll_blk",
           "label": "18-Game Blocks Diff",
-          "feature_value": 0.1667,
-          "z_score": 0.1198,
-          "shap_log_odds": 0.01911,
+          "feature_value": 0.2778,
+          "z_score": 0.1978,
+          "shap_log_odds": 0.01908,
           "shap_prob_approx": 0.0047
         },
         {
@@ -136,32 +136,32 @@
           "label": "Days Rest Diff",
           "feature_value": 0,
           "z_score": -0.102,
-          "shap_log_odds": 0.00799,
-          "shap_prob_approx": 0.002
+          "shap_log_odds": 0.00768,
+          "shap_prob_approx": 0.0019
         },
         {
           "feature": "diff_roll_ast",
           "label": "18-Game Assists Diff",
-          "feature_value": 1.1111,
-          "z_score": 0.3464,
-          "shap_log_odds": -0.00453,
-          "shap_prob_approx": -0.0011
+          "feature_value": 1.4444,
+          "z_score": 0.4465,
+          "shap_log_odds": -0.00642,
+          "shap_prob_approx": -0.0016
         },
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": 0.0043,
-          "z_score": 0.1386,
-          "shap_log_odds": 0.00375,
-          "shap_prob_approx": 0.0009
+          "feature_value": 0.0072,
+          "z_score": 0.2236,
+          "shap_log_odds": -0.00169,
+          "shap_prob_approx": -0.0004
         },
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": 0.2222,
-          "z_score": 0.1002,
-          "shap_log_odds": -0.00065,
-          "shap_prob_approx": -0.0002
+          "feature_value": 0.3333,
+          "z_score": 0.1487,
+          "shap_log_odds": 0.00122,
+          "shap_prob_approx": 0.0003
         }
       ]
     }

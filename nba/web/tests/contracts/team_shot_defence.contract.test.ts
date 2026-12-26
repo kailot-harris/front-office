@@ -4,6 +4,7 @@
  *   - strict schema for index.json and every <team>.json, one file per NBA team;
  *   - every tier follows RS-1's team minimums in leader_methodology.json
  *     (ranked >= 0.7 minimum, early read >= 0.5 minimum, else hidden);
+ *   - rim and paint shares and rim accuracy are held (NBA_analytics#626): hidden with a reason;
  *   - hidden numbers are not published; percentiles only for ranked numbers;
  *   - shares and accuracy are consistent with the counts and the league;
  *   - no betting vocabulary and no causal claims.
@@ -43,6 +44,7 @@ const measure = z
     attempts: z.number().int().nonnegative(),
     minimums: z.object({ early_read: num.nullable(), ranked: num.nullable() }).strict(),
     agreement: z.object({ n: num, r: num }).strict().nullable(),
+    hold: z.literal('arena_recording').nullable(),
   })
   .strict();
 const teamSchema = z
@@ -118,11 +120,13 @@ describe('team shot defence files', () => {
           const m = zn[kind];
           const rs1 = RS1.get(m.key);
           if (!rs1) { bad.push(`${t.team} ${m.key}: no RS-1 entry`); continue; }
-          if (m.tier !== expectedTier(t.opponent_shots, rs1)) bad.push(`${t.team} ${m.key}: ${m.tier}`);
+          const held = INDEX.holds.some((h) => h.zone === zn.zone && h.measure === kind);
+          if ((m.hold !== null) !== held) bad.push(`${t.team} ${m.key}: hold ${m.hold}, index says ${held}`);
+          if (m.tier !== (held ? 'hidden' : expectedTier(t.opponent_shots, rs1))) bad.push(`${t.team} ${m.key}: ${m.tier}`);
           if (m.minimums.ranked !== rs1.ranked.recommended_minimum || m.minimums.early_read !== rs1.early_read.recommended_minimum) {
             bad.push(`${t.team} ${m.key}: minimums differ from RS-1`);
           }
-          if (m.tier === 'hidden' && (m.value !== null || m.interval_lo !== null || m.team_rate !== null)) bad.push(`${t.team} ${m.key}: hidden value published`);
+          if (m.tier === 'hidden' && (m.value !== null || m.raw !== null || m.interval_lo !== null || m.interval_hi !== null || m.team_rate !== null)) bad.push(`${t.team} ${m.key}: hidden value published`);
           if (m.tier !== 'hidden' && (m.value === null || m.interval_lo === null || m.interval_hi === null)) bad.push(`${t.team} ${m.key}: shown value missing`);
           if (m.tier !== 'ranked' && (m.percentile !== null || m.z_league !== null)) bad.push(`${t.team} ${m.key}: percentile on unranked`);
           if (m.value !== null && (m.interval_lo! > m.value + 1e-9 || m.interval_hi! < m.value - 1e-9)) bad.push(`${t.team} ${m.key}: interval`);
@@ -130,6 +134,13 @@ describe('team shot defence files', () => {
       }
     }
     expect(bad).toEqual([]);
+  });
+
+  it('holds rim and paint shares and rim accuracy, and the scatter and rim test carry no rim number', () => {
+    expect(INDEX.holds.map((h) => `${h.measure}:${h.zone}`).sort()).toEqual(['contest:rim', 'share:paint', 'share:rim']);
+    expect(INDEX.scatter.every((r) => r.rim.value === null && r.rim.tier === 'hidden')).toBe(true);
+    expect(INDEX.hypothesis_test.idea_rim_pushes_out).toMatchObject({ n: 0, r: null });
+    expect(INDEX.hypothesis_test.teams_in_test).toEqual([]);
   });
 
   it('counts add up: zone attempts sum to shots faced, league totals to all shots', () => {

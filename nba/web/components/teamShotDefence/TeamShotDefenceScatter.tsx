@@ -5,14 +5,18 @@
  * defence, rim-share shift on x and 3-point-share shift on y, presented as a
  * test of the issue's two ideas. Tiers: a dot is solid only when both of its
  * numbers are ranked; an early read on either axis is a hollow dashed ring;
- * defences with a hidden number are left out and counted.
+ * defences with a hidden number are left out and counted. While the rim share is
+ * held (NBA_analytics#626) there is no x axis, so a note replaces the chart.
  */
 import React from 'react';
 import { followedPoint } from '@/components/fo-shared/FollowedHighlight';
 import { useFollowedNba } from '@/lib/myTeams';
 import {
+  TSD_HOLD_LABEL,
+  TSD_HOLD_NOTE,
   correlationText,
   correlationVerdict,
+  isHeld,
   signedPoints,
   type TeamShotDefenceIndex,
   type TsdCorrelation,
@@ -47,6 +51,7 @@ export function TeamShotDefenceScatter({ index, highlightTeam = null }: TeamShot
   const sx = (v: number) => PAD.l + ((v + ext) / (2 * ext)) * (W - PAD.l - PAD.r);
   const sy = (v: number) => PAD.t + ((ext - v) / (2 * ext)) * (H - PAD.t - PAD.b);
   const ticks = [-ext, -ext / 2, 0, ext / 2, ext].map((t) => Math.round(t * 1000) / 1000);
+  const rimHeld = isHeld(index, 'rim', 'share');
   const t1 = index.hypothesis_test.idea_rim_pushes_out;
   const t2 = index.hypothesis_test.idea_perimeter_pushes_mid;
 
@@ -55,6 +60,12 @@ export function TeamShotDefenceScatter({ index, highlightTeam = null }: TeamShot
       <h3 id="tsd-scatter-title" className="text-base font-bold text-white">
         Testing two ideas across the 30 defenses
       </h3>
+      {rimHeld ? (
+        <p className="text-sm text-slate-300 max-w-3xl" data-testid="tsd-scatter-held">
+          The chart of rim share against 3-point share is not shown for now. {TSD_HOLD_NOTE}
+        </p>
+      ) : (
+      <>
       <p className="text-sm text-slate-300 max-w-3xl">
         Each dot is one team&rsquo;s defense, {index.season} through {index.through_date}. Left of center: opponents took a
         smaller share of their shots at the rim against it than the league. Above center: a larger share from three.
@@ -122,12 +133,15 @@ export function TeamShotDefenceScatter({ index, highlightTeam = null }: TeamShot
           {left > 0 ? ` ${left} defenses with a number below the early-read minimum are not shown.` : ''}
         </p>
       </div>
+      </>
+      )}
       <div className="grid gap-3 md:grid-cols-2 text-sm">
         <IdeaCard
           testId="tsd-idea-rim"
           title="Idea 1: rim protection pushes shots outward"
           prediction="If it holds, defenses whose opponents take fewer shots at the rim see more of them from three: a downward slope (negative r)."
           c={t1}
+          held={rimHeld}
         />
         <IdeaCard
           testId="tsd-idea-mid"
@@ -145,13 +159,19 @@ export function TeamShotDefenceScatter({ index, highlightTeam = null }: TeamShot
   );
 }
 
-function IdeaCard({ testId, title, prediction, c }: { testId: string; title: string; prediction: string; c: TsdCorrelation }) {
+function IdeaCard({ testId, title, prediction, c, held = false }: { testId: string; title: string; prediction: string; c: TsdCorrelation; held?: boolean }) {
   return (
-    <div className="rounded-lg border border-slate-800 p-3 space-y-1" data-testid={testId} data-verdict={correlationVerdict(c)}>
+    <div className="rounded-lg border border-slate-800 p-3 space-y-1" data-testid={testId} data-verdict={held ? 'held' : correlationVerdict(c)}>
       <p className="font-semibold text-slate-100">{title}</p>
       <p className="text-xs text-slate-300">{prediction}</p>
-      <p className="font-mono text-xs text-slate-200">{correlationText(c)}</p>
-      <p className="text-xs text-slate-300">{VERDICT_TEXT[correlationVerdict(c)]}</p>
+      {held ? (
+        <p className="text-xs text-slate-200">{TSD_HOLD_LABEL}: this test needs the rim share, which is not shown for now.</p>
+      ) : (
+        <>
+          <p className="font-mono text-xs text-slate-200">{correlationText(c)}</p>
+          <p className="text-xs text-slate-300">{VERDICT_TEXT[correlationVerdict(c)]}</p>
+        </>
+      )}
     </div>
   );
 }
