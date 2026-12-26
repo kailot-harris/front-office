@@ -101,7 +101,7 @@ games <- build_walkforward_games(epa, completed, CALIBRATION_SEASONS, avg_plays_
 cat(sprintf("Built %d walk-forward games (seasons %d-%d).\n", nrow(games),
             min(CALIBRATION_SEASONS), max(CALIBRATION_SEASONS)))
 
-starter_tbl <- get_qb_starter_table((MODERN_ERA_START_SEASON):(CURRENT_SEASON - 1L))
+starter_tbl <- get_qb_starter_table((MODERN_ERA_START_SEASON):(CURRENT_SEASON - 1L), completed)
 qb_flags <- compute_qb_backup_flags(starter_tbl) |> select(season, week, team, qb_backup_started)
 games <- games |>
   left_join(qb_flags |> rename(home_qb_backup = qb_backup_started), by = c("season", "week", "home_team" = "team")) |>

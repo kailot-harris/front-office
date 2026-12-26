@@ -36,7 +36,7 @@ CALIBRATION_SEASONS <- (MODERN_ERA_START_SEASON + 1L):(CURRENT_SEASON - 1L)
 avg_plays_per_game <- mean(epa$n_off_plays, na.rm = TRUE)
 
 games <- build_walkforward_games(epa, completed, CALIBRATION_SEASONS, avg_plays_per_game)
-starter_tbl <- get_qb_starter_table((MODERN_ERA_START_SEASON):(CURRENT_SEASON - 1L))
+starter_tbl <- get_qb_starter_table((MODERN_ERA_START_SEASON):(CURRENT_SEASON - 1L), completed)
 qb_flags <- compute_qb_backup_flags(starter_tbl) |> select(season, week, team, qb_backup_started)
 games <- games |>
   left_join(qb_flags |> rename(home_qb_backup = qb_backup_started), by = c("season", "week", "home_team" = "team")) |>

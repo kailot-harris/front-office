@@ -358,7 +358,7 @@ summarise_graded_games <- function(games) {
 #
 # Assumes the CALLER has already done everything build_walkforward_games() above assumes, PLUS:
 # source("market_odds_engine.R") (american_to_prob()), source("tools/qb_injury_features.R")
-# (get_qb_starter_table()/compute_qb_backup_flags()), source("tools/ridge_massey_model.R")
+# (get_qb_starter_table_weekly_only()/compute_qb_backup_flags()), source("tools/ridge_massey_model.R")
 # (predict_ridge_massey_walkforward()), source("tools/elo_model.R") (run_elo_walkforward()).
 #
 # Args: `epa` = CACHE_EPA_METRICS (readRDS + as.Date(game_date)); `sch` = CACHE_SCHEDULES
@@ -389,10 +389,10 @@ grade_walkforward_games <- function(epa, sch, fatigue, season) {
     ))
   }
 
-  # QB-backup flags (as-of, no lookahead — get_qb_starter_table()/compute_qb_backup_flags() only
+  # QB-backup flags (as-of, no lookahead — get_qb_starter_table_weekly_only()/compute_qb_backup_flags() only
   # use each team's OWN starts strictly before the week in question, per tools/qb_injury_
   # features.R's own header).
-  starter_tbl <- get_qb_starter_table(MODERN_ERA_START_SEASON:season)
+  starter_tbl <- get_qb_starter_table_weekly_only(MODERN_ERA_START_SEASON:season)
   qb_flags <- compute_qb_backup_flags(starter_tbl) |> select(season, week, team, qb_backup_started)
   all_games <- all_games |>
     left_join(qb_flags |> rename(home_qb_backup = qb_backup_started), by = c("season", "week", "home_team" = "team")) |>

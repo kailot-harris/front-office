@@ -193,7 +193,7 @@ compute_walkforward_backfill <- function(
 
   # 2. QB backup participation flags (as-of, strictly prior to each game)
   # qb_starter_table lets callers (tests) supply the depth-chart table; NULL fetches it live.
-  starter_tbl <- if (is.null(qb_starter_table)) get_qb_starter_table(mod_start:season) else qb_starter_table
+  starter_tbl <- if (is.null(qb_starter_table)) get_qb_starter_table_weekly_only(mod_start:season) else qb_starter_table
   qb_flags <- compute_qb_backup_flags(starter_tbl) |> select(season, week, team, qb_backup_started)
   all_games <- all_games |>
     left_join(qb_flags |> rename(home_qb_backup = qb_backup_started), by = c("season", "week", "home_team" = "team")) |>

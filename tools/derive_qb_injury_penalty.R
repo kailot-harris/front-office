@@ -74,7 +74,7 @@ cat(sprintf("Built %d walk-forward games.\n", nrow(games)))
 
 cat("Fetching real depth-chart data (nflreadr::load_depth_charts) - includes one extra prior\n")
 cat("season for the primary-QB fallback window (see tools/qb_injury_features.R)...\n")
-starter_tbl <- get_qb_starter_table((MODERN_ERA_START_SEASON):(CURRENT_SEASON - 1L))
+starter_tbl <- get_qb_starter_table((MODERN_ERA_START_SEASON):(CURRENT_SEASON - 1L), completed)
 flags <- compute_qb_backup_flags(starter_tbl) |>
   select(season, week, team, qb_backup_started)
 
