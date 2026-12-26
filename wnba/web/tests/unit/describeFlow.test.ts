@@ -53,7 +53,7 @@ describe('convertArchive', () => {
   it('writes site text, new fields and textVersion, and keeps everything else', () => {
     const r = run(a, raw);
     expect(r.ok).toBe(true);
-    expect(r.archive.textVersion).toBe(1);
+    expect(r.archive.textVersion).toBe(2);
     expect(Object.keys(r.archive).indexOf('textVersion')).toBe(Object.keys(r.archive).indexOf('generatedAt') + 1);
     expect(r.archive.plays[0].wnba.distanceFt).toBe(9);
     expect(r.archive.plays[0].text).not.toBe('PROVIDER');
@@ -195,7 +195,7 @@ describe('run', () => {
     const rep = df.run(s);
     expect(rep.gamesWritten).toBe(1);
     expect(rep.plays).toMatchObject({ present: 1, compared: 1 });
-    expect(JSON.parse(fs.readFileSync(path.join(s.outDir, '900001.json'), 'utf8')).textVersion).toBe(1);
+    expect(JSON.parse(fs.readFileSync(path.join(s.outDir, '900001.json'), 'utf8')).textVersion).toBe(2);
     expect(() => df.run({ ...s, outDir: s.inDir })).toThrow(/--allow-in-place/);
     expect(() => df.run({ ...s, outDir: path.join(s.rawDir, 'sub') })).toThrow(/separate folders/);
     expect(() => df.run({ ...s, rawDir: undefined })).toThrow(/--raw/);
