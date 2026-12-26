@@ -36,7 +36,7 @@
  * qualifiers says "N qualify". A file without windows (schema 1) hides the Games control,
  * and one without views or a player table hides Conference and Players.
  */
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
@@ -517,8 +517,8 @@ const DEFAULT_PLAYER_GROUPS: { key: LeaderPlayerGroupKey; label: string }[] = [
 ];
 
 /**
- * The panel, with the game window held by the caller (LeagueLeadersPanel keeps it in
- * ?window=; LeagueLeadersPanelStatic, the server-rendered stand-in, keeps it locally).
+ * The panel, with the game window held by the caller (LeagueLeadersPanel follows
+ * ?window=; LeagueLeadersPanelStatic keeps it locally).
  */
 function LeagueLeadersBody({
   data,
@@ -725,29 +725,53 @@ function LeagueLeadersBody({
   );
 }
 
-/** The panel with its game window in ?window= (needs a Suspense boundary on the page). */
+/**
+ * Reports the query string, now and on every change. It renders nothing, and it alone sits
+ * inside the Suspense boundary that useSearchParams needs on the static export, so the panel
+ * is server-rendered once and never swapped out (NBA_analytics#634: a swap closed an opened
+ * methods note and reset the filters).
+ */
+function QueryReader({ onQuery }: { onQuery: (qs: string) => void }) {
+  const qs = useSearchParams()?.toString() ?? '';
+  useEffect(() => {
+    onQuery(qs);
+  }, [qs, onQuery]);
+  return null;
+}
+
+/** The panel with its game window in ?window=. */
 export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null }) {
-  const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const qs = searchParams?.toString() ?? '';
-  const [windowKey, setWindowKey] = useState<LeaderWindowKey>(() => parseLeaderWindow(searchParams?.get('window')));
-  // Follow the URL when it changes from outside (back / forward).
+  const [qs, setQs] = useState<string | null>(null);
+  const [windowKey, setWindowKey] = useState<LeaderWindowKey>('season');
+  // Follow the URL when it changes from outside (first read, back / forward).
   useEffect(() => {
-    setWindowKey(parseLeaderWindow(new URLSearchParams(qs).get('window')));
+    if (qs !== null) setWindowKey(parseLeaderWindow(new URLSearchParams(qs).get('window')));
   }, [qs]);
   const onWindowChange = (k: LeaderWindowKey) => {
     setWindowKey(k);
-    const params = new URLSearchParams(qs);
+    // Before the first read, take the query from the address bar so ?player= is kept.
+    const params = new URLSearchParams(qs ?? window.location.search);
     if (k === 'season') params.delete('window');
     else params.set('window', String(k));
     const next = params.toString();
     router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
   };
-  return <LeagueLeadersBody data={data} windowKey={windowKey} onWindowChange={onWindowChange} />;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <QueryReader onQuery={setQs} />
+      </Suspense>
+      <LeagueLeadersBody data={data} windowKey={windowKey} onWindowChange={onWindowChange} />
+    </>
+  );
 }
 
-/** The server-rendered stand-in (Suspense fallback): All season, the window kept locally. */
+/**
+ * The page's Suspense fallback: All season, the window kept locally. LeagueLeadersPanel no
+ * longer suspends (it keeps useSearchParams in its own boundary), so this is not shown.
+ */
 export function LeagueLeadersPanelStatic({ data }: { data: PlayerLeadersPayload | null }) {
   const [windowKey, setWindowKey] = useState<LeaderWindowKey>('season');
   return <LeagueLeadersBody data={data} windowKey={windowKey} onWindowChange={setWindowKey} />;

@@ -7,6 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import { expect, test } from '@playwright/test';
+import { DEEP_LINK_TEST_TIMEOUT_MS, PANEL_LOAD_TIMEOUT_MS } from './playerDeepLink';
 
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'data', 'player_leaders.json'), 'utf8'));
 
@@ -101,4 +102,29 @@ test.describe('league leaders panel', () => {
     await expect(page).toHaveURL(/\/players\/leaders\/methodology\/?$/);
     await expect(page.locator('h1')).toContainText('League Leaders Methodology');
   });
+});
+
+// NBA_analytics#634: the export is server-rendered, so a reader can open the note before
+// the page's scripts run. Holding the scripts makes that order happen every time.
+test('a methods note opened before the page is interactive stays open', async ({ page }) => {
+  test.setTimeout(DEEP_LINK_TEST_TIMEOUT_MS);
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/players', { waitUntil: 'domcontentloaded' });
+  const methods = page.getByTestId('leader-methods');
+  await methods.locator('summary').click();
+  const link = methods.getByRole('link', { name: /Full methodology/ });
+  await expect(link).toBeVisible();
+  release();
+  await page.waitForLoadState('networkidle');
+  // A filter that answers shows the panel is interactive, so any swap has happened.
+  await expect(async () => {
+    await page.getByTestId('leader-filter-C').click();
+    await expect(page.getByTestId('leader-filter-C')).toHaveAttribute('aria-pressed', 'true', { timeout: 1_000 });
+  }).toPass({ timeout: PANEL_LOAD_TIMEOUT_MS });
+  await expect(link).toBeVisible();
 });

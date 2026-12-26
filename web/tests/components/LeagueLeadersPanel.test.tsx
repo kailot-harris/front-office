@@ -4,13 +4,13 @@
  * position filter, through dates, noise notes, "Not enough games yet", and no
  * link to the (not yet built) methodology page.
  */
-import React from 'react';
+import React, { Suspense } from 'react';
 import fs from 'fs';
 import path from 'path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { LeagueLeadersPanel, formatLeaderValue } from '@/components/LeagueLeadersPanel';
+import { LeagueLeadersPanel, LeagueLeadersPanelStatic, formatLeaderValue } from '@/components/LeagueLeadersPanel';
 import type { LeaderCard, LeaderWindow, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { viewRows } from '@/lib/playerLeadersViews';
 import {
@@ -22,15 +22,21 @@ import { standardScoreLines, zTypeWords, type StandardScoreData } from '@/compon
 import { ScoreViewProvider, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
 
 // ?window= in the URL: a per-test search string and a router.replace spy.
-const nav = vi.hoisted(() => ({ search: '', replace: (() => undefined) as (url: string, opts?: unknown) => void }));
+const nav = vi.hoisted(() => ({ search: '', replace: (() => undefined) as (url: string, opts?: unknown) => void, pending: null as Promise<void> | null }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/players',
   useRouter: () => ({ replace: (url: string, opts?: unknown) => nav.replace(url, opts), push: () => undefined, prefetch: () => undefined, back: () => undefined }),
-  useSearchParams: () => new URLSearchParams(nav.search),
+  // A pending promise suspends whoever reads the URL: stands in for the static export, where
+  // that subtree is left to the client and shows its Suspense fallback until then.
+  useSearchParams: () => {
+    if (nav.pending) throw nav.pending;
+    return new URLSearchParams(nav.search);
+  },
 }));
 afterEach(() => {
   nav.search = '';
   nav.replace = () => undefined;
+  nav.pending = null;
 });
 
 // PLAYER_LEADERS_FILE: run against another written file (e.g. a schema-2 build in a temp folder).
@@ -622,5 +628,29 @@ describe('LeagueLeadersPanel', () => {
   it('missing file renders an unavailable note', () => {
     render(<LeagueLeadersPanel data={null} />);
     expect(screen.getByTestId('league-leaders')).toHaveTextContent('unavailable');
+  });
+});
+
+// NBA_analytics#634: the page wraps the panel in Suspense with the static stand-in as
+// fallback. Reading the URL must not swap the panel, or an open note snaps shut.
+describe('LeagueLeadersPanel while the URL is still unread', () => {
+  it('keeps the same panel, and an open methods note, when the URL arrives', async () => {
+    let arrive!: () => void;
+    nav.pending = new Promise<void>((resolve) => (arrive = resolve));
+    nav.search = 'window=9';
+    render(
+      <Suspense fallback={<LeagueLeadersPanelStatic data={DATA} />}>
+        <LeagueLeadersPanel data={DATA} />
+      </Suspense>,
+    );
+    const methods = screen.getByTestId('leader-methods') as HTMLDetailsElement;
+    methods.open = true;
+    await act(async () => {
+      nav.pending = null;
+      arrive();
+    });
+    if (DATA.windows?.length) expect(screen.getByTestId('leader-window-9')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('leader-methods')).toBe(methods);
+    expect(methods.open).toBe(true);
   });
 });
