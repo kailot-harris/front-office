@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-25T23:05:06Z",
+  "generated_at": "2026-12-26T07:05:00Z",
   "season": 2026,
   "week": 17,
   "games": [
@@ -138,10 +138,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -420,10 +420,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -702,10 +702,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -984,10 +984,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -1137,16 +1137,16 @@
       "season": 2026,
       "week": 17,
       "projection_basis": "logged_pregame",
-      "predicted_margin": -3.12,
-      "predicted_home_win_prob": 0.402,
+      "predicted_margin": -3.49,
+      "predicted_home_win_prob": 0.391,
       "waterfall": {
-        "projected_margin": -3.12,
-        "home_win_prob": 0.402,
+        "projected_margin": -3.49,
+        "home_win_prob": 0.391,
         "steps": [
           {
             "key": "step_current_epa",
             "label": "Current-Season EPA",
-            "points": -1.05,
+            "points": -1.07,
             "description": "Current season rolling EPA net differential"
           },
           {
@@ -1158,7 +1158,7 @@
           {
             "key": "step_elo_diff",
             "label": "Elo Differential",
-            "points": -2.69,
+            "points": -3.04,
             "description": "Elo rating points differential"
           },
           {
@@ -1176,11 +1176,11 @@
           {
             "key": "step_rounding",
             "label": "Rounding",
-            "points": -0,
+            "points": 0,
             "description": "Decomposition residual"
           }
         ],
-        "rounding": -0,
+        "rounding": 0,
         "sigma": 12.6,
         "intercept": 2.24
       },
@@ -1224,7 +1224,7 @@
           {
             "feature": "gp_avg",
             "label": "Sample Maturity (Avg Games Played)",
-            "value": 14,
+            "value": 14.5,
             "shap_value": 0
           },
           {
@@ -1242,13 +1242,13 @@
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": -3.123,
+            "value": -3.491,
             "shap_value": 0
           },
           {
             "feature": "elo_margin",
             "label": "Primary Elo Model Projection",
-            "value": -5.382,
+            "value": -6.079,
             "shap_value": 0
           },
           {
@@ -1266,10 +1266,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -1379,7 +1379,7 @@
         {
           "key": "step_current_epa",
           "label": "Current-Season EPA",
-          "points": -1.05,
+          "points": -1.07,
           "description": "Current season rolling EPA net differential"
         },
         {
@@ -1391,7 +1391,7 @@
         {
           "key": "step_elo_diff",
           "label": "Elo Differential",
-          "points": -2.69,
+          "points": -3.04,
           "description": "Elo rating points differential"
         },
         {
@@ -1409,7 +1409,7 @@
         {
           "key": "step_rounding",
           "label": "Rounding",
-          "points": -0,
+          "points": 0,
           "description": "Decomposition residual"
         }
       ]
@@ -1548,10 +1548,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -1830,10 +1830,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -1983,28 +1983,28 @@
       "season": 2026,
       "week": 17,
       "projection_basis": "logged_pregame",
-      "predicted_margin": -14.65,
-      "predicted_home_win_prob": 0.122,
+      "predicted_margin": -15.05,
+      "predicted_home_win_prob": 0.116,
       "waterfall": {
-        "projected_margin": -14.65,
-        "home_win_prob": 0.122,
+        "projected_margin": -15.05,
+        "home_win_prob": 0.116,
         "steps": [
           {
             "key": "step_current_epa",
             "label": "Current-Season EPA",
-            "points": -3.58,
+            "points": -3.64,
             "description": "Current season rolling EPA net differential"
           },
           {
             "key": "step_prior_epa",
             "label": "Pre-Season Prior",
-            "points": -1.38,
+            "points": -1.39,
             "description": "Prior season baseline regressed to mean"
           },
           {
             "key": "step_elo_diff",
             "label": "Elo Differential",
-            "points": -10.17,
+            "points": -10.51,
             "description": "Elo rating points differential"
           },
           {
@@ -2022,11 +2022,11 @@
           {
             "key": "step_rounding",
             "label": "Rounding",
-            "points": -0,
+            "points": 0.01,
             "description": "Decomposition residual"
           }
         ],
-        "rounding": -0,
+        "rounding": 0.01,
         "sigma": 12.6,
         "intercept": 2.24
       },
@@ -2070,7 +2070,7 @@
           {
             "feature": "gp_avg",
             "label": "Sample Maturity (Avg Games Played)",
-            "value": 14,
+            "value": 14.5,
             "shap_value": 0
           },
           {
@@ -2088,13 +2088,13 @@
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": -14.649,
+            "value": -15.047,
             "shap_value": 0
           },
           {
             "feature": "elo_margin",
             "label": "Primary Elo Model Projection",
-            "value": -20.333,
+            "value": -21.015,
             "shap_value": 0
           },
           {
@@ -2112,10 +2112,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -2225,19 +2225,19 @@
         {
           "key": "step_current_epa",
           "label": "Current-Season EPA",
-          "points": -3.58,
+          "points": -3.64,
           "description": "Current season rolling EPA net differential"
         },
         {
           "key": "step_prior_epa",
           "label": "Pre-Season Prior",
-          "points": -1.38,
+          "points": -1.39,
           "description": "Prior season baseline regressed to mean"
         },
         {
           "key": "step_elo_diff",
           "label": "Elo Differential",
-          "points": -10.17,
+          "points": -10.51,
           "description": "Elo rating points differential"
         },
         {
@@ -2255,7 +2255,7 @@
         {
           "key": "step_rounding",
           "label": "Rounding",
-          "points": -0,
+          "points": 0.01,
           "description": "Decomposition residual"
         }
       ]
@@ -2394,10 +2394,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -2547,16 +2547,16 @@
       "season": 2026,
       "week": 17,
       "projection_basis": "logged_pregame",
-      "predicted_margin": -3.25,
-      "predicted_home_win_prob": 0.398,
+      "predicted_margin": -2.92,
+      "predicted_home_win_prob": 0.408,
       "waterfall": {
-        "projected_margin": -3.25,
-        "home_win_prob": 0.398,
+        "projected_margin": -2.92,
+        "home_win_prob": 0.408,
         "steps": [
           {
             "key": "step_current_epa",
             "label": "Current-Season EPA",
-            "points": -0.86,
+            "points": -0.87,
             "description": "Current season rolling EPA net differential"
           },
           {
@@ -2568,7 +2568,7 @@
           {
             "key": "step_elo_diff",
             "label": "Elo Differential",
-            "points": -4.13,
+            "points": -3.78,
             "description": "Elo rating points differential"
           },
           {
@@ -2586,11 +2586,11 @@
           {
             "key": "step_rounding",
             "label": "Rounding",
-            "points": 0.01,
+            "points": 0,
             "description": "Decomposition residual"
           }
         ],
-        "rounding": 0.01,
+        "rounding": 0,
         "sigma": 12.6,
         "intercept": 2.24
       },
@@ -2634,7 +2634,7 @@
           {
             "feature": "gp_avg",
             "label": "Sample Maturity (Avg Games Played)",
-            "value": 14,
+            "value": 14.5,
             "shap_value": 0
           },
           {
@@ -2652,13 +2652,13 @@
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": -3.251,
+            "value": -2.916,
             "shap_value": 0
           },
           {
             "feature": "elo_margin",
             "label": "Primary Elo Model Projection",
-            "value": -8.254,
+            "value": -7.557,
             "shap_value": 0
           },
           {
@@ -2676,10 +2676,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -2789,7 +2789,7 @@
         {
           "key": "step_current_epa",
           "label": "Current-Season EPA",
-          "points": -0.86,
+          "points": -0.87,
           "description": "Current season rolling EPA net differential"
         },
         {
@@ -2801,7 +2801,7 @@
         {
           "key": "step_elo_diff",
           "label": "Elo Differential",
-          "points": -4.13,
+          "points": -3.78,
           "description": "Elo rating points differential"
         },
         {
@@ -2819,7 +2819,7 @@
         {
           "key": "step_rounding",
           "label": "Rounding",
-          "points": 0.01,
+          "points": 0,
           "description": "Decomposition residual"
         }
       ]
@@ -2958,10 +2958,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -3240,10 +3240,10 @@
         ],
         "agreement": "differ",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -3522,10 +3522,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -3804,10 +3804,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -3957,16 +3957,16 @@
       "season": 2026,
       "week": 17,
       "projection_basis": "logged_pregame",
-      "predicted_margin": -0.18,
-      "predicted_home_win_prob": 0.494,
+      "predicted_margin": 0.16,
+      "predicted_home_win_prob": 0.505,
       "waterfall": {
-        "projected_margin": -0.18,
-        "home_win_prob": 0.494,
+        "projected_margin": 0.16,
+        "home_win_prob": 0.505,
         "steps": [
           {
             "key": "step_current_epa",
             "label": "Current-Season EPA",
-            "points": 0.26,
+            "points": 0.27,
             "description": "Current season rolling EPA net differential"
           },
           {
@@ -3978,7 +3978,7 @@
           {
             "key": "step_elo_diff",
             "label": "Elo Differential",
-            "points": -0.87,
+            "points": -0.52,
             "description": "Elo rating points differential"
           },
           {
@@ -3996,11 +3996,11 @@
           {
             "key": "step_rounding",
             "label": "Rounding",
-            "points": 0.01,
+            "points": -0.01,
             "description": "Decomposition residual"
           }
         ],
-        "rounding": 0.01,
+        "rounding": -0.01,
         "sigma": 12.6,
         "intercept": 2.24
       },
@@ -4044,7 +4044,7 @@
           {
             "feature": "gp_avg",
             "label": "Sample Maturity (Avg Games Played)",
-            "value": 14,
+            "value": 14.5,
             "shap_value": 0
           },
           {
@@ -4062,13 +4062,13 @@
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": -0.181,
+            "value": 0.164,
             "shap_value": 0
           },
           {
             "feature": "elo_margin",
             "label": "Primary Elo Model Projection",
-            "value": -1.732,
+            "value": -1.05,
             "shap_value": 0
           },
           {
@@ -4084,12 +4084,12 @@
             "shap_value": -0.0383
           }
         ],
-        "agreement": "differ",
+        "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
@@ -4199,7 +4199,7 @@
         {
           "key": "step_current_epa",
           "label": "Current-Season EPA",
-          "points": 0.26,
+          "points": 0.27,
           "description": "Current season rolling EPA net differential"
         },
         {
@@ -4211,7 +4211,7 @@
         {
           "key": "step_elo_diff",
           "label": "Elo Differential",
-          "points": -0.87,
+          "points": -0.52,
           "description": "Elo rating points differential"
         },
         {
@@ -4229,7 +4229,7 @@
         {
           "key": "step_rounding",
           "label": "Rounding",
-          "points": 0.01,
+          "points": -0.01,
           "description": "Decomposition residual"
         }
       ]
@@ -4368,10 +4368,10 @@
         ],
         "agreement": "agree",
         "out_of_sample_record": {
-          "n_games": 226,
-          "accuracy": 61.5,
-          "brier": 0.2197,
-          "logloss": 0.628
+          "n_games": 228,
+          "accuracy": 61.4,
+          "brier": 0.2198,
+          "logloss": 0.6283
         }
       },
       "entering_baselines": [
