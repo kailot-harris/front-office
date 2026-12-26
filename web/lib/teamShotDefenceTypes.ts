@@ -5,12 +5,15 @@
  * build_team_shot_defence.R. Every number is "against this defence", compared
  * with the league; tiers follow the owner's reliability rule with RS-1's team
  * minimums (ranked / early_read greyed with its count / hidden, value null).
+ * A hidden number with a `hold` has enough shots but is under review (NBA_analytics#626).
  * Text built here stays descriptive: no causal wording.
  */
 
 export type TsdTier = 'ranked' | 'early_read' | 'hidden';
 export type TsdZoneKey = 'rim' | 'paint' | 'mid_range' | 'corner_3' | 'above_break_3';
 export type TsdMeasureKind = 'share' | 'contest';
+/** Why a number with enough shots is withheld. */
+export type TsdHoldReason = 'arena_recording';
 
 export const TSD_ZONE_KEYS: TsdZoneKey[] = ['rim', 'paint', 'mid_range', 'corner_3', 'above_break_3'];
 
@@ -36,6 +39,8 @@ export interface TsdMeasure {
   attempts: number;
   minimums: { early_read: number | null; ranked: number | null };
   agreement: TsdAgreement | null;
+  /** Set when the number is withheld for a reason other than sample size. */
+  hold: TsdHoldReason | null;
 }
 
 export interface TsdZone {
@@ -124,6 +129,7 @@ export interface TeamShotDefenceIndex {
     rs1_data_note: string;
     three_point_combined_tier: string;
   };
+  holds: { measure: TsdMeasureKind; zone: TsdZoneKey; reason: TsdHoldReason; issue: string }[];
   tier_counts: Record<string, Partial<Record<TsdMeasureKind, Record<TsdTier, number>>>>;
   teams: { team: string; file: string; games: number; opponent_shots: number }[];
   scatter: TsdScatterRow[];
@@ -162,10 +168,23 @@ export function signedPoints(v: number | null): string {
   return `${p > 0 ? '+' : '−'}${Math.abs(p).toFixed(1)}`;
 }
 
+/** Shown wherever a held number would be. */
+export const TSD_HOLD_LABEL = 'Under review';
+export const TSD_HOLD_NOTE =
+  'Home arenas appear to record shot distance differently, which moves these numbers, so they are not shown while that is studied.';
+
+/** Whether a zone's measure is withheld across the league. */
+export const isHeld = (index: TeamShotDefenceIndex, zone: TsdZoneKey, kind: TsdMeasureKind): boolean =>
+  index.holds.some((h) => h.zone === zone && h.measure === kind);
+
 /** The plain sentence under the chart, built only from the numbers. */
 export function tsdSentence(zone: TsdZone, kind: TsdMeasureKind): string {
   const m = zone[kind];
   const where = TSD_ZONE_PHRASE[zone.zone];
+  if (m.hold) {
+    const what = kind === 'share' ? `The share of opponents’ shots ${where}` : `How well opponents shot ${where} against this defense`;
+    return `${what} is under review. ${TSD_HOLD_NOTE}`;
+  }
   if (m.tier === 'hidden' || m.value === null) {
     return `Not enough opponent shots yet to show ${kind === 'share' ? 'how often' : 'how well'} opponents shot ${where} against this defense (${m.attempts.toLocaleString('en-US')} ${kind === 'share' ? 'shots faced' : 'attempts in this zone'}).`;
   }
@@ -186,6 +205,9 @@ export const TSD_TIER_LABEL: Record<TsdTier, string> = {
   early_read: 'Early read',
   hidden: 'Not enough shots yet',
 };
+
+/** The tier as shown: a held number says so instead of blaming the sample. */
+export const tierLabel = (m: Pick<TsdMeasure, 'tier' | 'hold'>): string => (m.hold ? TSD_HOLD_LABEL : TSD_TIER_LABEL[m.tier]);
 
 /** "r = −0.43 (95% interval −0.68 to −0.08), 30 defences" or a not-enough note. */
 export function correlationText(c: TsdCorrelation): string {

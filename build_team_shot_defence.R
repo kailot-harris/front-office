@@ -71,7 +71,8 @@ TSD_SEED <- 337L
 TSD_CAVEATS <- c(
   "Against this defense: every opponent field-goal attempt in this defense's games, compared with the league's.",
   "The opponents' own shooting tendencies are not accounted for: a defense that met many rim-attacking teams shows more rim shots against it.",
-  "These numbers describe where opponents shot and how well; they do not say why."
+  "These numbers describe where opponents shot and how well; they do not say why.",
+  "Rim and paint shot shares, and accuracy at the rim, are not published for now: they appear to include differences in how home arenas record shot distance (NBA_analytics#626)."
 )
 
 build_team_shot_defence <- function(season = CURRENT_SEASON, cache_dir = CACHE_DIR, data_dir = WEB_DATA_DIR,
@@ -159,12 +160,14 @@ build_team_shot_defence <- function(season = CURRENT_SEASON, cache_dir = CACHE_D
       percentile = "Among ranked defenses only: share of the others with a smaller value (100 = opponents took the largest share of their shots here, or shot best here)",
       z_league = "Within ranked defenses: (value - mean) / standard deviation",
       bars = list(ranked = 0.7, early_read = 0.5),
-      tier_rule = "Owner rule (2026-12-09): ranked at or above RS-1's 0.7 minimum, early read (grayed, unranked, with count) at or above its 0.5 minimum, otherwise hidden; values below the early-read minimum are not published",
+      tier_rule = "Owner rule (2026-12-09): ranked at or above RS-1's 0.7 minimum, early read (grayed, unranked, with count) at or above its 0.5 minimum, otherwise hidden; values below the early-read minimum are not published; a held number (see holds) is hidden whatever its sample",
       minimums_source = "leader_methodology.json defensive.recommended_minimums (RS-1, front-office#335), unit opponent shots faced",
       minimums_status = built$minimums$det_team_rim$status,
       minimums = mins,
       rs1_data_note = "RS-1 measured these minimums on NBA Stats shots (2016-17 to 2025-26); this chart uses ESPN play-by-play shots with the same zone rules.",
       three_point_combined_tier = "proposed: lower of the corner 3 and above-the-break 3 tiers (RS-1 has no combined minimum)"),
+    holds = unlist(lapply(names(TSD_HOLDS), function(kind) lapply(names(TSD_HOLDS[[kind]]), function(z)
+      list(measure = kind, zone = z, reason = TSD_HOLDS[[kind]][[z]], issue = TSD_HOLD_ISSUE))), recursive = FALSE),
     tier_counts = tiers,
     teams = team_rows,
     scatter = scatter,
