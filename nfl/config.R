@@ -475,6 +475,16 @@ RATING_SHRINKAGE_GAMES_K <- 3.6
 #   Optimizer result: penalty=1.56 pts -> Brier = 0.245437
 QB_INJURY_RATING_PENALTY_PTS <- 1.6
 
+# Data-quality limits for the depth-chart reader in tools/qb_injury_features.R (NFL_analytics#489).
+# Not model settings: they decide when missing data stops a backtest, never a rating.
+# - A dated snapshot older than this at kickoff cannot stand in for the week. In the 2025 file the
+#   snapshot used was 6 to 19 hours old for all 544 regular-season team-weeks (checked 2026-12-26).
+QB_DEPTH_SNAPSHOT_MAX_AGE_DAYS <- 7
+# - Stop when a season has a starter for less than this share of its scheduled team-weeks.
+#   A judgement call: the thinnest season of 2002-2025 is 2013 at 97.3% (498 of 512), and 2025
+#   has all 544 (checked 2026-12-26).
+QB_DEPTH_MIN_COVERAGE <- 0.95
+
 # Added by tools/elo_model.R (Phase 3, model-quality remediation) - a narrowly-scoped,
 # documented exception (tools/elo_model.R does not own config.R; it owns only this one
 # constant plus three literature-reference constants kept LOCAL to that file - see its own

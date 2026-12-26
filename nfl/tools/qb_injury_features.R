@@ -36,12 +36,47 @@
 # ==============================================================================
 
 # ------------------------------------------------------------------------------------------
-# get_qb_starter_table(): one row per (season, week, team) = that week's ACTUAL depth_team=="1"
-# QB, regular season only (game_type == "REG" - matches this repo's other season-games
-# filtering convention). club_code is nflreadr's depth-chart team-code column; verified live
-# 2026-09-17 to use the same abbreviations as config.R's NFL_TEAMS.
+# get_qb_starter_table(): one row per (season, week, team) = that week's listed starting QB,
+# regular season only. Used by the backtest and derivation scripts. nflverse changed the
+# depth-chart file in 2025 (NFL_analytics#489), so each season is read by its own layout:
+#   weekly layout (seasons through 2024): season, week, club_code, position, depth_team,
+#     game_type. The starter is the week's first depth_team == "1" QB row. club_code uses the
+#     same abbreviations as config.R's NFL_TEAMS (checked 2026-09-17).
+#   dated layout (2025 on): one full snapshot of every team per `dt` (UTC), with team, pos_abb,
+#     pos_rank, and no season or week. The starter for a team's game is the pos_rank 1 QB in
+#     that team's last snapshot listing one, STRICTLY BEFORE its own kickoff (gameday +
+#     gametime, Eastern).
+#     A snapshot taken at or after kickoff is never used: it may already show who played.
+#     A snapshot older than QB_DEPTH_SNAPSHOT_MAX_AGE_DAYS at kickoff counts as missing.
+# `schedule` lists the games to cover (season, week, game_type, gameday, gametime, home_team,
+# away_team); pass completed games, since a game far in the future has no snapshot yet.
+# Stops, never returns a short table, when a season has no games in the schedule, no QB rows, an
+# unknown layout, starters for less than QB_DEPTH_MIN_COVERAGE of its scheduled team-weeks, or
+# none at all for some week or team.
 # ------------------------------------------------------------------------------------------
-get_qb_starter_table <- function(seasons) {
+get_qb_starter_table <- function(seasons, schedule,
+                                 load_fn = function(season) nflreadr::load_depth_charts(seasons = season)) {
+  schedule <- as.data.frame(schedule)
+  parts <- lapply(seasons, function(s) {
+    games <- schedule[schedule$season %in% s & schedule$game_type %in% "REG", ]
+    if (nrow(games) == 0L) stop(sprintf("get_qb_starter_table(): the schedule has no regular-season games for %d.", s))
+    # as.data.frame() forces materialization, see qb_starters_weekly_layout().
+    dc <- as.data.frame(load_fn(s))
+    if (all(c("season", "week", "club_code", "position", "depth_team", "game_type", "gsis_id") %in% names(dc))) {
+      starters <- qb_starters_weekly_layout(dc[dc$season %in% s, ])
+    } else if (all(c("dt", "team", "gsis_id", "pos_abb", "pos_rank") %in% names(dc))) {
+      starters <- qb_starters_dated_layout(dc, games)
+    } else {
+      stop(sprintf("get_qb_starter_table(): the %d depth-chart file has an unknown layout (columns: %s).",
+                   s, paste(names(dc), collapse = ", ")))
+    }
+    check_qb_starter_coverage(starters, games, s)
+    starters
+  })
+  dplyr::bind_rows(parts) |> dplyr::arrange(team, season, week)
+}
+
+qb_starters_weekly_layout <- function(dc) {
   # as.data.frame() forces materialization out of whatever backend object nflreadr/duckdb
   # returns (observed live: a lazy/data.table-flavored object that made dplyr::filter()'s NSE
   # resolve `position` as a missing standalone variable instead of a column reference when
@@ -49,12 +84,77 @@ get_qb_starter_table <- function(seasons) {
   # call path, not from a bare top-level script). Fully-qualified dplyr:: calls are defensive
   # against any filter()/arrange() masking from other packages this repo's stage scripts load
   # (e.g. market_odds_engine.R's library(tidyr)/library(stringr)).
-  dc <- as.data.frame(nflreadr::load_depth_charts(seasons = seasons))
-  dc |>
+  as.data.frame(dc) |>
     dplyr::filter(position == "QB", depth_team == "1", game_type == "REG") |>
     dplyr::distinct(season, week, club_code, .keep_all = TRUE) |>
     dplyr::transmute(season, week, team = club_code, gsis_id) |>
     dplyr::arrange(team, season, week)
+}
+
+qb_starters_dated_layout <- function(dc, games) {
+  kickoff <- as.POSIXct(paste(games$gameday, games$gametime), format = "%Y-%m-%d %H:%M", tz = "America/New_York")
+  if (anyNA(kickoff)) {
+    stop(sprintf("qb_starters_dated_layout(): %d scheduled game(s) have no readable kickoff time.", sum(is.na(kickoff))))
+  }
+  qb <- dc[dc$pos_abb %in% "QB" & dc$pos_rank %in% 1L, c("dt", "team", "gsis_id")]
+  qb$taken <- as.POSIXct(qb$dt, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  if (anyNA(qb$taken)) {
+    stop(sprintf("qb_starters_dated_layout(): %d QB row(s) have an unreadable snapshot time.", sum(is.na(qb$taken))))
+  }
+  qb <- unique(qb)
+  if (anyDuplicated(qb[c("team", "dt")])) {
+    stop("qb_starters_dated_layout(): a snapshot lists two different starting QBs for one team.")
+  }
+  qb <- qb[order(qb$taken), ]
+
+  team_weeks <- data.frame(season = rep(games$season, 2L), week = rep(games$week, 2L),
+                           team = c(games$home_team, games$away_team), stringsAsFactors = FALSE)
+  kickoff <- rep(kickoff, 2L)
+  team_weeks$gsis_id <- vapply(seq_len(nrow(team_weeks)), function(i) {
+    age_days <- as.numeric(difftime(kickoff[i], qb$taken, units = "days"))
+    usable <- which(qb$team == team_weeks$team[i] & age_days > 0 & age_days <= QB_DEPTH_SNAPSHOT_MAX_AGE_DAYS)
+    if (length(usable) == 0L) NA_character_ else as.character(qb$gsis_id[max(usable)])
+  }, character(1))
+  # A team-week with no usable snapshot gets no row, as in the weekly layout.
+  team_weeks[!is.na(team_weeks$gsis_id), ] |> dplyr::arrange(team, season, week)
+}
+
+# Stops when a season's table is empty, far short of its schedule, or has nothing at all for a
+# scheduled week or team. Matched on week and team, so a row for a team on its bye, or a team
+# code the schedule does not know, never counts as coverage.
+check_qb_starter_coverage <- function(starters, games, season) {
+  known <- starters[!is.na(starters$gsis_id), ]
+  if (nrow(known) == 0L) {
+    stop(sprintf("get_qb_starter_table(): the %d depth-chart file gave no starting-quarterback rows.", season))
+  }
+  week <- rep(games$week, 2L)
+  team <- c(games$home_team, games$away_team)
+  covered <- paste(week, team) %in% paste(known$week, known$team)
+  if (sum(covered) < QB_DEPTH_MIN_COVERAGE * length(covered)) {
+    stop(sprintf("get_qb_starter_table(): %d has a starting quarterback for only %d of %d scheduled team-weeks.",
+                 season, sum(covered), length(covered)))
+  }
+  empty <- c(paste("week", setdiff(week, week[covered]), recycle0 = TRUE), setdiff(team, team[covered]))
+  if (length(empty) > 0L) {
+    stop(sprintf("get_qb_starter_table(): %d has no starting quarterback at all for %s.", season, paste(empty, collapse = ", ")))
+  }
+  if (!all(covered)) {
+    message(sprintf("get_qb_starter_table(): %d has no starting quarterback for %d of %d scheduled team-weeks; they get no adjustment.",
+                    season, sum(!covered), length(covered)))
+  }
+  invisible(sum(covered))
+}
+
+# ------------------------------------------------------------------------------------------
+# get_qb_starter_table_weekly_only(): the reader as it was before NFL_analytics#489. It returns
+# no rows for 2025 and later, silently. ONLY the daily grading path uses it
+# (tools/backtest_common.R, tools/backfill_prediction_log.R): moving that path to
+# get_qb_starter_table() changes published accuracy figures, which is the owner's decision
+# (owner, 2026-12-26: backtest only for now). Do not use it anywhere else.
+# ------------------------------------------------------------------------------------------
+get_qb_starter_table_weekly_only <- function(seasons,
+                                             load_fn = function(seasons) nflreadr::load_depth_charts(seasons = seasons)) {
+  qb_starters_weekly_layout(load_fn(seasons))
 }
 
 # ------------------------------------------------------------------------------------------

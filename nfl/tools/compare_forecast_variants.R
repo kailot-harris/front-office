@@ -49,7 +49,7 @@ evaluate_variants <- function(seasons = 2003:2026,
   games <- build_walkforward_games(epa, completed, seasons, avg_plays_per_game)
 
   # QB-backup flags (strictly as-of, no lookahead)
-  starter_tbl <- get_qb_starter_table(MODERN_ERA_START_SEASON:max(seasons))
+  starter_tbl <- get_qb_starter_table(MODERN_ERA_START_SEASON:max(seasons), completed)
   qb_flags <- compute_qb_backup_flags(starter_tbl) |> select(season, week, team, qb_backup_started)
   games <- games |>
     left_join(qb_flags |> rename(home_qb_backup = qb_backup_started), by = c("season", "week", "home_team" = "team")) |>
