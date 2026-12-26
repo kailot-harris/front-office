@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-26T07:23:59Z",
+  "generated_at": "2026-12-26T14:12:43Z",
   "populations": [
     {
       "id": "genuine_component_logged",
       "label": "2026-27 season, pre-game logged with component signals",
       "games": 238,
-      "note": "Graded on 238 of 443 resolved pre-game forecasts with logged component snapshots (logged from 2026-11-15 onward, using PWP_WEIGHTS read from tools/project_week_predictions.R). Each component variant reconstructs margin = comp_X / weight_X + comp_home_court + comp_schedule, so every row is a component signal graded on identical games; earlier pre-game games and seeded/pre-week backtests stay excluded. All 238 games carried finite schedule context (comp_schedule NA count: 0; NA is treated as 0 when absent, matching project_week_predictions.R).",
+      "note": "Graded on 238 of 448 resolved pre-game forecasts with logged component snapshots (logged from 2026-11-15 onward, using PWP_WEIGHTS read from tools/project_week_predictions.R). Each component variant reconstructs margin = comp_X / weight_X + comp_home_court + comp_schedule, so every row is a component signal graded on identical games; earlier pre-game games and seeded/pre-week backtests stay excluded. All 238 games carried finite schedule context (comp_schedule NA count: 0; NA is treated as 0 when absent, matching project_week_predictions.R).",
       "variants": [
         {
           "id": "ensemble_production",
@@ -1530,7 +1530,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-26T07:23:59Z",
+  "generatedAt": "2026-12-26T14:12:43Z",
   "sources": [
     "cache/prediction_accuracy_log.rds",
     "tools/project_week_predictions.R"
