@@ -154,14 +154,37 @@ h <- H(d, format(as.Date(run)))
 ok("player_wpa.json with no record entry FAILS as [MISSING]", !isTRUE(h$pass) && identical(h$missing, WPA))
 
 # 7c. The default `now` is the real clock.
+# Everything dated in these fixtures, the catalog's newest item included, must
+# move with the run time. Assertion H also ages the catalog against the schedule
+# date (8 days), so a fixed item date makes a "fresh" folder lag once the
+# calendar moves on (NFL_analytics#481: red from 2026-12-25 UTC).
+fresh <- function(run) { d <- mk(run, item = run); note(d, REC, run); d }
 r0 <- Sys.time() - 3600
-d <- mk(r0); note(d, REC, r0)
+d <- fresh(r0)
 ok("default now: writers ran an hour ago -> passes",
    isTRUE(.assert_manifest_and_coverage(d, schedule_through_date = format(as.Date(r0)), rebuild_record = rr)$pass))
 r9 <- Sys.time() - 9 * 86400
-d <- mk(r9); note(d, REC, r9)
+d <- fresh(r9)
 ok("default now: writers ran 9 days ago -> FAILS on the clock",
    "standings_projections.json" %in% .assert_manifest_and_coverage(d, schedule_through_date = format(as.Date(r9)), rebuild_record = rr)$clock_stale)
+# The same fresh folder at set dates, so the result never depends on today.
+for (day in c("2026-12-25", "2027-07-01")) {
+  t_now <- as.POSIXct(paste(day, "12:00:00"), tz = "UTC"); r <- t_now - 3600
+  d <- fresh(r)
+  h <- H(d, format(as.Date(r)), now = t_now)
+  ok(sprintf("fresh folder on %s: passes, catalog not lagging", day), isTRUE(h$pass) && !length(h$lagging))
+}
+# The schedule-lag limit on the catalog itself: newest item 8 days behind the
+# schedule date passes, 9 days lags, however recently the writers ran.
+lag_at <- function(days) {
+  r <- NOW - 3600
+  d <- mk(r, item = r - days * 86400); note(d, REC, r)
+  H(d, format(as.Date(r)))
+}
+h <- lag_at(8)
+ok("catalog item 8 days behind the schedule date: passes", isTRUE(h$pass) && !length(h$lagging))
+h <- lag_at(9)
+ok("catalog item 9 days behind the schedule date: FAILS as lagging", !isTRUE(h$pass) && identical(h$lagging, VMI))
 
 # 8. Wiring.
 ex <- readLines("export_web_datasets.R", warn = FALSE)

@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import React from 'react';
 import { liveFetcher } from '@/lib/live/scoreboardFetch';
@@ -9,6 +9,12 @@ import { parseLiveConfig } from '@/components/fo-shared/liveBudget';
 // Component tests run with live switched on; the config fetch itself is covered in liveBudget.test.ts.
 setLiveConfigOverride(parseLiveConfig({ enabled: true }));
 import { clearPlayerPayloadCache } from '@/components/playerDetail/playerDetailData';
+
+// findBy* and waitFor give up after 1 s by default. These tests stub every request, so that
+// second measured only how fast the machine was, and a loaded CI runner failed tests whose
+// page was about to appear (NFL_analytics#479). 10 s stays under the 15 s testTimeout
+// (vitest.config.mts), so a missing element is still reported by name, not as a test timeout.
+configure({ asyncUtilTimeout: 10_000 });
 
 afterEach(() => cleanup());
 // The live feed shares responses page-wide (front-office#268); each test is a fresh page.
