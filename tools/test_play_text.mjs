@@ -150,8 +150,43 @@ test('no template phrase or test sentence holds a banned word (aggregator gate 4
   assert.ok(findBetTermsInText('the point spread').length > 0);
 });
 
-test('textVersion starts at 1', () => {
-  assert.equal(pt.PLAY_TEXT_VERSION, 1);
+test('textVersion is 2 (basketball overtime wording, front-office#523)', () => {
+  assert.equal(pt.PLAY_TEXT_VERSION, 2);
+});
+
+// ---------------------------------------------------------------- basketball overtime (front-office#523)
+
+const endPeriod = (period) => ({ order: 0, period, side: null, type: 'End Period', scoring: false, athleteIds: [] });
+// `periods` in an archive is the number of periods played, so it grows with every overtime.
+const played = (n) => ({ ...G, periods: n });
+
+test('overtime: regulation game words every period as a quarter', () => {
+  for (const sport of ['nba', 'wnba']) {
+    const words = ['first', 'second', 'third', 'fourth'];
+    words.forEach((w, i) => assert.equal(pt.describePlay(sport, endPeriod(i + 1), played(4)), `The ${w} quarter ended.`));
+  }
+});
+
+test('overtime: one, two and four overtimes are worded as overtimes, whatever periods says', () => {
+  for (const sport of ['nba', 'wnba']) {
+    assert.equal(pt.describePlay(sport, endPeriod(4), played(5)), 'The fourth quarter ended.');
+    assert.equal(pt.describePlay(sport, endPeriod(5), played(5)), 'The first overtime ended.');
+    assert.equal(pt.describePlay(sport, endPeriod(5), played(6)), 'The first overtime ended.');
+    assert.equal(pt.describePlay(sport, endPeriod(6), played(6)), 'The second overtime ended.');
+    assert.equal(pt.describePlay(sport, endPeriod(8), played(8)), 'The fourth overtime ended.');
+  }
+});
+
+test('overtime: the wording does not need the game header', () => {
+  assert.equal(pt.describePlay('wnba', endPeriod(5)), 'The first overtime ended.');
+  assert.equal(pt.describePlay('nba', endPeriod(6), { ...G, periods: undefined }), 'The second overtime ended.');
+  assert.equal(pt.describePlay('nba', endPeriod(5), { ...G, periods: '4' }), 'The first overtime ended.');
+});
+
+test('overtime: a missing or non-integer period gives the generic sentence', () => {
+  for (const bad of [undefined, null, '5', 5.5, NaN, 0, -1]) {
+    assert.equal(pt.describePlay('wnba', endPeriod(bad), played(5)), 'The period ended.', String(bad));
+  }
 });
 
 // ---------------------------------------------------------------- own-words check
