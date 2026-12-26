@@ -192,11 +192,11 @@ function checkSyntheticDataFlags() {
   return flagged;
 }
 
-function guardSummaryLines(output) {
+export function guardSummaryLines(output) {
   return String(output || '')
     .split('\n')
     .map((line) => line.trimEnd())
-    .filter((line) => line.trim() !== '' && !/^\s*\[(SCAN|EXCLUDED)\]/.test(line));
+    .filter((line) => line.trim() !== '' && !/^\s*\[(SCAN|EXCLUDED|SKIPPED)\]/.test(line));
 }
 
 function checkFabricationIdioms() {
@@ -443,8 +443,9 @@ async function main() {
   if (!fabricationGate.ok) {
     blocked = true;
     console.log('BLOCKED: fabrication-idiom guard failed:');
-    // The guard lists every scanned and excluded file on stdout before the
-    // violations on stderr; drop those listings so the violations are shown.
+    // The guard lists every scanned, excluded and skipped file on stdout
+    // before the violations on stderr; drop those listings so the violations
+    // are shown (front-office#491 part 1 added the skipped list).
     for (const line of guardSummaryLines(fabricationGate.output)) {
       console.log(`  ${line}`);
     }
