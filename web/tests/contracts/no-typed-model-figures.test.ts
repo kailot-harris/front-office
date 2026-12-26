@@ -56,6 +56,14 @@ function stripComments(path: string, text: string): string {
 describe('no typed model figures', () => {
   const files = ['app', 'components'].flatMap((d) => sourceFiles(join(WEB_ROOT, d)));
 
+  // Read and strip each file once, for every rule to share. It runs while the file
+  // is collected, where the per-test time limit does not apply: on the CI machine one
+  // pass can take most of that limit on its own (NFL_analytics#482).
+  const sources = files.map((path) => ({
+    file: relative(WEB_ROOT, path).split(sep).join('/'),
+    code: stripComments(path, readFileSync(path, 'utf8')),
+  }));
+
   it('scans the app and component sources', () => {
     expect(files.length).toBeGreaterThan(10);
   });
@@ -76,9 +84,9 @@ describe('no typed model figures', () => {
 
   it.each(RULES)('has no $name', ({ pattern, lineScope }) => {
     const hits: string[] = [];
-    for (const path of files) {
-      const file = relative(WEB_ROOT, path).split(sep).join('/');
-      let code = stripComments(path, readFileSync(path, 'utf8'));
+    for (const source of sources) {
+      const { file } = source;
+      let { code } = source;
       for (const allowed of ALLOWLIST.filter((a) => a.file === file)) {
         code = code.split(allowed.text).join('');
       }
