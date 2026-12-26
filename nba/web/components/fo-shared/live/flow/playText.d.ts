@@ -20,6 +20,7 @@ export interface PlayTextResult {
 export interface PlayTextGame {
   home?: { name?: string; abbr?: string };
   away?: { name?: string; abbr?: string };
+  /** Periods played. Not read by the wording: overtime comes from the league's regulation count. */
   periods?: number;
   /** Every play row of the game (the archive's `plays`). */
   plays?: object[];
