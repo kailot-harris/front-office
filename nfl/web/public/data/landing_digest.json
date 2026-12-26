@@ -1,14 +1,46 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-25T23:10:01Z",
-  "slate_date": "2026-12-25",
+  "generated_at": "2026-12-26T07:09:15Z",
+  "slate_date": "2026-12-26",
   "season_state": "regular",
   "next_milestone": {
     "label": "Final regular-season games",
     "date": "2027-01-10"
   },
   "today": [
+    {
+      "game_id": "2026_16_CIN_IND",
+      "start_time_utc": "2026-12-26T21:30:00Z",
+      "home": "IND",
+      "away": "CIN",
+      "status": "scheduled",
+      "home_win_prob": 0.388,
+      "away_win_prob": 0.612,
+      "prediction_status": "available",
+      "home_score": null,
+      "away_score": null,
+      "final": false,
+      "predicted_winner": "CIN",
+      "hit": null
+    },
+    {
+      "game_id": "2026_16_WAS_MIN",
+      "start_time_utc": "2026-12-27T01:00:00Z",
+      "home": "MIN",
+      "away": "WAS",
+      "status": "scheduled",
+      "home_win_prob": 0.67,
+      "away_win_prob": 0.33,
+      "prediction_status": "available",
+      "home_score": null,
+      "away_score": null,
+      "final": false,
+      "predicted_winner": "MIN",
+      "hit": null
+    }
+  ],
+  "yesterday": [
     {
       "game_id": "2026_16_GB_CHI",
       "start_time_utc": "2026-12-25T18:00:00Z",
@@ -29,58 +61,41 @@
       "start_time_utc": "2026-12-25T21:30:00Z",
       "home": "DEN",
       "away": "BUF",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.486,
       "away_win_prob": 0.514,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 20,
+      "away_score": 24,
+      "final": true,
       "predicted_winner": "BUF",
-      "hit": null
+      "hit": true
     },
     {
       "game_id": "2026_16_LA_SEA",
       "start_time_utc": "2026-12-26T01:15:00Z",
       "home": "SEA",
       "away": "LA",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.727,
       "away_win_prob": 0.273,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
-      "predicted_winner": "SEA",
-      "hit": null
-    }
-  ],
-  "yesterday": [
-    {
-      "game_id": "2026_16_HOU_PHI",
-      "start_time_utc": "2026-12-25T01:15:00Z",
-      "home": "PHI",
-      "away": "HOU",
-      "status": "final",
-      "home_win_prob": 0.349,
-      "away_win_prob": 0.651,
-      "prediction_status": "available",
-      "home_score": 13,
-      "away_score": 17,
+      "home_score": 20,
+      "away_score": 13,
       "final": true,
-      "predicted_winner": "HOU",
+      "predicted_winner": "SEA",
       "hit": true
     }
   ],
   "record": {
     "season": {
-      "hits": 139,
-      "games": 221,
+      "hits": 142,
+      "games": 224,
       "excluded": 4
     },
     "last_7": {
-      "hits": 9,
-      "games": 15,
+      "hits": 12,
+      "games": 18,
       "excluded": 1
     }
   },
@@ -89,22 +104,22 @@
       "lo": 0.5,
       "hi": 0.6,
       "predicted_mean": 0.551,
-      "actual_rate": 0.528,
-      "games": 89
+      "actual_rate": 0.533,
+      "games": 90
     },
     {
       "lo": 0.6,
       "hi": 0.7,
       "predicted_mean": 0.643,
-      "actual_rate": 0.566,
-      "games": 83
+      "actual_rate": 0.571,
+      "games": 84
     },
     {
       "lo": 0.7,
       "hi": 0.8,
       "predicted_mean": 0.739,
-      "actual_rate": 0.895,
-      "games": 38
+      "actual_rate": 0.897,
+      "games": 39
     },
     {
       "lo": 0.8,
@@ -125,42 +140,42 @@
     "metric": "power_rating",
     "windows": {
       "1": {
-        "compared_to": "2026-12-24",
+        "compared_to": "2026-12-25",
         "items": [
           {
-            "team": "PHI",
-            "previous": -7.75,
-            "current": -10.29,
-            "delta": -2.54
+            "team": "LA",
+            "previous": 0.8,
+            "current": 0.69,
+            "delta": -0.11
           },
           {
-            "team": "HOU",
-            "previous": 0.22,
-            "current": 1.41,
-            "delta": 1.19
+            "team": "BUF",
+            "previous": 5.86,
+            "current": 5.77,
+            "delta": -0.09
           },
           {
-            "team": "GB",
-            "previous": 2.32,
-            "current": 2.51,
-            "delta": 0.19
+            "team": "SEA",
+            "previous": 18.6,
+            "current": 18.53,
+            "delta": -0.08
           },
           {
-            "team": "CHI",
-            "previous": 5.32,
-            "current": 5.42,
-            "delta": 0.1
+            "team": "DEN",
+            "previous": 5.88,
+            "current": 5.87,
+            "delta": -0.01
           },
           {
             "team": "ARI",
-            "previous": -15.71,
+            "previous": -15.68,
             "current": -15.68,
-            "delta": 0.03
+            "delta": 0
           }
         ]
       },
       "7": {
-        "compared_to": "2026-12-18",
+        "compared_to": "2026-12-19",
         "items": [
           {
             "team": "GB",
@@ -177,8 +192,8 @@
           {
             "team": "LA",
             "previous": 8.27,
-            "current": 0.8,
-            "delta": -7.47
+            "current": 0.69,
+            "delta": -7.58
           },
           {
             "team": "HOU",
@@ -195,7 +210,7 @@
         ]
       },
       "21": {
-        "compared_to": "2026-12-04",
+        "compared_to": "2026-12-05",
         "items": [
           {
             "team": "NYJ",
@@ -218,13 +233,13 @@
           {
             "team": "SEA",
             "previous": 7.16,
-            "current": 18.6,
-            "delta": 11.44
+            "current": 18.53,
+            "delta": 11.36
           },
           {
-            "team": "KC",
-            "previous": 9.2,
-            "current": -2.13,
+            "team": "LA",
+            "previous": 12.03,
+            "current": 0.69,
             "delta": -11.33
           }
         ]
