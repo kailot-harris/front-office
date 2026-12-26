@@ -1,0 +1,227 @@
+{
+  "name": "arena_effect",
+  "skill": "stat-study v1.3",
+  "issue": 626,
+  "seed": 626,
+  "date": "2026-12-25",
+  "base": "origin/main eb6b68e8",
+  "question": "Do a team's defensive shot-zone and accuracy figures agree between its home games and its road games as well as they agree between its odd and even games, and if not, does the team's own home/road gap account for the difference?",
+  "unit": "team-season",
+  "population": "NBA regular season, ESPN play-by-play",
+  "seasons_fresh": [2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025],
+  "season_explored": 2026,
+  "season_in_progress": 2027,
+  "seasons_note": "All figures and verdicts use seasons_fresh only. 2025-26 (already explored) and 2026-27 (in progress) are shown beside them, never pooled. 2019-20 dropped (shutdown and bubble). Seasons are named by the year they end.",
+  "measures": {
+    "share": "zone attempts / all attempts, for rim, paint (not rim), mid_range, corner_3, above_break_3",
+    "acc": "makes / attempts in the zone, same five zones",
+    "xefg": "attempts weighted by the league's effective field-goal percentage in each zone that season / all attempts (zone only: shot family exists only in the 2026-27 file)"
+  },
+  "splits": {
+    "home_road": "games in the team's own building vs all others",
+    "odd_even": "date order, alternating separately within home and within road games, so both halves hold the same mix of buildings; same games per half as home/road"
+  },
+  "primary": {
+    "measure": "share_rim",
+    "what": "r(home, road) minus r(odd, even) of opponents' rim share across team-seasons, values centred within season"
+  },
+  "secondary": [
+    "the same difference for the other ten measures",
+    "adj_gain, all eleven: change in r(home, road) after subtracting from the opponents' home figure the team's own home-minus-road gap (centred, times its signal share of variance)",
+    "r_gap, all eleven, with intervals: the team's own home-minus-road gap against its opponents'",
+    "previous season's own gap against this season's opponents' gap (different games)",
+    "the same figures on NBA Stats coordinates for the same games, and r between the two sources' own gaps",
+    "2025-26 player on-floor minus off-floor rim share: size of the change when the building effect is removed"
+  ],
+  "multiplicity": "eleven measures are read; one is primary. Secondary verdicts are not corrected for the number read.",
+  "smallest_difference": {
+    "r": 0.1,
+    "why": "half the 0.2 distance between the early-read (0.5) and ranked (0.7) bars"
+  },
+  "blocks": {
+    "team": "franchise, 30 blocks: a building's effect can last across seasons",
+    "team_season": "team-season, 240 blocks"
+  },
+  "checks": [
+    "each of the eight seasons left out in turn",
+    "without shots at ESPN's default location, raw (25, 0)"
+  ],
+  "checks_note": "Section 11 words need both blocks crossed with every check to agree. The second check applies to ESPN data only; NBA Stats verdicts use the blocks and the seasons left out.",
+  "n_boot": 1000,
+  "player_min_shots": 500,
+  "tier_rule": "Reported for the owner, not applied: a measure's tier from odd/even alone, from the lower of odd/even and home/road, and the same after the adjustment (bars 0.5 and 0.7 at 41 games a half; 36 in 2020-21).",
+  "what_counts": "If the primary difference is worse, the odd/even tier overstates how well the figure describes a team anywhere but its own building. If it cannot be told apart, the published rim share needs no building caveat from this study. The study cannot say whether a gap comes from how shots are recorded or how teams shoot in a building.",
+  "shot_value": "Two or three points: the recorded attempt value where present (complete from 2024-25), else a make's points, else three if the play text says so or the recorded location is beyond the arc, else two. The text alone misses some threes, unevenly by building (up to 5.9% of misses in one building in 2025-26); with the location, checked against recorded values, at most 0.3% are wrong in any season and 0.7% in any building (0.4% outside 2016-17).",
+  "neutral_sites": "The files have no venue field; neutral-site games stay with the listed home team. Toronto's 2020-21 home games were in Tampa.",
+  "rehearsal": "synthetic only: tests/test_arena_effect.R, and the whole study script on synthetic files (tools/arena_effect_rehearsal.R)",
+  "known_scores": {
+    "note": "Exploratory figures seen before this commit (scripts in mockups/ at 442c1d5e; figures in issue 626). r values.",
+    "odd_even_or_home_road_2025_26_and_2026_27": {
+      "nonrim_paint": {
+        "odd_even_2026": 0.77,
+        "home_road": [-0.16, 0.1]
+      },
+      "rim_home_road": [0.37, 0.16],
+      "rim_plus_paint_home_road": [0.67, 0.52],
+      "all_threes_home_road": [0.73, 0.64],
+      "corner_home_road": [0.59, 0.73]
+    },
+    "own_vs_opponent_gap_2025_26_and_2026_27": {
+      "paint": [0.93, 0.82],
+      "rim": [0.86, 0.82],
+      "top3": [0.9, 0.78],
+      "deep3": [0.86, 0.76],
+      "rim_plus_paint": [0.09, 0.33],
+      "above_break": [0.02, 0.37],
+      "all_threes": [-0.14, -0.04]
+    },
+    "gap_persistence_2025_26_to_2026_27": {
+      "rim": 0.84,
+      "paint_low": 0.75,
+      "deep3": 0.68,
+      "top3": 0.6,
+      "paint_high": 0.55,
+      "corner": 0.44
+    },
+    "home_road_after_subtracting_gap_2025_26": {
+      "rim": 0.79,
+      "paint": 0.63
+    },
+    "shrink": {
+      "rim": 0.95,
+      "paint_low": 0.96,
+      "paint_high": 0.83,
+      "mid_base": 0.6,
+      "mid_wing_top": 0.57,
+      "corner": 0.57,
+      "wing3": 0.74,
+      "top3": 0.86,
+      "deep3": 0.95
+    },
+    "adjusted_split_half_30_games_2025_26": {
+      "rim": 0.63,
+      "paint": 0.59,
+      "paint_low": 0.5,
+      "paint_high": 0.63,
+      "mid": 0.53,
+      "mid_base": 0.59,
+      "mid_wing_top": 0.27,
+      "corner": 0.52,
+      "above_break": 0.7,
+      "wing3": 0.65,
+      "top3": 0.53,
+      "deep3": 0.3,
+      "above_not_deep": 0.73
+    },
+    "mean_absolute_change_points": {
+      "rim": 1.51,
+      "paint": 1.43
+    },
+    "season_2023_24": "odd/even agreement of opponents' zone shares was scored on a 2023-24 NBA Stats shot file pooled with 2025-26 (no home/road figure). 2023-24 is therefore not fully unseen; the season-left-out check without it is reported.",
+    "published": "docs/research/defensive_reliability_study_results.json: split-half curves on NBA Stats coordinates, seasons 2017-2019 and 2021-2026",
+    "structure_checks": "row counts, missing fields, (25,0) location shares, shot-value coding and game matching per season were read before this commit; no share, accuracy or agreement by team was. The error rate of the shot-value rule was read per building (worst building only, unnamed)."
+  },
+  "data_dir": "cache/arena",
+  "data_files": [
+    {
+      "file": "drs_shots_2017.rds",
+      "bytes": 1628742,
+      "md5": "6b43f79a79cd4e4776b291ed96eb54d8"
+    },
+    {
+      "file": "drs_shots_2018.rds",
+      "bytes": 1703321,
+      "md5": "36d1acb885e219519613fc11e7ed8533"
+    },
+    {
+      "file": "drs_shots_2019.rds",
+      "bytes": 1752188,
+      "md5": "b22e7b9ba8a646dacc213da7ce155731"
+    },
+    {
+      "file": "drs_shots_2021.rds",
+      "bytes": 1551366,
+      "md5": "3f759d790385f4f82c0d98b77818545e"
+    },
+    {
+      "file": "drs_shots_2022.rds",
+      "bytes": 1742308,
+      "md5": "399d1859622669371d6b7ef31ade76e4"
+    },
+    {
+      "file": "drs_shots_2023.rds",
+      "bytes": 1742905,
+      "md5": "35c6d5623043fcfb297356c49329d64d"
+    },
+    {
+      "file": "drs_shots_2024.rds",
+      "bytes": 1748281,
+      "md5": "662b3bc8be34dedc395bd3390df7c789"
+    },
+    {
+      "file": "drs_shots_2025.rds",
+      "bytes": 1762122,
+      "md5": "1a8ca3427e4c1ef51f4877fdbfa29733"
+    },
+    {
+      "file": "drs_shots_2026.rds",
+      "bytes": 1761428,
+      "md5": "b2173e3fc490eb4d071c7b981369ab4e"
+    },
+    {
+      "file": "nba_pbp_2026.rds",
+      "bytes": 25849897,
+      "md5": "5e9d4f3744a3b98837ae6524172b5621"
+    },
+    {
+      "file": "nba_pbp_2027.rds",
+      "bytes": 12954088,
+      "md5": "186b2f64c2ce1b4c274243f01f3ccb29"
+    },
+    {
+      "file": "pbp_2017.rds",
+      "bytes": 33054329,
+      "md5": "96ac916338c4700bd7b19d2206e167d2"
+    },
+    {
+      "file": "pbp_2018.rds",
+      "bytes": 34357205,
+      "md5": "0529b6e662a094d4eb82a7a7acf8a6b3"
+    },
+    {
+      "file": "pbp_2019.rds",
+      "bytes": 35866387,
+      "md5": "07b60c1e2a0bc785d9b464ffb5833a70"
+    },
+    {
+      "file": "pbp_2021.rds",
+      "bytes": 31844222,
+      "md5": "a52b9b7db47aac4216239444ab9585b1"
+    },
+    {
+      "file": "pbp_2022.rds",
+      "bytes": 35967766,
+      "md5": "d6ebb38ea237567aff7acb611d5f56f6"
+    },
+    {
+      "file": "pbp_2023.rds",
+      "bytes": 35904962,
+      "md5": "381f724a7e546ad3e7e14e991bfa2d9e"
+    },
+    {
+      "file": "pbp_2024.rds",
+      "bytes": 35650853,
+      "md5": "3ce76b3f17b9de86159486f9e3a7f4b6"
+    },
+    {
+      "file": "pbp_2025.rds",
+      "bytes": 36927839,
+      "md5": "9817628fb78da4844ae77879bc4eb9a0"
+    },
+    {
+      "file": "stint_lineups.rds",
+      "bytes": 3015491,
+      "md5": "a4170eef053ef836515ff59fb1018f5b"
+    }
+  ]
+}
