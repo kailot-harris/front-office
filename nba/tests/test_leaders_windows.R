@@ -309,6 +309,38 @@ wait_js <- jsonlite::fromJSON(wait_lp, simplifyVector = FALSE)
 ok("written waiting windows: through_date key present and null",
    length(gregexpr('"status":"waiting"', wait_txt, fixed = TRUE)[[1]]) == 3L &&
      all(vapply(wait_js$windows, function(w) "through_date" %in% names(w) && is.null(w$through_date), logical(1))))
+# pl_json_text()'s fast path writes the same bytes as plain jsonlite (speed fix, 2026-12-25).
+plain_json <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE, pretty = FALSE, null = "null", na = "null", digits = NA))
+ok("pl_json_text: the same bytes as plain jsonlite on the built payload, as read back, and with the waiting windows",
+   identical(ple$pl_json_text(payload), plain_json(payload)) && identical(ple$pl_json_text(before), plain_json(before)) &&
+     identical(ple$pl_json_text(wait_js), plain_json(wait_js)))
+edge <- list(
+  list(rows = list(list(1L, "a", TRUE), list(2.5, "b\"q", FALSE), list(NULL, NULL, NULL))),
+  list(rows = list(list(1, "x"), list(2, NA))), list(rows = list(list(1, "x"), list(2, 3))),
+  list(rows = list(list(1e-20, 123456789012345678), list(-0.1, 1/3), list(1e15, 2^53))),
+  list(rows = list(list("caf\u00e9", "\u2014", "\\back"), list("tab\there", "nl\nx", "<>&"))),
+  list(rows = list()), list(rows = list(list())), list(a = list(list(1, 2), list(3)), b = NULL, c = NA),
+  list(rows = list(list(c(1, 2), 3))), list(nested = list(list(list(1), 2))),
+  list(df = data.frame(x = 1:2, y = c("a", "b")), rows = list(list(1, 2))),
+  list(rows = list(list(TRUE, NULL), list(NULL, 0L))), list(rows = list(list(Inf, 1), list(NaN, 2))),
+  list(rows = list(list(1L, 2L), list(3L, NULL))), list(rows = list(list(1L), list(2.5))),
+  list(rows = list(list(NA_real_, NA_character_, NA_integer_), list(1.5, "s", 2L), list(NaN, NULL, NA_integer_))),
+  list(rows = list(list(NA, 1), list(2, NA))), list(rows = list(list(NA), list(NA))), list(rows = list(list(NA, TRUE))),
+  list(rows = list(list(character(0), 1), list("a", 2))), list(rows = list(list(list(), 1), list(NULL, 2))),
+  list(rows = list(list(integer(0)), list(1L))),
+  list(note = jsonlite::toJSON(list(a = 1)), rows = list(list(1, 2))), list(rows = list(list(structure("[1]", class = "json"), 2))),
+  list(rows = list(list(numeric(0), 1), list(2, 3))), list(rows = list(list(logical(0), "a"), list(TRUE, "b"))),
+  list(m = matrix(list(list(list(1, 2), list(3, 4)), list(list(5, 6))), nrow = 1)),
+  list(when = as.POSIXlt("2026-12-25 12:00:00", tz = "UTC"), rows = list(list(1, 2))))
+# One check per case: an error or a mismatch names its case, and the other cases still run.
+for (i in seq_along(edge)) {
+  same <- tryCatch(identical(ple$pl_json_text(edge[[i]]), plain_json(edge[[i]])),
+                   error = function(e) { cat(sprintf("    edge case %d: error: %s\n", i, conditionMessage(e))); FALSE })
+  ok(sprintf("pl_json_text: the same bytes as plain jsonlite on edge case %d of %d", i, length(edge)), same)
+}
+ok("pl_json_text: blocks of short rows take the fast path (the built cards' rows included); a column mixing types or an empty cell does not",
+   !is.null(ple$pl_json_rows_df(list(list(1, "a"), list(2, "b")))) && !is.null(ple$pl_json_rows_df(payload$cards[[1]]$views[[1]]$rows)) &&
+     is.null(ple$pl_json_rows_df(list(list(1, "a"), list("b", 2)))) && is.null(ple$pl_json_rows_df(list(list(character(0), 1)))))
 ok("pl_read_players() reads the player table back",
    identical(ple$pl_read_players(before)$player_id, ple$pl_player_table(totals, real_conf, NULL, 2027L)$player_id))
 

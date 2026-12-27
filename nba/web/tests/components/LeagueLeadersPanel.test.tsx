@@ -4,13 +4,13 @@
  * position filter, through dates, noise notes, "Not enough games yet", and no
  * link to the (not yet built) methodology page.
  */
-import React from 'react';
+import React, { Suspense } from 'react';
 import fs from 'fs';
 import path from 'path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { LeagueLeadersPanel, formatLeaderValue } from '@/components/LeagueLeadersPanel';
+import { LeagueLeadersPanel, LeagueLeadersPanelStatic, formatLeaderValue } from '@/components/LeagueLeadersPanel';
 import type { LeaderCard, LeaderWindow, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { viewRows } from '@/lib/playerLeadersViews';
 import {
@@ -22,15 +22,21 @@ import { standardScoreLines, zTypeWords, type StandardScoreData } from '@/compon
 import { ScoreViewProvider, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
 
 // ?window= in the URL: a per-test search string and a router.replace spy.
-const nav = vi.hoisted(() => ({ search: '', replace: (() => undefined) as (url: string, opts?: unknown) => void }));
+const nav = vi.hoisted(() => ({ search: '', replace: (() => undefined) as (url: string, opts?: unknown) => void, pending: null as Promise<void> | null }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/players',
   useRouter: () => ({ replace: (url: string, opts?: unknown) => nav.replace(url, opts), push: () => undefined, prefetch: () => undefined, back: () => undefined }),
-  useSearchParams: () => new URLSearchParams(nav.search),
+  // A pending promise suspends whoever reads the URL: stands in for the static export, where
+  // that subtree is left to the client and shows its Suspense fallback until then.
+  useSearchParams: () => {
+    if (nav.pending) throw nav.pending;
+    return new URLSearchParams(nav.search);
+  },
 }));
 afterEach(() => {
   nav.search = '';
   nav.replace = () => undefined;
+  nav.pending = null;
 });
 
 // PLAYER_LEADERS_FILE: run against another written file (e.g. a schema-2 build in a temp folder).
@@ -157,23 +163,28 @@ describe('LeagueLeadersPanel', () => {
     for (const v of [2.125, -1.005, 0.335]) expect(tipValue(v, 2).startsWith(formatLeaderValue(v, 'rapm').replace('+', ''))).toBe(true);
   });
 
-  it('every rendered tooltip shows the same value as its row (front-office#451)', async () => {
-    renderIn('percentile');
-    let checked = 0;
-    for (const c of DATA.cards) {
-      const el = card(c.key);
-      const more = within(el).queryByRole('button', { name: /Show top/ });
-      if (more) await userEvent.click(more);
-      for (const row of within(el).queryAllByTestId('leader-row')) {
-        const tip = within(row).queryByTestId('leader-score-tooltip');
-        if (!tip) continue;
-        const shown = (within(row).getByTestId('leader-value').textContent ?? '').replace(/^\+/, '').replace(/%$/, '');
-        const first = (tip.textContent ?? '').match(/^-?[\d,]+(\.\d+)?/)?.[0];
-        expect(first, `${c.key}: ${row.textContent}`).toBe(shown);
-        checked++;
-      }
+  // Every card is expanded and every row read: the most DOM work in this file. It runs one card at
+  // a time, each rendered on its own, with the cheap queries (a role query rebuilds the
+  // accessibility tree on each call; userEvent simulates a whole pointer sequence). Before this, one
+  // test did all 21 cards and timed out at 15 s on a slow CI host (2026-12-23 and 2026-12-24). The
+  // 'Show top' button's role, name and userEvent behaviour are covered by the expand/collapse test.
+  let tooltipRows = 0;
+  it.each(DATA.cards.map((c) => [c.key, c] as const))('every rendered tooltip shows the same value as its row: %s (front-office#451)', (_key, c) => {
+    renderIn('percentile', { ...DATA, cards: [c] });
+    const el = card(c.key);
+    const more = within(el).queryByText(/^Show top \d+$/, { selector: 'button' });
+    if (more) fireEvent.click(more);
+    for (const row of within(el).queryAllByTestId('leader-row')) {
+      const tip = within(row).queryByTestId('leader-score-tooltip');
+      if (!tip) continue;
+      const shown = (within(row).getByTestId('leader-value').textContent ?? '').replace(/^\+/, '').replace(/%$/, '');
+      const first = (tip.textContent ?? '').match(/^-?[\d,]+(\.\d+)?/)?.[0];
+      expect(first, `${c.key}: ${row.textContent}`).toBe(shown);
+      tooltipRows++;
     }
-    expect(checked).toBeGreaterThan(0);
+  });
+  it('the per-card tooltip tests checked some rows (front-office#451)', () => {
+    expect(tooltipRows).toBeGreaterThan(0);
   });
 
   it('ranked cards show the position percentile beside the unchanged value, with the shared marker for outliers', () => {
@@ -617,5 +628,29 @@ describe('LeagueLeadersPanel', () => {
   it('missing file renders an unavailable note', () => {
     render(<LeagueLeadersPanel data={null} />);
     expect(screen.getByTestId('league-leaders')).toHaveTextContent('unavailable');
+  });
+});
+
+// NBA_analytics#634: the page wraps the panel in Suspense with the static stand-in as
+// fallback. Reading the URL must not swap the panel, or an open note snaps shut.
+describe('LeagueLeadersPanel while the URL is still unread', () => {
+  it('keeps the same panel, and an open methods note, when the URL arrives', async () => {
+    let arrive!: () => void;
+    nav.pending = new Promise<void>((resolve) => (arrive = resolve));
+    nav.search = 'window=9';
+    render(
+      <Suspense fallback={<LeagueLeadersPanelStatic data={DATA} />}>
+        <LeagueLeadersPanel data={DATA} />
+      </Suspense>,
+    );
+    const methods = screen.getByTestId('leader-methods') as HTMLDetailsElement;
+    methods.open = true;
+    await act(async () => {
+      nav.pending = null;
+      arrive();
+    });
+    if (DATA.windows?.length) expect(screen.getByTestId('leader-window-9')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('leader-methods')).toBe(methods);
+    expect(methods.open).toBe(true);
   });
 });

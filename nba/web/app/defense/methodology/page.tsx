@@ -93,14 +93,22 @@ export default async function DefenseMethodologyPage() {
           rules. The minimums are the study&rsquo;s recommendations, pending owner confirmation.
         </p>
         <p>
+          <span className="text-slate-200 font-semibold">Under review:</span> rim and paint shot shares, and opponents&rsquo;
+          accuracy at the rim, are not shown for now. In an early check, the home team&rsquo;s own shots moved between rim and paint in the same way as its
+          opponents&rsquo;, which suggests that home arenas record shot distance differently. The odd and even games
+          behind the tiers cannot show this, because both halves include the same home arena. Accuracy at the rim depends on
+          which shots are recorded as rim shots, and in past seasons it agreed less between a defense&rsquo;s home and
+          road games than between its odd and even games.
+        </p>
+        <p>
           <span className="text-slate-200 font-semibold">What it does not do:</span> it does not account for the
           opponents&rsquo; own tendencies (a defense that met many rim-attacking teams shows more rim shots against
           it), and it does not say why a pattern appears. Only current-season games are used. Player-level versions
           wait until a player measure passes the reliability rule.
         </p>
         <p>
-          <span className="text-slate-200 font-semibold">Test of two ideas:</span> the scatter plots each defense&rsquo;s
-          rim share shift against its 3-point share shift. If rim protection pushes shots outward, the two should be
+          <span className="text-slate-200 font-semibold">Test of two ideas:</span> the scatter (not shown while rim share is under
+          review) plots each defense&rsquo;s rim share shift against its 3-point share shift. If rim protection pushes shots outward, the two should be
           negatively correlated; if perimeter defense pushes shooters into the mid-range, the 3-point and mid-range
           shifts should be. Because shares add up to 100%, some negative association is built in, so the result is a
           test, not proof. The combined 3-point share takes the lower tier of its two zones (proposed).

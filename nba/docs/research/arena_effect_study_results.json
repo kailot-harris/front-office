@@ -1,0 +1,3070 @@
+{
+  "settings": {
+    "issue": 626,
+    "seed": 626,
+    "n_boot": 1000,
+    "level": 95,
+    "smallest_difference": 0.1,
+    "seasons_fresh": [2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025],
+    "season_explored": 2026,
+    "season_in_progress": 2027,
+    "blocks_team": 30,
+    "blocks_team_season": 240
+  },
+  "audit": {
+    "skill_version": "stat-study v1.3",
+    "source_commit": "29fc651456efc6b0259b6423e48b6feff5b4058d",
+    "rules_commit": "29fc651456efc6b0259b6423e48b6feff5b4058d",
+    "run_at": "2026-12-26T03:29:33Z",
+    "data_files": [
+      {
+        "file": "drs_shots_2017.rds",
+        "bytes": 1628742,
+        "md5": "6b43f79a79cd4e4776b291ed96eb54d8"
+      },
+      {
+        "file": "drs_shots_2018.rds",
+        "bytes": 1703321,
+        "md5": "36d1acb885e219519613fc11e7ed8533"
+      },
+      {
+        "file": "drs_shots_2019.rds",
+        "bytes": 1752188,
+        "md5": "b22e7b9ba8a646dacc213da7ce155731"
+      },
+      {
+        "file": "drs_shots_2021.rds",
+        "bytes": 1551366,
+        "md5": "3f759d790385f4f82c0d98b77818545e"
+      },
+      {
+        "file": "drs_shots_2022.rds",
+        "bytes": 1742308,
+        "md5": "399d1859622669371d6b7ef31ade76e4"
+      },
+      {
+        "file": "drs_shots_2023.rds",
+        "bytes": 1742905,
+        "md5": "35c6d5623043fcfb297356c49329d64d"
+      },
+      {
+        "file": "drs_shots_2024.rds",
+        "bytes": 1748281,
+        "md5": "662b3bc8be34dedc395bd3390df7c789"
+      },
+      {
+        "file": "drs_shots_2025.rds",
+        "bytes": 1762122,
+        "md5": "1a8ca3427e4c1ef51f4877fdbfa29733"
+      },
+      {
+        "file": "drs_shots_2026.rds",
+        "bytes": 1761428,
+        "md5": "b2173e3fc490eb4d071c7b981369ab4e"
+      },
+      {
+        "file": "nba_pbp_2026.rds",
+        "bytes": 25849897,
+        "md5": "5e9d4f3744a3b98837ae6524172b5621"
+      },
+      {
+        "file": "nba_pbp_2027.rds",
+        "bytes": 12954088,
+        "md5": "186b2f64c2ce1b4c274243f01f3ccb29"
+      },
+      {
+        "file": "pbp_2017.rds",
+        "bytes": 33054329,
+        "md5": "96ac916338c4700bd7b19d2206e167d2"
+      },
+      {
+        "file": "pbp_2018.rds",
+        "bytes": 34357205,
+        "md5": "0529b6e662a094d4eb82a7a7acf8a6b3"
+      },
+      {
+        "file": "pbp_2019.rds",
+        "bytes": 35866387,
+        "md5": "07b60c1e2a0bc785d9b464ffb5833a70"
+      },
+      {
+        "file": "pbp_2021.rds",
+        "bytes": 31844222,
+        "md5": "a52b9b7db47aac4216239444ab9585b1"
+      },
+      {
+        "file": "pbp_2022.rds",
+        "bytes": 35967766,
+        "md5": "d6ebb38ea237567aff7acb611d5f56f6"
+      },
+      {
+        "file": "pbp_2023.rds",
+        "bytes": 35904962,
+        "md5": "381f724a7e546ad3e7e14e991bfa2d9e"
+      },
+      {
+        "file": "pbp_2024.rds",
+        "bytes": 35650853,
+        "md5": "3ce76b3f17b9de86159486f9e3a7f4b6"
+      },
+      {
+        "file": "pbp_2025.rds",
+        "bytes": 36927839,
+        "md5": "9817628fb78da4844ae77879bc4eb9a0"
+      },
+      {
+        "file": "stint_lineups.rds",
+        "bytes": 3015491,
+        "md5": "a4170eef053ef836515ff59fb1018f5b"
+      }
+    ]
+  },
+  "data_quality": [
+    {
+      "season": 2017,
+      "shots": 210064,
+      "games": 1230,
+      "teams": 30,
+      "dropped_exhibition_shots": 280,
+      "dropped_no_zone": 0,
+      "default_location_share": 0.07,
+      "nba_games": 1230,
+      "nba_games_matched": 1205
+    },
+    {
+      "season": 2018,
+      "shots": 210927,
+      "games": 1226,
+      "teams": 30,
+      "dropped_exhibition_shots": 458,
+      "dropped_no_zone": 0,
+      "default_location_share": 0.036,
+      "nba_games": 1230,
+      "nba_games_matched": 1222
+    },
+    {
+      "season": 2019,
+      "shots": 219462,
+      "games": 1230,
+      "teams": 30,
+      "dropped_exhibition_shots": 508,
+      "dropped_no_zone": 0,
+      "default_location_share": 0.0394,
+      "nba_games": 1230,
+      "nba_games_matched": 1226
+    },
+    {
+      "season": 2021,
+      "shots": 190968,
+      "games": 1080,
+      "teams": 30,
+      "dropped_exhibition_shots": 221,
+      "dropped_no_zone": 0,
+      "default_location_share": 0.0371,
+      "nba_games": 1080,
+      "nba_games_matched": 1080
+    },
+    {
+      "season": 2022,
+      "shots": 216715,
+      "games": 1230,
+      "teams": 30,
+      "dropped_exhibition_shots": 242,
+      "dropped_no_zone": 0,
+      "default_location_share": 0.0367,
+      "nba_games": 1230,
+      "nba_games_matched": 1228
+    },
+    {
+      "season": 2023,
+      "shots": 217161,
+      "games": 1230,
+      "teams": 30,
+      "dropped_exhibition_shots": 255,
+      "dropped_no_zone": 0,
+      "default_location_share": 0.038,
+      "nba_games": 1230,
+      "nba_games_matched": 1226
+    },
+    {
+      "season": 2024,
+      "shots": 218870,
+      "games": 1231,
+      "teams": 30,
+      "dropped_exhibition_shots": 289,
+      "dropped_no_zone": 0,
+      "default_location_share": 0.0377,
+      "nba_games": 1230,
+      "nba_games_matched": 1223
+    },
+    {
+      "season": 2025,
+      "shots": 219694,
+      "games": 1231,
+      "teams": 30,
+      "dropped_exhibition_shots": 179,
+      "dropped_no_zone": 0,
+      "default_location_share": 0.0335,
+      "nba_games": 1230,
+      "nba_games_matched": 1229
+    },
+    {
+      "season": 2026,
+      "shots": 220291,
+      "games": 1230,
+      "teams": 30,
+      "dropped_exhibition_shots": 251,
+      "dropped_no_zone": 0,
+      "default_location_share": 0.0357,
+      "nba_games": 1230,
+      "nba_games_matched": 1227
+    },
+    {
+      "season": 2027,
+      "shots": 79610,
+      "games": 453,
+      "teams": 30,
+      "dropped_exhibition_shots": 0,
+      "dropped_no_zone": 0,
+      "default_location_share": 0.0391
+    }
+  ],
+  "primary": {
+    "measure": "share_rim",
+    "r_odd_even": {
+      "est": 0.8231,
+      "ci_team": [0.7622, 0.8662],
+      "ci_team_season": [0.7742, 0.8628]
+    },
+    "r_home_road": {
+      "est": 0.4159,
+      "ci_team": [0.2511, 0.5626],
+      "ci_team_season": [0.3028, 0.5138]
+    },
+    "diff": {
+      "est": -0.4072,
+      "ci_team": [-0.5601, -0.2645],
+      "ci_team_season": [-0.5097, -0.3074]
+    },
+    "r_gap": {
+      "est": 0.8256,
+      "ci_team": [0.721, 0.883],
+      "ci_team_season": [0.7746, 0.8681]
+    },
+    "shrink": {
+      "est": 0.7842,
+      "ci_team": [0.6577, 0.8437],
+      "ci_team_season": [0.7235, 0.8305]
+    },
+    "r_home_road_adj": {
+      "est": 0.6348,
+      "ci_team": [0.5255, 0.7282],
+      "ci_team_season": [0.5463, 0.7081]
+    },
+    "adj_gain": {
+      "est": 0.2189,
+      "ci_team": [0.1025, 0.3408],
+      "ci_team_season": [0.1459, 0.3022]
+    },
+    "adj_diff": {
+      "est": -0.1883,
+      "ci_team": [-0.2815, -0.1019],
+      "ci_team_season": [-0.2641, -0.1145]
+    },
+    "team_seasons": 240,
+    "verdict_diff": "worse",
+    "detectable_diff": 0.1478,
+    "verdict_adj_gain": "better, by less than the difference that matters",
+    "detectable_adj_gain": 0.1191,
+    "tier_odd_even": "ranked",
+    "tier_lower_of_both": "hidden",
+    "tier_adjusted": "early read",
+    "gap_sd": 0.0335,
+    "largest_change": 0.0543,
+    "mean_change": 0.01,
+    "previous_season_gap": {
+      "est": 0.6777,
+      "ci_team": [0.5078, 0.7722],
+      "team_seasons": 180
+    },
+    "without_default_location": {
+      "diff": -0.3997,
+      "r_gap": 0.8199
+    },
+    "nba_stats": {
+      "r_odd_even": {
+        "est": 0.8421,
+        "ci_team": [0.7849, 0.8807],
+        "ci_team_season": [0.7989, 0.8766]
+      },
+      "r_home_road": {
+        "est": 0.3889,
+        "ci_team": [0.2282, 0.5324],
+        "ci_team_season": [0.2822, 0.4893]
+      },
+      "diff": {
+        "est": -0.4532,
+        "ci_team": [-0.6038, -0.3102],
+        "ci_team_season": [-0.5493, -0.3513]
+      },
+      "r_gap": {
+        "est": 0.8505,
+        "ci_team": [0.7628, 0.9011],
+        "ci_team_season": [0.8057, 0.8866]
+      },
+      "shrink": {
+        "est": 0.7994,
+        "ci_team": [0.6644, 0.8619],
+        "ci_team_season": [0.7343, 0.8418]
+      },
+      "r_home_road_adj": {
+        "est": 0.6309,
+        "ci_team": [0.523, 0.7169],
+        "ci_team_season": [0.5516, 0.6982]
+      },
+      "adj_gain": {
+        "est": 0.2421,
+        "ci_team": [0.1218, 0.3666],
+        "ci_team_season": [0.1581, 0.325]
+      },
+      "adj_diff": {
+        "est": -0.2112,
+        "ci_team": [-0.3021, -0.1258],
+        "ci_team_season": [-0.297, -0.1424]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "worse",
+      "detectable_diff": 0.1468,
+      "r_gap_with_espn": 0.9836
+    },
+    "explored_season": {
+      "r_odd_even": 0.8855,
+      "r_home_road": 0.3711,
+      "diff": -0.5144,
+      "r_gap": 0.8623,
+      "shrink": 0.8347,
+      "r_home_road_adj": 0.7811,
+      "adj_gain": 0.41,
+      "adj_diff": -0.1044
+    },
+    "season_in_progress": {
+      "r_odd_even": 0.7363,
+      "r_home_road": 0.1642,
+      "diff": -0.5721,
+      "r_gap": 0.8209,
+      "shrink": 0.7476,
+      "r_home_road_adj": 0.5769,
+      "adj_gain": 0.4126,
+      "adj_diff": -0.1595
+    },
+    "by_season": {
+      "2017": {
+        "r_odd_even": 0.7863,
+        "r_home_road": 0.68,
+        "diff": -0.1063,
+        "r_gap": 0.7459,
+        "shrink": 0.7281,
+        "r_home_road_adj": 0.8191,
+        "adj_gain": 0.139,
+        "adj_diff": 0.0328
+      },
+      "2018": {
+        "r_odd_even": 0.6855,
+        "r_home_road": 0.4887,
+        "diff": -0.1967,
+        "r_gap": 0.5859,
+        "shrink": 0.6827,
+        "r_home_road_adj": 0.5223,
+        "adj_gain": 0.0336,
+        "adj_diff": -0.1632
+      },
+      "2019": {
+        "r_odd_even": 0.8937,
+        "r_home_road": 0.6031,
+        "diff": -0.2905,
+        "r_gap": 0.778,
+        "shrink": 0.7278,
+        "r_home_road_adj": 0.7488,
+        "adj_gain": 0.1457,
+        "adj_diff": -0.1449
+      },
+      "2021": {
+        "r_odd_even": 0.8741,
+        "r_home_road": 0.283,
+        "diff": -0.5911,
+        "r_gap": 0.8025,
+        "shrink": 0.7514,
+        "r_home_road_adj": 0.4121,
+        "adj_gain": 0.1291,
+        "adj_diff": -0.4621
+      },
+      "2022": {
+        "r_odd_even": 0.831,
+        "r_home_road": 0.6176,
+        "diff": -0.2134,
+        "r_gap": 0.7986,
+        "shrink": 0.7745,
+        "r_home_road_adj": 0.702,
+        "adj_gain": 0.0844,
+        "adj_diff": -0.129
+      },
+      "2023": {
+        "r_odd_even": 0.8653,
+        "r_home_road": 0.341,
+        "diff": -0.5243,
+        "r_gap": 0.8337,
+        "shrink": 0.8186,
+        "r_home_road_adj": 0.5786,
+        "adj_gain": 0.2377,
+        "adj_diff": -0.2867
+      },
+      "2024": {
+        "r_odd_even": 0.754,
+        "r_home_road": 0.2353,
+        "diff": -0.5187,
+        "r_gap": 0.9414,
+        "shrink": 0.8298,
+        "r_home_road_adj": 0.7083,
+        "adj_gain": 0.4731,
+        "adj_diff": -0.0456
+      },
+      "2025": {
+        "r_odd_even": 0.8702,
+        "r_home_road": 0.3578,
+        "diff": -0.5124,
+        "r_gap": 0.9143,
+        "shrink": 0.8272,
+        "r_home_road_adj": 0.7278,
+        "adj_gain": 0.37,
+        "adj_diff": -0.1424
+      }
+    },
+    "checks_diff": {
+      "team": [-0.5601, -0.2645],
+      "team_season": [-0.5097, -0.3074],
+      "team_without_2017": [-0.5991, -0.2615],
+      "team_season_without_2017": [-0.5378, -0.3339],
+      "team_without_2018": [-0.5676, -0.2723],
+      "team_season_without_2018": [-0.5309, -0.3292],
+      "team_without_2019": [-0.557, -0.2594],
+      "team_season_without_2019": [-0.5171, -0.3141],
+      "team_without_2021": [-0.5253, -0.2275],
+      "team_season_without_2021": [-0.4799, -0.277],
+      "team_without_2022": [-0.6006, -0.2743],
+      "team_season_without_2022": [-0.5471, -0.3377],
+      "team_without_2023": [-0.5464, -0.2407],
+      "team_season_without_2023": [-0.4887, -0.287],
+      "team_without_2024": [-0.5253, -0.2639],
+      "team_season_without_2024": [-0.4903, -0.2947],
+      "team_without_2025": [-0.5465, -0.2304],
+      "team_season_without_2025": [-0.4971, -0.2862],
+      "nodefault_team": [-0.5325, -0.2638],
+      "nodefault_team_season": [-0.4991, -0.3053]
+    }
+  },
+  "measures": {
+    "share_rim": {
+      "r_odd_even": {
+        "est": 0.8231,
+        "ci_team": [0.7622, 0.8662],
+        "ci_team_season": [0.7742, 0.8628]
+      },
+      "r_home_road": {
+        "est": 0.4159,
+        "ci_team": [0.2511, 0.5626],
+        "ci_team_season": [0.3028, 0.5138]
+      },
+      "diff": {
+        "est": -0.4072,
+        "ci_team": [-0.5601, -0.2645],
+        "ci_team_season": [-0.5097, -0.3074]
+      },
+      "r_gap": {
+        "est": 0.8256,
+        "ci_team": [0.721, 0.883],
+        "ci_team_season": [0.7746, 0.8681]
+      },
+      "shrink": {
+        "est": 0.7842,
+        "ci_team": [0.6577, 0.8437],
+        "ci_team_season": [0.7235, 0.8305]
+      },
+      "r_home_road_adj": {
+        "est": 0.6348,
+        "ci_team": [0.5255, 0.7282],
+        "ci_team_season": [0.5463, 0.7081]
+      },
+      "adj_gain": {
+        "est": 0.2189,
+        "ci_team": [0.1025, 0.3408],
+        "ci_team_season": [0.1459, 0.3022]
+      },
+      "adj_diff": {
+        "est": -0.1883,
+        "ci_team": [-0.2815, -0.1019],
+        "ci_team_season": [-0.2641, -0.1145]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "worse",
+      "detectable_diff": 0.1478,
+      "verdict_adj_gain": "better, by less than the difference that matters",
+      "detectable_adj_gain": 0.1191,
+      "tier_odd_even": "ranked",
+      "tier_lower_of_both": "hidden",
+      "tier_adjusted": "early read",
+      "gap_sd": 0.0335,
+      "largest_change": 0.0543,
+      "mean_change": 0.01,
+      "previous_season_gap": {
+        "est": 0.6777,
+        "ci_team": [0.5078, 0.7722],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": -0.3997,
+        "r_gap": 0.8199
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.8421,
+          "ci_team": [0.7849, 0.8807],
+          "ci_team_season": [0.7989, 0.8766]
+        },
+        "r_home_road": {
+          "est": 0.3889,
+          "ci_team": [0.2282, 0.5324],
+          "ci_team_season": [0.2822, 0.4893]
+        },
+        "diff": {
+          "est": -0.4532,
+          "ci_team": [-0.6038, -0.3102],
+          "ci_team_season": [-0.5493, -0.3513]
+        },
+        "r_gap": {
+          "est": 0.8505,
+          "ci_team": [0.7628, 0.9011],
+          "ci_team_season": [0.8057, 0.8866]
+        },
+        "shrink": {
+          "est": 0.7994,
+          "ci_team": [0.6644, 0.8619],
+          "ci_team_season": [0.7343, 0.8418]
+        },
+        "r_home_road_adj": {
+          "est": 0.6309,
+          "ci_team": [0.523, 0.7169],
+          "ci_team_season": [0.5516, 0.6982]
+        },
+        "adj_gain": {
+          "est": 0.2421,
+          "ci_team": [0.1218, 0.3666],
+          "ci_team_season": [0.1581, 0.325]
+        },
+        "adj_diff": {
+          "est": -0.2112,
+          "ci_team": [-0.3021, -0.1258],
+          "ci_team_season": [-0.297, -0.1424]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "worse",
+        "detectable_diff": 0.1468,
+        "r_gap_with_espn": 0.9836
+      },
+      "explored_season": {
+        "r_odd_even": 0.8855,
+        "r_home_road": 0.3711,
+        "diff": -0.5144,
+        "r_gap": 0.8623,
+        "shrink": 0.8347,
+        "r_home_road_adj": 0.7811,
+        "adj_gain": 0.41,
+        "adj_diff": -0.1044
+      },
+      "season_in_progress": {
+        "r_odd_even": 0.7363,
+        "r_home_road": 0.1642,
+        "diff": -0.5721,
+        "r_gap": 0.8209,
+        "shrink": 0.7476,
+        "r_home_road_adj": 0.5769,
+        "adj_gain": 0.4126,
+        "adj_diff": -0.1595
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.7863,
+          "r_home_road": 0.68,
+          "diff": -0.1063,
+          "r_gap": 0.7459,
+          "shrink": 0.7281,
+          "r_home_road_adj": 0.8191,
+          "adj_gain": 0.139,
+          "adj_diff": 0.0328
+        },
+        "2018": {
+          "r_odd_even": 0.6855,
+          "r_home_road": 0.4887,
+          "diff": -0.1967,
+          "r_gap": 0.5859,
+          "shrink": 0.6827,
+          "r_home_road_adj": 0.5223,
+          "adj_gain": 0.0336,
+          "adj_diff": -0.1632
+        },
+        "2019": {
+          "r_odd_even": 0.8937,
+          "r_home_road": 0.6031,
+          "diff": -0.2905,
+          "r_gap": 0.778,
+          "shrink": 0.7278,
+          "r_home_road_adj": 0.7488,
+          "adj_gain": 0.1457,
+          "adj_diff": -0.1449
+        },
+        "2021": {
+          "r_odd_even": 0.8741,
+          "r_home_road": 0.283,
+          "diff": -0.5911,
+          "r_gap": 0.8025,
+          "shrink": 0.7514,
+          "r_home_road_adj": 0.4121,
+          "adj_gain": 0.1291,
+          "adj_diff": -0.4621
+        },
+        "2022": {
+          "r_odd_even": 0.831,
+          "r_home_road": 0.6176,
+          "diff": -0.2134,
+          "r_gap": 0.7986,
+          "shrink": 0.7745,
+          "r_home_road_adj": 0.702,
+          "adj_gain": 0.0844,
+          "adj_diff": -0.129
+        },
+        "2023": {
+          "r_odd_even": 0.8653,
+          "r_home_road": 0.341,
+          "diff": -0.5243,
+          "r_gap": 0.8337,
+          "shrink": 0.8186,
+          "r_home_road_adj": 0.5786,
+          "adj_gain": 0.2377,
+          "adj_diff": -0.2867
+        },
+        "2024": {
+          "r_odd_even": 0.754,
+          "r_home_road": 0.2353,
+          "diff": -0.5187,
+          "r_gap": 0.9414,
+          "shrink": 0.8298,
+          "r_home_road_adj": 0.7083,
+          "adj_gain": 0.4731,
+          "adj_diff": -0.0456
+        },
+        "2025": {
+          "r_odd_even": 0.8702,
+          "r_home_road": 0.3578,
+          "diff": -0.5124,
+          "r_gap": 0.9143,
+          "shrink": 0.8272,
+          "r_home_road_adj": 0.7278,
+          "adj_gain": 0.37,
+          "adj_diff": -0.1424
+        }
+      },
+      "checks_diff": {
+        "team": [-0.5601, -0.2645],
+        "team_season": [-0.5097, -0.3074],
+        "team_without_2017": [-0.5991, -0.2615],
+        "team_season_without_2017": [-0.5378, -0.3339],
+        "team_without_2018": [-0.5676, -0.2723],
+        "team_season_without_2018": [-0.5309, -0.3292],
+        "team_without_2019": [-0.557, -0.2594],
+        "team_season_without_2019": [-0.5171, -0.3141],
+        "team_without_2021": [-0.5253, -0.2275],
+        "team_season_without_2021": [-0.4799, -0.277],
+        "team_without_2022": [-0.6006, -0.2743],
+        "team_season_without_2022": [-0.5471, -0.3377],
+        "team_without_2023": [-0.5464, -0.2407],
+        "team_season_without_2023": [-0.4887, -0.287],
+        "team_without_2024": [-0.5253, -0.2639],
+        "team_season_without_2024": [-0.4903, -0.2947],
+        "team_without_2025": [-0.5465, -0.2304],
+        "team_season_without_2025": [-0.4971, -0.2862],
+        "nodefault_team": [-0.5325, -0.2638],
+        "nodefault_team_season": [-0.4991, -0.3053]
+      }
+    },
+    "share_paint": {
+      "r_odd_even": {
+        "est": 0.847,
+        "ci_team": [0.7872, 0.885],
+        "ci_team_season": [0.8017, 0.8823]
+      },
+      "r_home_road": {
+        "est": 0.3663,
+        "ci_team": [0.256, 0.4778],
+        "ci_team_season": [0.2624, 0.4667]
+      },
+      "diff": {
+        "est": -0.4807,
+        "ci_team": [-0.5751, -0.3646],
+        "ci_team_season": [-0.5806, -0.387]
+      },
+      "r_gap": {
+        "est": 0.8531,
+        "ci_team": [0.7774, 0.8995],
+        "ci_team_season": [0.8041, 0.8894]
+      },
+      "shrink": {
+        "est": 0.8015,
+        "ci_team": [0.7138, 0.8548],
+        "ci_team_season": [0.7451, 0.8402]
+      },
+      "r_home_road_adj": {
+        "est": 0.5866,
+        "ci_team": [0.4953, 0.6672],
+        "ci_team_season": [0.507, 0.6587]
+      },
+      "adj_gain": {
+        "est": 0.2203,
+        "ci_team": [0.1281, 0.304],
+        "ci_team_season": [0.1351, 0.3075]
+      },
+      "adj_diff": {
+        "est": -0.2604,
+        "ci_team": [-0.3439, -0.173],
+        "ci_team_season": [-0.3352, -0.1908]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "worse",
+      "detectable_diff": 0.1053,
+      "verdict_adj_gain": "better, by less than the difference that matters",
+      "detectable_adj_gain": 0.088,
+      "tier_odd_even": "ranked",
+      "tier_lower_of_both": "hidden",
+      "tier_adjusted": "early read",
+      "gap_sd": 0.0282,
+      "largest_change": 0.045,
+      "mean_change": 0.0087,
+      "previous_season_gap": {
+        "est": 0.6506,
+        "ci_team": [0.491, 0.7579],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": -0.478,
+        "r_gap": 0.8475
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.8488,
+          "ci_team": [0.7867, 0.8896],
+          "ci_team_season": [0.8096, 0.8833]
+        },
+        "r_home_road": {
+          "est": 0.3388,
+          "ci_team": [0.2288, 0.4561],
+          "ci_team_season": [0.2338, 0.4316]
+        },
+        "diff": {
+          "est": -0.51,
+          "ci_team": [-0.6193, -0.3785],
+          "ci_team_season": [-0.612, -0.416]
+        },
+        "r_gap": {
+          "est": 0.878,
+          "ci_team": [0.813, 0.9123],
+          "ci_team_season": [0.84, 0.9117]
+        },
+        "shrink": {
+          "est": 0.8155,
+          "ci_team": [0.726, 0.8618],
+          "ci_team_season": [0.7602, 0.8525]
+        },
+        "r_home_road_adj": {
+          "est": 0.6011,
+          "ci_team": [0.5155, 0.6665],
+          "ci_team_season": [0.5219, 0.6705]
+        },
+        "adj_gain": {
+          "est": 0.2623,
+          "ci_team": [0.1533, 0.3591],
+          "ci_team_season": [0.1792, 0.3594]
+        },
+        "adj_diff": {
+          "est": -0.2478,
+          "ci_team": [-0.3326, -0.1681],
+          "ci_team_season": [-0.3269, -0.1767]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "worse",
+        "detectable_diff": 0.1204,
+        "r_gap_with_espn": 0.977
+      },
+      "explored_season": {
+        "r_odd_even": 0.8261,
+        "r_home_road": -0.1631,
+        "diff": -0.9892,
+        "r_gap": 0.9288,
+        "shrink": 0.8698,
+        "r_home_road_adj": 0.5413,
+        "adj_gain": 0.7043,
+        "adj_diff": -0.2848
+      },
+      "season_in_progress": {
+        "r_odd_even": 0.6133,
+        "r_home_road": 0.1015,
+        "diff": -0.5118,
+        "r_gap": 0.818,
+        "shrink": 0.7116,
+        "r_home_road_adj": 0.5235,
+        "adj_gain": 0.4221,
+        "adj_diff": -0.0897
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.8269,
+          "r_home_road": 0.3926,
+          "diff": -0.4344,
+          "r_gap": 0.7823,
+          "shrink": 0.7558,
+          "r_home_road_adj": 0.618,
+          "adj_gain": 0.2255,
+          "adj_diff": -0.2089
+        },
+        "2018": {
+          "r_odd_even": 0.8042,
+          "r_home_road": 0.4372,
+          "diff": -0.3671,
+          "r_gap": 0.7549,
+          "shrink": 0.6846,
+          "r_home_road_adj": 0.6511,
+          "adj_gain": 0.2139,
+          "adj_diff": -0.1531
+        },
+        "2019": {
+          "r_odd_even": 0.8782,
+          "r_home_road": 0.5623,
+          "diff": -0.3159,
+          "r_gap": 0.7639,
+          "shrink": 0.7939,
+          "r_home_road_adj": 0.6598,
+          "adj_gain": 0.0975,
+          "adj_diff": -0.2184
+        },
+        "2021": {
+          "r_odd_even": 0.7967,
+          "r_home_road": 0.2628,
+          "diff": -0.534,
+          "r_gap": 0.8045,
+          "shrink": 0.7757,
+          "r_home_road_adj": 0.3835,
+          "adj_gain": 0.1208,
+          "adj_diff": -0.4132
+        },
+        "2022": {
+          "r_odd_even": 0.8666,
+          "r_home_road": 0.5462,
+          "diff": -0.3204,
+          "r_gap": 0.8635,
+          "shrink": 0.8265,
+          "r_home_road_adj": 0.631,
+          "adj_gain": 0.0848,
+          "adj_diff": -0.2356
+        },
+        "2023": {
+          "r_odd_even": 0.9176,
+          "r_home_road": 0.3689,
+          "diff": -0.5487,
+          "r_gap": 0.8367,
+          "shrink": 0.8214,
+          "r_home_road_adj": 0.4646,
+          "adj_gain": 0.0957,
+          "adj_diff": -0.453
+        },
+        "2024": {
+          "r_odd_even": 0.8406,
+          "r_home_road": 0.2373,
+          "diff": -0.6034,
+          "r_gap": 0.9287,
+          "shrink": 0.8342,
+          "r_home_road_adj": 0.6732,
+          "adj_gain": 0.436,
+          "adj_diff": -0.1674
+        },
+        "2025": {
+          "r_odd_even": 0.8323,
+          "r_home_road": 0.3368,
+          "diff": -0.4955,
+          "r_gap": 0.9329,
+          "shrink": 0.8109,
+          "r_home_road_adj": 0.7239,
+          "adj_gain": 0.3871,
+          "adj_diff": -0.1083
+        }
+      },
+      "checks_diff": {
+        "team": [-0.5751, -0.3646],
+        "team_season": [-0.5806, -0.387],
+        "team_without_2017": [-0.5797, -0.3714],
+        "team_season_without_2017": [-0.5821, -0.3854],
+        "team_without_2018": [-0.5992, -0.3697],
+        "team_season_without_2018": [-0.5855, -0.3993],
+        "team_without_2019": [-0.5941, -0.3769],
+        "team_season_without_2019": [-0.5932, -0.4065],
+        "team_without_2021": [-0.5644, -0.3424],
+        "team_season_without_2021": [-0.5653, -0.3695],
+        "team_without_2022": [-0.5984, -0.3795],
+        "team_season_without_2022": [-0.5984, -0.4025],
+        "team_without_2023": [-0.5664, -0.3525],
+        "team_season_without_2023": [-0.5694, -0.3707],
+        "team_without_2024": [-0.5499, -0.3439],
+        "team_season_without_2024": [-0.5525, -0.3602],
+        "team_without_2025": [-0.5879, -0.3483],
+        "team_season_without_2025": [-0.5686, -0.3823],
+        "nodefault_team": [-0.5851, -0.3577],
+        "nodefault_team_season": [-0.574, -0.384]
+      }
+    },
+    "share_mid_range": {
+      "r_odd_even": {
+        "est": 0.6212,
+        "ci_team": [0.5507, 0.6856],
+        "ci_team_season": [0.543, 0.6893]
+      },
+      "r_home_road": {
+        "est": 0.5802,
+        "ci_team": [0.4949, 0.6502],
+        "ci_team_season": [0.5065, 0.6469]
+      },
+      "diff": {
+        "est": -0.041,
+        "ci_team": [-0.11, 0.0355],
+        "ci_team_season": [-0.1188, 0.0354]
+      },
+      "r_gap": {
+        "est": 0.5363,
+        "ci_team": [0.3933, 0.6297],
+        "ci_team_season": [0.4406, 0.622]
+      },
+      "shrink": {
+        "est": 0.4938,
+        "ci_team": [0.3319, 0.5876],
+        "ci_team_season": [0.3836, 0.5787]
+      },
+      "r_home_road_adj": {
+        "est": 0.6965,
+        "ci_team": [0.6186, 0.7528],
+        "ci_team_season": [0.6348, 0.7493]
+      },
+      "adj_gain": {
+        "est": 0.1163,
+        "ci_team": [0.0586, 0.172],
+        "ci_team_season": [0.0701, 0.1648]
+      },
+      "adj_diff": {
+        "est": 0.0753,
+        "ci_team": [0.0189, 0.1378],
+        "ci_team_season": [0.0075, 0.1491]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "cannot be told apart",
+      "detectable_diff": 0.0771,
+      "verdict_adj_gain": "better, by less than the difference that matters",
+      "detectable_adj_gain": 0.0567,
+      "tier_odd_even": "early read",
+      "tier_lower_of_both": "early read",
+      "tier_adjusted": "early read",
+      "gap_sd": 0.014,
+      "largest_change": 0.0116,
+      "mean_change": 0.0027,
+      "previous_season_gap": {
+        "est": 0.4116,
+        "ci_team": [0.2723, 0.5163],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": -0.0487,
+        "r_gap": 0.5408
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.6212,
+          "ci_team": [0.541, 0.6832],
+          "ci_team_season": [0.5436, 0.6924]
+        },
+        "r_home_road": {
+          "est": 0.5637,
+          "ci_team": [0.4695, 0.645],
+          "ci_team_season": [0.4935, 0.6381]
+        },
+        "diff": {
+          "est": -0.0575,
+          "ci_team": [-0.1392, 0.0263],
+          "ci_team_season": [-0.1358, 0.0154]
+        },
+        "r_gap": {
+          "est": 0.5287,
+          "ci_team": [0.3909, 0.6338],
+          "ci_team_season": [0.4262, 0.6182]
+        },
+        "shrink": {
+          "est": 0.4647,
+          "ci_team": [0.3024, 0.5657],
+          "ci_team_season": [0.345, 0.5515]
+        },
+        "r_home_road_adj": {
+          "est": 0.6792,
+          "ci_team": [0.6058, 0.7384],
+          "ci_team_season": [0.6197, 0.738]
+        },
+        "adj_gain": {
+          "est": 0.1155,
+          "ci_team": [0.0546, 0.1775],
+          "ci_team_season": [0.0679, 0.1635]
+        },
+        "adj_diff": {
+          "est": 0.058,
+          "ci_team": [-0.0053, 0.1185],
+          "ci_team_season": [-0.0132, 0.1325]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "cannot be told apart",
+        "detectable_diff": 0.0827,
+        "r_gap_with_espn": 0.972
+      },
+      "explored_season": {
+        "r_odd_even": 0.7453,
+        "r_home_road": 0.4594,
+        "diff": -0.2859,
+        "r_gap": 0.4748,
+        "shrink": 0.5316,
+        "r_home_road_adj": 0.5279,
+        "adj_gain": 0.0685,
+        "adj_diff": -0.2174
+      },
+      "season_in_progress": {
+        "r_odd_even": 0.6196,
+        "r_home_road": 0.3892,
+        "diff": -0.2304,
+        "r_gap": 0.4596,
+        "shrink": 0.1962,
+        "r_home_road_adj": 0.3997,
+        "adj_gain": 0.0104,
+        "adj_diff": -0.2199
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.6175,
+          "r_home_road": 0.6617,
+          "diff": 0.0442,
+          "r_gap": 0.4661,
+          "shrink": 0.5853,
+          "r_home_road_adj": 0.7457,
+          "adj_gain": 0.084,
+          "adj_diff": 0.1282
+        },
+        "2018": {
+          "r_odd_even": 0.559,
+          "r_home_road": 0.5933,
+          "diff": 0.0342,
+          "r_gap": 0.6312,
+          "shrink": 0.6173,
+          "r_home_road_adj": 0.7759,
+          "adj_gain": 0.1826,
+          "adj_diff": 0.2168
+        },
+        "2019": {
+          "r_odd_even": 0.6389,
+          "r_home_road": 0.5415,
+          "diff": -0.0974,
+          "r_gap": 0.3758,
+          "shrink": 0.4391,
+          "r_home_road_adj": 0.5925,
+          "adj_gain": 0.051,
+          "adj_diff": -0.0464
+        },
+        "2021": {
+          "r_odd_even": 0.591,
+          "r_home_road": 0.5193,
+          "diff": -0.0717,
+          "r_gap": 0.6243,
+          "shrink": 0.4699,
+          "r_home_road_adj": 0.7252,
+          "adj_gain": 0.2059,
+          "adj_diff": 0.1342
+        },
+        "2022": {
+          "r_odd_even": 0.6632,
+          "r_home_road": 0.6737,
+          "diff": 0.0105,
+          "r_gap": 0.4308,
+          "shrink": 0.2773,
+          "r_home_road_adj": 0.7035,
+          "adj_gain": 0.0299,
+          "adj_diff": 0.0403
+        },
+        "2023": {
+          "r_odd_even": 0.6922,
+          "r_home_road": 0.6277,
+          "diff": -0.0645,
+          "r_gap": 0.5261,
+          "shrink": 0.3745,
+          "r_home_road_adj": 0.6887,
+          "adj_gain": 0.061,
+          "adj_diff": -0.0035
+        },
+        "2024": {
+          "r_odd_even": 0.5348,
+          "r_home_road": 0.5512,
+          "diff": 0.0164,
+          "r_gap": 0.5718,
+          "shrink": 0.2894,
+          "r_home_road_adj": 0.6217,
+          "adj_gain": 0.0706,
+          "adj_diff": 0.087
+        },
+        "2025": {
+          "r_odd_even": 0.756,
+          "r_home_road": 0.4098,
+          "diff": -0.3462,
+          "r_gap": 0.6909,
+          "shrink": 0.5473,
+          "r_home_road_adj": 0.5966,
+          "adj_gain": 0.1869,
+          "adj_diff": -0.1593
+        }
+      },
+      "checks_diff": {
+        "team": [-0.11, 0.0355],
+        "team_season": [-0.1188, 0.0354],
+        "team_without_2017": [-0.1593, 0.039],
+        "team_season_without_2017": [-0.1398, 0.0259],
+        "team_without_2018": [-0.1309, 0.0266],
+        "team_season_without_2018": [-0.1377, 0.0325],
+        "team_without_2019": [-0.1101, 0.0553],
+        "team_season_without_2019": [-0.1232, 0.0497],
+        "team_without_2021": [-0.1084, 0.046],
+        "team_season_without_2021": [-0.1221, 0.0536],
+        "team_without_2022": [-0.1259, 0.0404],
+        "team_season_without_2022": [-0.1335, 0.0358],
+        "team_without_2023": [-0.1097, 0.0409],
+        "team_season_without_2023": [-0.1217, 0.0492],
+        "team_without_2024": [-0.1117, 0.0298],
+        "team_season_without_2024": [-0.1313, 0.0412],
+        "team_without_2025": [-0.0778, 0.0606],
+        "team_season_without_2025": [-0.0901, 0.0649],
+        "nodefault_team": [-0.1209, 0.0302],
+        "nodefault_team_season": [-0.1287, 0.032]
+      }
+    },
+    "share_corner_3": {
+      "r_odd_even": {
+        "est": 0.7975,
+        "ci_team": [0.7268, 0.8491],
+        "ci_team_season": [0.7491, 0.8399]
+      },
+      "r_home_road": {
+        "est": 0.7444,
+        "ci_team": [0.6701, 0.811],
+        "ci_team_season": [0.6782, 0.8033]
+      },
+      "diff": {
+        "est": -0.0532,
+        "ci_team": [-0.1103, 0.0155],
+        "ci_team_season": [-0.1166, 0.007]
+      },
+      "r_gap": {
+        "est": 0.43,
+        "ci_team": [0.2533, 0.5459],
+        "ci_team_season": [0.3156, 0.5424]
+      },
+      "shrink": {
+        "est": 0.4268,
+        "ci_team": [0.2036, 0.5412],
+        "ci_team_season": [0.2895, 0.5299]
+      },
+      "r_home_road_adj": {
+        "est": 0.78,
+        "ci_team": [0.7171, 0.8259],
+        "ci_team_season": [0.7247, 0.8282]
+      },
+      "adj_gain": {
+        "est": 0.0356,
+        "ci_team": [0.0057, 0.0755],
+        "ci_team_season": [0.0095, 0.0723]
+      },
+      "adj_diff": {
+        "est": -0.0176,
+        "ci_team": [-0.0619, 0.0368],
+        "ci_team_season": [-0.0756, 0.0348]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "cannot be told apart (checks disagree)",
+      "detectable_diff": 0.0629,
+      "verdict_adj_gain": "cannot be told apart (checks disagree)",
+      "detectable_adj_gain": 0.0349,
+      "tier_odd_even": "ranked",
+      "tier_lower_of_both": "ranked",
+      "tier_adjusted": "ranked",
+      "gap_sd": 0.0107,
+      "largest_change": 0.0088,
+      "mean_change": 0.0018,
+      "previous_season_gap": {
+        "est": 0.3902,
+        "ci_team": [0.1851, 0.5199],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": -0.0578,
+        "r_gap": 0.4554
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.8275,
+          "ci_team": [0.7717, 0.8701],
+          "ci_team_season": [0.7875, 0.8638]
+        },
+        "r_home_road": {
+          "est": 0.7552,
+          "ci_team": [0.6866, 0.8197],
+          "ci_team_season": [0.6969, 0.8127]
+        },
+        "diff": {
+          "est": -0.0722,
+          "ci_team": [-0.1361, -0.0017],
+          "ci_team_season": [-0.1293, -0.0171]
+        },
+        "r_gap": {
+          "est": 0.425,
+          "ci_team": [0.2392, 0.5444],
+          "ci_team_season": [0.2951, 0.5461]
+        },
+        "shrink": {
+          "est": 0.4035,
+          "ci_team": [0.1917, 0.5209],
+          "ci_team_season": [0.2829, 0.4992]
+        },
+        "r_home_road_adj": {
+          "est": 0.7856,
+          "ci_team": [0.7347, 0.8309],
+          "ci_team_season": [0.7352, 0.8345]
+        },
+        "adj_gain": {
+          "est": 0.0304,
+          "ci_team": [0.0031, 0.0622],
+          "ci_team_season": [0.0053, 0.0613]
+        },
+        "adj_diff": {
+          "est": -0.0419,
+          "ci_team": [-0.0902, 0.0151],
+          "ci_team_season": [-0.0938, 0.0107]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "cannot be told apart (checks disagree)",
+        "detectable_diff": 0.0672,
+        "r_gap_with_espn": 0.988
+      },
+      "explored_season": {
+        "r_odd_even": 0.8635,
+        "r_home_road": 0.5869,
+        "diff": -0.2766,
+        "r_gap": 0.5379,
+        "shrink": 0.3367,
+        "r_home_road_adj": 0.656,
+        "adj_gain": 0.0691,
+        "adj_diff": -0.2075
+      },
+      "season_in_progress": {
+        "r_odd_even": 0.6326,
+        "r_home_road": 0.7329,
+        "diff": 0.1003,
+        "r_gap": 0.2702,
+        "shrink": 0,
+        "r_home_road_adj": 0.7329,
+        "adj_gain": 0,
+        "adj_diff": 0.1003
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.7846,
+          "r_home_road": 0.6477,
+          "diff": -0.1369,
+          "r_gap": 0.585,
+          "shrink": 0.6401,
+          "r_home_road_adj": 0.8201,
+          "adj_gain": 0.1724,
+          "adj_diff": 0.0355
+        },
+        "2018": {
+          "r_odd_even": 0.705,
+          "r_home_road": 0.6853,
+          "diff": -0.0196,
+          "r_gap": 0.4282,
+          "shrink": 0.3897,
+          "r_home_road_adj": 0.7725,
+          "adj_gain": 0.0872,
+          "adj_diff": 0.0675
+        },
+        "2019": {
+          "r_odd_even": 0.7607,
+          "r_home_road": 0.6702,
+          "diff": -0.0905,
+          "r_gap": 0.6791,
+          "shrink": 0.6824,
+          "r_home_road_adj": 0.7945,
+          "adj_gain": 0.1243,
+          "adj_diff": 0.0338
+        },
+        "2021": {
+          "r_odd_even": 0.8273,
+          "r_home_road": 0.8406,
+          "diff": 0.0133,
+          "r_gap": 0.3041,
+          "shrink": 0.1305,
+          "r_home_road_adj": 0.8506,
+          "adj_gain": 0.01,
+          "adj_diff": 0.0233
+        },
+        "2022": {
+          "r_odd_even": 0.8702,
+          "r_home_road": 0.8866,
+          "diff": 0.0164,
+          "r_gap": 0.0477,
+          "shrink": 0.4371,
+          "r_home_road_adj": 0.8331,
+          "adj_gain": -0.0536,
+          "adj_diff": -0.0372
+        },
+        "2023": {
+          "r_odd_even": 0.8657,
+          "r_home_road": 0.6811,
+          "diff": -0.1846,
+          "r_gap": 0.5149,
+          "shrink": 0.0731,
+          "r_home_road_adj": 0.6846,
+          "adj_gain": 0.0035,
+          "adj_diff": -0.1811
+        },
+        "2024": {
+          "r_odd_even": 0.7968,
+          "r_home_road": 0.7652,
+          "diff": -0.0315,
+          "r_gap": 0.4568,
+          "shrink": 0.3421,
+          "r_home_road_adj": 0.8034,
+          "adj_gain": 0.0381,
+          "adj_diff": 0.0066
+        },
+        "2025": {
+          "r_odd_even": 0.6906,
+          "r_home_road": 0.5983,
+          "diff": -0.0922,
+          "r_gap": 0.2878,
+          "shrink": 0.2708,
+          "r_home_road_adj": 0.6346,
+          "adj_gain": 0.0362,
+          "adj_diff": -0.056
+        }
+      },
+      "checks_diff": {
+        "team": [-0.1103, 0.0155],
+        "team_season": [-0.1166, 0.007],
+        "team_without_2017": [-0.1102, 0.0233],
+        "team_season_without_2017": [-0.1123, 0.0233],
+        "team_without_2018": [-0.1134, 0.0098],
+        "team_season_without_2018": [-0.1215, 0.007],
+        "team_without_2019": [-0.1032, 0.0123],
+        "team_season_without_2019": [-0.1174, 0.0093],
+        "team_without_2021": [-0.1316, 0.008],
+        "team_season_without_2021": [-0.1387, 0.0031],
+        "team_without_2022": [-0.1405, 0.0073],
+        "team_season_without_2022": [-0.1429, -0.0004],
+        "team_without_2023": [-0.0972, 0.0273],
+        "team_season_without_2023": [-0.0895, 0.0336],
+        "team_without_2024": [-0.1283, 0.0264],
+        "team_season_without_2024": [-0.1242, 0.0074],
+        "team_without_2025": [-0.1006, 0.0074],
+        "team_season_without_2025": [-0.1171, 0.0077],
+        "nodefault_team": [-0.1117, 0.0033],
+        "nodefault_team_season": [-0.1196, -0.0062]
+      }
+    },
+    "share_above_break_3": {
+      "r_odd_even": {
+        "est": 0.7327,
+        "ci_team": [0.6634, 0.7851],
+        "ci_team_season": [0.6712, 0.7844]
+      },
+      "r_home_road": {
+        "est": 0.688,
+        "ci_team": [0.5957, 0.7637],
+        "ci_team_season": [0.6205, 0.7482]
+      },
+      "diff": {
+        "est": -0.0446,
+        "ci_team": [-0.1148, 0.019],
+        "ci_team_season": [-0.1053, 0.0171]
+      },
+      "r_gap": {
+        "est": 0.2929,
+        "ci_team": [0.1443, 0.4206],
+        "ci_team_season": [0.1871, 0.3887]
+      },
+      "shrink": {
+        "est": 0.3328,
+        "ci_team": [0.1292, 0.4626],
+        "ci_team_season": [0.1987, 0.4357]
+      },
+      "r_home_road_adj": {
+        "est": 0.7072,
+        "ci_team": [0.6224, 0.7781],
+        "ci_team_season": [0.6435, 0.7629]
+      },
+      "adj_gain": {
+        "est": 0.0192,
+        "ci_team": [-0.0029, 0.0585],
+        "ci_team_season": [-0.0022, 0.042]
+      },
+      "adj_diff": {
+        "est": -0.0255,
+        "ci_team": [-0.1014, 0.0416],
+        "ci_team_season": [-0.0851, 0.0349]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "cannot be told apart",
+      "detectable_diff": 0.0669,
+      "verdict_adj_gain": "cannot be told apart",
+      "detectable_adj_gain": 0.0307,
+      "tier_odd_even": "ranked",
+      "tier_lower_of_both": "early read",
+      "tier_adjusted": "ranked",
+      "gap_sd": 0.015,
+      "largest_change": 0.0077,
+      "mean_change": 0.002,
+      "previous_season_gap": {
+        "est": 0.223,
+        "ci_team": [0.0519, 0.3705],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": -0.0377,
+        "r_gap": 0.2985
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.7533,
+          "ci_team": [0.6882, 0.8012],
+          "ci_team_season": [0.6932, 0.8035]
+        },
+        "r_home_road": {
+          "est": 0.6834,
+          "ci_team": [0.597, 0.7575],
+          "ci_team_season": [0.6147, 0.7414]
+        },
+        "diff": {
+          "est": -0.0699,
+          "ci_team": [-0.1361, -0.0018],
+          "ci_team_season": [-0.1275, -0.0092]
+        },
+        "r_gap": {
+          "est": 0.2786,
+          "ci_team": [0.1272, 0.4035],
+          "ci_team_season": [0.164, 0.3876]
+        },
+        "shrink": {
+          "est": 0.3214,
+          "ci_team": [0.1195, 0.451],
+          "ci_team_season": [0.1779, 0.4286]
+        },
+        "r_home_road_adj": {
+          "est": 0.7021,
+          "ci_team": [0.6224, 0.772],
+          "ci_team_season": [0.6371, 0.7569]
+        },
+        "adj_gain": {
+          "est": 0.0187,
+          "ci_team": [-0.0044, 0.0526],
+          "ci_team_season": [-0.0017, 0.0425]
+        },
+        "adj_diff": {
+          "est": -0.0512,
+          "ci_team": [-0.1151, 0.0205],
+          "ci_team_season": [-0.1058, 0.0099]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "cannot be told apart (checks disagree)",
+        "detectable_diff": 0.0671,
+        "r_gap_with_espn": 0.9908
+      },
+      "explored_season": {
+        "r_odd_even": 0.7815,
+        "r_home_road": 0.6707,
+        "diff": -0.1108,
+        "r_gap": 0.024,
+        "shrink": 0.2761,
+        "r_home_road_adj": 0.6603,
+        "adj_gain": -0.0105,
+        "adj_diff": -0.1212
+      },
+      "season_in_progress": {
+        "r_odd_even": 0.3105,
+        "r_home_road": 0.4775,
+        "diff": 0.1671,
+        "r_gap": 0.3682,
+        "shrink": 0,
+        "r_home_road_adj": 0.4775,
+        "adj_gain": 0,
+        "adj_diff": 0.1671
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.8034,
+          "r_home_road": 0.7755,
+          "diff": -0.0279,
+          "r_gap": 0.3383,
+          "shrink": 0.4396,
+          "r_home_road_adj": 0.7828,
+          "adj_gain": 0.0073,
+          "adj_diff": -0.0206
+        },
+        "2018": {
+          "r_odd_even": 0.686,
+          "r_home_road": 0.6196,
+          "diff": -0.0664,
+          "r_gap": 0.3142,
+          "shrink": 0.0834,
+          "r_home_road_adj": 0.6228,
+          "adj_gain": 0.0032,
+          "adj_diff": -0.0632
+        },
+        "2019": {
+          "r_odd_even": 0.6349,
+          "r_home_road": 0.7732,
+          "diff": 0.1384,
+          "r_gap": 0.3608,
+          "shrink": 0.4966,
+          "r_home_road_adj": 0.745,
+          "adj_gain": -0.0282,
+          "adj_diff": 0.1101
+        },
+        "2021": {
+          "r_odd_even": 0.7698,
+          "r_home_road": 0.6813,
+          "diff": -0.0885,
+          "r_gap": 0.2744,
+          "shrink": 0,
+          "r_home_road_adj": 0.6813,
+          "adj_gain": 0,
+          "adj_diff": -0.0885
+        },
+        "2022": {
+          "r_odd_even": 0.7789,
+          "r_home_road": 0.7996,
+          "diff": 0.0207,
+          "r_gap": 0.1885,
+          "shrink": 0.499,
+          "r_home_road_adj": 0.7568,
+          "adj_gain": -0.0428,
+          "adj_diff": -0.0221
+        },
+        "2023": {
+          "r_odd_even": 0.7959,
+          "r_home_road": 0.6231,
+          "diff": -0.1728,
+          "r_gap": 0.3242,
+          "shrink": 0.5332,
+          "r_home_road_adj": 0.6656,
+          "adj_gain": 0.0425,
+          "adj_diff": -0.1303
+        },
+        "2024": {
+          "r_odd_even": 0.7579,
+          "r_home_road": 0.7016,
+          "diff": -0.0564,
+          "r_gap": 0.3273,
+          "shrink": 0.1433,
+          "r_home_road_adj": 0.7201,
+          "adj_gain": 0.0185,
+          "adj_diff": -0.0379
+        },
+        "2025": {
+          "r_odd_even": 0.6452,
+          "r_home_road": 0.6273,
+          "diff": -0.0179,
+          "r_gap": 0.2989,
+          "shrink": 0.2341,
+          "r_home_road_adj": 0.6608,
+          "adj_gain": 0.0335,
+          "adj_diff": 0.0157
+        }
+      },
+      "checks_diff": {
+        "team": [-0.1148, 0.019],
+        "team_season": [-0.1053, 0.0171],
+        "team_without_2017": [-0.1286, 0.0209],
+        "team_season_without_2017": [-0.1151, 0.0178],
+        "team_without_2018": [-0.1055, 0.0295],
+        "team_season_without_2018": [-0.1113, 0.0284],
+        "team_without_2019": [-0.1423, 0.0074],
+        "team_season_without_2019": [-0.1323, -0.0041],
+        "team_without_2021": [-0.109, 0.0286],
+        "team_season_without_2021": [-0.1009, 0.0366],
+        "team_without_2022": [-0.1326, 0.0248],
+        "team_season_without_2022": [-0.1205, 0.0146],
+        "team_without_2023": [-0.0876, 0.0419],
+        "team_season_without_2023": [-0.0819, 0.0374],
+        "team_without_2024": [-0.1259, 0.0275],
+        "team_season_without_2024": [-0.1117, 0.0171],
+        "team_without_2025": [-0.1118, 0.0146],
+        "team_season_without_2025": [-0.115, 0.0102],
+        "nodefault_team": [-0.1066, 0.0275],
+        "nodefault_team_season": [-0.1018, 0.0266]
+      }
+    },
+    "acc_rim": {
+      "r_odd_even": {
+        "est": 0.5587,
+        "ci_team": [0.4603, 0.6368],
+        "ci_team_season": [0.4633, 0.6409]
+      },
+      "r_home_road": {
+        "est": 0.3688,
+        "ci_team": [0.2289, 0.5069],
+        "ci_team_season": [0.2484, 0.4742]
+      },
+      "diff": {
+        "est": -0.1899,
+        "ci_team": [-0.3112, -0.0605],
+        "ci_team_season": [-0.2973, -0.0904]
+      },
+      "r_gap": {
+        "est": 0.43,
+        "ci_team": [0.2385, 0.5674],
+        "ci_team_season": [0.3105, 0.5344]
+      },
+      "shrink": {
+        "est": 0.5003,
+        "ci_team": [0.2364, 0.664],
+        "ci_team_season": [0.3615, 0.6055]
+      },
+      "r_home_road_adj": {
+        "est": 0.4143,
+        "ci_team": [0.3008, 0.5313],
+        "ci_team_season": [0.2972, 0.5139]
+      },
+      "adj_gain": {
+        "est": 0.0455,
+        "ci_team": [-0.004, 0.1071],
+        "ci_team_season": [-0.0068, 0.106]
+      },
+      "adj_diff": {
+        "est": -0.1444,
+        "ci_team": [-0.2409, -0.0456],
+        "ci_team_season": [-0.2532, -0.0539]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "worse, by less than the difference that matters",
+      "detectable_diff": 0.1253,
+      "verdict_adj_gain": "cannot be told apart (checks disagree)",
+      "detectable_adj_gain": 0.0564,
+      "tier_odd_even": "early read",
+      "tier_lower_of_both": "hidden",
+      "tier_adjusted": "hidden",
+      "gap_sd": 0.0306,
+      "largest_change": 0.034,
+      "mean_change": 0.0059,
+      "previous_season_gap": {
+        "est": 0.3645,
+        "ci_team": [0.1413, 0.5388],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": -0.2735,
+        "r_gap": 0.554
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.5897,
+          "ci_team": [0.4915, 0.6703],
+          "ci_team_season": [0.492, 0.6707]
+        },
+        "r_home_road": {
+          "est": 0.3216,
+          "ci_team": [0.1618, 0.4929],
+          "ci_team_season": [0.1981, 0.4489]
+        },
+        "diff": {
+          "est": -0.2681,
+          "ci_team": [-0.4128, -0.1193],
+          "ci_team_season": [-0.384, -0.1531]
+        },
+        "r_gap": {
+          "est": 0.5249,
+          "ci_team": [0.3534, 0.6525],
+          "ci_team_season": [0.4222, 0.6172]
+        },
+        "shrink": {
+          "est": 0.5359,
+          "ci_team": [0.3197, 0.6685],
+          "ci_team_season": [0.4206, 0.6235]
+        },
+        "r_home_road_adj": {
+          "est": 0.4024,
+          "ci_team": [0.2567, 0.5393],
+          "ci_team_season": [0.2873, 0.5045]
+        },
+        "adj_gain": {
+          "est": 0.0808,
+          "ci_team": [0.0151, 0.1651],
+          "ci_team_season": [0.0168, 0.1558]
+        },
+        "adj_diff": {
+          "est": -0.1873,
+          "ci_team": [-0.314, -0.0671],
+          "ci_team_season": [-0.2949, -0.0768]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "worse, by less than the difference that matters",
+        "detectable_diff": 0.1468,
+        "r_gap_with_espn": 0.9743
+      },
+      "explored_season": {
+        "r_odd_even": 0.7103,
+        "r_home_road": 0.5629,
+        "diff": -0.1474,
+        "r_gap": 0.5199,
+        "shrink": 0.5476,
+        "r_home_road_adj": 0.4868,
+        "adj_gain": -0.0761,
+        "adj_diff": -0.2235
+      },
+      "season_in_progress": {
+        "r_odd_even": 0.166,
+        "r_home_road": 0.0872,
+        "diff": -0.0788,
+        "r_gap": 0.3713,
+        "shrink": 0.1138,
+        "r_home_road_adj": 0.0985,
+        "adj_gain": 0.0114,
+        "adj_diff": -0.0674
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.6724,
+          "r_home_road": 0.598,
+          "diff": -0.0744,
+          "r_gap": 0.3231,
+          "shrink": 0.4806,
+          "r_home_road_adj": 0.5711,
+          "adj_gain": -0.0269,
+          "adj_diff": -0.1013
+        },
+        "2018": {
+          "r_odd_even": 0.5691,
+          "r_home_road": 0.4965,
+          "diff": -0.0727,
+          "r_gap": 0.4097,
+          "shrink": 0.2957,
+          "r_home_road_adj": 0.5347,
+          "adj_gain": 0.0382,
+          "adj_diff": -0.0345
+        },
+        "2019": {
+          "r_odd_even": 0.7066,
+          "r_home_road": 0.392,
+          "diff": -0.3146,
+          "r_gap": 0.5473,
+          "shrink": 0.2401,
+          "r_home_road_adj": 0.4319,
+          "adj_gain": 0.0398,
+          "adj_diff": -0.2748
+        },
+        "2021": {
+          "r_odd_even": 0.3704,
+          "r_home_road": 0.0894,
+          "diff": -0.281,
+          "r_gap": 0.4037,
+          "shrink": 0.6627,
+          "r_home_road_adj": 0.1872,
+          "adj_gain": 0.0978,
+          "adj_diff": -0.1832
+        },
+        "2022": {
+          "r_odd_even": 0.5217,
+          "r_home_road": 0.2353,
+          "diff": -0.2864,
+          "r_gap": 0.3176,
+          "shrink": 0.5112,
+          "r_home_road_adj": 0.2145,
+          "adj_gain": -0.0208,
+          "adj_diff": -0.3072
+        },
+        "2023": {
+          "r_odd_even": 0.5271,
+          "r_home_road": 0.315,
+          "diff": -0.2122,
+          "r_gap": 0.4907,
+          "shrink": 0.3413,
+          "r_home_road_adj": 0.3866,
+          "adj_gain": 0.0717,
+          "adj_diff": -0.1405
+        },
+        "2024": {
+          "r_odd_even": 0.6397,
+          "r_home_road": 0.383,
+          "diff": -0.2567,
+          "r_gap": 0.4166,
+          "shrink": 0.5856,
+          "r_home_road_adj": 0.3953,
+          "adj_gain": 0.0123,
+          "adj_diff": -0.2444
+        },
+        "2025": {
+          "r_odd_even": 0.3681,
+          "r_home_road": 0.3874,
+          "diff": 0.0193,
+          "r_gap": 0.6186,
+          "shrink": 0.5488,
+          "r_home_road_adj": 0.5273,
+          "adj_gain": 0.14,
+          "adj_diff": 0.1592
+        }
+      },
+      "checks_diff": {
+        "team": [-0.3112, -0.0605],
+        "team_season": [-0.2973, -0.0904],
+        "team_without_2017": [-0.347, -0.0726],
+        "team_season_without_2017": [-0.3191, -0.0907],
+        "team_without_2018": [-0.339, -0.0704],
+        "team_season_without_2018": [-0.3257, -0.0912],
+        "team_without_2019": [-0.2937, -0.0352],
+        "team_season_without_2019": [-0.2758, -0.0557],
+        "team_without_2021": [-0.307, -0.0467],
+        "team_season_without_2021": [-0.2902, -0.0673],
+        "team_without_2022": [-0.298, -0.0517],
+        "team_season_without_2022": [-0.2885, -0.0653],
+        "team_without_2023": [-0.2722, -0.0956],
+        "team_season_without_2023": [-0.285, -0.0921],
+        "team_without_2024": [-0.3163, -0.0465],
+        "team_season_without_2024": [-0.306, -0.0619],
+        "team_without_2025": [-0.334, -0.0852],
+        "team_season_without_2025": [-0.3306, -0.1071],
+        "nodefault_team": [-0.3904, -0.1544],
+        "nodefault_team_season": [-0.3881, -0.1628]
+      }
+    },
+    "acc_paint": {
+      "r_odd_even": {
+        "est": 0.2627,
+        "ci_team": [0.1274, 0.3792],
+        "ci_team_season": [0.1481, 0.3762]
+      },
+      "r_home_road": {
+        "est": 0.1277,
+        "ci_team": [0.0075, 0.2486],
+        "ci_team_season": [-0.0139, 0.2495]
+      },
+      "diff": {
+        "est": -0.1351,
+        "ci_team": [-0.2679, 0.0018],
+        "ci_team_season": [-0.2591, -0.0204]
+      },
+      "r_gap": {
+        "est": 0.3624,
+        "ci_team": [0.2159, 0.4846],
+        "ci_team_season": [0.2354, 0.4747]
+      },
+      "shrink": {
+        "est": 0.2871,
+        "ci_team": [0.1333, 0.4008],
+        "ci_team_season": [0.1397, 0.3939]
+      },
+      "r_home_road_adj": {
+        "est": 0.1848,
+        "ci_team": [0.0617, 0.308],
+        "ci_team_season": [0.0473, 0.3097]
+      },
+      "adj_gain": {
+        "est": 0.0571,
+        "ci_team": [0.0013, 0.1536],
+        "ci_team_season": [0.0108, 0.1149]
+      },
+      "adj_diff": {
+        "est": -0.0779,
+        "ci_team": [-0.2148, 0.0722],
+        "ci_team_season": [-0.2145, 0.045]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "cannot be told apart (checks disagree)",
+      "detectable_diff": 0.1349,
+      "verdict_adj_gain": "cannot be told apart (checks disagree)",
+      "detectable_adj_gain": 0.0762,
+      "tier_odd_even": "hidden",
+      "tier_lower_of_both": "hidden",
+      "tier_adjusted": "hidden",
+      "gap_sd": 0.0362,
+      "largest_change": 0.0157,
+      "mean_change": 0.0041,
+      "previous_season_gap": {
+        "est": 0.2837,
+        "ci_team": [0.1164, 0.4175],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": -0.1351,
+        "r_gap": 0.3624
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.3349,
+          "ci_team": [0.2225, 0.4294],
+          "ci_team_season": [0.2278, 0.4385]
+        },
+        "r_home_road": {
+          "est": 0.1128,
+          "ci_team": [0.0102, 0.2128],
+          "ci_team_season": [-0.0262, 0.2365]
+        },
+        "diff": {
+          "est": -0.2222,
+          "ci_team": [-0.3307, -0.1083],
+          "ci_team_season": [-0.351, -0.1009]
+        },
+        "r_gap": {
+          "est": 0.402,
+          "ci_team": [0.2418, 0.5297],
+          "ci_team_season": [0.276, 0.5113]
+        },
+        "shrink": {
+          "est": 0.3839,
+          "ci_team": [0.2242, 0.4858],
+          "ci_team_season": [0.2598, 0.4757]
+        },
+        "r_home_road_adj": {
+          "est": 0.1916,
+          "ci_team": [0.0707, 0.3058],
+          "ci_team_season": [0.0643, 0.3122]
+        },
+        "adj_gain": {
+          "est": 0.0789,
+          "ci_team": [0.0053, 0.1783],
+          "ci_team_season": [0.0157, 0.1556]
+        },
+        "adj_diff": {
+          "est": -0.1433,
+          "ci_team": [-0.2485, -0.0284],
+          "ci_team_season": [-0.276, -0.0199]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "worse, by less than the difference that matters",
+        "detectable_diff": 0.125,
+        "r_gap_with_espn": 0.9399
+      },
+      "explored_season": {
+        "r_odd_even": 0.6292,
+        "r_home_road": 0.2925,
+        "diff": -0.3367,
+        "r_gap": 0.3877,
+        "shrink": 0.3941,
+        "r_home_road_adj": 0.3499,
+        "adj_gain": 0.0574,
+        "adj_diff": -0.2793
+      },
+      "season_in_progress": {
+        "r_odd_even": -0.057,
+        "r_home_road": -0.0513,
+        "diff": 0.0056,
+        "r_gap": 0.2767,
+        "shrink": 0.1069,
+        "r_home_road_adj": -0.0511,
+        "adj_gain": 0.0002,
+        "adj_diff": 0.0059
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.2279,
+          "r_home_road": 0.0478,
+          "diff": -0.1802,
+          "r_gap": 0.1973,
+          "shrink": 0,
+          "r_home_road_adj": 0.0478,
+          "adj_gain": 0,
+          "adj_diff": -0.1802
+        },
+        "2018": {
+          "r_odd_even": 0.4768,
+          "r_home_road": 0.2151,
+          "diff": -0.2617,
+          "r_gap": 0.1376,
+          "shrink": 0.0242,
+          "r_home_road_adj": 0.2115,
+          "adj_gain": -0.0036,
+          "adj_diff": -0.2652
+        },
+        "2019": {
+          "r_odd_even": 0.0966,
+          "r_home_road": 0.2173,
+          "diff": 0.1207,
+          "r_gap": 0.1756,
+          "shrink": 0.2086,
+          "r_home_road_adj": 0.2806,
+          "adj_gain": 0.0633,
+          "adj_diff": 0.184
+        },
+        "2021": {
+          "r_odd_even": 0.1742,
+          "r_home_road": 0.096,
+          "diff": -0.0783,
+          "r_gap": 0.3374,
+          "shrink": 0.2203,
+          "r_home_road_adj": 0.1578,
+          "adj_gain": 0.0619,
+          "adj_diff": -0.0164
+        },
+        "2022": {
+          "r_odd_even": 0.101,
+          "r_home_road": -0.1215,
+          "diff": -0.2225,
+          "r_gap": 0.5363,
+          "shrink": 0.4997,
+          "r_home_road_adj": 0.0919,
+          "adj_gain": 0.2134,
+          "adj_diff": -0.0091
+        },
+        "2023": {
+          "r_odd_even": 0.3865,
+          "r_home_road": 0.1117,
+          "diff": -0.2748,
+          "r_gap": 0.4501,
+          "shrink": 0.4913,
+          "r_home_road_adj": 0.2693,
+          "adj_gain": 0.1576,
+          "adj_diff": -0.1172
+        },
+        "2024": {
+          "r_odd_even": 0.4324,
+          "r_home_road": 0.2529,
+          "diff": -0.1795,
+          "r_gap": 0.578,
+          "shrink": 0.4496,
+          "r_home_road_adj": 0.4339,
+          "adj_gain": 0.181,
+          "adj_diff": 0.0015
+        },
+        "2025": {
+          "r_odd_even": 0.2344,
+          "r_home_road": 0.2936,
+          "diff": 0.0592,
+          "r_gap": 0.3694,
+          "shrink": 0.0679,
+          "r_home_road_adj": 0.3014,
+          "adj_gain": 0.0078,
+          "adj_diff": 0.067
+        }
+      },
+      "checks_diff": {
+        "team": [-0.2679, 0.0018],
+        "team_season": [-0.2591, -0.0204],
+        "team_without_2017": [-0.2615, 0.0368],
+        "team_season_without_2017": [-0.2605, 0.014],
+        "team_without_2018": [-0.2563, 0.0252],
+        "team_season_without_2018": [-0.2518, 0.0202],
+        "team_without_2019": [-0.2942, -0.0185],
+        "team_season_without_2019": [-0.2883, -0.0271],
+        "team_without_2021": [-0.2709, -0.0215],
+        "team_season_without_2021": [-0.2683, -0.0089],
+        "team_without_2022": [-0.2572, 0.0154],
+        "team_season_without_2022": [-0.2595, 0.0197],
+        "team_without_2023": [-0.2604, 0.0475],
+        "team_season_without_2023": [-0.2467, 0.0231],
+        "team_without_2024": [-0.2619, 0.0172],
+        "team_season_without_2024": [-0.2556, 0.0124],
+        "team_without_2025": [-0.3041, -0.0141],
+        "team_season_without_2025": [-0.2945, -0.0229],
+        "nodefault_team": [-0.2596, -0.0032],
+        "nodefault_team_season": [-0.2612, -0.0163]
+      }
+    },
+    "acc_mid_range": {
+      "r_odd_even": {
+        "est": 0.1558,
+        "ci_team": [0.0138, 0.2827],
+        "ci_team_season": [0.0276, 0.2817]
+      },
+      "r_home_road": {
+        "est": 0.2394,
+        "ci_team": [0.1296, 0.3416],
+        "ci_team_season": [0.1097, 0.3622]
+      },
+      "diff": {
+        "est": 0.0835,
+        "ci_team": [-0.0295, 0.2105],
+        "ci_team_season": [-0.0359, 0.1935]
+      },
+      "r_gap": {
+        "est": 0.0139,
+        "ci_team": [-0.0985, 0.1204],
+        "ci_team_season": [-0.1212, 0.1527]
+      },
+      "shrink": {
+        "est": 0.1056,
+        "ci_team": [0, 0.2408],
+        "ci_team_season": [0, 0.2305]
+      },
+      "r_home_road_adj": {
+        "est": 0.2479,
+        "ci_team": [0.1316, 0.3559],
+        "ci_team_season": [0.1225, 0.3706]
+      },
+      "adj_gain": {
+        "est": 0.0085,
+        "ci_team": [-0.0056, 0.0343],
+        "ci_team_season": [-0.0142, 0.0357]
+      },
+      "adj_diff": {
+        "est": 0.092,
+        "ci_team": [-0.021, 0.2173],
+        "ci_team_season": [-0.0303, 0.2031]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "cannot be told apart (checks disagree)",
+      "detectable_diff": 0.12,
+      "verdict_adj_gain": "cannot be told apart",
+      "detectable_adj_gain": 0.0249,
+      "tier_odd_even": "hidden",
+      "tier_lower_of_both": "hidden",
+      "tier_adjusted": "hidden",
+      "gap_sd": 0.0355,
+      "largest_change": 0.0057,
+      "mean_change": 0.0015,
+      "previous_season_gap": {
+        "est": 0.1029,
+        "ci_team": [-0.0644, 0.2547],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": 0.0835,
+        "r_gap": 0.0139
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.0811,
+          "ci_team": [-0.0795, 0.2191],
+          "ci_team_season": [-0.0301, 0.1956]
+        },
+        "r_home_road": {
+          "est": 0.2134,
+          "ci_team": [0.0847, 0.3427],
+          "ci_team_season": [0.0878, 0.3396]
+        },
+        "diff": {
+          "est": 0.1324,
+          "ci_team": [0.0206, 0.2553],
+          "ci_team_season": [0.0169, 0.2483]
+        },
+        "r_gap": {
+          "est": -0.0154,
+          "ci_team": [-0.1246, 0.0852],
+          "ci_team_season": [-0.1507, 0.124]
+        },
+        "shrink": {
+          "est": 0.0771,
+          "ci_team": [0, 0.227],
+          "ci_team_season": [0, 0.2252]
+        },
+        "r_home_road_adj": {
+          "est": 0.2168,
+          "ci_team": [0.0915, 0.3461],
+          "ci_team_season": [0.0829, 0.3424]
+        },
+        "adj_gain": {
+          "est": 0.0033,
+          "ci_team": [-0.0073, 0.0197],
+          "ci_team_season": [-0.0195, 0.0242]
+        },
+        "adj_diff": {
+          "est": 0.1357,
+          "ci_team": [0.0208, 0.2586],
+          "ci_team_season": [0.0175, 0.2464]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "cannot be told apart (checks disagree)",
+        "detectable_diff": 0.1173,
+        "r_gap_with_espn": 0.9518
+      },
+      "explored_season": {
+        "r_odd_even": -0.1246,
+        "r_home_road": -0.3033,
+        "diff": -0.1787,
+        "r_gap": -0.0405,
+        "shrink": 0.2925,
+        "r_home_road_adj": -0.2686,
+        "adj_gain": 0.0346,
+        "adj_diff": -0.1441
+      },
+      "season_in_progress": {
+        "r_odd_even": 0.0938,
+        "r_home_road": 0.211,
+        "diff": 0.1172,
+        "r_gap": 0.2246,
+        "shrink": 0.1326,
+        "r_home_road_adj": 0.2303,
+        "adj_gain": 0.0193,
+        "adj_diff": 0.1365
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.0265,
+          "r_home_road": 0.2324,
+          "diff": 0.206,
+          "r_gap": 0.2144,
+          "shrink": 0.25,
+          "r_home_road_adj": 0.3118,
+          "adj_gain": 0.0794,
+          "adj_diff": 0.2853
+        },
+        "2018": {
+          "r_odd_even": 0.1625,
+          "r_home_road": 0.2426,
+          "diff": 0.0801,
+          "r_gap": 0.3473,
+          "shrink": 0.3397,
+          "r_home_road_adj": 0.3634,
+          "adj_gain": 0.1208,
+          "adj_diff": 0.2009
+        },
+        "2019": {
+          "r_odd_even": 0.1331,
+          "r_home_road": 0.2026,
+          "diff": 0.0694,
+          "r_gap": -0.1155,
+          "shrink": 0.0697,
+          "r_home_road_adj": 0.1857,
+          "adj_gain": -0.0169,
+          "adj_diff": 0.0526
+        },
+        "2021": {
+          "r_odd_even": 0.2335,
+          "r_home_road": 0.4265,
+          "diff": 0.1931,
+          "r_gap": -0.051,
+          "shrink": 0,
+          "r_home_road_adj": 0.4265,
+          "adj_gain": 0,
+          "adj_diff": 0.1931
+        },
+        "2022": {
+          "r_odd_even": 0.0367,
+          "r_home_road": 0.05,
+          "diff": 0.0133,
+          "r_gap": -0.2868,
+          "shrink": 0.241,
+          "r_home_road_adj": -0.027,
+          "adj_gain": -0.0771,
+          "adj_diff": -0.0637
+        },
+        "2023": {
+          "r_odd_even": 0.0291,
+          "r_home_road": 0.6283,
+          "diff": 0.5992,
+          "r_gap": 0.1205,
+          "shrink": 0,
+          "r_home_road_adj": 0.6283,
+          "adj_gain": 0,
+          "adj_diff": 0.5992
+        },
+        "2024": {
+          "r_odd_even": 0.1822,
+          "r_home_road": -0.0969,
+          "diff": -0.2791,
+          "r_gap": 0.2346,
+          "shrink": 0.1313,
+          "r_home_road_adj": -0.102,
+          "adj_gain": -0.005,
+          "adj_diff": -0.2842
+        },
+        "2025": {
+          "r_odd_even": 0.3187,
+          "r_home_road": 0.2772,
+          "diff": -0.0415,
+          "r_gap": -0.1637,
+          "shrink": 0.1692,
+          "r_home_road_adj": 0.2786,
+          "adj_gain": 0.0014,
+          "adj_diff": -0.04
+        }
+      },
+      "checks_diff": {
+        "team": [-0.0295, 0.2105],
+        "team_season": [-0.0359, 0.1935],
+        "team_without_2017": [-0.0732, 0.2176],
+        "team_season_without_2017": [-0.0462, 0.1908],
+        "team_without_2018": [-0.0407, 0.2257],
+        "team_season_without_2018": [-0.0373, 0.2172],
+        "team_without_2019": [-0.0581, 0.2239],
+        "team_season_without_2019": [-0.0354, 0.2044],
+        "team_without_2021": [-0.0718, 0.207],
+        "team_season_without_2021": [-0.0629, 0.1866],
+        "team_without_2022": [-0.0459, 0.2271],
+        "team_season_without_2022": [-0.0243, 0.2181],
+        "team_without_2023": [-0.1091, 0.1469],
+        "team_season_without_2023": [-0.097, 0.1363],
+        "team_without_2024": [0.0245, 0.2741],
+        "team_season_without_2024": [0.0274, 0.2656],
+        "team_without_2025": [-0.0127, 0.2477],
+        "team_season_without_2025": [-0.0119, 0.2378],
+        "nodefault_team": [-0.0395, 0.2118],
+        "nodefault_team_season": [-0.0306, 0.1973]
+      }
+    },
+    "acc_corner_3": {
+      "r_odd_even": {
+        "est": 0.1691,
+        "ci_team": [0.0087, 0.3257],
+        "ci_team_season": [0.037, 0.2945]
+      },
+      "r_home_road": {
+        "est": 0.062,
+        "ci_team": [-0.0902, 0.2067],
+        "ci_team_season": [-0.0645, 0.19]
+      },
+      "diff": {
+        "est": -0.1071,
+        "ci_team": [-0.2212, 0.0047],
+        "ci_team_season": [-0.238, 0.0072]
+      },
+      "r_gap": {
+        "est": 0.1258,
+        "ci_team": [0.0002, 0.2456],
+        "ci_team_season": [-0.0118, 0.2545]
+      },
+      "shrink": {
+        "est": 0.1126,
+        "ci_team": [0, 0.2402],
+        "ci_team_season": [0, 0.2517]
+      },
+      "r_home_road_adj": {
+        "est": 0.0727,
+        "ci_team": [-0.0723, 0.2229],
+        "ci_team_season": [-0.0547, 0.2043]
+      },
+      "adj_gain": {
+        "est": 0.0107,
+        "ci_team": [-0.0036, 0.0427],
+        "ci_team_season": [-0.0086, 0.0429]
+      },
+      "adj_diff": {
+        "est": -0.0965,
+        "ci_team": [-0.2069, 0.0169],
+        "ci_team_season": [-0.2263, 0.0251]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "cannot be told apart (checks disagree)",
+      "detectable_diff": 0.1226,
+      "verdict_adj_gain": "cannot be told apart",
+      "detectable_adj_gain": 0.0257,
+      "tier_odd_even": "hidden",
+      "tier_lower_of_both": "hidden",
+      "tier_adjusted": "hidden",
+      "gap_sd": 0.0411,
+      "largest_change": 0.0066,
+      "mean_change": 0.0018,
+      "previous_season_gap": {
+        "est": -0.1941,
+        "ci_team": [-0.3302, -0.0624],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": -0.1071,
+        "r_gap": 0.1258
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.1938,
+          "ci_team": [0.0328, 0.3252],
+          "ci_team_season": [0.0677, 0.3202]
+        },
+        "r_home_road": {
+          "est": 0.0742,
+          "ci_team": [-0.0764, 0.2228],
+          "ci_team_season": [-0.0511, 0.2059]
+        },
+        "diff": {
+          "est": -0.1196,
+          "ci_team": [-0.2229, -0.0088],
+          "ci_team_season": [-0.2404, 0.0075]
+        },
+        "r_gap": {
+          "est": 0.1208,
+          "ci_team": [-0.0038, 0.2544],
+          "ci_team_season": [-0.0101, 0.2517]
+        },
+        "shrink": {
+          "est": 0.1049,
+          "ci_team": [0, 0.2277],
+          "ci_team_season": [0, 0.2359]
+        },
+        "r_home_road_adj": {
+          "est": 0.0823,
+          "ci_team": [-0.0672, 0.2246],
+          "ci_team_season": [-0.0383, 0.2109]
+        },
+        "adj_gain": {
+          "est": 0.0081,
+          "ci_team": [-0.0066, 0.0401],
+          "ci_team_season": [-0.0087, 0.0377]
+        },
+        "adj_diff": {
+          "est": -0.1115,
+          "ci_team": [-0.2106, 0.0023],
+          "ci_team_season": [-0.2371, 0.0087]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "cannot be told apart (checks disagree)",
+        "detectable_diff": 0.1239,
+        "r_gap_with_espn": 0.9884
+      },
+      "explored_season": {
+        "r_odd_even": 0.1629,
+        "r_home_road": 0.3555,
+        "diff": 0.1926,
+        "r_gap": 0.2543,
+        "shrink": 0,
+        "r_home_road_adj": 0.3555,
+        "adj_gain": 0,
+        "adj_diff": 0.1926
+      },
+      "season_in_progress": {
+        "r_odd_even": 0.0033,
+        "r_home_road": 0.0607,
+        "diff": 0.0575,
+        "r_gap": 0.1523,
+        "shrink": 0.0193,
+        "r_home_road_adj": 0.0654,
+        "adj_gain": 0.0046,
+        "adj_diff": 0.0621
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.2223,
+          "r_home_road": 0.2274,
+          "diff": 0.0051,
+          "r_gap": 0.1526,
+          "shrink": 0.0691,
+          "r_home_road_adj": 0.2458,
+          "adj_gain": 0.0183,
+          "adj_diff": 0.0234
+        },
+        "2018": {
+          "r_odd_even": 0.205,
+          "r_home_road": -0.1068,
+          "diff": -0.3118,
+          "r_gap": 0.0267,
+          "shrink": 0,
+          "r_home_road_adj": -0.1068,
+          "adj_gain": 0,
+          "adj_diff": -0.3118
+        },
+        "2019": {
+          "r_odd_even": 0.0655,
+          "r_home_road": 0.3028,
+          "diff": 0.2372,
+          "r_gap": -0.0473,
+          "shrink": 0.1675,
+          "r_home_road_adj": 0.2717,
+          "adj_gain": -0.0311,
+          "adj_diff": 0.2062
+        },
+        "2021": {
+          "r_odd_even": 0.457,
+          "r_home_road": 0.0948,
+          "diff": -0.3622,
+          "r_gap": 0.5037,
+          "shrink": 0.2036,
+          "r_home_road_adj": 0.1493,
+          "adj_gain": 0.0545,
+          "adj_diff": -0.3077
+        },
+        "2022": {
+          "r_odd_even": -0.0662,
+          "r_home_road": -0.0885,
+          "diff": -0.0223,
+          "r_gap": 0.0687,
+          "shrink": 0.0394,
+          "r_home_road_adj": -0.0967,
+          "adj_gain": -0.0082,
+          "adj_diff": -0.0305
+        },
+        "2023": {
+          "r_odd_even": 0.0669,
+          "r_home_road": -0.0418,
+          "diff": -0.1088,
+          "r_gap": 0.2163,
+          "shrink": 0.1813,
+          "r_home_road_adj": 0.0044,
+          "adj_gain": 0.0462,
+          "adj_diff": -0.0626
+        },
+        "2024": {
+          "r_odd_even": 0.3813,
+          "r_home_road": -0.0245,
+          "diff": -0.4058,
+          "r_gap": -0.0083,
+          "shrink": 0.356,
+          "r_home_road_adj": 0.021,
+          "adj_gain": 0.0455,
+          "adj_diff": -0.3603
+        },
+        "2025": {
+          "r_odd_even": -0.0498,
+          "r_home_road": 0.1595,
+          "diff": 0.2093,
+          "r_gap": -0.1229,
+          "shrink": 0.1382,
+          "r_home_road_adj": 0.143,
+          "adj_gain": -0.0165,
+          "adj_diff": 0.1928
+        }
+      },
+      "checks_diff": {
+        "team": [-0.2212, 0.0047],
+        "team_season": [-0.238, 0.0072],
+        "team_without_2017": [-0.2532, 0.0033],
+        "team_season_without_2017": [-0.2545, 0.0123],
+        "team_without_2018": [-0.2002, 0.0449],
+        "team_season_without_2018": [-0.2107, 0.0523],
+        "team_without_2019": [-0.2693, -0.0296],
+        "team_season_without_2019": [-0.279, -0.014],
+        "team_without_2021": [-0.2062, 0.085],
+        "team_season_without_2021": [-0.1905, 0.0704],
+        "team_without_2022": [-0.2506, 0.02],
+        "team_season_without_2022": [-0.252, 0.0062],
+        "team_without_2023": [-0.1986, 0.0031],
+        "team_season_without_2023": [-0.2198, 0.0219],
+        "team_without_2024": [-0.1978, 0.0635],
+        "team_season_without_2024": [-0.2043, 0.0673],
+        "team_without_2025": [-0.2564, -0.0033],
+        "team_season_without_2025": [-0.2538, -0.0011],
+        "nodefault_team": [-0.2226, 0.0103],
+        "nodefault_team_season": [-0.2237, 0.0091]
+      }
+    },
+    "acc_above_break_3": {
+      "r_odd_even": {
+        "est": 0.217,
+        "ci_team": [0.1051, 0.3359],
+        "ci_team_season": [0.095, 0.3333]
+      },
+      "r_home_road": {
+        "est": 0.114,
+        "ci_team": [-0.0293, 0.2492],
+        "ci_team_season": [-0.0113, 0.2334]
+      },
+      "diff": {
+        "est": -0.103,
+        "ci_team": [-0.2462, 0.0435],
+        "ci_team_season": [-0.2274, 0.0343]
+      },
+      "r_gap": {
+        "est": 0.0145,
+        "ci_team": [-0.1159, 0.1367],
+        "ci_team_season": [-0.0873, 0.1265]
+      },
+      "shrink": {
+        "est": 0.0264,
+        "ci_team": [0, 0.1613],
+        "ci_team_season": [0, 0.1845]
+      },
+      "r_home_road_adj": {
+        "est": 0.1126,
+        "ci_team": [-0.0309, 0.2436],
+        "ci_team_season": [-0.0173, 0.2295]
+      },
+      "adj_gain": {
+        "est": -0.0014,
+        "ci_team": [-0.0225, 0.0021],
+        "ci_team_season": [-0.0236, 0.0024]
+      },
+      "adj_diff": {
+        "est": -0.1044,
+        "ci_team": [-0.2489, 0.0384],
+        "ci_team_season": [-0.2331, 0.031]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "cannot be told apart (checks disagree)",
+      "detectable_diff": 0.1449,
+      "verdict_adj_gain": "cannot be told apart",
+      "detectable_adj_gain": 0.013,
+      "tier_odd_even": "hidden",
+      "tier_lower_of_both": "hidden",
+      "tier_adjusted": "hidden",
+      "gap_sd": 0.0219,
+      "largest_change": 0.0008,
+      "mean_change": 0.0002,
+      "previous_season_gap": {
+        "est": -0.0366,
+        "ci_team": [-0.1996, 0.1222],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": -0.103,
+        "r_gap": 0.0145
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.2396,
+          "ci_team": [0.1372, 0.3382],
+          "ci_team_season": [0.1162, 0.3627]
+        },
+        "r_home_road": {
+          "est": 0.1257,
+          "ci_team": [-0.0232, 0.2533],
+          "ci_team_season": [0.0077, 0.2425]
+        },
+        "diff": {
+          "est": -0.1139,
+          "ci_team": [-0.2515, 0.016],
+          "ci_team_season": [-0.2497, 0.0119]
+        },
+        "r_gap": {
+          "est": 0.0096,
+          "ci_team": [-0.1175, 0.1303],
+          "ci_team_season": [-0.0945, 0.126]
+        },
+        "shrink": {
+          "est": 0.0373,
+          "ci_team": [0, 0.1717],
+          "ci_team_season": [0, 0.1763]
+        },
+        "r_home_road_adj": {
+          "est": 0.123,
+          "ci_team": [-0.0304, 0.2456],
+          "ci_team_season": [0.0015, 0.2388]
+        },
+        "adj_gain": {
+          "est": -0.0026,
+          "ci_team": [-0.0303, 0.0006],
+          "ci_team_season": [-0.026, 0.0018]
+        },
+        "adj_diff": {
+          "est": -0.1165,
+          "ci_team": [-0.2535, 0.0081],
+          "ci_team_season": [-0.2584, 0.007]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "cannot be told apart (checks disagree)",
+        "detectable_diff": 0.1337,
+        "r_gap_with_espn": 0.9934
+      },
+      "explored_season": {
+        "r_odd_even": -0.1816,
+        "r_home_road": -0.1375,
+        "diff": 0.0441,
+        "r_gap": -0.0288,
+        "shrink": 0,
+        "r_home_road_adj": -0.1375,
+        "adj_gain": 0,
+        "adj_diff": 0.0441
+      },
+      "season_in_progress": {
+        "r_odd_even": -0.0029,
+        "r_home_road": 0.3259,
+        "diff": 0.3288,
+        "r_gap": 0.0658,
+        "shrink": 0.1753,
+        "r_home_road_adj": 0.3155,
+        "adj_gain": -0.0104,
+        "adj_diff": 0.3184
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.4175,
+          "r_home_road": 0.0334,
+          "diff": -0.3841,
+          "r_gap": -0.1211,
+          "shrink": 0.1153,
+          "r_home_road_adj": 0.0068,
+          "adj_gain": -0.0266,
+          "adj_diff": -0.4107
+        },
+        "2018": {
+          "r_odd_even": 0.1698,
+          "r_home_road": 0.1016,
+          "diff": -0.0682,
+          "r_gap": -0.1434,
+          "shrink": 0.2615,
+          "r_home_road_adj": 0.034,
+          "adj_gain": -0.0676,
+          "adj_diff": -0.1358
+        },
+        "2019": {
+          "r_odd_even": -0.0502,
+          "r_home_road": 0.1579,
+          "diff": 0.2081,
+          "r_gap": -0.3909,
+          "shrink": 0,
+          "r_home_road_adj": 0.1579,
+          "adj_gain": 0,
+          "adj_diff": 0.2081
+        },
+        "2021": {
+          "r_odd_even": 0.5348,
+          "r_home_road": 0.1558,
+          "diff": -0.379,
+          "r_gap": 0.0013,
+          "shrink": 0.0088,
+          "r_home_road_adj": 0.1568,
+          "adj_gain": 0.0009,
+          "adj_diff": -0.378
+        },
+        "2022": {
+          "r_odd_even": -0.0491,
+          "r_home_road": 0.1487,
+          "diff": 0.1978,
+          "r_gap": 0.1008,
+          "shrink": 0.1443,
+          "r_home_road_adj": 0.1493,
+          "adj_gain": 0.0005,
+          "adj_diff": 0.1983
+        },
+        "2023": {
+          "r_odd_even": 0.3746,
+          "r_home_road": 0.0921,
+          "diff": -0.2825,
+          "r_gap": 0.3263,
+          "shrink": 0,
+          "r_home_road_adj": 0.0921,
+          "adj_gain": 0,
+          "adj_diff": -0.2825
+        },
+        "2024": {
+          "r_odd_even": 0.1908,
+          "r_home_road": 0.2955,
+          "diff": 0.1047,
+          "r_gap": 0.1362,
+          "shrink": 0.3192,
+          "r_home_road_adj": 0.2369,
+          "adj_gain": -0.0586,
+          "adj_diff": 0.0461
+        },
+        "2025": {
+          "r_odd_even": 0.1534,
+          "r_home_road": 0.0038,
+          "diff": -0.1497,
+          "r_gap": 0.2487,
+          "shrink": 0,
+          "r_home_road_adj": 0.0038,
+          "adj_gain": 0,
+          "adj_diff": -0.1497
+        }
+      },
+      "checks_diff": {
+        "team": [-0.2462, 0.0435],
+        "team_season": [-0.2274, 0.0343],
+        "team_without_2017": [-0.1819, 0.0786],
+        "team_season_without_2017": [-0.2003, 0.0782],
+        "team_without_2018": [-0.2718, 0.0478],
+        "team_season_without_2018": [-0.2523, 0.0308],
+        "team_without_2019": [-0.2938, 0.0041],
+        "team_season_without_2019": [-0.2854, 0.0017],
+        "team_without_2021": [-0.2259, 0.1157],
+        "team_season_without_2021": [-0.2031, 0.0756],
+        "team_without_2022": [-0.291, 0.0062],
+        "team_season_without_2022": [-0.2761, -0.0115],
+        "team_without_2023": [-0.2455, 0.0704],
+        "team_season_without_2023": [-0.2319, 0.0557],
+        "team_without_2024": [-0.2726, 0.0293],
+        "team_season_without_2024": [-0.2732, 0.0245],
+        "team_without_2025": [-0.2458, 0.051],
+        "team_season_without_2025": [-0.2402, 0.0496],
+        "nodefault_team": [-0.2452, 0.0372],
+        "nodefault_team_season": [-0.2304, 0.0265]
+      }
+    },
+    "xefg": {
+      "r_odd_even": {
+        "est": 0.8363,
+        "ci_team": [0.7811, 0.8746],
+        "ci_team_season": [0.7911, 0.8733]
+      },
+      "r_home_road": {
+        "est": 0.4597,
+        "ci_team": [0.3777, 0.566],
+        "ci_team_season": [0.3636, 0.5469]
+      },
+      "diff": {
+        "est": -0.3765,
+        "ci_team": [-0.4551, -0.2616],
+        "ci_team_season": [-0.4672, -0.2982]
+      },
+      "r_gap": {
+        "est": 0.8618,
+        "ci_team": [0.7823, 0.907],
+        "ci_team_season": [0.8194, 0.8949]
+      },
+      "shrink": {
+        "est": 0.8025,
+        "ci_team": [0.6813, 0.8589],
+        "ci_team_season": [0.7423, 0.843]
+      },
+      "r_home_road_adj": {
+        "est": 0.7243,
+        "ci_team": [0.6392, 0.7915],
+        "ci_team_season": [0.6665, 0.7756]
+      },
+      "adj_gain": {
+        "est": 0.2645,
+        "ci_team": [0.1693, 0.347],
+        "ci_team_season": [0.1827, 0.3528]
+      },
+      "adj_diff": {
+        "est": -0.112,
+        "ci_team": [-0.1772, -0.0574],
+        "ci_team_season": [-0.1672, -0.0604]
+      },
+      "team_seasons": 240,
+      "verdict_diff": "worse",
+      "detectable_diff": 0.0967,
+      "verdict_adj_gain": "better",
+      "detectable_adj_gain": 0.0889,
+      "tier_odd_even": "ranked",
+      "tier_lower_of_both": "hidden",
+      "tier_adjusted": "ranked",
+      "gap_sd": 0.007,
+      "largest_change": 0.0121,
+      "mean_change": 0.0022,
+      "previous_season_gap": {
+        "est": 0.7047,
+        "ci_team": [0.5524, 0.7977],
+        "team_seasons": 180
+      },
+      "without_default_location": {
+        "diff": -0.3669,
+        "r_gap": 0.8553
+      },
+      "nba_stats": {
+        "r_odd_even": {
+          "est": 0.8573,
+          "ci_team": [0.7963, 0.8919],
+          "ci_team_season": [0.8203, 0.8884]
+        },
+        "r_home_road": {
+          "est": 0.4364,
+          "ci_team": [0.3427, 0.5457],
+          "ci_team_season": [0.3389, 0.5312]
+        },
+        "diff": {
+          "est": -0.4209,
+          "ci_team": [-0.5117, -0.2956],
+          "ci_team_season": [-0.5072, -0.3275]
+        },
+        "r_gap": {
+          "est": 0.8838,
+          "ci_team": [0.812, 0.9198],
+          "ci_team_season": [0.8483, 0.9095]
+        },
+        "shrink": {
+          "est": 0.8169,
+          "ci_team": [0.6923, 0.8726],
+          "ci_team_season": [0.7567, 0.8544]
+        },
+        "r_home_road_adj": {
+          "est": 0.7291,
+          "ci_team": [0.6546, 0.7903],
+          "ci_team_season": [0.6783, 0.7765]
+        },
+        "adj_gain": {
+          "est": 0.2927,
+          "ci_team": [0.1885, 0.3794],
+          "ci_team_season": [0.2085, 0.3792]
+        },
+        "adj_diff": {
+          "est": -0.1281,
+          "ci_team": [-0.1879, -0.0704],
+          "ci_team_season": [-0.178, -0.0797]
+        },
+        "team_seasons": 240,
+        "verdict_diff": "worse",
+        "detectable_diff": 0.1081,
+        "r_gap_with_espn": 0.9842
+      },
+      "explored_season": {
+        "r_odd_even": 0.8683,
+        "r_home_road": 0.2579,
+        "diff": -0.6104,
+        "r_gap": 0.8887,
+        "shrink": 0.853,
+        "r_home_road_adj": 0.7724,
+        "adj_gain": 0.5145,
+        "adj_diff": -0.0958
+      },
+      "season_in_progress": {
+        "r_odd_even": 0.7709,
+        "r_home_road": 0.1594,
+        "diff": -0.6115,
+        "r_gap": 0.8474,
+        "shrink": 0.7528,
+        "r_home_road_adj": 0.5893,
+        "adj_gain": 0.4298,
+        "adj_diff": -0.1816
+      },
+      "by_season": {
+        "2017": {
+          "r_odd_even": 0.7582,
+          "r_home_road": 0.6826,
+          "diff": -0.0756,
+          "r_gap": 0.7168,
+          "shrink": 0.7457,
+          "r_home_road_adj": 0.8157,
+          "adj_gain": 0.1331,
+          "adj_diff": 0.0575
+        },
+        "2018": {
+          "r_odd_even": 0.7644,
+          "r_home_road": 0.5929,
+          "diff": -0.1715,
+          "r_gap": 0.7424,
+          "shrink": 0.7045,
+          "r_home_road_adj": 0.7781,
+          "adj_gain": 0.1852,
+          "adj_diff": 0.0137
+        },
+        "2019": {
+          "r_odd_even": 0.8706,
+          "r_home_road": 0.6221,
+          "diff": -0.2485,
+          "r_gap": 0.8225,
+          "shrink": 0.7519,
+          "r_home_road_adj": 0.7928,
+          "adj_gain": 0.1707,
+          "adj_diff": -0.0778
+        },
+        "2021": {
+          "r_odd_even": 0.8322,
+          "r_home_road": 0.3586,
+          "diff": -0.4737,
+          "r_gap": 0.8476,
+          "shrink": 0.7712,
+          "r_home_road_adj": 0.6114,
+          "adj_gain": 0.2529,
+          "adj_diff": -0.2208
+        },
+        "2022": {
+          "r_odd_even": 0.8379,
+          "r_home_road": 0.6572,
+          "diff": -0.1807,
+          "r_gap": 0.8299,
+          "shrink": 0.7829,
+          "r_home_road_adj": 0.7307,
+          "adj_gain": 0.0735,
+          "adj_diff": -0.1072
+        },
+        "2023": {
+          "r_odd_even": 0.9064,
+          "r_home_road": 0.4445,
+          "diff": -0.4619,
+          "r_gap": 0.8778,
+          "shrink": 0.8408,
+          "r_home_road_adj": 0.6505,
+          "adj_gain": 0.206,
+          "adj_diff": -0.2559
+        },
+        "2024": {
+          "r_odd_even": 0.8034,
+          "r_home_road": 0.2171,
+          "diff": -0.5863,
+          "r_gap": 0.9518,
+          "shrink": 0.8545,
+          "r_home_road_adj": 0.7427,
+          "adj_gain": 0.5256,
+          "adj_diff": -0.0607
+        },
+        "2025": {
+          "r_odd_even": 0.9051,
+          "r_home_road": 0.336,
+          "diff": -0.5692,
+          "r_gap": 0.9256,
+          "shrink": 0.8382,
+          "r_home_road_adj": 0.7667,
+          "adj_gain": 0.4307,
+          "adj_diff": -0.1385
+        }
+      },
+      "checks_diff": {
+        "team": [-0.4551, -0.2616],
+        "team_season": [-0.4672, -0.2982],
+        "team_without_2017": [-0.4809, -0.2781],
+        "team_season_without_2017": [-0.4937, -0.3059],
+        "team_without_2018": [-0.4842, -0.2805],
+        "team_season_without_2018": [-0.4938, -0.3042],
+        "team_without_2019": [-0.491, -0.2654],
+        "team_season_without_2019": [-0.4978, -0.2964],
+        "team_without_2021": [-0.47, -0.2335],
+        "team_season_without_2021": [-0.463, -0.264],
+        "team_without_2022": [-0.5165, -0.2845],
+        "team_season_without_2022": [-0.5107, -0.3106],
+        "team_without_2023": [-0.4484, -0.2507],
+        "team_season_without_2023": [-0.4572, -0.2768],
+        "team_without_2024": [-0.4258, -0.2465],
+        "team_season_without_2024": [-0.4283, -0.2517],
+        "team_without_2025": [-0.4354, -0.2302],
+        "team_season_without_2025": [-0.4476, -0.2611],
+        "nodefault_team": [-0.4536, -0.2463],
+        "nodefault_team_season": [-0.4621, -0.2818]
+      }
+    }
+  },
+  "player_rim_shift": {
+    "season": 2026,
+    "players": 445,
+    "min_on_floor_shots": 500,
+    "sd_shift": 0.0245,
+    "sd_change": 0.0029,
+    "largest_change": 0.0172,
+    "r_shift_adjusted": 0.9933
+  },
+  "verdicts": {
+    "primary": "worse",
+    "diff": {
+      "share_rim": "worse",
+      "share_paint": "worse",
+      "share_mid_range": "cannot be told apart",
+      "share_corner_3": "cannot be told apart (checks disagree)",
+      "share_above_break_3": "cannot be told apart",
+      "acc_rim": "worse, by less than the difference that matters",
+      "acc_paint": "cannot be told apart (checks disagree)",
+      "acc_mid_range": "cannot be told apart (checks disagree)",
+      "acc_corner_3": "cannot be told apart (checks disagree)",
+      "acc_above_break_3": "cannot be told apart (checks disagree)",
+      "xefg": "worse"
+    },
+    "adj_gain": {
+      "share_rim": "better, by less than the difference that matters",
+      "share_paint": "better, by less than the difference that matters",
+      "share_mid_range": "better, by less than the difference that matters",
+      "share_corner_3": "cannot be told apart (checks disagree)",
+      "share_above_break_3": "cannot be told apart",
+      "acc_rim": "cannot be told apart (checks disagree)",
+      "acc_paint": "cannot be told apart (checks disagree)",
+      "acc_mid_range": "cannot be told apart",
+      "acc_corner_3": "cannot be told apart",
+      "acc_above_break_3": "cannot be told apart",
+      "xefg": "better"
+    },
+    "nba_stats_diff": {
+      "share_rim": "worse",
+      "share_paint": "worse",
+      "share_mid_range": "cannot be told apart",
+      "share_corner_3": "cannot be told apart (checks disagree)",
+      "share_above_break_3": "cannot be told apart (checks disagree)",
+      "acc_rim": "worse, by less than the difference that matters",
+      "acc_paint": "worse, by less than the difference that matters",
+      "acc_mid_range": "cannot be told apart (checks disagree)",
+      "acc_corner_3": "cannot be told apart (checks disagree)",
+      "acc_above_break_3": "cannot be told apart (checks disagree)",
+      "xefg": "worse"
+    }
+  }
+}

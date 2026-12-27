@@ -173,7 +173,13 @@ prepare_fga <- function(shots) {
       y = round(pmax(0, pmin(47, coordinate_y_raw + 4.0)), 1),
       dist = round(sqrt(x^2 + (y - 5.25)^2), 1),
       made = as.logical(scoring_play),
-      val = ifelse(score_value == 3 | dist >= 23.5, 3, 2),
+      # A miss has score_value 0, so its value comes from its location: beyond 23.5 ft,
+      # or in the corner, where the line is only 22 ft from the hoop.
+      val = case_when(
+        score_value %in% c(2, 3) ~ as.numeric(score_value),
+        dist >= 23.5 | (abs(x) >= 22 & y <= 14) ~ 3,
+        TRUE ~ 2
+      ),
       # Corner 3: beyond the 22 ft corner line and below where the arc begins (y = 14)
       is_corner_3 = val == 3 & abs(x) >= 22 & y <= 14,
       dist_bin = pmin(40, floor(dist))

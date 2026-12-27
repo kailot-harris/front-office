@@ -67,7 +67,14 @@ const topContender = [...ds.teams].sort((a, b) => b.ensemble_playoff_prob - a.en
 const momentumTeam = MOMENTUM.boards[String(MOMENTUM.default_window)].rows[0].team;
 const TC = MOMENTUM.team_clutch as TeamClutchBlock;
 const SQ = MOMENTUM.team_shot_quality as TeamShotQualityBlock;
-const tsdScatterTeam = TSD_INDEX.scatter.find((r) => r.rim.value !== null && r.three.value !== null)!.team;
+// The scatter is replaced by a note while rim share is held (NBA_analytics#626);
+// mid-range shifts stand in for the rim ones so its highlight stays tested.
+const TSD_SCATTER_INDEX: TeamShotDefenceIndex = {
+  ...TSD_INDEX,
+  holds: [],
+  scatter: TSD_INDEX.scatter.map((r) => ({ ...r, rim: r.mid_range })),
+};
+const tsdScatterTeam = TSD_SCATTER_INDEX.scatter.find((r) => r.rim.value !== null && r.three.value !== null)!.team;
 const plottedCoach = ds.coaches.find(
   (c) => c.metrics.atoDefensivePppAllowed !== null && c.metrics.atoOffensivePpp !== null,
 )!;
@@ -140,7 +147,7 @@ const CASES: Case[] = [
     place: 'Team shot defence scatter',
     team: tsdScatterTeam,
     mark: false,
-    mount: () => render(<TeamShotDefencePanel index={TSD_INDEX} teams={TSD_TEAMS} />).container,
+    mount: () => render(<TeamShotDefencePanel index={TSD_SCATTER_INDEX} teams={TSD_TEAMS} />).container,
   },
 ];
 
@@ -199,7 +206,7 @@ describe('My Teams: a followed NBA team is highlighted', () => {
 
   it('chart points of followed teams are larger and ringed', () => {
     follow('nba', [tsdScatterTeam]);
-    const root = render(<TeamShotDefencePanel index={TSD_INDEX} teams={TSD_TEAMS} />).container;
+    const root = render(<TeamShotDefencePanel index={TSD_SCATTER_INDEX} teams={TSD_TEAMS} />).container;
     const dot = root.querySelector(`[data-testid="tsd-scatter-dot"][data-team="${tsdScatterTeam}"] circle`)!;
     expect(dot.getAttribute('stroke')).toBe('var(--fo-text)');
     expect(Number(dot.getAttribute('r'))).toBeGreaterThan(5);

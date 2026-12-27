@@ -8,12 +8,14 @@
  * Never colour alone: "more" zones carry a dot pattern and a "+" label, "fewer"
  * zones a hatch pattern and a "−" label; early reads are paler with a dashed
  * outline and "early read" in their label; hidden zones are left blank and say
- * "not enough shots". Colours are design tokens (--fo-accent / --fo-warning).
+ * "not enough shots", or "under review" when the number is held. Colours are
+ * design tokens (--fo-accent / --fo-warning).
  */
 import React, { useId, useState } from 'react';
 import {
-  TSD_TIER_LABEL,
+  TSD_HOLD_LABEL,
   signedPoints,
+  tierLabel,
   tsdSentence,
   type TeamShotDefenceFile,
   type TsdMeasureKind,
@@ -49,7 +51,9 @@ export interface TeamShotDefenceCourtProps {
 
 export function TeamShotDefenceCourt({ data, testIdPrefix = 'tsd' }: TeamShotDefenceCourtProps) {
   const [kind, setKind] = useState<TsdMeasureKind>('share');
-  const [focus, setFocus] = useState<TsdZoneKey>('rim');
+  // Until the reader picks a zone, open on the first one with a number in this view.
+  const [picked, setFocus] = useState<TsdZoneKey | null>(null);
+  const focus = picked ?? data.zones.find((z) => z[kind].value !== null)?.zone ?? 'rim';
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const zone = data.zones.find((z) => z.zone === focus) ?? data.zones[0];
 
@@ -67,12 +71,13 @@ export function TeamShotDefenceCourt({ data, testIdPrefix = 'tsd' }: TeamShotDef
 
   const labelFor = (z: TsdZone): string => {
     const m = z[kind];
+    if (m.hold) return TSD_HOLD_LABEL.toLowerCase();
     if (m.tier === 'hidden' || m.value === null) return 'not enough shots';
     return `${signedPoints(m.value)}${m.tier === 'early_read' ? ' early read' : ''}`;
   };
 
   const ariaSummary = data.zones
-    .map((z) => `${z.label}: ${z[kind].value === null ? 'not enough shots yet' : `${signedPoints(z[kind].value)} points, ${TSD_TIER_LABEL[z[kind].tier].toLowerCase()}`}`)
+    .map((z) => `${z.label}: ${z[kind].value === null ? '' : `${signedPoints(z[kind].value)} points, `}${tierLabel(z[kind]).toLowerCase()}`)
     .join('; ');
 
   return (
@@ -218,7 +223,7 @@ export function TeamShotDefenceCourt({ data, testIdPrefix = 'tsd' }: TeamShotDef
                       {z[k].value === null ? '—' : `${signedPoints(z[k].value)} (${signedPoints(z[k].interval_lo)} to ${signedPoints(z[k].interval_hi)})`}
                     </td>
                     <td className="py-1 pr-3 font-sans text-slate-300">
-                      {TSD_TIER_LABEL[z[k].tier]}
+                      {tierLabel(z[k])}
                       {z[k].tier === 'ranked' && z[k].percentile !== null ? `, ${Math.round(z[k].percentile!)}th pct` : ''}
                     </td>
                   </React.Fragment>
@@ -251,7 +256,9 @@ function ZoneDetail({
     <dl className="grid grid-cols-2 gap-2 text-xs" data-testid={`${testIdPrefix}-detail`} data-tier={m.tier}>
       <dt className="text-slate-400">Tier</dt>
       <dd className="text-slate-200" data-testid={`${testIdPrefix}-detail-tier`}>
-        {m.tier === 'early_read'
+        {m.hold
+          ? tierLabel(m)
+          : m.tier === 'early_read'
           ? `Early read, unranked (${opponentShots.toLocaleString('en-US')} ${sampleUnit}; ranked from ${m.minimums.ranked === null ? 'no sample size this season' : m.minimums.ranked.toLocaleString('en-US')})`
           : m.tier === 'hidden'
             ? `Not enough shots yet: ${opponentShots.toLocaleString('en-US')} ${sampleUnit}${m.minimums.early_read === null ? '; no sample size reaches an early read in one season' : `, ${m.minimums.early_read.toLocaleString('en-US')} needed`}`
