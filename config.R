@@ -476,7 +476,8 @@ RATING_SHRINKAGE_GAMES_K <- 3.6
 QB_INJURY_RATING_PENALTY_PTS <- 1.6
 
 # Data-quality limits for the depth-chart reader in tools/qb_injury_features.R (NFL_analytics#489).
-# Not model settings: they decide when missing data stops a backtest, never a rating.
+# Not model settings: they decide when a chart is too old or too much is missing. The age limit also
+# applies to live forecasts (#490): a team without a recent chart gets no quarterback adjustment.
 # - A dated snapshot older than this at kickoff cannot stand in for the week. In the 2025 file the
 #   snapshot used was 6 to 19 hours old for all 544 regular-season team-weeks (checked 2026-12-26).
 QB_DEPTH_SNAPSHOT_MAX_AGE_DAYS <- 7
