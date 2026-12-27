@@ -107,6 +107,21 @@ shadow_report <- function(root, now = Sys.time(), require_today = FALSE,
                 inj_cmp$n, inj_cmp$min_n, inj_cmp$min_n))
   }
 
+  if (any(!is.na(games$shadow_ratings_prob))) {
+    rc <- lib$shadow_compare_ratings(games, n_boot = n_boot)
+    cat("\nWith this season's games in the player ratings (#637):\n")
+    if (isTRUE(rc$ready)) {
+      cat(sprintf("  finished morning-window games: %d\n", rc$n))
+      cat(sprintf("  picked the winner   normal %d | changed %d\n", rc$base_correct, rc$arm_correct))
+      cat(sprintf("  log-loss            normal %.4f | changed %.4f (lower is better)\n", rc$logloss_base, rc$logloss_arm))
+      cat(sprintf("  log-loss difference %+.4f, 95%% interval %+.4f to %+.4f (game bootstrap, %d resamples)\n",
+                  rc$logloss_diff, rc$logloss_diff_ci[1], rc$logloss_diff_ci[2], rc$n_boot))
+      cat(sprintf("  mean |changed - normal| probability: %.4f\n", rc$mean_abs_diff))
+    } else {
+      cat(sprintf("  %d of %d finished morning-window games needed before a comparison is shown.\n", rc$n, rc$min_n))
+    }
+  }
+
   missed <- lib$shadow_missed_days(dir, through)
   status <- 0L
   if (length(missed)) {
