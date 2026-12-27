@@ -1,0 +1,258 @@
+{
+  "issue": 484,
+  "seed": 484,
+  "skill_version": "stat-study v1.3",
+  "rules_commit": "d9420b503e95b8b906b46fc27457f3128a0aa081",
+  "base": "0c09918f56c70b85cec7472712951ba67af3fe83",
+  "question": "Would the forecast's win probabilities have been closer to what happened, in seasons it had not seen, with a fitted rest, schedule and travel term?",
+  "unit": "game",
+  "population": "NFL regular season 2009-2025, games scored by production's walk-forward harness, ties left out",
+  "train_start": 2004,
+  "test_seasons": [
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "holdout": 2026,
+  "sigma": 12.6,
+  "elo_k": 28,
+  "n_boot": 2000,
+  "primary": {
+    "candidate": "rest_schedule_travel",
+    "reference": "prod_ridge_elo_2model",
+    "score": "brier",
+    "direction": "below zero favours the candidate"
+  },
+  "secondary": [
+    "rest",
+    "schedule",
+    "travel_home",
+    "travel_prev",
+    "neutral",
+    "rest_schedule_travel_prev",
+    "rest_schedule_travel_neutral",
+    "old_term_full",
+    "old_term_half",
+    "constant_only"
+  ],
+  "secondary_scores": [
+    "logloss",
+    "calibration_slope",
+    "accuracy"
+  ],
+  "parts": {
+    "rest": [
+      "rest_diff",
+      "short_diff",
+      "bye_diff"
+    ],
+    "schedule": [
+      "thursday",
+      "monday",
+      "both_short",
+      "opener"
+    ],
+    "travel_home": [
+      "miles_home_diff",
+      "east_home_diff",
+      "west_home_diff"
+    ],
+    "travel_prev": [
+      "miles_prev_diff",
+      "east_prev_diff",
+      "west_prev_diff"
+    ],
+    "neutral": [
+      "neutral"
+    ]
+  },
+  "fit": {
+    "target": "actual margin minus production margin",
+    "constant": "fitted, not applied; inputs centred on training mean",
+    "primary": "ridge, penalty by leave-one-training-season-out error",
+    "parts_alone": "least squares"
+  },
+  "smallest_difference": {
+    "brier": 0.0002,
+    "why": "a typical move of about 1.4 percentage points per game toward the truth; about half the gain of the 2026-11-30 sigma change"
+  },
+  "adopt_calibration_slope_tolerance": 0.02,
+  "blocks": [
+    "season_week",
+    "home_team_season",
+    "season"
+  ],
+  "checks": [
+    "all",
+    "without_2020",
+    "without_2022",
+    "leave_one_season_out",
+    "with_relocated_clubs",
+    "without_neutral"
+  ],
+  "baseline_pass": {
+    "n_games": 5548,
+    "brier": 0.2222889825,
+    "logloss": 0.6352792135,
+    "tolerance": 0.0001,
+    "source": "cache/model_comparison_backtest.rds, run 2026-12-04"
+  },
+  "rehearsal": "synthetic games only",
+  "known_scores": [
+    {
+      "what": "production harness, 2003-2025, ties as home losses",
+      "n": 5548,
+      "brier": 0.2222889825,
+      "logloss": 0.6352792135,
+      "accuracy": 0.640591204
+    },
+    {
+      "what": "production sigma change, 2016-2025",
+      "n": 2672,
+      "brier": [
+        0.22283,
+        0.22239
+      ],
+      "logloss": [
+        0.63618,
+        0.63511
+      ]
+    },
+    {
+      "what": "issue 110, sigma 14.60, 2003-2025, without the old term",
+      "n": 5535,
+      "brier": 0.22267,
+      "logloss": 0.636073,
+      "accuracy": 0.64083
+    },
+    {
+      "what": "issue 110, sigma 14.60, 2003-2025, with the old term on the Elo half",
+      "n": 5535,
+      "brier": 0.222843,
+      "logloss": 0.636437,
+      "accuracy": 0.64047
+    },
+    {
+      "what": "issue 110, probability-average versions, without / with",
+      "n": 5535,
+      "brier": [
+        0.22271,
+        0.222867
+      ]
+    },
+    {
+      "what": "issue 110, 2026 weeks 1-10, without / with",
+      "n": 145,
+      "brier": [
+        0.22416,
+        0.224973
+      ]
+    },
+    {
+      "what": "production 2026, sigma 14.60 / 12.60",
+      "n": 177,
+      "brier": [
+        0.21911,
+        0.21858
+      ],
+      "logloss": [
+        0.6264,
+        0.62393
+      ]
+    },
+    {
+      "what": "harness figure in tests/test_backtest_summary.R",
+      "n": 5548,
+      "brier": 0.222812,
+      "logloss": 0.636309
+    },
+    {
+      "what": "Elo K derivation with the old term, 2003-2025",
+      "brier": 0.220483
+    },
+    {
+      "what": "ridge alone, config comment",
+      "brier": 0.2317
+    },
+    {
+      "what": "original baseline, config comment",
+      "brier": 0.2456
+    },
+    {
+      "what": "shrinkage baselines, config comment",
+      "brier": [
+        0.290935,
+        0.255067
+      ]
+    },
+    {
+      "what": "momentum study, margin beyond Elo over the three games after a bye, points",
+      "estimate": 0.64,
+      "interval": [
+        -0.01,
+        1.31
+      ]
+    },
+    {
+      "what": "two logged 2026 week-10 forecasts with results (SF at DAL, PIT at CIN)",
+      "n": 2,
+      "brier": [
+        0.1881236,
+        0.1571412
+      ]
+    }
+  ],
+  "known_scores_note": "Home-advantage study (#439) scores for other home terms were also read; they are in docs/research/home_advantage_study_results.json.",
+  "data_files": [
+    {
+      "path": "cache/schedules_cache.rds",
+      "bytes": 397181,
+      "md5": "91e710ef234af5d17428d0117c938663",
+      "source": "pipeline schedules cache, nflverse"
+    },
+    {
+      "path": "cache/team_epa_metrics.rds",
+      "bytes": 3011358,
+      "md5": "90eeb094ba325d73c2c86e6acda6286c",
+      "source": "pipeline team metrics cache, nflverse play-by-play"
+    },
+    {
+      "path": "cache/fatigue_metrics.rds",
+      "bytes": 200388,
+      "md5": "6d295ddea3b5d7e060f37cdd806d9f65",
+      "source": "fatigue_engine.R output, tracked"
+    },
+    {
+      "path": "cache/model_comparison_pergame.rds",
+      "bytes": 1432615,
+      "md5": "06628de15e66a9759b1d95297c0977be",
+      "source": "harness per-game file, tracked"
+    },
+    {
+      "path": "cache/model_comparison_backtest.rds",
+      "bytes": 4589,
+      "md5": "4a08cac6a0614bcec85eb39bf630999d",
+      "source": "harness summary, tracked"
+    },
+    {
+      "path": "cache/prediction_accuracy_log.rds",
+      "bytes": 37709,
+      "md5": "4d5f60f394a96a1b626ada955090a186",
+      "source": "prediction log, 2026 quarterback adjustment only"
+    }
+  ]
+}

@@ -1,0 +1,737 @@
+{
+  "settings": {
+    "issue": 484,
+    "seed": 484,
+    "sigma": 12.6,
+    "elo_k": 28,
+    "n_boot": 2000,
+    "level": 95,
+    "smallest_difference": 0.0002
+  },
+  "audit": {
+    "source_commit": "2c23d744c5abe334316619e196dc33b02ddb5ef5",
+    "skill_version": "stat-study v1.3",
+    "run_date": "2026-12-25",
+    "r_version": "4.5.2"
+  },
+  "games": 224,
+  "ties": 2,
+  "first": "2026-09-09",
+  "last": "2026-12-25",
+  "weeks": 16,
+  "qb_adjusted": 36,
+  "production": {
+    "n": 224,
+    "brier": 0.21704999706567,
+    "logloss": 0.620168665440533,
+    "correct": 140,
+    "accuracy": 0.625,
+    "slope": 1.27581479027727
+  },
+  "compare": {
+    "rest_schedule_travel": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": -0.000629219781593952,
+            "low": -0.00165836581185255,
+            "high": 0.000272266487311566,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.000629219781593952,
+            "low": -0.0017361012381489,
+            "high": 0.000286854270134362,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.000629219781593952,
+            "low": -0.000629219781593952,
+            "high": -0.000629219781593952,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": -0.001442627903617,
+            "low": -0.00368657250734216,
+            "high": 0.000537942628046255,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.001442627903617,
+            "low": -0.00376230735145796,
+            "high": 0.000507292782390096,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.001442627903617,
+            "low": -0.001442627903617,
+            "high": -0.001442627903617,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "cannot be told apart (checks disagree)",
+      "verdict_logloss": "cannot be told apart (checks disagree)",
+      "detectable_brier": 0.00101147775414163,
+      "detectable_logloss": 0.00213480006692403,
+      "scores": {
+        "n": 224,
+        "brier": 0.216420777284076,
+        "logloss": 0.618726037536916,
+        "correct": 140,
+        "accuracy": 0.625,
+        "slope": 1.28937170309021
+      }
+    },
+    "rest": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": -0.00161546594699256,
+            "low": -0.00460541590196605,
+            "high": 0.00130412865277547,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.00161546594699256,
+            "low": -0.00432760584263179,
+            "high": 0.000737597909448942,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.00161546594699256,
+            "low": -0.00161546594699256,
+            "high": -0.00161546594699256,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": -0.00384650030017302,
+            "low": -0.0104748932053955,
+            "high": 0.00268719338635419,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.00384650030017302,
+            "low": -0.00958799490845826,
+            "high": 0.00107794334872009,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.00384650030017302,
+            "low": -0.00384650030017302,
+            "high": -0.00384650030017302,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "cannot be told apart (checks disagree)",
+      "verdict_logloss": "cannot be told apart (checks disagree)",
+      "detectable_brier": 0.00295477227737076,
+      "detectable_logloss": 0.00658104329587482,
+      "scores": {
+        "n": 224,
+        "brier": 0.215434531118677,
+        "logloss": 0.61632216514036,
+        "correct": 139,
+        "accuracy": 0.620535714285714,
+        "slope": 1.30668596685731
+      }
+    },
+    "schedule": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": 0.00141671935867444,
+            "low": -0.000196099263351191,
+            "high": 0.00316331759118267,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": 0.00141671935867444,
+            "low": -0.000407244740976739,
+            "high": 0.00370979413821694,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": 0.00141671935867444,
+            "low": 0.00141671935867444,
+            "high": 0.00141671935867444,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": 0.00323420072965128,
+            "low": -0.000401878519020658,
+            "high": 0.00720794310185723,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": 0.00323420072965128,
+            "low": -0.000946468072774443,
+            "high": 0.00862828662144674,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": 0.00323420072965128,
+            "low": 0.00323420072965128,
+            "high": 0.00323420072965128,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "cannot be told apart (checks disagree)",
+      "verdict_logloss": "cannot be told apart (checks disagree)",
+      "detectable_brier": 0.00205851943959684,
+      "detectable_logloss": 0.00478737734711059,
+      "scores": {
+        "n": 224,
+        "brier": 0.218466716424344,
+        "logloss": 0.623402866170185,
+        "correct": 141,
+        "accuracy": 0.629464285714286,
+        "slope": 1.2229768480497
+      }
+    },
+    "travel_home": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": -8.57827202301168e-05,
+            "low": -0.00110308678538956,
+            "high": 0.000990165278278112,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -8.57827202301168e-05,
+            "low": -0.00095741192168996,
+            "high": 0.000779865062283039,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -8.57827202301168e-05,
+            "low": -8.57827202301167e-05,
+            "high": -8.57827202301167e-05,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": -0.000164132865773808,
+            "low": -0.0023148139638091,
+            "high": 0.00215813987393203,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.000164132865773808,
+            "low": -0.00207339747414146,
+            "high": 0.00174707646803392,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.000164132865773808,
+            "low": -0.000164132865773808,
+            "high": -0.000164132865773808,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "cannot be told apart (checks disagree)",
+      "verdict_logloss": "cannot be told apart (checks disagree)",
+      "detectable_brier": 0.00104662603183384,
+      "detectable_logloss": 0.00223647691887057,
+      "scores": {
+        "n": 224,
+        "brier": 0.21696421434544,
+        "logloss": 0.62000453257476,
+        "correct": 142,
+        "accuracy": 0.633928571428571,
+        "slope": 1.27167718803026
+      }
+    },
+    "travel_prev": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": -0.00122774946013867,
+            "low": -0.0033727464168873,
+            "high": 0.00107208807696208,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.00122774946013867,
+            "low": -0.00313209726206801,
+            "high": 0.00065550877022886,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.00122774946013867,
+            "low": -0.00122774946013867,
+            "high": -0.00122774946013867,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": -0.00258646065470204,
+            "low": -0.0072633381356342,
+            "high": 0.00252173663302975,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.00258646065470204,
+            "low": -0.00667583911565615,
+            "high": 0.00146807144208309,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.00258646065470204,
+            "low": -0.00258646065470204,
+            "high": -0.00258646065470204,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "cannot be told apart (checks disagree)",
+      "verdict_logloss": "cannot be told apart (checks disagree)",
+      "detectable_brier": 0.00222241724692469,
+      "detectable_logloss": 0.00489253738433197,
+      "scores": {
+        "n": 224,
+        "brier": 0.215822247605531,
+        "logloss": 0.617582204785831,
+        "correct": 141,
+        "accuracy": 0.629464285714286,
+        "slope": 1.30317287636407
+      }
+    },
+    "neutral": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": -0.000294158639141018,
+            "low": -0.000642097967072327,
+            "high": 6.53715371331935e-05,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.000294158639141018,
+            "low": -0.000654970259261102,
+            "high": 3.57770168807682e-05,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.000294158639141018,
+            "low": -0.000294158639141019,
+            "high": -0.000294158639141019,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": -0.000626270882280162,
+            "low": -0.00139369340927012,
+            "high": 0.000144643731259078,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.000626270882280162,
+            "low": -0.00140721198478318,
+            "high": 7.18705453352914e-05,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.000626270882280162,
+            "low": -0.000626270882280162,
+            "high": -0.000626270882280162,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "cannot be told apart (checks disagree)",
+      "verdict_logloss": "cannot be told apart (checks disagree)",
+      "detectable_brier": 0.00035373475210276,
+      "detectable_logloss": 0.000769168570264597,
+      "scores": {
+        "n": 224,
+        "brier": 0.216755838426529,
+        "logloss": 0.619542394558253,
+        "correct": 140,
+        "accuracy": 0.625,
+        "slope": 1.28325967584299
+      }
+    },
+    "rest_schedule_travel_prev": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": -0.00151506713311971,
+            "low": -0.00353562677247835,
+            "high": 0.000368659282128677,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.00151506713311971,
+            "low": -0.00373380174969114,
+            "high": 0.000424606532147105,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.00151506713311971,
+            "low": -0.00151506713311971,
+            "high": -0.00151506713311971,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": -0.00343849032191528,
+            "low": -0.00796078736334218,
+            "high": 0.000669688512321425,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.00343849032191528,
+            "low": -0.00814151360902228,
+            "high": 0.000696963474093351,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.00343849032191528,
+            "low": -0.00343849032191528,
+            "high": -0.00343849032191528,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "cannot be told apart (checks disagree)",
+      "verdict_logloss": "cannot be told apart (checks disagree)",
+      "detectable_brier": 0.00207920414091912,
+      "detectable_logloss": 0.00441923854155781,
+      "scores": {
+        "n": 224,
+        "brier": 0.21553492993255,
+        "logloss": 0.616730175118618,
+        "correct": 139,
+        "accuracy": 0.620535714285714,
+        "slope": 1.30599856472323
+      }
+    },
+    "rest_schedule_travel_neutral": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": -0.000485450126019002,
+            "low": -0.00118256688268197,
+            "high": 0.000133416344030097,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.000485450126019002,
+            "low": -0.00122270046380882,
+            "high": 0.000140030885008499,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.000485450126019002,
+            "low": -0.000485450126019002,
+            "high": -0.000485450126019002,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": -0.00110023570202476,
+            "low": -0.00261415355711666,
+            "high": 0.000271246314713992,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.00110023570202476,
+            "low": -0.0026672419748024,
+            "high": 0.000217531990560522,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.00110023570202476,
+            "low": -0.00110023570202476,
+            "high": -0.00110023570202476,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "cannot be told apart (checks disagree)",
+      "verdict_logloss": "cannot be told apart (checks disagree)",
+      "detectable_brier": 0.000681365674408661,
+      "detectable_logloss": 0.00144269993591532,
+      "scores": {
+        "n": 224,
+        "brier": 0.216564546939651,
+        "logloss": 0.619068429738509,
+        "correct": 140,
+        "accuracy": 0.625,
+        "slope": 1.28693298153315
+      }
+    },
+    "old_term_full": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": 0.00284584388825343,
+            "low": 0.000716065888074148,
+            "high": 0.0050492736032368,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": 0.00284584388825343,
+            "low": 0.000244929671267894,
+            "high": 0.00551129194682906,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": 0.00284584388825343,
+            "low": 0.00284584388825343,
+            "high": 0.00284584388825343,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": 0.00595022647339769,
+            "low": 0.00139018688186079,
+            "high": 0.0105338410104436,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": 0.00595022647339769,
+            "low": 0.00050928569112918,
+            "high": 0.0116026917453003,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": 0.00595022647339769,
+            "low": 0.00595022647339768,
+            "high": 0.00595022647339768,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "worse",
+      "verdict_logloss": "worse",
+      "detectable_brier": 0.00263318113778058,
+      "detectable_logloss": 0.00554670302708557,
+      "scores": {
+        "n": 224,
+        "brier": 0.219895840953923,
+        "logloss": 0.626118891913931,
+        "correct": 142,
+        "accuracy": 0.633928571428571,
+        "slope": 1.21235253385919
+      }
+    },
+    "old_term_half": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": 0.0013008601983736,
+            "low": 0.000235625313806737,
+            "high": 0.00238528082906217,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": 0.0013008601983736,
+            "low": 1.93335549680273e-05,
+            "high": 0.00263143622794364,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": 0.0013008601983736,
+            "low": 0.0013008601983736,
+            "high": 0.0013008601983736,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": 0.00271600865366804,
+            "low": 0.000454644637457458,
+            "high": 0.00497537232172935,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": 0.00271600865366804,
+            "low": 1.91129902624556e-05,
+            "high": 0.00553674968262277,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": 0.00271600865366804,
+            "low": 0.00271600865366804,
+            "high": 0.00271600865366804,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "worse, by less than the difference that matters",
+      "verdict_logloss": "worse",
+      "detectable_brier": 0.00130605133648781,
+      "detectable_logloss": 0.00275881834618016,
+      "scores": {
+        "n": 224,
+        "brier": 0.218350857264044,
+        "logloss": 0.622884674094201,
+        "correct": 141,
+        "accuracy": 0.629464285714286,
+        "slope": 1.24988250730094
+      }
+    },
+    "constant_only": {
+      "brier": {
+        "all": {
+          "season_week": {
+            "estimate": -0.000419531414779362,
+            "low": -0.000974674468147357,
+            "high": 0.000251064134829518,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.000419531414779362,
+            "low": -0.00121446982076112,
+            "high": 0.000376658421070847,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.000419531414779362,
+            "low": -0.000419531414779362,
+            "high": -0.000419531414779362,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "logloss": {
+        "all": {
+          "season_week": {
+            "estimate": -0.000806481700492034,
+            "low": -0.0020466714112459,
+            "high": 0.000698107842393071,
+            "blocks": 16,
+            "n": 224
+          },
+          "home_team_season": {
+            "estimate": -0.000806481700492034,
+            "low": -0.00255886083849749,
+            "high": 0.000952903517390716,
+            "blocks": 32,
+            "n": 224
+          },
+          "season": {
+            "estimate": -0.000806481700492034,
+            "low": -0.000806481700492034,
+            "high": -0.000806481700492034,
+            "blocks": 1,
+            "n": 224
+          }
+        }
+      },
+      "verdict": "cannot be told apart (checks disagree)",
+      "verdict_logloss": "cannot be told apart (checks disagree)",
+      "detectable_brier": 0.000795564120915982,
+      "detectable_logloss": 0.0017558821779441,
+      "scores": {
+        "n": 224,
+        "brier": 0.216630465650891,
+        "logloss": 0.619362183740041,
+        "correct": 143,
+        "accuracy": 0.638392857142857,
+        "slope": 1.27611502115892
+      }
+    }
+  }
+}
