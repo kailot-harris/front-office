@@ -1,0 +1,154 @@
+# How NBA home arenas differ in recording shot location (NBA_analytics#{{settings.issue|%d}})
+
+Skill: stat-study {{audit.skill_version}}. Source commit: {{audit.source_commit}}. Rules commit: {{audit.rules_commit}}. Script: `tools/arena_shot_location_study.R`.
+Base: `main`. Rules: `docs/research/arena_shot_location_rules.md` and `.json`, with five amendments, each saying what had been seen.
+Research only: nothing here changes the pipeline or the site.
+
+## Answer
+
+**Yes: arenas differ, and home and visiting teams shift together.** After accounting for who is shooting and who is defending, the share of shots recorded at the rim (within {{cut.rim|%d}} feet) typically sits {{results.primary.shared_sd.est|%.2f}} percentage points above or below the average arena, for home teams and visitors alike ({{settings.level|%d}}% interval {{results.primary.shared_sd.ci_franchise.1|%.2f}} to {{results.primary.shared_sd.ci_franchise.2|%.2f}} by team, {{settings.franchise_blocks|%d}} team blocks; {{results.primary.shared_sd.ci_season.1|%.2f}} to {{results.primary.shared_sd.ci_season.2|%.2f}} by season, {{settings.season_blocks|%d}} season blocks, optimistic). Verdict: **{{verdicts.primary}}**. That comes from {{quality.totals.shots|%,d}} shots in {{quality.totals.games|%,d}} regular-season games over {{settings.season_blocks|%d}} seasons. It averages two levels: about {{results.exploratory.rim_sd_through_2019|%.1f}} points through 2018-19 and {{results.exploratory.rim_sd_since_2021|%.1f}} since 2020-21 (exploratory).
+
+Most of it is a trade across the {{cut.rim|%d}}-foot cutoff: for each extra point at the rim, the share in the {{cut.rim|%d}} to {{cut.lane|%d}} foot lane changes by {{results.trade.rim.short_lane.est|%.2f}} points. Since 2020-21, much of the shift looks like recording and not play: dunks happen at the hoop everywhere, yet arenas with fewer rim shots also record dunks farther out. Before then the dunks do not show this, so the evidence is weaker. The rim shift is in NBA Stats coordinates too (r {{results.sources.arena.rim.est|%.2f}} with ESPN's), so ESPN did not add it; both feeds seem to carry one original recording. It mostly carries over to the next season (r {{results.lags.lag1.est|%.2f}}) but fades over five (r {{results.lags.lag5.est|%.2f}}), with sudden changes in some arenas.
+
+## Question
+
+Do NBA home arenas differ in where they record shots, over and above which teams are playing? The unit is one arena in one season. The population is regular-season games from 2010-11 to 2025-26, without 2019-20; 2026-27 is shown but never pooled.
+
+- **Primary:** the shared arena shift in rim share, the part that home shots and visitors' shots have in common.
+- **Smallest difference that matters:** {{settings.smallest_pp|%.1f}} percentage point for shares, {{settings.smallest_ft|%.2f}} feet for distances, {{settings.smallest_r|%.1f}} for correlations.
+- **Blocks:** whole teams and whole seasons. **Checks:** each season left out in turn (which covers 2020-21 and 2025-26), and NBA Stats coordinates in place of ESPN's.
+- **Secondary:** the six questions in the issue, listed in the rules. Rehearsal used synthetic games only.
+
+## Data
+
+- ESPN play-by-play files, and NBA Stats shot files for nine seasons, all already on this machine. Nothing was downloaded. The owner allowed copying the older files; sizes and md5 sums are in the rules JSON, and the script stops if a file differs.
+- Dropped: {{quality.totals.dropped_games|%d}} All-Star or exhibition games with a non-NBA team, named per season in the results JSON, {{quality.totals.dropped_placeholder|%d}} shots stored at a stand-in point behind the baseline, and {{quality.totals.dropped_no_team|%d}} with no team recorded.
+- Seasons before 2010-11 were left out: many more of their shots sit exactly on the hoop point. 2019-20 was left out for the bubble.
+- An arena means the listed home team's building. No file holds a venue, so neutral-site games count at the listed home arena.
+- NBA Stats games were joined by game id. The 2025-26 ESPN file has no such id, so its games were paired on teams and shot times, never on location (the second amendment). {{quality.totals.stats_matched_games|%,d}} of {{quality.totals.stats_games|%,d}} NBA Stats games were joined.
+
+## Method
+
+Zones come from recorded location alone, under one rule for both sources. The sources still differ by about a foot (section 4), so {{results.sources.same_zone_pct|%.1f}}% of paired shots land in the same zone. For each season and measure, a weighted regression on team-games gives each arena two figures: one from the home team's shots and one from visitors' shots, after a term for the shooting team, the defending team and home teams in general. If an arena records shots differently, both figures move. If only the home team plays differently at home, only one does.
+
+The "shared arena shift" is the square root of the covariance of the two figures, with its sign kept. Random noise in one figure should mostly not carry to the other. Both come from the same games, though, so this was tested: with home and visitor shots taken from different games the shift is {{extras.rim_other_games.home_odd.est|%.2f}} and {{extras.rim_other_games.home_even.est|%.2f}} points, against {{results.primary.shared_sd.est|%.2f}} (exploratory). Intervals use {{settings.n_boot|%d}} resamples, seed {{settings.seed|%d}}. Pooled intervals resample teams or seasons; each arena's own interval resamples two-week runs of games and refits ({{settings.two_week_blocks.1|%d}} to {{settings.two_week_blocks.2|%d}} blocks a season, so optimistic). In a repeat draw, {{extras.refits.failed|%d}} of {{extras.refits.tried|%,d}} such refits failed.
+
+Reused repo functions: `espn_raw_to_legacy()`; the rim cutoff equals the site's own, by test.
+
+## Verification
+
+- **Second derivation:** `tools/arena_shot_location_rederive.R` rebuilds the shot table, the zones, the fit (with `lm()`) and the pooling without calling any study function. It shares only `readRDS()` and the data files. All {{rederive.checked|%d}} headline figures agree, and the largest difference in any arena-season is below a hundredth of a point. A planted one-point error was seen.
+- **A cruder view agrees:** using plain home-minus-road rim shares with no model, the shared shift is {{rederive.raw_home_minus_road.shared_sd_rim|%.2f}} points and home and visitor figures have r {{rederive.raw_home_minus_road.r|%.2f}}.
+- **Rehearsal:** `tests/test_arena_shot_location.R` plants a recording shift, no shift, and home behaviour alone in synthetic games. The first is recovered; the other two give a shared shift near zero.
+- **Hand-check:** `arena_shot_location_handcheck.csv`, {{handcheck.read|%d}} of {{handcheck.drawn|%d}} drawn plays read against their play text (half from 2026-27, half from earlier seasons). {{handcheck.wrong|%d}} of the {{handcheck.judged|%d}} that could be judged ({{handcheck.wrong_pct|%.0f}}%) disagree with their recorded zone: both are three-pointers in the text but sit just inside the arc on ESPN's map. The other {{handcheck.unclear|%d}} cannot be judged, since the text gives no distance or one exactly on a cutoff. Layups with no distance were judged by shot type, not fully evenly. The reader was the study's author, and the text comes from the same feed, so this checks how the feed is read, not where the shot was really taken.
+- **Render check:** `Rscript tools/arena_shot_location_render.R --check`; `--self-test` shows a hand edit, a typed figure and a missing key each being caught.
+- **Independent review:** `arena_shot_location_review.md`. It recomputed the headlines and refitted seven seasons from the raw files, and all matched. Its corrections to the wording and its extra checks are in this version; the extra checks come from `tools/arena_shot_location_extras.R` at commit {{extras.source_commit}}.
+- **Fabrication guard:** passes for this branch, but it did **not scan** any of this study's files, since they are neither pipeline stages nor writers of published data.
+- **Versions:** there were three complete runs. The first two gave a primary of {{versions.first.primary|%.4f}} ({{versions.first.lo|%.2f}} to {{versions.first.hi|%.2f}} by team) and {{versions.second.primary|%.4f}} ({{versions.second.lo|%.2f}} to {{versions.second.hi|%.2f}}). The third, reported here, drops the stand-in locations: {{results.primary.shared_sd.est|%.4f}}. The primary verdict was the same each time. Verdicts that differ from the first run: one secondary persistence verdict, for average side-to-side position ({{versions.changed}}), which moved with the resampling only. The second derivation led to this: it first disagreed by three shots.
+
+## Data quality
+
+{{quality.totals.duplicate_rows|%d}} rows repeat a game and sequence number. They were counted and kept, since separate events can share a number. In 2014-15, 2015-16 and 2016-17 nearly all dunks are stored at one point, so those seasons are left out of the dunk checks. The stand-in point, about eight feet behind the baseline, is mostly a 2015-16 fault.
+
+{{tables.seasons}}
+
+## Findings
+
+### 1. How much each arena shifts location
+
+{{tables.measures}}
+
+All shares are of all shots, except the three-point angle (of threes past the corners), the dunk figures (of dunks) and the make rates. Intervals: {{settings.franchise_blocks|%d}} team blocks and {{settings.season_blocks|%d}} season blocks (optimistic). "Home vs visitor r" compares the two separate estimates for the same arena. "Lasting home part" is the home-only shift that repeats from one season to the next; a negative figure means no repeating home part was found. "NBA Stats" uses that source's coordinates.
+
+- **Close shots:** the rim and the {{cut.rim|%d}} to {{cut.lane|%d}} foot lane each differ. Added together they move much less ({{results.measures.rim_short.shared_sd.est|%.2f}} points: {{verdicts.rim_short}}).
+- **Angle:** the share of threes recorded within {{cut.top|%d}} degrees of straight ahead also differs ({{verdicts.top_share}}).
+- **Threes as a whole:** {{verdicts.beyond_arc}}. In ESPN's coordinates the share of shots beyond the arc moves with the arena; in NBA Stats coordinates it does not ({{results.measures.beyond_arc.checks.nba_stats.est|%.2f}}). Some ESPN threes are placed just inside the arc. The site takes threes from the points attempted, so this does not reach its three-point totals.
+
+**Each arena.** Percentage points above or below an average arena, shared by home and visiting teams, with {{settings.level|%d}}% intervals. The average covers 2021-22 to 2025-26; "last season" is 2025-26 (about forty home games each). Arenas are in alphabetical order and are not ranked. {{results.counts.recent_excluding_zero|%d}} of {{results.counts.arenas|%d}} five-season rim intervals exclude zero, as do {{results.counts.last_excluding_zero|%d}} of {{results.counts.arenas|%d}} for last season. About one or two of {{results.counts.arenas|%d}} would do so by chance alone.
+
+{{tables.arena_rim_lane}}
+
+`arena_shot_location_per_arena.csv` adds the two three-point zones, the separate home and visitor figures, game counts, and 2026-27 so far. `arena_shot_location_arena_seasons.csv` has every arena, season and measure.
+
+**Is one arena's figure solid?** Splitting each arena's home games into odd and even halves gives r {{results.reliability.est|%.2f}} at about {{results.reliability.home_games_per_half|%.0f}} home games per half ({{results.reliability.ci_franchise.1|%.2f}} to {{results.reliability.ci_franchise.2|%.2f}} by team), which meets the usual bar for ranking ({{results.reliability.tier}}), though the lower end falls just short of it.
+
+### 2. Does it last, or change in steps?
+
+Both. Rim shift verdict: {{verdicts.persist_rim}}.
+
+{{tables.lags}}
+
+A step search, set so that one steady series in twenty would show a false step, found {{results.steps_total|%d}} steps in {{results.arenas_with_step|%d}} of {{results.counts.arenas|%d}} arenas. {{results.exploratory.steps_2021|%d}} of them begin in 2020-21. That rate assumes no slow drift. Real drift also produces steps, so the count is probably too high and the dates are approximate.
+
+{{tables.steps}}
+
+Figures for 2026-27 so far ({{quality.totals.display_games|%d}} games) agree closely with 2025-26 (r {{results.counts.last_vs_now_r|%.2f}} across arenas).
+
+### 3. Is it a shift in recorded distance?
+
+Near the hoop, mostly yes. When the rim share is one point higher in an arena, the other zones move by:
+
+{{tables.trade}}
+
+Among threes, two things happen. The average recorded distance differs between arenas ({{results.measures.dist_3.shared_sd.est|%.2f}} feet: {{verdicts.dist_3}}), and deep threes ({{cut.deep|%d}} to {{cut.far|%d}} feet) trade partly with other threes ({{results.trade.deep3.near3.est|%+.2f}} per point; {{results.trade.deep3.near3.ci_franchise.1|%+.2f}} to {{results.trade.deep3.near3.ci_franchise.2|%+.2f}} by team, but {{results.trade.deep3.near3.ci_season.1|%+.2f}} to {{results.trade.deep3.near3.ci_season.2|%+.2f}} by season, which includes zero). Ordinary threes trade mainly with mid-range ({{results.trade.near3.mid.est|%+.2f}}): in some arenas more threes are placed just inside the arc.
+
+### 4. Source or ESPN only?
+
+For close shots, in the source both feeds share. In {{results.sources.matched|%,d}} shots paired one to one ({{results.sources.matched_pct|%.1f}}% of ESPN's shots in shared games), the two feeds sit a median of {{results.sources.median_gap_ft|%.1f}} foot apart, and {{results.sources.within_2ft_pct|%.1f}}% are within two feet. Arena rim shifts from the two feeds have r {{results.sources.arena.rim.est|%.3f}}, and the shared shift is as large in NBA Stats coordinates ({{results.sources.arena.rim.stats_sd|%.2f}} against {{results.sources.arena.rim.espn_sd|%.2f}} points in the same seasons). ESPN does not add the rim effect. This is not a second opinion: the fixed gap described below suggests both feeds carry one original recording.
+
+It does not hold as well farther out. The mid-range shift is {{results.measures.mid.shared_sd.est|%.2f}} points in ESPN (all seasons) against {{results.measures.mid.checks.nba_stats.est|%.2f}} in NBA Stats (its nine seasons), and for threes under {{cut.deep|%d}} feet the arena figures have r only {{results.sources.arena.near3.est|%.2f}}.
+
+ESPN's converted positions sit {{results.sources.median_dy|%.2f}} foot from NBA Stats along the length of the court (negative means nearer the baseline). The gap is the same in {{extras.offset.at_median|%d}} of {{extras.offset.arena_seasons|%d}} arena-seasons and between {{extras.offset.lowest|%.2f}} and {{extras.offset.highest|%.2f}} in all. The likely source is this repo's own conversion: `espn_raw_to_legacy()` places the hoop {{cut.hoop|%.2f}} feet up ESPN's scale, and NBA Stats implies about {{cut.hoop_stats|%.2f}}. The arena finding does not depend on it. With the hoop moved, the shared rim shift is {{extras.hoop_moved.rim.est|%.2f}} points ({{extras.hoop_moved.rim.ci_franchise.1|%.2f}} to {{extras.hoop_moved.rim.ci_franchise.2|%.2f}} by team; exploratory), and arena figures have r {{extras.hoop_moved.rim_arena_r|%.2f}} with those reported. The same conversion feeds the site's shot zones, which needs its own check.
+
+### 5. Recording or real home behaviour?
+
+Not fully separable. Several signs point to recording, most clearly since 2020-21:
+
+- **Visitors shift too.** Home and visitor rim figures have r {{results.primary.home_visitor_r.est|%.2f}}. The part that is only the home team, and that repeats, is {{results.primary.lasting_home_sd.est|%.2f}} points, against {{results.primary.lasting_arena_sd.est|%.2f}} for the shared part.
+- **Dunks, since 2020-21.** Average recorded dunk distance differs by {{results.measures.dunk_dist.shared_sd.est|%.2f}} feet between arenas, and arenas with longer recorded dunks record fewer rim shots (r {{results.home_checks.rim_vs_dunk_dist.est|%.2f}}, {{results.home_checks.dunk_seasons|%d}} seasons). That hides two periods (exploratory split): r {{extras.rim_vs_dunk.early.est|%.2f}} through 2018-19 ({{extras.rim_vs_dunk.early.ci_franchise.1|%.2f}} to {{extras.rim_vs_dunk.early.ci_franchise.2|%.2f}} by team), and {{extras.rim_vs_dunk.late.est|%.2f}} since 2020-21 ({{extras.rim_vs_dunk.late.ci_franchise.1|%.2f}} to {{extras.rim_vs_dunk.late.ci_franchise.2|%.2f}}).
+- **Make rates.** The check named in the rules was the short-lane make rate: if rim shots are recorded farther out, it should be higher where the rim share is low. It is, but weakly (r {{results.home_checks.rim_vs_short_make.est|%.2f}}; {{results.home_checks.rim_vs_short_make.ci_franchise.1|%.2f}} to {{results.home_checks.rim_vs_short_make.ci_franchise.2|%.2f}} by team), and hardly at all through 2018-19 ({{extras.rim_vs_short_make.early.est|%.2f}}, against {{extras.rim_vs_short_make.late.est|%.2f}} since). Exploratory: where fewer shots are recorded at the rim, those that are go in more often (r {{results.home_checks.rim_vs_rim_make.est|%.2f}}; {{extras.rim_vs_rim_make_opposite.home_rim|%.2f}} and {{extras.rim_vs_rim_make_opposite.visitor_rim|%.2f}} when the two figures come from opposite teams).
+- **Sudden shared changes (exploratory).** In Sacramento, from 2023-24 to 2024-25 the home team's rim figure went from {{results.exploratory.sac.home_before|%+.1f}} to {{results.exploratory.sac.home_after|%+.1f}} and visitors' from {{results.exploratory.sac.visitor_before|%+.1f}} to {{results.exploratory.sac.visitor_after|%+.1f}}.
+
+Building moves do not settle it. The typical change at the {{results.moves.n_moves|%d}} moves was {{results.moves.median_change_at_move|%.1f}} points against {{results.moves.median_change_other|%.1f}} in other season pairs, and {{results.moves.move_over_2se|%d}} of {{results.moves.n_moves|%d}} were more than twice their standard error.
+
+{{tables.moves}}
+
+The Lakers and Clippers shared a building for {{results.shared_building.seasons|%d}} of these seasons. Their rim figures were {{results.shared_building.mean_gap|%.1f}} points apart on average; only {{results.shared_building.pairs_closer|%d}} of {{results.shared_building.pairs|%d}} pairs of arenas were closer (typical pair {{results.shared_building.median_other_pairs|%.1f}}). Their season-to-season movements agree only moderately (r {{results.shared_building.r|%.2f}}). That mildly fits a building or crew effect, from one pair only.
+
+### 6. Site features that could inherit it
+
+Read from the code only, in `arena_shot_location_inventory.md`. Exposed: team shot defence, the rim deterrence index, team shot quality, the Momentum page's shot mix, the shot-quality rating variant, player shot charts, rotation rim and mid-range splits, and three animated charts. `tools/plot_shot_chart.R` draws any shot locations it is given.
+
+### Exploratory
+
+The shared rim shift was {{results.exploratory.rim_sd_through_2019|%.2f}} points through 2018-19 and {{results.exploratory.rim_sd_since_2021|%.2f}} from 2020-21. This split was chosen after seeing the season table.
+
+## What could be shown
+
+For the owner; nothing is changed here.
+
+- A team's own home arena supplies half of its games, so a rim share built from all games carries roughly half of its arena's shift. The effect on published team figures is issue 626's subject.
+- The hoop position in `espn_raw_to_legacy()` looks about a foot off. It affects every arena alike, but it shifts which shots count as rim shots on the site.
+- Rim plus lane out to {{cut.lane|%d}} feet varies less from arena to arena than rim alone.
+- An arena correction is possible in principle, since the figure holds within a season. It would need a separate study of whether it improves anything, and must allow for steps between seasons.
+
+## Limits
+
+- No file records where a shot was really taken. The dunk and make-rate checks are indirect.
+- Something real that affects both teams in a building would look the same as recording. This matters most before 2020-21, where only the visitor pattern and the rim make rate point to recording.
+- The model gives an arena one figure per season. A change during a season is averaged.
+- Per-arena intervals rest on few two-week blocks and are optimistic; {{results.counts.arenas|%d}} arenas are shown at once.
+- Zones start from whole-foot ESPN positions, so cutoffs are coarse.
+
+## Not checked
+
+- Video, or any record of who entered each game's shots.
+- Neutral-site games: no file marks them.
+- Playoff games.
+- Building opening dates come from public history, not from a file in this repo.
+- Most hand-check rows were not looked up a second time by the reviewer.
+- Whether correcting for the arena improves any published figure or forecast.
+
+## Reproduce
+
+`Rscript tools/arena_shot_location_study.R`, then `tools/arena_shot_location_rederive.R`, `tools/arena_shot_location_extras.R` and `tools/arena_shot_location_render.R`, from the repo root with the listed files in `cache/arena627/`. `ASL_N_BOOT` shrinks the resamples for a smoke run.

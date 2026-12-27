@@ -1,0 +1,516 @@
+{
+ "skill": "stat-study v1.3",
+ "issue": 627,
+ "seed": 627,
+ "base": "main at eb6b68e8 (own branch; no unmerged PR)",
+ "question": "Do NBA home arenas differ in where they record shots, over and above which teams are playing?",
+ "unit": "arena-season (home team key and season)",
+ "population": "NBA regular-season games between the 30 NBA teams, 2010-11 to 2025-26 without 2019-20; 2026-27 to 2026-12-23 displayed only",
+ "main_seasons": [
+  2011,
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "display_season": 2027,
+ "stats_seasons": [
+  2017,
+  2018,
+  2019,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "primary": {
+  "name": "shared_arena_sd_rim",
+  "description": "Signed square root of the covariance, across arena-seasons, between the arena shift in rim share (recorded within 4 ft) seen in the home team's shots and the shift seen in visitors' shots, percentage points"
+ },
+ "secondary": [
+  "Q1: the same shared SD, plus own/visitor r, for every other measure",
+  "Q1: per-arena shift with interval",
+  "Q2: season-to-season r of the arena shift at each lag; steps found by segmentation",
+  "Q3: where a rim shift goes (trade slopes over all zones, summing to -1); the same for the near and deep 3 areas",
+  "Q4: matched ESPN and NBA Stats shots; the same arena shift from both sources",
+  "Q5: home behaviour part (home minus visitor shift); dunk distance check; make-rate check; building moves; the shared Lakers and Clippers building",
+  "Odd/even split-half r of the arena rim shift"
+ ],
+ "smallest_difference": {
+  "pp": 1.0,
+  "r": 0.2,
+  "reason": "1 pp is about one shot in 100, roughly one shot per team per game, and is smaller than the mean change of 1.5 pp that adjusting made to published team figures; r of 0.2 is the size below which a season says little about the next",
+  "feet": 0.25
+ },
+ "blocks": {
+  "primary": [
+   "franchise (30 blocks, each holding all seasons of one home team)",
+   "season (15 blocks, optimistic)"
+  ],
+  "per_arena": "calendar week within season (all games of a week), several games of a team in most two-week runs; run of two weeks used",
+  "n_boot": 1000
+ },
+ "checks": [
+  "each season left out in turn",
+  "without 2020-21 (limited crowds; Toronto in Tampa)",
+  "without 2025-26 (seen before)",
+  "NBA Stats coordinates (nine seasons)"
+ ],
+ "known_scores": {
+  "source": "Issues 626 and 627 (exploratory check of 2026-12-25) and notes from session 626; all seen before these rules",
+  "own_vs_opponent_home_minus_road_r": {
+   "rim": {
+    "2025-26": 0.86,
+    "2026-27 to 2026-12-23": 0.82
+   },
+   "paint": {
+    "2025-26": 0.93,
+    "2026-27 to 2026-12-23": 0.82
+   },
+   "paint_2025_26_ci95": [
+    0.87,
+    0.96
+   ],
+   "top3": {
+    "2025-26": 0.9,
+    "2026-27 to 2026-12-23": 0.78
+   },
+   "deep3": {
+    "2025-26": 0.86,
+    "2026-27 to 2026-12-23": 0.76
+   },
+   "rim_plus_paint": {
+    "2025-26": 0.09,
+    "2026-27 to 2026-12-23": 0.33
+   },
+   "above_break_3": {
+    "2025-26": 0.02,
+    "2026-27 to 2026-12-23": 0.37
+   },
+   "all_3": {
+    "2025-26": -0.14,
+    "2026-27 to 2026-12-23": -0.04
+   }
+  },
+  "own_shot_gap_last_vs_this_season_r": {
+   "rim": 0.84,
+   "paint_under_9ft": 0.75,
+   "deep3": 0.68,
+   "top3": 0.6,
+   "paint_9ft_plus": 0.55,
+   "corner3": 0.44
+  },
+  "share_split_r": {
+   "paint_odd_even": 0.77,
+   "paint_home_road": {
+    "2025-26": -0.16,
+    "2026-27 to 2026-12-23": 0.1
+   },
+   "rim_home_road": {
+    "2025-26": 0.37,
+    "2026-27 to 2026-12-23": 0.16
+   }
+  },
+  "largest_rim_effects_pp_2026_27": {
+   "SAC": -5.1,
+   "UTA": -4.4,
+   "GSW": -2.9,
+   "WAS": -2.5,
+   "DET": -2.2,
+   "NOP": 4.3,
+   "SAS": 2.6,
+   "MIN": 2.5,
+   "NYK": 2.4,
+   "PHI": 2.3
+  },
+  "mean_abs_change_pp": {
+   "rim": 1.51,
+   "paint": 1.43
+  },
+  "adjusted_split_half_r_30_games": {
+   "rim": 0.63,
+   "rim_ci95": [
+    0.31,
+    0.81
+   ],
+   "paint": 0.59
+  },
+  "team_table_626": {
+   "ATL": {
+    "rim_site": 3.4,
+    "rim_adj": 2.4,
+    "paint_site": -2.7,
+    "paint_adj": -2.4
+   },
+   "BKN": {
+    "rim_site": 2.7,
+    "rim_adj": 2.4,
+    "paint_site": -1.6,
+    "paint_adj": -1.9
+   },
+   "BOS": {
+    "rim_site": -5.6,
+    "rim_adj": -5.1,
+    "paint_site": 0.0,
+    "paint_adj": -1.1
+   },
+   "CHA": {
+    "rim_site": -0.9,
+    "rim_adj": -1.7,
+    "paint_site": 0.4,
+    "paint_adj": 1.5
+   },
+   "CHI": {
+    "rim_site": 7.8,
+    "rim_adj": 7.3,
+    "paint_site": -2.8,
+    "paint_adj": -1.5
+   },
+   "CLE": {
+    "rim_site": 0.6,
+    "rim_adj": -0.8,
+    "paint_site": -3.0,
+    "paint_adj": -0.5
+   },
+   "DAL": {
+    "rim_site": -0.3,
+    "rim_adj": -0.8,
+    "paint_site": -0.1,
+    "paint_adj": 0.1
+   },
+   "DEN": {
+    "rim_site": -0.6,
+    "rim_adj": 0.0,
+    "paint_site": -0.1,
+    "paint_adj": -0.6
+   },
+   "DET": {
+    "rim_site": -2.1,
+    "rim_adj": 0.1,
+    "paint_site": 3.4,
+    "paint_adj": 0.6
+   },
+   "GSW": {
+    "rim_site": -3.7,
+    "rim_adj": -0.8,
+    "paint_site": 2.8,
+    "paint_adj": 0.5
+   },
+   "HOU": {
+    "rim_site": -1.6,
+    "rim_adj": -0.3,
+    "paint_site": 0.2,
+    "paint_adj": -1.7
+   },
+   "IND": {
+    "rim_site": -1.4,
+    "rim_adj": -1.3,
+    "paint_site": -0.4,
+    "paint_adj": 0.6
+   },
+   "LAC": {
+    "rim_site": 2.4,
+    "rim_adj": 1.9,
+    "paint_site": -0.1,
+    "paint_adj": 0.5
+   },
+   "LAL": {
+    "rim_site": 1.3,
+    "rim_adj": 1.4,
+    "paint_site": 0.4,
+    "paint_adj": -0.3
+   },
+   "MEM": {
+    "rim_site": 0.2,
+    "rim_adj": 0.5,
+    "paint_site": 1.8,
+    "paint_adj": 2.1
+   },
+   "MIA": {
+    "rim_site": -0.9,
+    "rim_adj": -1.1,
+    "paint_site": 0.3,
+    "paint_adj": 0.2
+   },
+   "MIL": {
+    "rim_site": 1.2,
+    "rim_adj": 0.9,
+    "paint_site": -2.7,
+    "paint_adj": -1.5
+   },
+   "MIN": {
+    "rim_site": 4.0,
+    "rim_adj": 1.5,
+    "paint_site": 0.9,
+    "paint_adj": 2.4
+   },
+   "NOP": {
+    "rim_site": 3.1,
+    "rim_adj": -1.2,
+    "paint_site": -2.6,
+    "paint_adj": 0.2
+   },
+   "NYK": {
+    "rim_site": 0.7,
+    "rim_adj": -1.7,
+    "paint_site": -4.6,
+    "paint_adj": -3.2
+   },
+   "OKC": {
+    "rim_site": -2.1,
+    "rim_adj": -3.7,
+    "paint_site": -2.2,
+    "paint_adj": -0.9
+   },
+   "ORL": {
+    "rim_site": -4.3,
+    "rim_adj": -5.7,
+    "paint_site": 3.4,
+    "paint_adj": 4.6
+   },
+   "PHI": {
+    "rim_site": 5.4,
+    "rim_adj": 3.1,
+    "paint_site": -2.9,
+    "paint_adj": -0.7
+   },
+   "PHX": {
+    "rim_site": 0.8,
+    "rim_adj": 2.6,
+    "paint_site": 0.5,
+    "paint_adj": -0.5
+   },
+   "POR": {
+    "rim_site": -2.2,
+    "rim_adj": -2.7,
+    "paint_site": 1.9,
+    "paint_adj": 2.7
+   },
+   "SAC": {
+    "rim_site": -4.0,
+    "rim_adj": 1.1,
+    "paint_site": 4.2,
+    "paint_adj": -0.3
+   },
+   "SAS": {
+    "rim_site": -2.1,
+    "rim_adj": -4.7,
+    "paint_site": 2.1,
+    "paint_adj": 4.2
+   },
+   "TOR": {
+    "rim_site": 2.0,
+    "rim_adj": 2.5,
+    "paint_site": 0.0,
+    "paint_adj": -0.9
+   },
+   "UTA": {
+    "rim_site": -3.6,
+    "rim_adj": 0.8,
+    "paint_site": 2.6,
+    "paint_adj": -0.8
+   },
+   "WAS": {
+    "rim_site": -0.6,
+    "rim_adj": 1.9,
+    "paint_site": 1.4,
+    "paint_adj": -0.3
+   }
+  },
+  "also": [
+   "2023-24 odd/even opponent-share agreement was scored in mockups/fine_zone_check.R, pooled with 2025-26 (no home/road figure)",
+   "2010-11 to 2022-23 and 2024-25: no arena or home/road shot-location figure is known to this session",
+   "Before these rules only structure was read: row and game counts, missing fields, shot-type counts, coordinate ranges, how often a shot is stored at the hoop point, and how closely the distance in the play text agrees with the coordinates. League-wide only; nothing by arena."
+  ]
+ },
+ "data_files": [
+  {
+   "path": "cache/arena627/q4/pbp_2011.rds",
+   "bytes": 29124280,
+   "md5": "5170f6be0e5a29df16a142a01662d587"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2012.rds",
+   "bytes": 23882630,
+   "md5": "baf8ca5ee61465f2571549a52f363c26"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2013.rds",
+   "bytes": 30601130,
+   "md5": "3d0f9aa325d29e4c0814566c0942cefb"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2014.rds",
+   "bytes": 32433232,
+   "md5": "0812852cc3438e2fd5202be2cb1e01c9"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2015.rds",
+   "bytes": 32478310,
+   "md5": "980802b1fb1b720eedb7109c259595f0"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2016.rds",
+   "bytes": 32648137,
+   "md5": "7a62d2ecf6c22ef8b695d1ad34f94367"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2017.rds",
+   "bytes": 33054329,
+   "md5": "96ac916338c4700bd7b19d2206e167d2"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2018.rds",
+   "bytes": 34357205,
+   "md5": "0529b6e662a094d4eb82a7a7acf8a6b3"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2019.rds",
+   "bytes": 35866387,
+   "md5": "07b60c1e2a0bc785d9b464ffb5833a70"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2021.rds",
+   "bytes": 31844222,
+   "md5": "a52b9b7db47aac4216239444ab9585b1"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2022.rds",
+   "bytes": 35967766,
+   "md5": "d6ebb38ea237567aff7acb611d5f56f6"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2023.rds",
+   "bytes": 35904962,
+   "md5": "381f724a7e546ad3e7e14e991bfa2d9e"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2024.rds",
+   "bytes": 35650853,
+   "md5": "3ce76b3f17b9de86159486f9e3a7f4b6"
+  },
+  {
+   "path": "cache/arena627/q4/pbp_2025.rds",
+   "bytes": 36927839,
+   "md5": "9817628fb78da4844ae77879bc4eb9a0"
+  },
+  {
+   "path": "cache/arena627/nba_pbp_2026.rds",
+   "bytes": 25849897,
+   "md5": "5e9d4f3744a3b98837ae6524172b5621"
+  },
+  {
+   "path": "cache/arena627/nba_pbp_2027.rds",
+   "bytes": 12954088,
+   "md5": "186b2f64c2ce1b4c274243f01f3ccb29"
+  },
+  {
+   "path": "cache/arena627/stats/drs_shots_2017.rds",
+   "bytes": 1628742,
+   "md5": "6b43f79a79cd4e4776b291ed96eb54d8"
+  },
+  {
+   "path": "cache/arena627/stats/drs_shots_2018.rds",
+   "bytes": 1703321,
+   "md5": "36d1acb885e219519613fc11e7ed8533"
+  },
+  {
+   "path": "cache/arena627/stats/drs_shots_2019.rds",
+   "bytes": 1752188,
+   "md5": "b22e7b9ba8a646dacc213da7ce155731"
+  },
+  {
+   "path": "cache/arena627/stats/drs_shots_2021.rds",
+   "bytes": 1551366,
+   "md5": "3f759d790385f4f82c0d98b77818545e"
+  },
+  {
+   "path": "cache/arena627/stats/drs_shots_2022.rds",
+   "bytes": 1742308,
+   "md5": "399d1859622669371d6b7ef31ade76e4"
+  },
+  {
+   "path": "cache/arena627/stats/drs_shots_2023.rds",
+   "bytes": 1742905,
+   "md5": "35c6d5623043fcfb297356c49329d64d"
+  },
+  {
+   "path": "cache/arena627/stats/drs_shots_2024.rds",
+   "bytes": 1748281,
+   "md5": "662b3bc8be34dedc395bd3390df7c789"
+  },
+  {
+   "path": "cache/arena627/stats/drs_shots_2025.rds",
+   "bytes": 1762122,
+   "md5": "1a8ca3427e4c1ef51f4877fdbfa29733"
+  },
+  {
+   "path": "cache/arena627/stats/drs_shots_2026.rds",
+   "bytes": 1761428,
+   "md5": "b2173e3fc490eb4d071c7b981369ab4e"
+  }
+ ],
+ "rehearsal": "Synthetic games only (tests/test_arena_shot_location.R): planted arena shift of zero, planted recording shift, and planted home behaviour",
+ "moves": [
+  {
+   "team": "BKN",
+   "first_season": 2013,
+   "to": "Brooklyn"
+  },
+  {
+   "team": "SAC",
+   "first_season": 2017,
+   "to": "new building"
+  },
+  {
+   "team": "DET",
+   "first_season": 2018,
+   "to": "new building"
+  },
+  {
+   "team": "MIL",
+   "first_season": 2019,
+   "to": "new building"
+  },
+  {
+   "team": "GSW",
+   "first_season": 2021,
+   "to": "new building (opened in the dropped 2019-20 season)"
+  },
+  {
+   "team": "TOR",
+   "first_season": 2021,
+   "to": "Tampa, one season"
+  },
+  {
+   "team": "TOR",
+   "first_season": 2022,
+   "to": "back to Toronto"
+  },
+  {
+   "team": "LAC",
+   "first_season": 2025,
+   "to": "own building, after sharing with LAL"
+  }
+ ],
+ "amendments": [
+  {
+   "n": 1,
+   "time": "2026-12-25 22:20",
+   "seen": "synthetic rehearsal only",
+   "change": "feet threshold, persistence wording, lasting home part, resampling detail, recent average, one-point dunk rule"
+  }
+ ]
+}

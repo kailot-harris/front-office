@@ -1,0 +1,82 @@
+{
+  "source_commit": "9f7887b871c1191abdd05a3a20c11e61cb6d62b8",
+  "n_boot": 1000,
+  "dunk_seasons_early": 6,
+  "dunk_seasons_late": 6,
+  "rim_same_games": 2.7314,
+  "rim_other_games": {
+    "home_odd": {
+      "est": 2.704,
+      "ci_franchise": [2.1064, 3.2415],
+      "ci_season": [2.2656, 3.1084]
+    },
+    "home_even": {
+      "est": 2.7278,
+      "ci_franchise": [2.1633, 3.2667],
+      "ci_season": [2.3222, 3.0905]
+    }
+  },
+  "rim_vs_dunk": {
+    "early": {
+      "est": -0.1229,
+      "ci_franchise": [-0.2884, 0.0509],
+      "ci_season": [-0.2969, 0.0705]
+    },
+    "late": {
+      "est": -0.8144,
+      "ci_franchise": [-0.8954, -0.6748],
+      "ci_season": [-0.8429, -0.7657]
+    }
+  },
+  "rim_vs_short_make": {
+    "early": {
+      "est": -0.0341,
+      "ci_franchise": [-0.1583, 0.1243],
+      "ci_season": [-0.1326, 0.0691]
+    },
+    "late": {
+      "est": -0.3289,
+      "ci_franchise": [-0.5206, -0.0994],
+      "ci_season": [-0.3782, -0.2719]
+    }
+  },
+  "rim_vs_rim_make": {
+    "early": {
+      "est": -0.5265,
+      "ci_franchise": [-0.6548, -0.3446],
+      "ci_season": [-0.6135, -0.4268]
+    },
+    "late": {
+      "est": -0.6933,
+      "ci_franchise": [-0.7871, -0.5838],
+      "ci_season": [-0.7333, -0.6465]
+    }
+  },
+  "rim_vs_rim_make_opposite": {
+    "home_rim": -0.4041,
+    "visitor_rim": -0.5094
+  },
+  "offset": {
+    "arena_seasons": 270,
+    "lowest": -1.25,
+    "highest": -0.85,
+    "at_median": 239
+  },
+  "hoop_moved": {
+    "rim": {
+      "est": 3.1008,
+      "ci_franchise": [2.4458, 3.6882],
+      "ci_season": [2.5376, 3.6082]
+    },
+    "rim_short": {
+      "est": 1.2039,
+      "ci_franchise": [0.9483, 1.4224],
+      "ci_season": [1.0309, 1.3484]
+    },
+    "rim_arena_r": 0.9862
+  },
+  "refits": {
+    "tried": 15000,
+    "failed": 0
+  }
+}

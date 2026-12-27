@@ -1,0 +1,3625 @@
+{
+ "settings": {
+  "issue": 627,
+  "seed": 627,
+  "n_boot": 1000,
+  "level": 95,
+  "main_seasons": [2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026],
+  "display_season": 2027,
+  "stats_seasons": [2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026],
+  "smallest_pp": 1,
+  "smallest_ft": 0.25,
+  "smallest_r": 0.2,
+  "franchise_blocks": 30,
+  "season_blocks": 15,
+  "two_week_blocks": [5, 13],
+  "zones": ["rim", "short_lane", "long_lane", "mid", "corner3", "near3", "deep3", "far"]
+ },
+ "audit": {
+  "skill_version": "v1.3",
+  "source_commit": "4190563172db3a22ab7a7f3b8ae337271a5a4558",
+  "rules_commit": "fa478136a1d96473554f2353767e9d5d17296487",
+  "run_at": "2026-12-25 22:58",
+  "r_version": "R version 4.5.2 (2025-10-31 ucrt)",
+  "data_files": [
+   {
+    "path": "cache/arena627/q4/pbp_2011.rds",
+    "bytes": 29124280,
+    "md5": "5170f6be0e5a29df16a142a01662d587"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2012.rds",
+    "bytes": 23882630,
+    "md5": "baf8ca5ee61465f2571549a52f363c26"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2013.rds",
+    "bytes": 30601130,
+    "md5": "3d0f9aa325d29e4c0814566c0942cefb"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2014.rds",
+    "bytes": 32433232,
+    "md5": "0812852cc3438e2fd5202be2cb1e01c9"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2015.rds",
+    "bytes": 32478310,
+    "md5": "980802b1fb1b720eedb7109c259595f0"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2016.rds",
+    "bytes": 32648137,
+    "md5": "7a62d2ecf6c22ef8b695d1ad34f94367"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2017.rds",
+    "bytes": 33054329,
+    "md5": "96ac916338c4700bd7b19d2206e167d2"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2018.rds",
+    "bytes": 34357205,
+    "md5": "0529b6e662a094d4eb82a7a7acf8a6b3"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2019.rds",
+    "bytes": 35866387,
+    "md5": "07b60c1e2a0bc785d9b464ffb5833a70"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2021.rds",
+    "bytes": 31844222,
+    "md5": "a52b9b7db47aac4216239444ab9585b1"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2022.rds",
+    "bytes": 35967766,
+    "md5": "d6ebb38ea237567aff7acb611d5f56f6"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2023.rds",
+    "bytes": 35904962,
+    "md5": "381f724a7e546ad3e7e14e991bfa2d9e"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2024.rds",
+    "bytes": 35650853,
+    "md5": "3ce76b3f17b9de86159486f9e3a7f4b6"
+   },
+   {
+    "path": "cache/arena627/q4/pbp_2025.rds",
+    "bytes": 36927839,
+    "md5": "9817628fb78da4844ae77879bc4eb9a0"
+   },
+   {
+    "path": "cache/arena627/nba_pbp_2026.rds",
+    "bytes": 25849897,
+    "md5": "5e9d4f3744a3b98837ae6524172b5621"
+   },
+   {
+    "path": "cache/arena627/nba_pbp_2027.rds",
+    "bytes": 12954088,
+    "md5": "186b2f64c2ce1b4c274243f01f3ccb29"
+   },
+   {
+    "path": "cache/arena627/stats/drs_shots_2017.rds",
+    "bytes": 1628742,
+    "md5": "6b43f79a79cd4e4776b291ed96eb54d8"
+   },
+   {
+    "path": "cache/arena627/stats/drs_shots_2018.rds",
+    "bytes": 1703321,
+    "md5": "36d1acb885e219519613fc11e7ed8533"
+   },
+   {
+    "path": "cache/arena627/stats/drs_shots_2019.rds",
+    "bytes": 1752188,
+    "md5": "b22e7b9ba8a646dacc213da7ce155731"
+   },
+   {
+    "path": "cache/arena627/stats/drs_shots_2021.rds",
+    "bytes": 1551366,
+    "md5": "3f759d790385f4f82c0d98b77818545e"
+   },
+   {
+    "path": "cache/arena627/stats/drs_shots_2022.rds",
+    "bytes": 1742308,
+    "md5": "399d1859622669371d6b7ef31ade76e4"
+   },
+   {
+    "path": "cache/arena627/stats/drs_shots_2023.rds",
+    "bytes": 1742905,
+    "md5": "35c6d5623043fcfb297356c49329d64d"
+   },
+   {
+    "path": "cache/arena627/stats/drs_shots_2024.rds",
+    "bytes": 1748281,
+    "md5": "662b3bc8be34dedc395bd3390df7c789"
+   },
+   {
+    "path": "cache/arena627/stats/drs_shots_2025.rds",
+    "bytes": 1762122,
+    "md5": "1a8ca3427e4c1ef51f4877fdbfa29733"
+   },
+   {
+    "path": "cache/arena627/stats/drs_shots_2026.rds",
+    "bytes": 1761428,
+    "md5": "b2173e3fc490eb4d071c7b981369ab4e"
+   }
+  ]
+ },
+ "quality": {
+  "espn": {
+   "2011": {
+    "season": 2011,
+    "games": 1226,
+    "dropped_games": 1,
+    "dropped_names": "EAST at WEST",
+    "shots": 199068,
+    "dropped_shots": 2,
+    "dropped_placeholder": 2,
+    "dropped_no_team": 0,
+    "duplicate_rows": 1,
+    "dunks": 6707,
+    "dunk_one_point_share": 0.2037,
+    "games_without_v3": 1226
+   },
+   "2012": {
+    "season": 2012,
+    "games": 990,
+    "dropped_games": 1,
+    "dropped_names": "WEST at EAST",
+    "shots": 161154,
+    "dropped_shots": 2,
+    "dropped_placeholder": 2,
+    "dropped_no_team": 0,
+    "duplicate_rows": 0,
+    "dunks": 5569,
+    "dunk_one_point_share": 0.2343,
+    "games_without_v3": 990
+   },
+   "2013": {
+    "season": 2013,
+    "games": 1226,
+    "dropped_games": 1,
+    "dropped_names": "EAST at WEST",
+    "shots": 200462,
+    "dropped_shots": 66,
+    "dropped_placeholder": 66,
+    "dropped_no_team": 0,
+    "duplicate_rows": 81,
+    "dunks": 10305,
+    "dunk_one_point_share": 0.2934,
+    "games_without_v3": 435
+   },
+   "2014": {
+    "season": 2014,
+    "games": 1225,
+    "dropped_games": 1,
+    "dropped_names": "EAST at WEST",
+    "shots": 203267,
+    "dropped_shots": 4,
+    "dropped_placeholder": 4,
+    "dropped_no_team": 0,
+    "duplicate_rows": 82,
+    "dunks": 9733,
+    "dunk_one_point_share": 0.2947,
+    "games_without_v3": 23
+   },
+   "2015": {
+    "season": 2015,
+    "games": 1226,
+    "dropped_games": 1,
+    "dropped_names": "WEST at EAST",
+    "shots": 204887,
+    "dropped_shots": 10,
+    "dropped_placeholder": 10,
+    "dropped_no_team": 0,
+    "duplicate_rows": 117,
+    "dunks": 9575,
+    "dunk_one_point_share": 0.9829,
+    "games_without_v3": 48
+   },
+   "2016": {
+    "season": 2016,
+    "games": 1227,
+    "dropped_games": 1,
+    "dropped_names": "WEST at EAST",
+    "shots": 203526,
+    "dropped_shots": 416,
+    "dropped_placeholder": 415,
+    "dropped_no_team": 1,
+    "duplicate_rows": 83,
+    "dunks": 9016,
+    "dunk_one_point_share": 0.964,
+    "games_without_v3": 659
+   },
+   "2017": {
+    "season": 2017,
+    "games": 1230,
+    "dropped_games": 1,
+    "dropped_names": "EAST at WEST",
+    "shots": 210053,
+    "dropped_shots": 11,
+    "dropped_placeholder": 11,
+    "dropped_no_team": 0,
+    "duplicate_rows": 63,
+    "dunks": 10556,
+    "dunk_one_point_share": 0.9632,
+    "games_without_v3": 33
+   },
+   "2018": {
+    "season": 2018,
+    "games": 1226,
+    "dropped_games": 2,
+    "dropped_names": "LEB at STE; WORLD at USA",
+    "shots": 210927,
+    "dropped_shots": 0,
+    "dropped_placeholder": 0,
+    "dropped_no_team": 0,
+    "duplicate_rows": 49,
+    "dunks": 11066,
+    "dunk_one_point_share": 0.2579,
+    "games_without_v3": 24
+   },
+   "2019": {
+    "season": 2019,
+    "games": 1230,
+    "dropped_games": 2,
+    "dropped_names": "LEB at GIA; WORLD at USA",
+    "shots": 219462,
+    "dropped_shots": 0,
+    "dropped_placeholder": 0,
+    "dropped_no_team": 0,
+    "duplicate_rows": 3,
+    "dunks": 12727,
+    "dunk_one_point_share": 0.2494,
+    "games_without_v3": 15
+   },
+   "2021": {
+    "season": 2021,
+    "games": 1080,
+    "dropped_games": 1,
+    "dropped_names": "LEB at DUR",
+    "shots": 190968,
+    "dropped_shots": 0,
+    "dropped_placeholder": 0,
+    "dropped_no_team": 0,
+    "duplicate_rows": 0,
+    "dunks": 10218,
+    "dunk_one_point_share": 0.2183,
+    "games_without_v3": 0
+   },
+   "2022": {
+    "season": 2022,
+    "games": 1230,
+    "dropped_games": 1,
+    "dropped_names": "DUR at LEB",
+    "shots": 216715,
+    "dropped_shots": 0,
+    "dropped_placeholder": 0,
+    "dropped_no_team": 0,
+    "duplicate_rows": 0,
+    "dunks": 12524,
+    "dunk_one_point_share": 0.2062,
+    "games_without_v3": 3
+   },
+   "2023": {
+    "season": 2023,
+    "games": 1230,
+    "dropped_games": 1,
+    "dropped_names": "GIA at LEB",
+    "shots": 217161,
+    "dropped_shots": 0,
+    "dropped_placeholder": 0,
+    "dropped_no_team": 0,
+    "duplicate_rows": 0,
+    "dunks": 13074,
+    "dunk_one_point_share": 0.2055,
+    "games_without_v3": 6
+   },
+   "2024": {
+    "season": 2024,
+    "games": 1231,
+    "dropped_games": 1,
+    "dropped_names": "WEST at EAST",
+    "shots": 218870,
+    "dropped_shots": 0,
+    "dropped_placeholder": 0,
+    "dropped_no_team": 0,
+    "duplicate_rows": 1,
+    "dunks": 13014,
+    "dunk_one_point_share": 0.1969,
+    "games_without_v3": 7
+   },
+   "2025": {
+    "season": 2025,
+    "games": 1231,
+    "dropped_games": 3,
+    "dropped_names": "KEN at CHK; CAN at SHQ; SHQ at CHK",
+    "shots": 219694,
+    "dropped_shots": 0,
+    "dropped_placeholder": 0,
+    "dropped_no_team": 0,
+    "duplicate_rows": 0,
+    "dunks": 13382,
+    "dunk_one_point_share": 0.1798,
+    "games_without_v3": 2
+   },
+   "2026": {
+    "season": 2026,
+    "games": 1230,
+    "dropped_games": 4,
+    "dropped_names": "WORLD at STARS; STARS at STRIPES; WORLD at STRIPES; STARS at STRIPES",
+    "shots": 220291,
+    "dropped_shots": 0,
+    "dropped_placeholder": 0,
+    "dropped_no_team": 0,
+    "duplicate_rows": 2,
+    "dunks": 13461,
+    "dunk_one_point_share": 0.1657,
+    "games_without_v3": 1230
+   },
+   "2027": {
+    "season": 2027,
+    "games": 453,
+    "dropped_games": 0,
+    "dropped_names": "none",
+    "shots": 79610,
+    "dropped_shots": 0,
+    "dropped_placeholder": 0,
+    "dropped_no_team": 0,
+    "duplicate_rows": 0,
+    "dunks": 4636,
+    "dunk_one_point_share": 0.1618,
+    "games_without_v3": 3
+   }
+  },
+  "stats": {
+   "2017": {
+    "season": 2017,
+    "paired_by_times": false,
+    "stats_games": 1230,
+    "matched_games": 1197,
+    "dropped_shots": 0
+   },
+   "2018": {
+    "season": 2018,
+    "paired_by_times": false,
+    "stats_games": 1230,
+    "matched_games": 1202,
+    "dropped_shots": 0
+   },
+   "2019": {
+    "season": 2019,
+    "paired_by_times": false,
+    "stats_games": 1230,
+    "matched_games": 1215,
+    "dropped_shots": 0
+   },
+   "2021": {
+    "season": 2021,
+    "paired_by_times": false,
+    "stats_games": 1080,
+    "matched_games": 1080,
+    "dropped_shots": 0
+   },
+   "2022": {
+    "season": 2022,
+    "paired_by_times": false,
+    "stats_games": 1230,
+    "matched_games": 1227,
+    "dropped_shots": 0
+   },
+   "2023": {
+    "season": 2023,
+    "paired_by_times": false,
+    "stats_games": 1230,
+    "matched_games": 1224,
+    "dropped_shots": 0
+   },
+   "2024": {
+    "season": 2024,
+    "paired_by_times": false,
+    "stats_games": 1230,
+    "matched_games": 1224,
+    "dropped_shots": 0
+   },
+   "2025": {
+    "season": 2025,
+    "paired_by_times": false,
+    "stats_games": 1230,
+    "matched_games": 1229,
+    "dropped_shots": 0
+   },
+   "2026": {
+    "season": 2026,
+    "paired_by_times": true,
+    "stats_games": 1230,
+    "matched_games": 1229,
+    "dropped_shots": 0
+   }
+  },
+  "totals": {
+   "games": 18038,
+   "shots": 3096505,
+   "dropped_shots": 511,
+   "dropped_placeholder": 510,
+   "dropped_no_team": 1,
+   "dropped_games": 22,
+   "duplicate_rows": 482,
+   "stats_games": 10920,
+   "stats_matched_games": 10827,
+   "display_games": 453
+  }
+ },
+ "results": {
+  "primary": {
+   "shared_sd": {
+    "est": 2.7314,
+    "ci_franchise": [2.1756, 3.2574],
+    "ci_season": [2.3008, 3.1368]
+   },
+   "checks": {
+    "without_2011": {
+     "est": 2.7714,
+     "ci_franchise": [2.1877, 3.3101],
+     "ci_season": [2.3221, 3.1931]
+    },
+    "without_2012": {
+     "est": 2.7837,
+     "ci_franchise": [2.2347, 3.3742],
+     "ci_season": [2.3535, 3.1948]
+    },
+    "without_2013": {
+     "est": 2.7974,
+     "ci_franchise": [2.2068, 3.3308],
+     "ci_season": [2.3706, 3.2175]
+    },
+    "without_2014": {
+     "est": 2.774,
+     "ci_franchise": [2.2031, 3.3178],
+     "ci_season": [2.3192, 3.1789]
+    },
+    "without_2015": {
+     "est": 2.7829,
+     "ci_franchise": [2.2157, 3.3346],
+     "ci_season": [2.3397, 3.2057]
+    },
+    "without_2016": {
+     "est": 2.7483,
+     "ci_franchise": [2.1596, 3.2723],
+     "ci_season": [2.2982, 3.1496]
+    },
+    "without_2017": {
+     "est": 2.7822,
+     "ci_franchise": [2.22, 3.3538],
+     "ci_season": [2.3345, 3.1947]
+    },
+    "without_2018": {
+     "est": 2.7871,
+     "ci_franchise": [2.2567, 3.3001],
+     "ci_season": [2.3151, 3.2065]
+    },
+    "without_2019": {
+     "est": 2.7652,
+     "ci_franchise": [2.1839, 3.2999],
+     "ci_season": [2.271, 3.2019]
+    },
+    "without_2021": {
+     "est": 2.6755,
+     "ci_franchise": [2.0729, 3.242],
+     "ci_season": [2.2286, 3.0915]
+    },
+    "without_2022": {
+     "est": 2.7067,
+     "ci_franchise": [2.1439, 3.2505],
+     "ci_season": [2.2343, 3.1436]
+    },
+    "without_2023": {
+     "est": 2.6668,
+     "ci_franchise": [2.1605, 3.1683],
+     "ci_season": [2.2296, 3.093]
+    },
+    "without_2024": {
+     "est": 2.6325,
+     "ci_franchise": [2.0533, 3.1309],
+     "ci_season": [2.2162, 3.0364]
+    },
+    "without_2025": {
+     "est": 2.6387,
+     "ci_franchise": [2.0976, 3.1755],
+     "ci_season": [2.193, 3.0591]
+    },
+    "without_2026": {
+     "est": 2.6487,
+     "ci_franchise": [2.1015, 3.1388],
+     "ci_season": [2.2013, 3.0354]
+    },
+    "nba_stats": {
+     "est": 3.3529,
+     "ci_franchise": [2.5887, 4.0044],
+     "ci_season": [2.7051, 3.8342]
+    }
+   },
+   "home_visitor_r": {
+    "est": 0.7668,
+    "n": 450,
+    "ci_franchise": [0.6728, 0.8251],
+    "ci_season": [0.6945, 0.8247]
+   },
+   "lasting_home_sd": {
+    "est": 0.4578,
+    "ci": [0.2507, 0.6064]
+   },
+   "lasting_arena_sd": {
+    "est": 2.5515,
+    "ci": [1.9782, 3.094]
+   },
+   "arena_seasons": 450,
+   "range_checks": [2.6325, 3.3529],
+   "smallest": 1,
+   "detectable": 0.5409,
+   "verdict": "arenas differ"
+  },
+  "measures": {
+   "rim": {
+    "shared_sd": {
+     "est": 2.7314,
+     "ci_franchise": [2.1756, 3.2574],
+     "ci_season": [2.3008, 3.1368]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 2.7714,
+      "ci_franchise": [2.1877, 3.3101],
+      "ci_season": [2.3221, 3.1931]
+     },
+     "without_2012": {
+      "est": 2.7837,
+      "ci_franchise": [2.2347, 3.3742],
+      "ci_season": [2.3535, 3.1948]
+     },
+     "without_2013": {
+      "est": 2.7974,
+      "ci_franchise": [2.2068, 3.3308],
+      "ci_season": [2.3706, 3.2175]
+     },
+     "without_2014": {
+      "est": 2.774,
+      "ci_franchise": [2.2031, 3.3178],
+      "ci_season": [2.3192, 3.1789]
+     },
+     "without_2015": {
+      "est": 2.7829,
+      "ci_franchise": [2.2157, 3.3346],
+      "ci_season": [2.3397, 3.2057]
+     },
+     "without_2016": {
+      "est": 2.7483,
+      "ci_franchise": [2.1596, 3.2723],
+      "ci_season": [2.2982, 3.1496]
+     },
+     "without_2017": {
+      "est": 2.7822,
+      "ci_franchise": [2.22, 3.3538],
+      "ci_season": [2.3345, 3.1947]
+     },
+     "without_2018": {
+      "est": 2.7871,
+      "ci_franchise": [2.2567, 3.3001],
+      "ci_season": [2.3151, 3.2065]
+     },
+     "without_2019": {
+      "est": 2.7652,
+      "ci_franchise": [2.1839, 3.2999],
+      "ci_season": [2.271, 3.2019]
+     },
+     "without_2021": {
+      "est": 2.6755,
+      "ci_franchise": [2.0729, 3.242],
+      "ci_season": [2.2286, 3.0915]
+     },
+     "without_2022": {
+      "est": 2.7067,
+      "ci_franchise": [2.1439, 3.2505],
+      "ci_season": [2.2343, 3.1436]
+     },
+     "without_2023": {
+      "est": 2.6668,
+      "ci_franchise": [2.1605, 3.1683],
+      "ci_season": [2.2296, 3.093]
+     },
+     "without_2024": {
+      "est": 2.6325,
+      "ci_franchise": [2.0533, 3.1309],
+      "ci_season": [2.2162, 3.0364]
+     },
+     "without_2025": {
+      "est": 2.6387,
+      "ci_franchise": [2.0976, 3.1755],
+      "ci_season": [2.193, 3.0591]
+     },
+     "without_2026": {
+      "est": 2.6487,
+      "ci_franchise": [2.1015, 3.1388],
+      "ci_season": [2.2013, 3.0354]
+     },
+     "nba_stats": {
+      "est": 3.3529,
+      "ci_franchise": [2.5887, 4.0044],
+      "ci_season": [2.7051, 3.8342]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.7668,
+     "n": 450,
+     "ci_franchise": [0.6728, 0.8251],
+     "ci_season": [0.6945, 0.8247]
+    },
+    "lasting_home_sd": {
+     "est": 0.4578,
+     "ci": [0.2507, 0.6064]
+    },
+    "lasting_arena_sd": {
+     "est": 2.5515,
+     "ci": [1.9782, 3.094]
+    },
+    "arena_seasons": 450,
+    "range_checks": [2.6325, 3.3529],
+    "smallest": 1,
+    "detectable": 0.5409,
+    "verdict": "arenas differ"
+   },
+   "short_lane": {
+    "shared_sd": {
+     "est": 2.3131,
+     "ci_franchise": [1.8797, 2.8153],
+     "ci_season": [1.8873, 2.6887]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 2.3603,
+      "ci_franchise": [1.9364, 2.8384],
+      "ci_season": [1.9414, 2.7783]
+     },
+     "without_2012": {
+      "est": 2.3683,
+      "ci_franchise": [1.913, 2.8465],
+      "ci_season": [1.9451, 2.7451]
+     },
+     "without_2013": {
+      "est": 2.3641,
+      "ci_franchise": [1.9129, 2.8368],
+      "ci_season": [1.9442, 2.7586]
+     },
+     "without_2014": {
+      "est": 2.3561,
+      "ci_franchise": [1.9374, 2.8201],
+      "ci_season": [1.946, 2.7255]
+     },
+     "without_2015": {
+      "est": 2.3492,
+      "ci_franchise": [1.8636, 2.8058],
+      "ci_season": [1.8928, 2.7449]
+     },
+     "without_2016": {
+      "est": 2.3617,
+      "ci_franchise": [1.9244, 2.8332],
+      "ci_season": [1.926, 2.7516]
+     },
+     "without_2017": {
+      "est": 2.3585,
+      "ci_franchise": [1.8822, 2.8127],
+      "ci_season": [1.9565, 2.7482]
+     },
+     "without_2018": {
+      "est": 2.3468,
+      "ci_franchise": [1.9163, 2.7882],
+      "ci_season": [1.9171, 2.7426]
+     },
+     "without_2019": {
+      "est": 2.3419,
+      "ci_franchise": [1.8983, 2.8525],
+      "ci_season": [1.8798, 2.7746]
+     },
+     "without_2021": {
+      "est": 2.285,
+      "ci_franchise": [1.7785, 2.7641],
+      "ci_season": [1.8553, 2.6988]
+     },
+     "without_2022": {
+      "est": 2.2643,
+      "ci_franchise": [1.8311, 2.6991],
+      "ci_season": [1.8497, 2.652]
+     },
+     "without_2023": {
+      "est": 2.2589,
+      "ci_franchise": [1.8643, 2.663],
+      "ci_season": [1.8012, 2.6476]
+     },
+     "without_2024": {
+      "est": 2.2193,
+      "ci_franchise": [1.8368, 2.6533],
+      "ci_season": [1.8001, 2.6019]
+     },
+     "without_2025": {
+      "est": 2.2467,
+      "ci_franchise": [1.8251, 2.6543],
+      "ci_season": [1.8372, 2.6537]
+     },
+     "without_2026": {
+      "est": 2.2045,
+      "ci_franchise": [1.766, 2.6621],
+      "ci_season": [1.8153, 2.5679]
+     },
+     "nba_stats": {
+      "est": 2.9399,
+      "ci_franchise": [2.3327, 3.5777],
+      "ci_season": [2.3484, 3.343]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.8661,
+     "n": 450,
+     "ci_franchise": [0.8064, 0.9019],
+     "ci_season": [0.8077, 0.8965]
+    },
+    "lasting_home_sd": {
+     "est": 0.3187,
+     "ci": [0.2423, 0.3866]
+    },
+    "lasting_arena_sd": {
+     "est": 2.0945,
+     "ci": [1.6004, 2.5915]
+    },
+    "arena_seasons": 450,
+    "range_checks": [2.2045, 2.9399],
+    "smallest": 1,
+    "detectable": 0.4678,
+    "verdict": "arenas differ"
+   },
+   "long_lane": {
+    "shared_sd": {
+     "est": 0.7587,
+     "ci_franchise": [0.6443, 0.8735],
+     "ci_season": [0.6955, 0.8216]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 0.7619,
+      "ci_franchise": [0.6484, 0.8796],
+      "ci_season": [0.6927, 0.8254]
+     },
+     "without_2012": {
+      "est": 0.7587,
+      "ci_franchise": [0.6305, 0.8613],
+      "ci_season": [0.6899, 0.8257]
+     },
+     "without_2013": {
+      "est": 0.7674,
+      "ci_franchise": [0.6344, 0.8774],
+      "ci_season": [0.7031, 0.8289]
+     },
+     "without_2014": {
+      "est": 0.7743,
+      "ci_franchise": [0.6539, 0.8788],
+      "ci_season": [0.7167, 0.8344]
+     },
+     "without_2015": {
+      "est": 0.7641,
+      "ci_franchise": [0.6456, 0.8737],
+      "ci_season": [0.6948, 0.8314]
+     },
+     "without_2016": {
+      "est": 0.7663,
+      "ci_franchise": [0.6381, 0.8765],
+      "ci_season": [0.6994, 0.8282]
+     },
+     "without_2017": {
+      "est": 0.7638,
+      "ci_franchise": [0.6465, 0.869],
+      "ci_season": [0.6955, 0.8271]
+     },
+     "without_2018": {
+      "est": 0.7526,
+      "ci_franchise": [0.6311, 0.8684],
+      "ci_season": [0.6855, 0.8169]
+     },
+     "without_2019": {
+      "est": 0.7458,
+      "ci_franchise": [0.6204, 0.8666],
+      "ci_season": [0.6828, 0.8051]
+     },
+     "without_2021": {
+      "est": 0.7435,
+      "ci_franchise": [0.619, 0.8526],
+      "ci_season": [0.6766, 0.8017]
+     },
+     "without_2022": {
+      "est": 0.7586,
+      "ci_franchise": [0.6511, 0.8655],
+      "ci_season": [0.6875, 0.8249]
+     },
+     "without_2023": {
+      "est": 0.76,
+      "ci_franchise": [0.6452, 0.8609],
+      "ci_season": [0.6866, 0.8243]
+     },
+     "without_2024": {
+      "est": 0.748,
+      "ci_franchise": [0.6327, 0.843],
+      "ci_season": [0.6777, 0.8103]
+     },
+     "without_2025": {
+      "est": 0.7675,
+      "ci_franchise": [0.6447, 0.8863],
+      "ci_season": [0.698, 0.8322]
+     },
+     "without_2026": {
+      "est": 0.747,
+      "ci_franchise": [0.6347, 0.8647],
+      "ci_season": [0.6818, 0.8083]
+     },
+     "nba_stats": {
+      "est": 0.9733,
+      "ci_franchise": [0.8204, 1.117],
+      "ci_season": [0.8999, 1.0526]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.6315,
+     "n": 450,
+     "ci_franchise": [0.5408, 0.6939],
+     "ci_season": [0.5856, 0.6819]
+    },
+    "lasting_home_sd": {
+     "est": 0.1296,
+     "ci": [0.0321, 0.1754]
+    },
+    "lasting_arena_sd": {
+     "est": 0.6679,
+     "ci": [0.5199, 0.7828]
+    },
+    "arena_seasons": 450,
+    "range_checks": [0.7435, 0.9733],
+    "smallest": 1,
+    "detectable": 0.1146,
+    "verdict": "arenas differ, by less than the difference that matters"
+   },
+   "mid": {
+    "shared_sd": {
+     "est": 2.0224,
+     "ci_franchise": [1.6634, 2.3625],
+     "ci_season": [1.5754, 2.4136]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 1.9923,
+      "ci_franchise": [1.6342, 2.3043],
+      "ci_season": [1.4907, 2.427]
+     },
+     "without_2012": {
+      "est": 2.003,
+      "ci_franchise": [1.6479, 2.3499],
+      "ci_season": [1.4857, 2.4568]
+     },
+     "without_2013": {
+      "est": 2.0088,
+      "ci_franchise": [1.6527, 2.3217],
+      "ci_season": [1.5328, 2.445]
+     },
+     "without_2014": {
+      "est": 1.9751,
+      "ci_franchise": [1.6358, 2.2847],
+      "ci_season": [1.4818, 2.4541]
+     },
+     "without_2015": {
+      "est": 1.9667,
+      "ci_franchise": [1.6134, 2.3231],
+      "ci_season": [1.4976, 2.3999]
+     },
+     "without_2016": {
+      "est": 1.8921,
+      "ci_franchise": [1.5678, 2.2097],
+      "ci_season": [1.4895, 2.2847]
+     },
+     "without_2017": {
+      "est": 1.9077,
+      "ci_franchise": [1.552, 2.2173],
+      "ci_season": [1.448, 2.3022]
+     },
+     "without_2018": {
+      "est": 2.052,
+      "ci_franchise": [1.7, 2.4156],
+      "ci_season": [1.5596, 2.491]
+     },
+     "without_2019": {
+      "est": 2.0701,
+      "ci_franchise": [1.7006, 2.4024],
+      "ci_season": [1.6072, 2.5012]
+     },
+     "without_2021": {
+      "est": 2.0654,
+      "ci_franchise": [1.7174, 2.414],
+      "ci_season": [1.6061, 2.5043]
+     },
+     "without_2022": {
+      "est": 2.0768,
+      "ci_franchise": [1.723, 2.4108],
+      "ci_season": [1.6341, 2.4736]
+     },
+     "without_2023": {
+      "est": 2.0793,
+      "ci_franchise": [1.6449, 2.4163],
+      "ci_season": [1.6132, 2.4696]
+     },
+     "without_2024": {
+      "est": 2.0783,
+      "ci_franchise": [1.7039, 2.4315],
+      "ci_season": [1.5668, 2.5033]
+     },
+     "without_2025": {
+      "est": 2.0745,
+      "ci_franchise": [1.7058, 2.4316],
+      "ci_season": [1.5825, 2.486]
+     },
+     "without_2026": {
+      "est": 2.0803,
+      "ci_franchise": [1.7195, 2.4022],
+      "ci_season": [1.6472, 2.4872]
+     },
+     "nba_stats": {
+      "est": 0.9735,
+      "ci_franchise": [0.7381, 1.1804],
+      "ci_season": [0.8446, 1.0992]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.751,
+     "n": 450,
+     "ci_franchise": [0.6634, 0.8084],
+     "ci_season": [0.672, 0.8069]
+    },
+    "lasting_home_sd": {
+     "est": -0.2166,
+     "ci": [-0.3405, 0.1662]
+    },
+    "lasting_arena_sd": {
+     "est": 1.9203,
+     "ci": [1.5757, 2.2525]
+    },
+    "arena_seasons": 450,
+    "range_checks": [0.9735, 2.0803],
+    "smallest": 1,
+    "detectable": 0.4191,
+    "verdict": "arenas differ, by less than the difference that matters"
+   },
+   "corner3": {
+    "shared_sd": {
+     "est": 0.6416,
+     "ci_franchise": [0.4687, 0.7934],
+     "ci_season": [0.5433, 0.7273]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 0.6462,
+      "ci_franchise": [0.4725, 0.8022],
+      "ci_season": [0.5503, 0.7357]
+     },
+     "without_2012": {
+      "est": 0.6524,
+      "ci_franchise": [0.4683, 0.8168],
+      "ci_season": [0.5602, 0.735]
+     },
+     "without_2013": {
+      "est": 0.64,
+      "ci_franchise": [0.4517, 0.8022],
+      "ci_season": [0.5418, 0.7292]
+     },
+     "without_2014": {
+      "est": 0.651,
+      "ci_franchise": [0.4671, 0.8185],
+      "ci_season": [0.556, 0.7384]
+     },
+     "without_2015": {
+      "est": 0.6443,
+      "ci_franchise": [0.4771, 0.7997],
+      "ci_season": [0.5393, 0.737]
+     },
+     "without_2016": {
+      "est": 0.6266,
+      "ci_franchise": [0.4401, 0.7818],
+      "ci_season": [0.5379, 0.7179]
+     },
+     "without_2017": {
+      "est": 0.625,
+      "ci_franchise": [0.4501, 0.7777],
+      "ci_season": [0.5355, 0.7134]
+     },
+     "without_2018": {
+      "est": 0.6447,
+      "ci_franchise": [0.47, 0.7952],
+      "ci_season": [0.5415, 0.7281]
+     },
+     "without_2019": {
+      "est": 0.6135,
+      "ci_franchise": [0.464, 0.7681],
+      "ci_season": [0.5206, 0.6826]
+     },
+     "without_2021": {
+      "est": 0.6473,
+      "ci_franchise": [0.4596, 0.814],
+      "ci_season": [0.5473, 0.7362]
+     },
+     "without_2022": {
+      "est": 0.6646,
+      "ci_franchise": [0.4898, 0.8361],
+      "ci_season": [0.5829, 0.7404]
+     },
+     "without_2023": {
+      "est": 0.6368,
+      "ci_franchise": [0.4575, 0.7943],
+      "ci_season": [0.5418, 0.7302]
+     },
+     "without_2024": {
+      "est": 0.6412,
+      "ci_franchise": [0.4559, 0.7987],
+      "ci_season": [0.5431, 0.7336]
+     },
+     "without_2025": {
+      "est": 0.6527,
+      "ci_franchise": [0.4771, 0.819],
+      "ci_season": [0.5573, 0.7406]
+     },
+     "without_2026": {
+      "est": 0.635,
+      "ci_franchise": [0.4473, 0.7893],
+      "ci_season": [0.5357, 0.7201]
+     },
+     "nba_stats": {
+      "est": 0.6312,
+      "ci_franchise": [0.4371, 0.7968],
+      "ci_season": [0.4998, 0.7418]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.4042,
+     "n": 450,
+     "ci_franchise": [0.2484, 0.5157],
+     "ci_season": [0.3145, 0.4787]
+    },
+    "lasting_home_sd": {
+     "est": 0.1296,
+     "ci": [-0.1025, 0.2116]
+    },
+    "lasting_arena_sd": {
+     "est": 0.6479,
+     "ci": [0.5005, 0.7844]
+    },
+    "arena_seasons": 450,
+    "range_checks": [0.6135, 0.6646],
+    "smallest": 1,
+    "detectable": 0.1623,
+    "verdict": "arenas differ, by less than the difference that matters"
+   },
+   "near3": {
+    "shared_sd": {
+     "est": 1.9221,
+     "ci_franchise": [1.5668, 2.3194],
+     "ci_season": [1.5494, 2.2234]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 1.8896,
+      "ci_franchise": [1.5295, 2.2684],
+      "ci_season": [1.53, 2.207]
+     },
+     "without_2012": {
+      "est": 1.9078,
+      "ci_franchise": [1.573, 2.2239],
+      "ci_season": [1.537, 2.2689]
+     },
+     "without_2013": {
+      "est": 1.8885,
+      "ci_franchise": [1.5388, 2.2378],
+      "ci_season": [1.5281, 2.2259]
+     },
+     "without_2014": {
+      "est": 1.9072,
+      "ci_franchise": [1.5783, 2.2594],
+      "ci_season": [1.5199, 2.2501]
+     },
+     "without_2015": {
+      "est": 1.8831,
+      "ci_franchise": [1.5227, 2.2276],
+      "ci_season": [1.5132, 2.219]
+     },
+     "without_2016": {
+      "est": 1.8248,
+      "ci_franchise": [1.4869, 2.1826],
+      "ci_season": [1.5016, 2.1311]
+     },
+     "without_2017": {
+      "est": 1.8368,
+      "ci_franchise": [1.4667, 2.1575],
+      "ci_season": [1.5071, 2.1541]
+     },
+     "without_2018": {
+      "est": 1.9578,
+      "ci_franchise": [1.6002, 2.348],
+      "ci_season": [1.6157, 2.2677]
+     },
+     "without_2019": {
+      "est": 1.9652,
+      "ci_franchise": [1.5697, 2.3201],
+      "ci_season": [1.6259, 2.3017]
+     },
+     "without_2021": {
+      "est": 1.931,
+      "ci_franchise": [1.5671, 2.2725],
+      "ci_season": [1.5402, 2.2597]
+     },
+     "without_2022": {
+      "est": 1.9636,
+      "ci_franchise": [1.5276, 2.3689],
+      "ci_season": [1.5951, 2.2887]
+     },
+     "without_2023": {
+      "est": 1.9728,
+      "ci_franchise": [1.6013, 2.3542],
+      "ci_season": [1.6333, 2.2798]
+     },
+     "without_2024": {
+      "est": 1.9672,
+      "ci_franchise": [1.6037, 2.3366],
+      "ci_season": [1.6034, 2.3028]
+     },
+     "without_2025": {
+      "est": 1.9575,
+      "ci_franchise": [1.5865, 2.3264],
+      "ci_season": [1.5842, 2.2875]
+     },
+     "without_2026": {
+      "est": 1.9699,
+      "ci_franchise": [1.6014, 2.3589],
+      "ci_season": [1.6207, 2.2773]
+     },
+     "nba_stats": {
+      "est": 2.5995,
+      "ci_franchise": [1.9889, 3.0772],
+      "ci_season": [2.2907, 2.9027]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.7478,
+     "n": 450,
+     "ci_franchise": [0.6577, 0.8062],
+     "ci_season": [0.6486, 0.8229]
+    },
+    "lasting_home_sd": {
+     "est": -0.0934,
+     "ci": [-0.2505, 0.1984]
+    },
+    "lasting_arena_sd": {
+     "est": 1.7424,
+     "ci": [1.3236, 2.1177]
+    },
+    "arena_seasons": 450,
+    "range_checks": [1.8248, 2.5995],
+    "smallest": 1,
+    "detectable": 0.3763,
+    "verdict": "arenas differ"
+   },
+   "deep3": {
+    "shared_sd": {
+     "est": 1.2519,
+     "ci_franchise": [0.9948, 1.4898],
+     "ci_season": [0.9223, 1.5226]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 1.2944,
+      "ci_franchise": [1.0278, 1.5467],
+      "ci_season": [0.9661, 1.5772]
+     },
+     "without_2012": {
+      "est": 1.294,
+      "ci_franchise": [1.0172, 1.5554],
+      "ci_season": [0.9616, 1.5741]
+     },
+     "without_2013": {
+      "est": 1.2911,
+      "ci_franchise": [1.0428, 1.5424],
+      "ci_season": [0.9304, 1.5654]
+     },
+     "without_2014": {
+      "est": 1.2929,
+      "ci_franchise": [1.0215, 1.5489],
+      "ci_season": [0.9617, 1.5749]
+     },
+     "without_2015": {
+      "est": 1.2908,
+      "ci_franchise": [1.0165, 1.5498],
+      "ci_season": [0.9785, 1.5633]
+     },
+     "without_2016": {
+      "est": 1.29,
+      "ci_franchise": [1.0278, 1.5606],
+      "ci_season": [0.9407, 1.5678]
+     },
+     "without_2017": {
+      "est": 1.2831,
+      "ci_franchise": [1.0419, 1.5252],
+      "ci_season": [0.9362, 1.5705]
+     },
+     "without_2018": {
+      "est": 1.2541,
+      "ci_franchise": [1.0012, 1.4988],
+      "ci_season": [0.9124, 1.5524]
+     },
+     "without_2019": {
+      "est": 1.2301,
+      "ci_franchise": [0.9826, 1.4814],
+      "ci_season": [0.8642, 1.5169]
+     },
+     "without_2021": {
+      "est": 1.1493,
+      "ci_franchise": [0.9384, 1.3542],
+      "ci_season": [0.8262, 1.4006]
+     },
+     "without_2022": {
+      "est": 1.2358,
+      "ci_franchise": [0.9871, 1.4845],
+      "ci_season": [0.8743, 1.5212]
+     },
+     "without_2023": {
+      "est": 1.2212,
+      "ci_franchise": [0.9635, 1.4691],
+      "ci_season": [0.8647, 1.5285]
+     },
+     "without_2024": {
+      "est": 1.2175,
+      "ci_franchise": [0.9631, 1.4609],
+      "ci_season": [0.8776, 1.5351]
+     },
+     "without_2025": {
+      "est": 1.2168,
+      "ci_franchise": [0.9593, 1.4762],
+      "ci_season": [0.8759, 1.5116]
+     },
+     "without_2026": {
+      "est": 1.2059,
+      "ci_franchise": [0.9429, 1.4613],
+      "ci_season": [0.8461, 1.5359]
+     },
+     "nba_stats": {
+      "est": 2.8687,
+      "ci_franchise": [2.3109, 3.4686],
+      "ci_season": [2.5318, 3.2308]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.871,
+     "n": 450,
+     "ci_franchise": [0.8087, 0.911],
+     "ci_season": [0.8322, 0.9012]
+    },
+    "lasting_home_sd": {
+     "est": 0.1982,
+     "ci": [0.1309, 0.2616]
+    },
+    "lasting_arena_sd": {
+     "est": 1.0743,
+     "ci": [0.8338, 1.2968]
+    },
+    "arena_seasons": 450,
+    "range_checks": [1.1493, 2.8687],
+    "smallest": 1,
+    "detectable": 0.3002,
+    "verdict": "arenas differ, by less than the difference that matters"
+   },
+   "far": {
+    "shared_sd": {
+     "est": -0.0478,
+     "ci_franchise": [-0.0628, -0.0274],
+     "ci_season": [-0.0592, -0.0332]
+    },
+    "checks": {
+     "without_2011": {
+      "est": -0.0483,
+      "ci_franchise": [-0.0621, -0.0294],
+      "ci_season": [-0.0608, -0.0307]
+     },
+     "without_2012": {
+      "est": -0.0475,
+      "ci_franchise": [-0.0638, -0.0267],
+      "ci_season": [-0.06, -0.0316]
+     },
+     "without_2013": {
+      "est": -0.0459,
+      "ci_franchise": [-0.0613, -0.0256],
+      "ci_season": [-0.0585, -0.0308]
+     },
+     "without_2014": {
+      "est": -0.0502,
+      "ci_franchise": [-0.0633, -0.0329],
+      "ci_season": [-0.0617, -0.0373]
+     },
+     "without_2015": {
+      "est": -0.0483,
+      "ci_franchise": [-0.0631, -0.0276],
+      "ci_season": [-0.0604, -0.0333]
+     },
+     "without_2016": {
+      "est": -0.0448,
+      "ci_franchise": [-0.0608, -0.0184],
+      "ci_season": [-0.0559, -0.0293]
+     },
+     "without_2017": {
+      "est": -0.0474,
+      "ci_franchise": [-0.0615, -0.0289],
+      "ci_season": [-0.0592, -0.0324]
+     },
+     "without_2018": {
+      "est": -0.0496,
+      "ci_franchise": [-0.0649, -0.0252],
+      "ci_season": [-0.0605, -0.036]
+     },
+     "without_2019": {
+      "est": -0.0459,
+      "ci_franchise": [-0.0608, -0.0239],
+      "ci_season": [-0.058, -0.0272]
+     },
+     "without_2021": {
+      "est": -0.0499,
+      "ci_franchise": [-0.0644, -0.0307],
+      "ci_season": [-0.0603, -0.0359]
+     },
+     "without_2022": {
+      "est": -0.0461,
+      "ci_franchise": [-0.0612, -0.0205],
+      "ci_season": [-0.0589, -0.0288]
+     },
+     "without_2023": {
+      "est": -0.0494,
+      "ci_franchise": [-0.0643, -0.0287],
+      "ci_season": [-0.06, -0.034]
+     },
+     "without_2024": {
+      "est": -0.0479,
+      "ci_franchise": [-0.0638, -0.0262],
+      "ci_season": [-0.0592, -0.0332]
+     },
+     "without_2025": {
+      "est": -0.0497,
+      "ci_franchise": [-0.0646, -0.029],
+      "ci_season": [-0.0599, -0.0358]
+     },
+     "without_2026": {
+      "est": -0.0448,
+      "ci_franchise": [-0.0612, -0.019],
+      "ci_season": [-0.0559, -0.0285]
+     },
+     "nba_stats": {
+      "est": -0.0298,
+      "ci_franchise": [-0.0506, 0.0262],
+      "ci_season": [-0.0505, 0.0257]
+     }
+    },
+    "home_visitor_r": {
+     "est": -0.1441,
+     "n": 450,
+     "ci_franchise": [-0.2322, -0.0485],
+     "ci_season": [-0.2152, -0.0752]
+    },
+    "lasting_home_sd": {
+     "est": -0.0172,
+     "ci": [-0.0386, 0.0272]
+    },
+    "lasting_arena_sd": {
+     "est": -0.0172,
+     "ci": [-0.0295, 0.0184]
+    },
+    "arena_seasons": 450,
+    "range_checks": [-0.0502, -0.0298],
+    "smallest": 1,
+    "detectable": 0.0177,
+    "verdict": "cannot be told apart (checks disagree)"
+   },
+   "rim_short": {
+    "shared_sd": {
+     "est": 1.123,
+     "ci_franchise": [0.8572, 1.3362],
+     "ci_season": [0.9562, 1.2718]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 1.1392,
+      "ci_franchise": [0.8772, 1.3733],
+      "ci_season": [0.965, 1.2911]
+     },
+     "without_2012": {
+      "est": 1.141,
+      "ci_franchise": [0.8658, 1.3789],
+      "ci_season": [0.9721, 1.2958]
+     },
+     "without_2013": {
+      "est": 1.1399,
+      "ci_franchise": [0.872, 1.3781],
+      "ci_season": [0.96, 1.289]
+     },
+     "without_2014": {
+      "est": 1.1467,
+      "ci_franchise": [0.8825, 1.3657],
+      "ci_season": [0.9689, 1.2923]
+     },
+     "without_2015": {
+      "est": 1.1474,
+      "ci_franchise": [0.9015, 1.364],
+      "ci_season": [0.9817, 1.2929]
+     },
+     "without_2016": {
+      "est": 1.093,
+      "ci_franchise": [0.8083, 1.3228],
+      "ci_season": [0.9193, 1.2408]
+     },
+     "without_2017": {
+      "est": 1.094,
+      "ci_franchise": [0.803, 1.3281],
+      "ci_season": [0.9311, 1.2471]
+     },
+     "without_2018": {
+      "est": 1.0833,
+      "ci_franchise": [0.8358, 1.3002],
+      "ci_season": [0.9235, 1.2382]
+     },
+     "without_2019": {
+      "est": 1.1041,
+      "ci_franchise": [0.8276, 1.332],
+      "ci_season": [0.9319, 1.2535]
+     },
+     "without_2021": {
+      "est": 1.1127,
+      "ci_franchise": [0.8251, 1.3372],
+      "ci_season": [0.9252, 1.2724]
+     },
+     "without_2022": {
+      "est": 1.133,
+      "ci_franchise": [0.8625, 1.3581],
+      "ci_season": [0.9451, 1.2972]
+     },
+     "without_2023": {
+      "est": 1.1513,
+      "ci_franchise": [0.8857, 1.3782],
+      "ci_season": [0.982, 1.3018]
+     },
+     "without_2024": {
+      "est": 1.1113,
+      "ci_franchise": [0.8444, 1.3353],
+      "ci_season": [0.9343, 1.2766]
+     },
+     "without_2025": {
+      "est": 1.104,
+      "ci_franchise": [0.8544, 1.3238],
+      "ci_season": [0.9227, 1.2632]
+     },
+     "without_2026": {
+      "est": 1.1411,
+      "ci_franchise": [0.8655, 1.3693],
+      "ci_season": [0.9748, 1.3047]
+     },
+     "nba_stats": {
+      "est": 1.3452,
+      "ci_franchise": [1.0272, 1.6641],
+      "ci_season": [1.13, 1.5257]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.341,
+     "n": 450,
+     "ci_franchise": [0.212, 0.4304],
+     "ci_season": [0.2513, 0.4245]
+    },
+    "lasting_home_sd": {
+     "est": 0.4468,
+     "ci": [0.2542, 0.5697]
+    },
+    "lasting_arena_sd": {
+     "est": 1.178,
+     "ci": [0.986, 1.3677]
+    },
+    "arena_seasons": 450,
+    "range_checks": [1.0833, 1.3452],
+    "smallest": 1,
+    "detectable": 0.2395,
+    "verdict": "arenas differ, by less than the difference that matters"
+   },
+   "beyond_arc": {
+    "shared_sd": {
+     "est": 1.714,
+     "ci_franchise": [1.2988, 2.1342],
+     "ci_season": [1.1988, 2.1303]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 1.6888,
+      "ci_franchise": [1.3053, 2.0873],
+      "ci_season": [1.1474, 2.1141]
+     },
+     "without_2012": {
+      "est": 1.6821,
+      "ci_franchise": [1.2861, 2.0989],
+      "ci_season": [1.1659, 2.1102]
+     },
+     "without_2013": {
+      "est": 1.6549,
+      "ci_franchise": [1.2675, 2.0604],
+      "ci_season": [1.1179, 2.0789]
+     },
+     "without_2014": {
+      "est": 1.6719,
+      "ci_franchise": [1.2894, 2.0877],
+      "ci_season": [1.1101, 2.0729]
+     },
+     "without_2015": {
+      "est": 1.6427,
+      "ci_franchise": [1.2476, 2.0527],
+      "ci_season": [1.1335, 2.0804]
+     },
+     "without_2016": {
+      "est": 1.6057,
+      "ci_franchise": [1.2134, 1.9945],
+      "ci_season": [1.0858, 1.9915]
+     },
+     "without_2017": {
+      "est": 1.6074,
+      "ci_franchise": [1.2004, 2.0191],
+      "ci_season": [1.0725, 2.0288]
+     },
+     "without_2018": {
+      "est": 1.7559,
+      "ci_franchise": [1.3337, 2.1826],
+      "ci_season": [1.2452, 2.1556]
+     },
+     "without_2019": {
+      "est": 1.7595,
+      "ci_franchise": [1.3706, 2.203],
+      "ci_season": [1.2453, 2.1803]
+     },
+     "without_2021": {
+      "est": 1.7661,
+      "ci_franchise": [1.3516, 2.2387],
+      "ci_season": [1.2461, 2.1825]
+     },
+     "without_2022": {
+      "est": 1.7733,
+      "ci_franchise": [1.3673, 2.1874],
+      "ci_season": [1.276, 2.1816]
+     },
+     "without_2023": {
+      "est": 1.7773,
+      "ci_franchise": [1.3675, 2.246],
+      "ci_season": [1.2562, 2.1838]
+     },
+     "without_2024": {
+      "est": 1.7822,
+      "ci_franchise": [1.3811, 2.2194],
+      "ci_season": [1.2957, 2.1725]
+     },
+     "without_2025": {
+      "est": 1.7523,
+      "ci_franchise": [1.3097, 2.2347],
+      "ci_season": [1.2301, 2.1664]
+     },
+     "without_2026": {
+      "est": 1.7728,
+      "ci_franchise": [1.3658, 2.232],
+      "ci_season": [1.258, 2.1723]
+     },
+     "nba_stats": {
+      "est": -0.0591,
+      "ci_franchise": [-0.5133, 0.5259],
+      "ci_season": [-0.5152, 0.5145]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.626,
+     "n": 450,
+     "ci_franchise": [0.4767, 0.7231],
+     "ci_season": [0.4276, 0.743]
+    },
+    "lasting_home_sd": {
+     "est": 0.2751,
+     "ci": [-0.0943, 0.399]
+    },
+    "lasting_arena_sd": {
+     "est": 1.6429,
+     "ci": [1.203, 2.0806]
+    },
+    "arena_seasons": 450,
+    "range_checks": [-0.0591, 1.7822],
+    "smallest": 1,
+    "detectable": 0.4657,
+    "verdict": "cannot be told apart (checks disagree)"
+   },
+   "dist_all": {
+    "shared_sd": {
+     "est": 0.2717,
+     "ci_franchise": [0.2033, 0.3294],
+     "ci_season": [0.2358, 0.3092]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 0.2757,
+      "ci_franchise": [0.2121, 0.3333],
+      "ci_season": [0.2365, 0.3097]
+     },
+     "without_2012": {
+      "est": 0.2735,
+      "ci_franchise": [0.2061, 0.3306],
+      "ci_season": [0.2336, 0.309]
+     },
+     "without_2013": {
+      "est": 0.2731,
+      "ci_franchise": [0.2074, 0.3329],
+      "ci_season": [0.2357, 0.3087]
+     },
+     "without_2014": {
+      "est": 0.2759,
+      "ci_franchise": [0.2073, 0.3303],
+      "ci_season": [0.2345, 0.3095]
+     },
+     "without_2015": {
+      "est": 0.2787,
+      "ci_franchise": [0.2165, 0.3386],
+      "ci_season": [0.2439, 0.3127]
+     },
+     "without_2016": {
+      "est": 0.2665,
+      "ci_franchise": [0.1951, 0.325],
+      "ci_season": [0.2308, 0.3026]
+     },
+     "without_2017": {
+      "est": 0.2738,
+      "ci_franchise": [0.2044, 0.3354],
+      "ci_season": [0.2305, 0.3098]
+     },
+     "without_2018": {
+      "est": 0.2772,
+      "ci_franchise": [0.216, 0.336],
+      "ci_season": [0.2398, 0.3125]
+     },
+     "without_2019": {
+      "est": 0.274,
+      "ci_franchise": [0.2003, 0.3314],
+      "ci_season": [0.234, 0.3099]
+     },
+     "without_2021": {
+      "est": 0.2645,
+      "ci_franchise": [0.2047, 0.3193],
+      "ci_season": [0.2241, 0.2983]
+     },
+     "without_2022": {
+      "est": 0.2758,
+      "ci_franchise": [0.2104, 0.3319],
+      "ci_season": [0.2379, 0.31]
+     },
+     "without_2023": {
+      "est": 0.2662,
+      "ci_franchise": [0.202, 0.3195],
+      "ci_season": [0.225, 0.3028]
+     },
+     "without_2024": {
+      "est": 0.2649,
+      "ci_franchise": [0.2038, 0.3202],
+      "ci_season": [0.2292, 0.3004]
+     },
+     "without_2025": {
+      "est": 0.2624,
+      "ci_franchise": [0.1924, 0.3232],
+      "ci_season": [0.2276, 0.2967]
+     },
+     "without_2026": {
+      "est": 0.2727,
+      "ci_franchise": [0.2106, 0.3282],
+      "ci_season": [0.2329, 0.3095]
+     },
+     "nba_stats": {
+      "est": 0.3221,
+      "ci_franchise": [0.2393, 0.393],
+      "ci_season": [0.271, 0.3655]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.4312,
+     "n": 450,
+     "ci_franchise": [0.3032, 0.5339],
+     "ci_season": [0.3513, 0.5058]
+    },
+    "lasting_home_sd": {
+     "est": 0.0929,
+     "ci": [0.0673, 0.1117]
+    },
+    "lasting_arena_sd": {
+     "est": 0.2703,
+     "ci": [0.2164, 0.3175]
+    },
+    "arena_seasons": 450,
+    "range_checks": [0.2624, 0.3221],
+    "smallest": 0.25,
+    "detectable": 0.063,
+    "verdict": "arenas differ, by less than the difference that matters"
+   },
+   "dist_3": {
+    "shared_sd": {
+     "est": 0.3462,
+     "ci_franchise": [0.2895, 0.4047],
+     "ci_season": [0.3229, 0.374]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 0.3492,
+      "ci_franchise": [0.2928, 0.411],
+      "ci_season": [0.323, 0.3766]
+     },
+     "without_2012": {
+      "est": 0.3501,
+      "ci_franchise": [0.2954, 0.4075],
+      "ci_season": [0.3251, 0.3765]
+     },
+     "without_2013": {
+      "est": 0.3493,
+      "ci_franchise": [0.2925, 0.404],
+      "ci_season": [0.3245, 0.3752]
+     },
+     "without_2014": {
+      "est": 0.349,
+      "ci_franchise": [0.2936, 0.4035],
+      "ci_season": [0.3224, 0.3781]
+     },
+     "without_2015": {
+      "est": 0.3473,
+      "ci_franchise": [0.2896, 0.407],
+      "ci_season": [0.3214, 0.3765]
+     },
+     "without_2016": {
+      "est": 0.3505,
+      "ci_franchise": [0.2905, 0.4066],
+      "ci_season": [0.3272, 0.3799]
+     },
+     "without_2017": {
+      "est": 0.3475,
+      "ci_franchise": [0.2935, 0.4017],
+      "ci_season": [0.3214, 0.3761]
+     },
+     "without_2018": {
+      "est": 0.3441,
+      "ci_franchise": [0.286, 0.3933],
+      "ci_season": [0.3188, 0.3721]
+     },
+     "without_2019": {
+      "est": 0.3416,
+      "ci_franchise": [0.2845, 0.3953],
+      "ci_season": [0.3161, 0.3722]
+     },
+     "without_2021": {
+      "est": 0.3354,
+      "ci_franchise": [0.2859, 0.3816],
+      "ci_season": [0.3168, 0.3525]
+     },
+     "without_2022": {
+      "est": 0.3462,
+      "ci_franchise": [0.2903, 0.4035],
+      "ci_season": [0.3197, 0.375]
+     },
+     "without_2023": {
+      "est": 0.3452,
+      "ci_franchise": [0.2908, 0.4037],
+      "ci_season": [0.3194, 0.3763]
+     },
+     "without_2024": {
+      "est": 0.3451,
+      "ci_franchise": [0.2912, 0.4037],
+      "ci_season": [0.3197, 0.372]
+     },
+     "without_2025": {
+      "est": 0.3465,
+      "ci_franchise": [0.2911, 0.404],
+      "ci_season": [0.3214, 0.3748]
+     },
+     "without_2026": {
+      "est": 0.3456,
+      "ci_franchise": [0.2844, 0.4018],
+      "ci_season": [0.3194, 0.3743]
+     },
+     "nba_stats": {
+      "est": 0.4111,
+      "ci_franchise": [0.3357, 0.477],
+      "ci_season": [0.3821, 0.4417]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.9179,
+     "n": 450,
+     "ci_franchise": [0.8805, 0.9378],
+     "ci_season": [0.8951, 0.938]
+    },
+    "lasting_home_sd": {
+     "est": 0.0341,
+     "ci": [0.0202, 0.0444]
+    },
+    "lasting_arena_sd": {
+     "est": 0.3213,
+     "ci": [0.2622, 0.3766]
+    },
+    "arena_seasons": 450,
+    "range_checks": [0.3354, 0.4111],
+    "smallest": 0.25,
+    "detectable": 0.0576,
+    "verdict": "arenas differ"
+   },
+   "top_share": {
+    "shared_sd": {
+     "est": 5.3189,
+     "ci_franchise": [4.5996, 5.9986],
+     "ci_season": [4.7139, 5.814]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 5.1962,
+      "ci_franchise": [4.5161, 5.8452],
+      "ci_season": [4.663, 5.6941]
+     },
+     "without_2012": {
+      "est": 5.2225,
+      "ci_franchise": [4.5342, 5.8488],
+      "ci_season": [4.6278, 5.7332]
+     },
+     "without_2013": {
+      "est": 5.3008,
+      "ci_franchise": [4.5966, 5.9679],
+      "ci_season": [4.7059, 5.8354]
+     },
+     "without_2014": {
+      "est": 5.3011,
+      "ci_franchise": [4.6281, 5.9573],
+      "ci_season": [4.6642, 5.8328]
+     },
+     "without_2015": {
+      "est": 5.2374,
+      "ci_franchise": [4.5471, 5.8413],
+      "ci_season": [4.6753, 5.8101]
+     },
+     "without_2016": {
+      "est": 5.2002,
+      "ci_franchise": [4.5523, 5.8636],
+      "ci_season": [4.6238, 5.7109]
+     },
+     "without_2017": {
+      "est": 5.2852,
+      "ci_franchise": [4.6328, 5.9842],
+      "ci_season": [4.7093, 5.7899]
+     },
+     "without_2018": {
+      "est": 5.3008,
+      "ci_franchise": [4.5829, 6.0019],
+      "ci_season": [4.6973, 5.8681]
+     },
+     "without_2019": {
+      "est": 5.3751,
+      "ci_franchise": [4.6654, 6.0565],
+      "ci_season": [4.7871, 5.9414]
+     },
+     "without_2021": {
+      "est": 5.3697,
+      "ci_franchise": [4.648, 5.9892],
+      "ci_season": [4.7566, 5.8913]
+     },
+     "without_2022": {
+      "est": 5.3526,
+      "ci_franchise": [4.643, 6.0914],
+      "ci_season": [4.7591, 5.9383]
+     },
+     "without_2023": {
+      "est": 5.3762,
+      "ci_franchise": [4.6842, 6.0842],
+      "ci_season": [4.7719, 5.9345]
+     },
+     "without_2024": {
+      "est": 5.4479,
+      "ci_franchise": [4.7217, 6.1866],
+      "ci_season": [4.9154, 5.9678]
+     },
+     "without_2025": {
+      "est": 5.4117,
+      "ci_franchise": [4.653, 6.1969],
+      "ci_season": [4.8444, 5.9177]
+     },
+     "without_2026": {
+      "est": 5.3978,
+      "ci_franchise": [4.661, 6.0525],
+      "ci_season": [4.7916, 5.9331]
+     },
+     "nba_stats": {
+      "est": 4.6513,
+      "ci_franchise": [3.9744, 5.3057],
+      "ci_season": [4.1275, 5.1843]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.7904,
+     "n": 450,
+     "ci_franchise": [0.7199, 0.8407],
+     "ci_season": [0.769, 0.8087]
+    },
+    "lasting_home_sd": {
+     "est": 0.2015,
+     "ci": [-0.5769, 0.6784]
+    },
+    "lasting_arena_sd": {
+     "est": 4.7179,
+     "ci": [3.9487, 5.5186]
+    },
+    "arena_seasons": 450,
+    "range_checks": [4.6513, 5.4479],
+    "smallest": 1,
+    "detectable": 0.6995,
+    "verdict": "arenas differ"
+   },
+   "left_share": {
+    "shared_sd": {
+     "est": 2.3118,
+     "ci_franchise": [1.9193, 2.7184],
+     "ci_season": [2.0191, 2.6245]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 2.3002,
+      "ci_franchise": [1.902, 2.6953],
+      "ci_season": [1.9515, 2.6309]
+     },
+     "without_2012": {
+      "est": 2.3127,
+      "ci_franchise": [1.9192, 2.6801],
+      "ci_season": [1.9693, 2.6429]
+     },
+     "without_2013": {
+      "est": 2.2597,
+      "ci_franchise": [1.8724, 2.6301],
+      "ci_season": [1.9403, 2.5838]
+     },
+     "without_2014": {
+      "est": 2.185,
+      "ci_franchise": [1.8706, 2.5176],
+      "ci_season": [1.9193, 2.4121]
+     },
+     "without_2015": {
+      "est": 2.3506,
+      "ci_franchise": [1.951, 2.7643],
+      "ci_season": [2.0391, 2.6723]
+     },
+     "without_2016": {
+      "est": 2.2716,
+      "ci_franchise": [1.9006, 2.5891],
+      "ci_season": [1.9571, 2.6284]
+     },
+     "without_2017": {
+      "est": 2.3142,
+      "ci_franchise": [1.9205, 2.7029],
+      "ci_season": [1.9862, 2.6439]
+     },
+     "without_2018": {
+      "est": 2.3216,
+      "ci_franchise": [1.9052, 2.7096],
+      "ci_season": [2.0023, 2.6723]
+     },
+     "without_2019": {
+      "est": 2.3452,
+      "ci_franchise": [1.9484, 2.7241],
+      "ci_season": [2.0195, 2.6684]
+     },
+     "without_2021": {
+      "est": 2.3031,
+      "ci_franchise": [1.9427, 2.6886],
+      "ci_season": [1.9753, 2.639]
+     },
+     "without_2022": {
+      "est": 2.2966,
+      "ci_franchise": [1.9225, 2.6629],
+      "ci_season": [1.9461, 2.6626]
+     },
+     "without_2023": {
+      "est": 2.3388,
+      "ci_franchise": [1.9752, 2.719],
+      "ci_season": [2.0044, 2.6458]
+     },
+     "without_2024": {
+      "est": 2.3427,
+      "ci_franchise": [1.989, 2.7434],
+      "ci_season": [2.0206, 2.6604]
+     },
+     "without_2025": {
+      "est": 2.364,
+      "ci_franchise": [1.9697, 2.7549],
+      "ci_season": [2.0575, 2.6801]
+     },
+     "without_2026": {
+      "est": 2.3644,
+      "ci_franchise": [1.9349, 2.7451],
+      "ci_season": [2.0429, 2.6646]
+     },
+     "nba_stats": {
+      "est": 1.4895,
+      "ci_franchise": [1.2261, 1.7326],
+      "ci_season": [0.8473, 1.9604]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.7034,
+     "n": 450,
+     "ci_franchise": [0.6244, 0.7699],
+     "ci_season": [0.6171, 0.7789]
+    },
+    "lasting_home_sd": {
+     "est": 0.6195,
+     "ci": [0.4885, 0.7197]
+    },
+    "lasting_arena_sd": {
+     "est": 1.6395,
+     "ci": [1.2428, 1.9696]
+    },
+    "arena_seasons": 450,
+    "range_checks": [1.4895, 2.3644],
+    "smallest": 1,
+    "detectable": 0.3995,
+    "verdict": "arenas differ, by less than the difference that matters"
+   },
+   "mean_x": {
+    "shared_sd": {
+     "est": 0.1942,
+     "ci_franchise": [0.0983, 0.2627],
+     "ci_season": [0.0244, 0.2779]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 0.1787,
+      "ci_franchise": [0.0781, 0.2515],
+      "ci_season": [-0.0779, 0.2699]
+     },
+     "without_2012": {
+      "est": 0.1993,
+      "ci_franchise": [0.1119, 0.2654],
+      "ci_season": [0.0419, 0.2865]
+     },
+     "without_2013": {
+      "est": 0.1811,
+      "ci_franchise": [0.0625, 0.2497],
+      "ci_season": [-0.0603, 0.2696]
+     },
+     "without_2014": {
+      "est": 0.1628,
+      "ci_franchise": [0.049, 0.2286],
+      "ci_season": [-0.0587, 0.2447]
+     },
+     "without_2015": {
+      "est": 0.1842,
+      "ci_franchise": [0.0895, 0.2495],
+      "ci_season": [-0.0494, 0.2757]
+     },
+     "without_2016": {
+      "est": 0.1781,
+      "ci_franchise": [0.083, 0.2396],
+      "ci_season": [-0.0832, 0.2693]
+     },
+     "without_2017": {
+      "est": 0.1849,
+      "ci_franchise": [0.0801, 0.2579],
+      "ci_season": [-0.0593, 0.2728]
+     },
+     "without_2018": {
+      "est": 0.2033,
+      "ci_franchise": [0.1139, 0.272],
+      "ci_season": [0.057, 0.2867]
+     },
+     "without_2019": {
+      "est": 0.2005,
+      "ci_franchise": [0.0966, 0.2751],
+      "ci_season": [0.0473, 0.2841]
+     },
+     "without_2021": {
+      "est": 0.201,
+      "ci_franchise": [0.1102, 0.2695],
+      "ci_season": [0.0281, 0.2861]
+     },
+     "without_2022": {
+      "est": 0.2015,
+      "ci_franchise": [0.1171, 0.2704],
+      "ci_season": [0.0557, 0.2863]
+     },
+     "without_2023": {
+      "est": 0.2033,
+      "ci_franchise": [0.1085, 0.2814],
+      "ci_season": [0.0577, 0.2902]
+     },
+     "without_2024": {
+      "est": 0.2023,
+      "ci_franchise": [0.1096, 0.2677],
+      "ci_season": [0.0703, 0.2866]
+     },
+     "without_2025": {
+      "est": 0.2164,
+      "ci_franchise": [0.1336, 0.283],
+      "ci_season": [0.1057, 0.2855]
+     },
+     "without_2026": {
+      "est": 0.2084,
+      "ci_franchise": [0.111, 0.2844],
+      "ci_season": [-0.03, 0.2916]
+     },
+     "nba_stats": {
+      "est": -0.0834,
+      "ci_franchise": [-0.1734, 0.1138],
+      "ci_season": [-0.1894, 0.1512]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.219,
+     "n": 450,
+     "ci_franchise": [0.0651, 0.3439],
+     "ci_season": [0.0087, 0.3977]
+    },
+    "lasting_home_sd": {
+     "est": 0.1725,
+     "ci": [0.1366, 0.2044]
+    },
+    "lasting_arena_sd": {
+     "est": 0.2179,
+     "ci": [0.1495, 0.2854]
+    },
+    "arena_seasons": 450,
+    "range_checks": [-0.0834, 0.2164],
+    "smallest": 0.25,
+    "detectable": 0.1268,
+    "verdict": "cannot be told apart (checks disagree)"
+   },
+   "dunk_dist": {
+    "shared_sd": {
+     "est": 0.3601,
+     "ci_franchise": [0.2805, 0.447],
+     "ci_season": [0.2769, 0.4367]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 0.3679,
+      "ci_franchise": [0.283, 0.4485],
+      "ci_season": [0.2795, 0.4479]
+     },
+     "without_2012": {
+      "est": 0.3701,
+      "ci_franchise": [0.2859, 0.4511],
+      "ci_season": [0.2818, 0.4416]
+     },
+     "without_2013": {
+      "est": 0.3721,
+      "ci_franchise": [0.29, 0.4498],
+      "ci_season": [0.2853, 0.4435]
+     },
+     "without_2014": {
+      "est": 0.3736,
+      "ci_franchise": [0.2919, 0.4569],
+      "ci_season": [0.2908, 0.4416]
+     },
+     "without_2018": {
+      "est": 0.3733,
+      "ci_franchise": [0.2819, 0.4532],
+      "ci_season": [0.2859, 0.4467]
+     },
+     "without_2019": {
+      "est": 0.3724,
+      "ci_franchise": [0.2895, 0.4561],
+      "ci_season": [0.2853, 0.4436]
+     },
+     "without_2021": {
+      "est": 0.3509,
+      "ci_franchise": [0.2757, 0.4294],
+      "ci_season": [0.2591, 0.4299]
+     },
+     "without_2022": {
+      "est": 0.3551,
+      "ci_franchise": [0.2719, 0.4404],
+      "ci_season": [0.2584, 0.4365]
+     },
+     "without_2023": {
+      "est": 0.354,
+      "ci_franchise": [0.2751, 0.4366],
+      "ci_season": [0.2558, 0.4334]
+     },
+     "without_2024": {
+      "est": 0.3498,
+      "ci_franchise": [0.2723, 0.4232],
+      "ci_season": [0.253, 0.4274]
+     },
+     "without_2025": {
+      "est": 0.3414,
+      "ci_franchise": [0.2651, 0.4157],
+      "ci_season": [0.2486, 0.4231]
+     },
+     "without_2026": {
+      "est": 0.3374,
+      "ci_franchise": [0.2691, 0.408],
+      "ci_season": [0.2455, 0.4061]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.9301,
+     "n": 360,
+     "ci_franchise": [0.8893, 0.9492],
+     "ci_season": [0.895, 0.9488]
+    },
+    "lasting_home_sd": {
+     "est": -0.0149,
+     "ci": [-0.0302, 0.0223]
+    },
+    "lasting_arena_sd": {
+     "est": 0.3262,
+     "ci": [0.2388, 0.4091]
+    },
+    "arena_seasons": 360,
+    "range_checks": [0.3374, 0.3736],
+    "smallest": 0.25,
+    "detectable": 0.0832,
+    "verdict": "arenas differ, by less than the difference that matters"
+   },
+   "dunk_far": {
+    "shared_sd": {
+     "est": 14.7602,
+     "ci_franchise": [12.021, 17.5749],
+     "ci_season": [12.0158, 16.9884]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 14.6582,
+      "ci_franchise": [11.4915, 17.49],
+      "ci_season": [11.7392, 17.3908]
+     },
+     "without_2012": {
+      "est": 14.9607,
+      "ci_franchise": [12.2716, 17.7989],
+      "ci_season": [12.0727, 17.2262]
+     },
+     "without_2013": {
+      "est": 15.1167,
+      "ci_franchise": [12.1863, 18.2194],
+      "ci_season": [12.2577, 17.4378]
+     },
+     "without_2014": {
+      "est": 15.2186,
+      "ci_franchise": [12.2837, 18.0404],
+      "ci_season": [12.5317, 17.3608]
+     },
+     "without_2018": {
+      "est": 15.2871,
+      "ci_franchise": [12.4144, 18.1024],
+      "ci_season": [12.6348, 17.4297]
+     },
+     "without_2019": {
+      "est": 15.2919,
+      "ci_franchise": [12.5567, 18.3215],
+      "ci_season": [12.6546, 17.4452]
+     },
+     "without_2021": {
+      "est": 14.6336,
+      "ci_franchise": [11.7444, 17.7167],
+      "ci_season": [11.8568, 17.1482]
+     },
+     "without_2022": {
+      "est": 14.5768,
+      "ci_franchise": [11.7576, 17.4639],
+      "ci_season": [11.6397, 16.9538]
+     },
+     "without_2023": {
+      "est": 14.4903,
+      "ci_franchise": [11.7743, 17.3957],
+      "ci_season": [11.3497, 16.827]
+     },
+     "without_2024": {
+      "est": 14.4174,
+      "ci_franchise": [11.7905, 16.9184],
+      "ci_season": [11.2817, 16.9504]
+     },
+     "without_2025": {
+      "est": 14.1936,
+      "ci_franchise": [11.735, 16.71],
+      "ci_season": [11.5063, 16.4123]
+     },
+     "without_2026": {
+      "est": 14.216,
+      "ci_franchise": [11.725, 16.7279],
+      "ci_season": [11.6584, 16.5217]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.9286,
+     "n": 360,
+     "ci_franchise": [0.8959, 0.9461],
+     "ci_season": [0.8917, 0.9514]
+    },
+    "lasting_home_sd": {
+     "est": -0.5884,
+     "ci": [-1.2465, 0.9913]
+    },
+    "lasting_arena_sd": {
+     "est": 13.6792,
+     "ci": [10.0712, 16.9407]
+    },
+    "arena_seasons": 360,
+    "range_checks": [14.1936, 15.2919],
+    "smallest": 1,
+    "detectable": 2.7769,
+    "verdict": "arenas differ"
+   },
+   "fg_rim": {
+    "shared_sd": {
+     "est": 1.8329,
+     "ci_franchise": [1.4095, 2.2692],
+     "ci_season": [1.7097, 1.9561]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 1.8403,
+      "ci_franchise": [1.4102, 2.3087],
+      "ci_season": [1.701, 1.9601]
+     },
+     "without_2012": {
+      "est": 1.8318,
+      "ci_franchise": [1.3959, 2.3127],
+      "ci_season": [1.6954, 1.9577]
+     },
+     "without_2013": {
+      "est": 1.8547,
+      "ci_franchise": [1.391, 2.3254],
+      "ci_season": [1.7319, 1.9764]
+     },
+     "without_2014": {
+      "est": 1.838,
+      "ci_franchise": [1.3832, 2.2827],
+      "ci_season": [1.7029, 1.9677]
+     },
+     "without_2015": {
+      "est": 1.8172,
+      "ci_franchise": [1.3676, 2.2462],
+      "ci_season": [1.6812, 1.9419]
+     },
+     "without_2016": {
+      "est": 1.821,
+      "ci_franchise": [1.3664, 2.2575],
+      "ci_season": [1.6881, 1.9543]
+     },
+     "without_2017": {
+      "est": 1.8628,
+      "ci_franchise": [1.4083, 2.3279],
+      "ci_season": [1.7347, 1.9774]
+     },
+     "without_2018": {
+      "est": 1.8553,
+      "ci_franchise": [1.4218, 2.312],
+      "ci_season": [1.7313, 1.9756]
+     },
+     "without_2019": {
+      "est": 1.8337,
+      "ci_franchise": [1.3554, 2.3016],
+      "ci_season": [1.7018, 1.9658]
+     },
+     "without_2021": {
+      "est": 1.8057,
+      "ci_franchise": [1.4362, 2.192],
+      "ci_season": [1.6757, 1.9176]
+     },
+     "without_2022": {
+      "est": 1.8547,
+      "ci_franchise": [1.4367, 2.2614],
+      "ci_season": [1.7297, 1.9745]
+     },
+     "without_2023": {
+      "est": 1.8234,
+      "ci_franchise": [1.4439, 2.2469],
+      "ci_season": [1.6946, 1.9527]
+     },
+     "without_2024": {
+      "est": 1.8332,
+      "ci_franchise": [1.4648, 2.22],
+      "ci_season": [1.6848, 1.9532]
+     },
+     "without_2025": {
+      "est": 1.8106,
+      "ci_franchise": [1.4055, 2.2017],
+      "ci_season": [1.6648, 1.9344]
+     },
+     "without_2026": {
+      "est": 1.8098,
+      "ci_franchise": [1.3555, 2.268],
+      "ci_season": [1.6723, 1.9332]
+     },
+     "nba_stats": {
+      "est": 2.2102,
+      "ci_franchise": [1.6155, 2.8619],
+      "ci_season": [1.9322, 2.4845]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.407,
+     "n": 450,
+     "ci_franchise": [0.2882, 0.4953],
+     "ci_season": [0.3647, 0.4527]
+    },
+    "lasting_home_sd": {
+     "est": 0.3095,
+     "ci": [-0.3986, 0.5622]
+    },
+    "lasting_arena_sd": {
+     "est": 1.8125,
+     "ci": [1.393, 2.2682]
+    },
+    "arena_seasons": 450,
+    "range_checks": [1.8057, 2.2102],
+    "smallest": 1,
+    "detectable": 0.4299,
+    "verdict": "arenas differ"
+   },
+   "fg_short": {
+    "shared_sd": {
+     "est": 2.2123,
+     "ci_franchise": [1.5352, 2.7826],
+     "ci_season": [1.7605, 2.5885]
+    },
+    "checks": {
+     "without_2011": {
+      "est": 2.2085,
+      "ci_franchise": [1.5124, 2.8558],
+      "ci_season": [1.7485, 2.6021]
+     },
+     "without_2012": {
+      "est": 2.3007,
+      "ci_franchise": [1.668, 2.8636],
+      "ci_season": [1.8999, 2.6483]
+     },
+     "without_2013": {
+      "est": 2.2658,
+      "ci_franchise": [1.5618, 2.8315],
+      "ci_season": [1.8223, 2.6492]
+     },
+     "without_2014": {
+      "est": 2.2377,
+      "ci_franchise": [1.4344, 2.8573],
+      "ci_season": [1.7815, 2.634]
+     },
+     "without_2015": {
+      "est": 2.2272,
+      "ci_franchise": [1.5123, 2.7873],
+      "ci_season": [1.7577, 2.5996]
+     },
+     "without_2016": {
+      "est": 2.2737,
+      "ci_franchise": [1.5837, 2.8801],
+      "ci_season": [1.8222, 2.6641]
+     },
+     "without_2017": {
+      "est": 2.2375,
+      "ci_franchise": [1.595, 2.7595],
+      "ci_season": [1.7808, 2.6429]
+     },
+     "without_2018": {
+      "est": 2.2432,
+      "ci_franchise": [1.5266, 2.8755],
+      "ci_season": [1.8272, 2.6168]
+     },
+     "without_2019": {
+      "est": 2.2731,
+      "ci_franchise": [1.5861, 2.8378],
+      "ci_season": [1.8311, 2.6296]
+     },
+     "without_2021": {
+      "est": 2.197,
+      "ci_franchise": [1.4462, 2.7702],
+      "ci_season": [1.7141, 2.6212]
+     },
+     "without_2022": {
+      "est": 2.1046,
+      "ci_franchise": [1.468, 2.6455],
+      "ci_season": [1.69, 2.4747]
+     },
+     "without_2023": {
+      "est": 2.111,
+      "ci_franchise": [1.4347, 2.6514],
+      "ci_season": [1.6929, 2.4826]
+     },
+     "without_2024": {
+      "est": 2.1556,
+      "ci_franchise": [1.4669, 2.7179],
+      "ci_season": [1.6697, 2.5573]
+     },
+     "without_2025": {
+      "est": 2.1676,
+      "ci_franchise": [1.4541, 2.7616],
+      "ci_season": [1.7289, 2.5875]
+     },
+     "without_2026": {
+      "est": 2.1698,
+      "ci_franchise": [1.4611, 2.7394],
+      "ci_season": [1.6778, 2.5679]
+     },
+     "nba_stats": {
+      "est": 2.9575,
+      "ci_franchise": [2.0849, 3.7289],
+      "ci_season": [2.5069, 3.3886]
+     }
+    },
+    "home_visitor_r": {
+     "est": 0.2513,
+     "n": 450,
+     "ci_franchise": [0.1258, 0.3636],
+     "ci_season": [0.1652, 0.3421]
+    },
+    "lasting_home_sd": {
+     "est": 0.8169,
+     "ci": [-0.3443, 1.2483]
+    },
+    "lasting_arena_sd": {
+     "est": 2.0044,
+     "ci": [1.4108, 2.5601]
+    },
+    "arena_seasons": 450,
+    "range_checks": [2.1046, 2.9575],
+    "smallest": 1,
+    "detectable": 0.6237,
+    "verdict": "arenas differ"
+   }
+  },
+  "persistence": {
+   "rim": {
+    "lag1": {
+     "est": 0.7747,
+     "n": 390,
+     "ci_franchise": [0.6815, 0.8227],
+     "ci_season": [0.7263, 0.8169]
+    },
+    "verdict": "persists"
+   },
+   "short_lane": {
+    "lag1": {
+     "est": 0.782,
+     "n": 390,
+     "ci_franchise": [0.6543, 0.8444],
+     "ci_season": [0.7065, 0.8255]
+    },
+    "verdict": "persists"
+   },
+   "long_lane": {
+    "lag1": {
+     "est": 0.6276,
+     "n": 390,
+     "ci_franchise": [0.4999, 0.715],
+     "ci_season": [0.5496, 0.69]
+    },
+    "verdict": "persists"
+   },
+   "mid": {
+    "lag1": {
+     "est": 0.7315,
+     "n": 390,
+     "ci_franchise": [0.6583, 0.7753],
+     "ci_season": [0.6537, 0.7842]
+    },
+    "verdict": "persists"
+   },
+   "corner3": {
+    "lag1": {
+     "est": 0.6004,
+     "n": 390,
+     "ci_franchise": [0.4708, 0.6774],
+     "ci_season": [0.5211, 0.664]
+    },
+    "verdict": "persists"
+   },
+   "near3": {
+    "lag1": {
+     "est": 0.6834,
+     "n": 390,
+     "ci_franchise": [0.5444, 0.7678],
+     "ci_season": [0.5238, 0.7919]
+    },
+    "verdict": "persists"
+   },
+   "deep3": {
+    "lag1": {
+     "est": 0.7615,
+     "n": 390,
+     "ci_franchise": [0.6521, 0.8444],
+     "ci_season": [0.7031, 0.8261]
+    },
+    "verdict": "persists"
+   },
+   "far": {
+    "lag1": {
+     "est": -0.0459,
+     "n": 390,
+     "ci_franchise": [-0.1335, 0.0509],
+     "ci_season": [-0.169, 0.0781]
+    },
+    "verdict": "cannot be told apart (checks disagree)"
+   },
+   "rim_short": {
+    "lag1": {
+     "est": 0.5608,
+     "n": 390,
+     "ci_franchise": [0.4593, 0.6466],
+     "ci_season": [0.4967, 0.6238]
+    },
+    "verdict": "persists"
+   },
+   "beyond_arc": {
+    "lag1": {
+     "est": 0.6659,
+     "n": 390,
+     "ci_franchise": [0.4906, 0.7651],
+     "ci_season": [0.4826, 0.7664]
+    },
+    "verdict": "persists"
+   },
+   "dist_all": {
+    "lag1": {
+     "est": 0.5983,
+     "n": 390,
+     "ci_franchise": [0.4944, 0.6708],
+     "ci_season": [0.5252, 0.6623]
+    },
+    "verdict": "persists"
+   },
+   "dist_3": {
+    "lag1": {
+     "est": 0.8561,
+     "n": 390,
+     "ci_franchise": [0.789, 0.8943],
+     "ci_season": [0.8279, 0.8855]
+    },
+    "verdict": "persists"
+   },
+   "top_share": {
+    "lag1": {
+     "est": 0.6845,
+     "n": 390,
+     "ci_franchise": [0.5874, 0.752],
+     "ci_season": [0.5965, 0.7546]
+    },
+    "verdict": "persists"
+   },
+   "left_share": {
+    "lag1": {
+     "est": 0.4056,
+     "n": 390,
+     "ci_franchise": [0.2222, 0.554],
+     "ci_season": [0.3003, 0.5344]
+    },
+    "verdict": "persists, weakly"
+   },
+   "mean_x": {
+    "lag1": {
+     "est": 0.4436,
+     "n": 390,
+     "ci_franchise": [0.2602, 0.5521],
+     "ci_season": [0.304, 0.5526]
+    },
+    "verdict": "persists, weakly"
+   },
+   "dunk_dist": {
+    "lag1": {
+     "est": 0.75,
+     "n": 270,
+     "ci_franchise": [0.5967, 0.832],
+     "ci_season": [0.6317, 0.8263]
+    },
+    "verdict": "persists"
+   },
+   "dunk_far": {
+    "lag1": {
+     "est": 0.778,
+     "n": 270,
+     "ci_franchise": [0.6213, 0.8582],
+     "ci_season": [0.6743, 0.854]
+    },
+    "verdict": "persists"
+   },
+   "fg_rim": {
+    "lag1": {
+     "est": 0.5734,
+     "n": 390,
+     "ci_franchise": [0.4206, 0.6821],
+     "ci_season": [0.5041, 0.6364]
+    },
+    "verdict": "persists"
+   },
+   "fg_short": {
+    "lag1": {
+     "est": 0.3256,
+     "n": 390,
+     "ci_franchise": [0.1771, 0.4332],
+     "ci_season": [0.1979, 0.4425]
+    },
+    "verdict": "persists, weakly"
+   }
+  },
+  "lags": {
+   "lag1": {
+    "est": 0.7747,
+    "n": 390,
+    "ci_franchise": [0.6891, 0.8213],
+    "ci_season": [0.729, 0.8173]
+   },
+   "lag2": {
+    "est": 0.6495,
+    "n": 360,
+    "ci_franchise": [0.552, 0.7068],
+    "ci_season": [0.5728, 0.7071]
+   },
+   "lag3": {
+    "est": 0.5429,
+    "n": 330,
+    "ci_franchise": [0.42, 0.6277],
+    "ci_season": [0.4213, 0.6305]
+   },
+   "lag4": {
+    "est": 0.4774,
+    "n": 300,
+    "ci_franchise": [0.3214, 0.5809],
+    "ci_season": [0.368, 0.5712]
+   },
+   "lag5": {
+    "est": 0.4018,
+    "n": 270,
+    "ci_franchise": [0.2488, 0.5152],
+    "ci_season": [0.28, 0.5326]
+   },
+   "lag6": {
+    "est": 0.3277,
+    "n": 240,
+    "ci_franchise": [0.1414, 0.4748],
+    "ci_season": [0.2339, 0.4308]
+   },
+   "lag7": {
+    "est": 0.2843,
+    "n": 240,
+    "ci_franchise": [0.0944, 0.4259],
+    "ci_season": [0.1994, 0.3571]
+   },
+   "lag8": {
+    "est": 0.2777,
+    "n": 210,
+    "ci_franchise": [0.0631, 0.4269],
+    "ci_season": [0.2474, 0.3169]
+   },
+   "lag9": {
+    "est": 0.3438,
+    "n": 180,
+    "ci_franchise": [0.1214, 0.4968],
+    "ci_season": [0.3046, 0.3802]
+   },
+   "lag10": {
+    "est": 0.3896,
+    "n": 180,
+    "ci_franchise": [0.1658, 0.5483],
+    "ci_season": [0.3385, 0.4346]
+   }
+  },
+  "step_penalty": 7.6794,
+  "steps_total": 48,
+  "arenas_with_step": 25,
+  "steps": [
+   {
+    "team": "ATL",
+    "first_season": 2014,
+    "before": 1.8617,
+    "after": -0.5242,
+    "change": -2.3859
+   },
+   {
+    "team": "ATL",
+    "first_season": 2023,
+    "before": -0.5242,
+    "after": 4.6239,
+    "change": 5.148
+   },
+   {
+    "team": "BKN",
+    "first_season": 2016,
+    "before": -0.2039,
+    "after": -2.2219,
+    "change": -2.0181
+   },
+   {
+    "team": "BKN",
+    "first_season": 2021,
+    "before": -2.2219,
+    "after": 1.2137,
+    "change": 3.4356
+   },
+   {
+    "team": "BOS",
+    "first_season": 2014,
+    "before": 3.2568,
+    "after": 1.1167,
+    "change": -2.1401
+   },
+   {
+    "team": "BOS",
+    "first_season": 2021,
+    "before": 1.1167,
+    "after": -3.5914,
+    "change": -4.7082
+   },
+   {
+    "team": "CHA",
+    "first_season": 2016,
+    "before": 3.6145,
+    "after": 1.4043,
+    "change": -2.2103
+   },
+   {
+    "team": "CHA",
+    "first_season": 2018,
+    "before": 1.4043,
+    "after": 4.109,
+    "change": 2.7048
+   },
+   {
+    "team": "CHI",
+    "first_season": 2019,
+    "before": 0.728,
+    "after": 3.2466,
+    "change": 2.5186
+   },
+   {
+    "team": "CLE",
+    "first_season": 2021,
+    "before": -1.3475,
+    "after": 1.381,
+    "change": 2.7286
+   },
+   {
+    "team": "CLE",
+    "first_season": 2024,
+    "before": 1.381,
+    "after": 3.501,
+    "change": 2.12
+   },
+   {
+    "team": "DAL",
+    "first_season": 2023,
+    "before": -1.521,
+    "after": -0.0922,
+    "change": 1.4288
+   },
+   {
+    "team": "DEN",
+    "first_season": 2016,
+    "before": 0.764,
+    "after": 2.5173,
+    "change": 1.7532
+   },
+   {
+    "team": "DEN",
+    "first_season": 2021,
+    "before": 2.5173,
+    "after": -3.5876,
+    "change": -6.1049
+   },
+   {
+    "team": "DEN",
+    "first_season": 2023,
+    "before": -3.5876,
+    "after": -0.4427,
+    "change": 3.145
+   },
+   {
+    "team": "DET",
+    "first_season": 2024,
+    "before": 0,
+    "after": -2.1829,
+    "change": -2.1829
+   },
+   {
+    "team": "GS",
+    "first_season": 2019,
+    "before": -1.5581,
+    "after": -4.6002,
+    "change": -3.0421
+   },
+   {
+    "team": "GS",
+    "first_season": 2022,
+    "before": -4.6002,
+    "after": -9.1473,
+    "change": -4.5471
+   },
+   {
+    "team": "GS",
+    "first_season": 2025,
+    "before": -9.1473,
+    "after": -4.8799,
+    "change": 4.2674
+   },
+   {
+    "team": "LAC",
+    "first_season": 2014,
+    "before": 0.0678,
+    "after": 2.1003,
+    "change": 2.0325
+   },
+   {
+    "team": "LAL",
+    "first_season": 2016,
+    "before": 1.3916,
+    "after": 3.7903,
+    "change": 2.3986
+   },
+   {
+    "team": "LAL",
+    "first_season": 2023,
+    "before": 3.7903,
+    "after": 0.6743,
+    "change": -3.116
+   },
+   {
+    "team": "MIA",
+    "first_season": 2022,
+    "before": -1.5236,
+    "after": 0.4827,
+    "change": 2.0064
+   },
+   {
+    "team": "MIL",
+    "first_season": 2013,
+    "before": 0.4103,
+    "after": 2.9162,
+    "change": 2.5059
+   },
+   {
+    "team": "MIL",
+    "first_season": 2019,
+    "before": 2.9162,
+    "after": 0.1259,
+    "change": -2.7903
+   },
+   {
+    "team": "MIN",
+    "first_season": 2022,
+    "before": -0.6974,
+    "after": 1.2323,
+    "change": 1.9297
+   },
+   {
+    "team": "NO",
+    "first_season": 2013,
+    "before": -0.4595,
+    "after": 2.1925,
+    "change": 2.652
+   },
+   {
+    "team": "NO",
+    "first_season": 2026,
+    "before": 2.1925,
+    "after": 6.7548,
+    "change": 4.5623
+   },
+   {
+    "team": "NY",
+    "first_season": 2021,
+    "before": 1.8589,
+    "after": 4.9878,
+    "change": 3.1289
+   },
+   {
+    "team": "OKC",
+    "first_season": 2022,
+    "before": 1.9505,
+    "after": -6.7795,
+    "change": -8.73
+   },
+   {
+    "team": "OKC",
+    "first_season": 2023,
+    "before": -6.7795,
+    "after": 1.4779,
+    "change": 8.2574
+   },
+   {
+    "team": "PHI",
+    "first_season": 2021,
+    "before": -0.9452,
+    "after": 3.5821,
+    "change": 4.5273
+   },
+   {
+    "team": "PHX",
+    "first_season": 2013,
+    "before": -5.6043,
+    "after": -1.6969,
+    "change": 3.9074
+   },
+   {
+    "team": "PHX",
+    "first_season": 2017,
+    "before": -1.6969,
+    "after": 1.2177,
+    "change": 2.9147
+   },
+   {
+    "team": "PHX",
+    "first_season": 2021,
+    "before": 1.2177,
+    "after": -1.7317,
+    "change": -2.9494
+   },
+   {
+    "team": "SA",
+    "first_season": 2022,
+    "before": -0.4838,
+    "after": 3.577,
+    "change": 4.0608
+   },
+   {
+    "team": "SAC",
+    "first_season": 2014,
+    "before": -4.688,
+    "after": -7.808,
+    "change": -3.12
+   },
+   {
+    "team": "SAC",
+    "first_season": 2017,
+    "before": -7.808,
+    "after": -4.5952,
+    "change": 3.2128
+   },
+   {
+    "team": "SAC",
+    "first_season": 2019,
+    "before": -4.5952,
+    "after": -0.5845,
+    "change": 4.0107
+   },
+   {
+    "team": "SAC",
+    "first_season": 2025,
+    "before": -0.5845,
+    "after": -9.6376,
+    "change": -9.0531
+   },
+   {
+    "team": "TOR",
+    "first_season": 2019,
+    "before": -0.2979,
+    "after": 2.9773,
+    "change": 3.2752
+   },
+   {
+    "team": "TOR",
+    "first_season": 2021,
+    "before": 2.9773,
+    "after": -1.7292,
+    "change": -4.7066
+   },
+   {
+    "team": "UTAH",
+    "first_season": 2017,
+    "before": -1.7509,
+    "after": 0.9524,
+    "change": 2.7033
+   },
+   {
+    "team": "UTAH",
+    "first_season": 2018,
+    "before": 0.9524,
+    "after": -4.0328,
+    "change": -4.9852
+   },
+   {
+    "team": "UTAH",
+    "first_season": 2024,
+    "before": -4.0328,
+    "after": -9.9934,
+    "change": -5.9605
+   },
+   {
+    "team": "WSH",
+    "first_season": 2013,
+    "before": -2.535,
+    "after": -0.2493,
+    "change": 2.2857
+   },
+   {
+    "team": "WSH",
+    "first_season": 2021,
+    "before": -0.2493,
+    "after": -11.0818,
+    "change": -10.8325
+   },
+   {
+    "team": "WSH",
+    "first_season": 2022,
+    "before": -11.0818,
+    "after": -5.4566,
+    "change": 5.6253
+   }
+  ],
+  "trade": {
+   "rim": {
+    "short_lane": {
+     "est": -0.7741,
+     "ci_franchise": [-0.8627, -0.6793],
+     "ci_season": [-0.8258, -0.7089]
+    },
+    "long_lane": {
+     "est": -0.0552,
+     "ci_franchise": [-0.1154, -0.0053],
+     "ci_season": [-0.0813, -0.0335]
+    },
+    "mid": {
+     "est": -0.1561,
+     "ci_franchise": [-0.3089, -0.0219],
+     "ci_season": [-0.2544, -0.0779]
+    },
+    "corner3": {
+     "est": 0.0349,
+     "ci_franchise": [-0.0147, 0.0917],
+     "ci_season": [0.0145, 0.0556]
+    },
+    "near3": {
+     "est": 0.0892,
+     "ci_franchise": [-0.0188, 0.2078],
+     "ci_season": [0.03, 0.1342]
+    },
+    "deep3": {
+     "est": -0.1393,
+     "ci_franchise": [-0.258, -0.0195],
+     "ci_season": [-0.1928, -0.0639]
+    },
+    "far": {
+     "est": 0.0005,
+     "ci_franchise": [-0.0026, 0.0036],
+     "ci_season": [-0.002, 0.0034]
+    }
+   },
+   "near3": {
+    "rim": {
+     "est": 0.1801,
+     "ci_franchise": [-0.0362, 0.4221],
+     "ci_season": [0.0445, 0.4459]
+    },
+    "short_lane": {
+     "est": -0.0819,
+     "ci_franchise": [-0.2617, 0.0626],
+     "ci_season": [-0.278, 0.0328]
+    },
+    "long_lane": {
+     "est": 0.001,
+     "ci_franchise": [-0.0556, 0.0807],
+     "ci_season": [-0.0378, 0.0692]
+    },
+    "mid": {
+     "est": -0.821,
+     "ci_franchise": [-0.975, -0.6824],
+     "ci_season": [-0.9213, -0.6514]
+    },
+    "corner3": {
+     "est": -0.1401,
+     "ci_franchise": [-0.2202, -0.0716],
+     "ci_season": [-0.1815, -0.0977]
+    },
+    "deep3": {
+     "est": -0.1379,
+     "ci_franchise": [-0.2637, -0.0361],
+     "ci_season": [-0.4192, 0.0084]
+    },
+    "far": {
+     "est": -0.0002,
+     "ci_franchise": [-0.0057, 0.0055],
+     "ci_season": [-0.0047, 0.0041]
+    }
+   },
+   "deep3": {
+    "rim": {
+     "est": -0.663,
+     "ci_franchise": [-1.1114, -0.1187],
+     "ci_season": [-0.8511, -0.3874]
+    },
+    "short_lane": {
+     "est": 0.4899,
+     "ci_franchise": [-0.1236, 0.9622],
+     "ci_season": [0.289, 0.671]
+    },
+    "long_lane": {
+     "est": -0.0058,
+     "ci_franchise": [-0.1778, 0.173],
+     "ci_season": [-0.0714, 0.0729]
+    },
+    "mid": {
+     "est": -0.2759,
+     "ci_franchise": [-0.5882, -0.0461],
+     "ci_season": [-0.6981, -0.089]
+    },
+    "corner3": {
+     "est": -0.2174,
+     "ci_franchise": [-0.3107, -0.1331],
+     "ci_season": [-0.3241, -0.1538]
+    },
+    "near3": {
+     "est": -0.3251,
+     "ci_franchise": [-0.467, -0.1271],
+     "ci_season": [-0.4904, 0.1108]
+    },
+    "far": {
+     "est": -0.0026,
+     "ci_franchise": [-0.0092, 0.0048],
+     "ci_season": [-0.0095, 0.0054]
+    }
+   }
+  },
+  "sources": {
+   "espn_shots": 1908278,
+   "matched": 1826042,
+   "matched_pct": 95.6906,
+   "median_gap_ft": 0.9962,
+   "within_1ft_pct": 50.7409,
+   "within_2ft_pct": 99.909,
+   "median_dx": 0,
+   "median_dy": -0.95,
+   "same_zone_pct": 91.141,
+   "rim_espn_pct": 31.5411,
+   "rim_stats_pct": 30.0787,
+   "within_1ft_by_arena_pct": [49.965, 51.4983],
+   "arena": {
+    "rim": {
+     "est": 0.9854,
+     "n": 270,
+     "ci_franchise": [0.9741, 0.9915],
+     "ci_season": [0.9813, 0.9882],
+     "slope": 1.0479,
+     "espn_sd": 3.1257,
+     "stats_sd": 3.3529
+    },
+    "short_lane": {
+     "est": 0.9781,
+     "n": 270,
+     "ci_franchise": [0.9627, 0.9863],
+     "ci_season": [0.9701, 0.9823],
+     "slope": 1.0531,
+     "espn_sd": 2.7193,
+     "stats_sd": 2.9399
+    },
+    "near3": {
+     "est": 0.4943,
+     "n": 270,
+     "ci_franchise": [0.3418, 0.6164],
+     "ci_season": [0.1921, 0.7203],
+     "slope": 0.7731,
+     "espn_sd": 1.5266,
+     "stats_sd": 2.5995
+    },
+    "deep3": {
+     "est": 0.9554,
+     "n": 270,
+     "ci_franchise": [0.9298, 0.9709],
+     "ci_season": [0.9471, 0.9621],
+     "slope": 1.7007,
+     "espn_sd": 1.5891,
+     "stats_sd": 2.8687
+    },
+    "dist_all": {
+     "est": 0.991,
+     "n": 270,
+     "ci_franchise": [0.9863, 0.9941],
+     "ci_season": [0.9851, 0.9945],
+     "slope": 1.0641,
+     "espn_sd": 0.2918,
+     "stats_sd": 0.3221
+    }
+   }
+  },
+  "home_checks": {
+   "dunk_seasons": 12,
+   "rim_vs_dunk_dist": {
+    "est": -0.67,
+    "n": 360,
+    "ci_franchise": [-0.7681, -0.5009],
+    "ci_season": [-0.7742, -0.4753]
+   },
+   "rim_vs_dist_all": {
+    "est": -0.7663,
+    "n": 450,
+    "ci_franchise": [-0.8254, -0.6825],
+    "ci_season": [-0.7966, -0.7262]
+   },
+   "rim_vs_short_make": {
+    "est": -0.1966,
+    "n": 450,
+    "ci_franchise": [-0.3238, -0.0596],
+    "ci_season": [-0.2755, -0.0943]
+   },
+   "rim_vs_rim_make": {
+    "est": -0.6099,
+    "n": 450,
+    "ci_franchise": [-0.6993, -0.4976],
+    "ci_season": [-0.6632, -0.5421]
+   }
+  },
+  "moves": {
+   "rows": [
+    {
+     "team": "BKN",
+     "to": "Brooklyn",
+     "before_season": 2012,
+     "first_season": 2013,
+     "before": 0.0542,
+     "after": 1.0071,
+     "change": 0.9529,
+     "se": 1.8403,
+     "key": "2013 17"
+    },
+    {
+     "team": "SAC",
+     "to": "new building",
+     "before_season": 2016,
+     "first_season": 2017,
+     "before": -8.4221,
+     "after": -5.477,
+     "change": 2.9451,
+     "se": 1.3202,
+     "key": "2017 23"
+    },
+    {
+     "team": "DET",
+     "to": "new building",
+     "before_season": 2017,
+     "first_season": 2018,
+     "before": 0.4565,
+     "after": -1.6679,
+     "change": -2.1244,
+     "se": 1.3181,
+     "key": "2018 8"
+    },
+    {
+     "team": "MIL",
+     "to": "new building",
+     "before_season": 2018,
+     "first_season": 2019,
+     "before": 3.7808,
+     "after": 1.0986,
+     "change": -2.6822,
+     "se": 1.1058,
+     "key": "2019 15"
+    },
+    {
+     "team": "GSW",
+     "to": "new building (opened in the dropped 2019-20 season)",
+     "before_season": 2019,
+     "first_season": 2021,
+     "before": -5.1524,
+     "after": -3.8005,
+     "change": 1.352,
+     "se": 1.3068,
+     "key": "2021 9"
+    },
+    {
+     "team": "TOR",
+     "to": "Tampa, one season",
+     "before_season": 2019,
+     "first_season": 2021,
+     "before": 2.9773,
+     "after": -2.4568,
+     "change": -5.4341,
+     "se": 1.4205,
+     "key": "2021 28"
+    },
+    {
+     "team": "TOR",
+     "to": "back to Toronto",
+     "before_season": 2021,
+     "first_season": 2022,
+     "before": -2.4568,
+     "after": -1.6937,
+     "change": 0.7631,
+     "se": 1.5509,
+     "key": "2022 28"
+    },
+    {
+     "team": "LAC",
+     "to": "own building, after sharing with LAL",
+     "before_season": 2024,
+     "first_season": 2025,
+     "before": 0.4646,
+     "after": 1.4368,
+     "change": 0.9723,
+     "se": 1.692,
+     "key": "2025 12"
+    }
+   ],
+   "median_change_at_move": 1.7382,
+   "median_change_other": 1.2074,
+   "n_moves": 8,
+   "n_other": 412,
+   "move_over_2se": 3
+  },
+  "shared_building": {
+   "mean_gap": 1.4607,
+   "median_other_pairs": 2.761,
+   "pairs": 435,
+   "pairs_closer": 25,
+   "r": 0.4246,
+   "seasons": 13
+  },
+  "reliability": {
+   "est": 0.7876,
+   "n": 450,
+   "ci_franchise": [0.6936, 0.8403],
+   "ci_season": [0.7369, 0.8265],
+   "home_games_per_half": 20.5,
+   "tier": "0.7 or above"
+  },
+  "counts": {
+   "arenas": 30,
+   "last_excluding_zero": 16,
+   "recent_excluding_zero": 23,
+   "recent_over_1pp": 23,
+   "last_min": -9.8271,
+   "last_max": 6.7548,
+   "recent_min": -7.9988,
+   "recent_max": 5.1381,
+   "last_vs_now_r": 0.8594,
+   "now_excluding_zero": 11,
+   "typical_abs_last": 2.8962
+  },
+  "near_end": {
+   "rim": 2.0533,
+   "short_lane": 1.766
+  },
+  "exploratory": {
+   "rim_sd_through_2019": 1.9869,
+   "rim_sd_since_2021": 3.5679,
+   "steps_by_season": {
+    "2013": 4,
+    "2014": 4,
+    "2016": 4,
+    "2017": 3,
+    "2018": 2,
+    "2019": 5,
+    "2021": 9,
+    "2022": 6,
+    "2023": 5,
+    "2024": 3,
+    "2025": 2,
+    "2026": 1
+   },
+   "steps_2021": 9,
+   "sac": {
+    "home_before": -0.6767,
+    "home_after": -9.341,
+    "visitor_before": -3.0157,
+    "visitor_after": -9.1282
+   }
+  },
+  "by_season": {
+   "2011": {
+    "sd": 2.0927,
+    "r": 0.6838
+   },
+   "2012": {
+    "sd": 1.85,
+    "r": 0.6946
+   },
+   "2013": {
+    "sd": 1.5323,
+    "r": 0.443
+   },
+   "2014": {
+    "sd": 2.0445,
+    "r": 0.6127
+   },
+   "2015": {
+    "sd": 1.8659,
+    "r": 0.5654
+   },
+   "2016": {
+    "sd": 2.4831,
+    "r": 0.7842
+   },
+   "2017": {
+    "sd": 1.8808,
+    "r": 0.7087
+   },
+   "2018": {
+    "sd": 1.7769,
+    "r": 0.5548
+   },
+   "2019": {
+    "sd": 2.2037,
+    "r": 0.7457
+   },
+   "2021": {
+    "sd": 3.4189,
+    "r": 0.8037
+   },
+   "2022": {
+    "sd": 3.0562,
+    "r": 0.7873
+   },
+   "2023": {
+    "sd": 3.5132,
+    "r": 0.7977
+   },
+   "2024": {
+    "sd": 3.8582,
+    "r": 0.9322
+   },
+   "2025": {
+    "sd": 3.7989,
+    "r": 0.8995
+   },
+   "2026": {
+    "sd": 3.7,
+    "r": 0.8529
+   }
+  }
+ },
+ "verdicts": {
+  "primary": "arenas differ",
+  "rim": "arenas differ",
+  "short_lane": "arenas differ",
+  "long_lane": "arenas differ, by less than the difference that matters",
+  "mid": "arenas differ, by less than the difference that matters",
+  "corner3": "arenas differ, by less than the difference that matters",
+  "near3": "arenas differ",
+  "deep3": "arenas differ, by less than the difference that matters",
+  "far": "cannot be told apart (checks disagree)",
+  "rim_short": "arenas differ, by less than the difference that matters",
+  "beyond_arc": "cannot be told apart (checks disagree)",
+  "dist_all": "arenas differ, by less than the difference that matters",
+  "dist_3": "arenas differ",
+  "top_share": "arenas differ",
+  "left_share": "arenas differ, by less than the difference that matters",
+  "mean_x": "cannot be told apart (checks disagree)",
+  "dunk_dist": "arenas differ, by less than the difference that matters",
+  "dunk_far": "arenas differ",
+  "fg_rim": "arenas differ",
+  "fg_short": "arenas differ",
+  "persist_rim": "persists",
+  "persist_short_lane": "persists",
+  "persist_long_lane": "persists",
+  "persist_mid": "persists",
+  "persist_corner3": "persists",
+  "persist_near3": "persists",
+  "persist_deep3": "persists",
+  "persist_far": "cannot be told apart (checks disagree)",
+  "persist_rim_short": "persists",
+  "persist_beyond_arc": "persists",
+  "persist_dist_all": "persists",
+  "persist_dist_3": "persists",
+  "persist_top_share": "persists",
+  "persist_left_share": "persists, weakly",
+  "persist_mean_x": "persists, weakly",
+  "persist_dunk_dist": "persists",
+  "persist_dunk_far": "persists",
+  "persist_fg_rim": "persists",
+  "persist_fg_short": "persists, weakly"
+ },
+ "tables": {
+  "arena_rim_lane": "| Home team | Rim, five-season average | Rim, last season | Lane 4 to 9 ft, five-season average | Lane 4 to 9 ft, last season |\n|---|---|---|---|---|\n| ATL | +3.7 (+2.8 to +4.5) | +5.1 (+3.9 to +6.7) | -3.7 (-4.5 to -3.0) | -4.4 (-5.8 to -3.1) |\n| BKN | +0.9 (-0.1 to +1.9) | +1.3 (-0.8 to +3.3) | -0.3 (-1.0 to +0.4) | -0.7 (-2.1 to +0.8) |\n| BOS | -3.7 (-4.8 to -2.7) | -3.7 (-5.5 to -2.3) | +2.6 (+1.8 to +3.3) | +3.5 (+1.5 to +5.8) |\n| CHA | +4.6 (+3.7 to +5.5) | +1.8 (-0.0 to +4.2) | -1.8 (-2.5 to -1.1) | -0.2 (-2.1 to +1.7) |\n| CHI | +2.9 (+1.9 to +3.9) | +1.8 (-0.2 to +3.6) | -2.0 (-2.8 to -1.2) | -2.4 (-4.4 to -1.1) |\n| CLE | +2.3 (+1.4 to +3.3) | +3.9 (+1.3 to +6.9) | -3.6 (-4.5 to -2.9) | -4.6 (-6.7 to -2.7) |\n| DAL | -0.4 (-1.2 to +0.3) | -0.6 (-2.1 to +1.0) | +0.4 (-0.2 to +1.1) | +1.1 (-0.3 to +2.4) |\n| DEN | -1.1 (-1.9 to -0.4) | -0.0 (-1.5 to +1.2) | +0.9 (+0.1 to +1.6) | +0.3 (-1.0 to +1.5) |\n| DET | -1.2 (-2.2 to -0.2) | -3.3 (-5.7 to -0.4) | +3.6 (+2.8 to +4.3) | +7.5 (+5.7 to +9.2) |\n| GS | -8.0 (-9.2 to -6.8) | -4.1 (-6.4 to -2.0) | +8.3 (+7.3 to +9.3) | +5.3 (+3.5 to +7.0) |\n| HOU | -1.9 (-2.9 to -1.1) | -3.8 (-5.8 to -2.1) | +0.7 (+0.1 to +1.4) | +3.0 (+1.1 to +4.7) |\n| IND | +1.1 (+0.2 to +1.9) | +0.3 (-1.1 to +1.6) | -1.8 (-2.4 to -1.2) | -0.8 (-1.7 to +0.3) |\n| LAC | +1.3 (+0.3 to +2.2) | +1.2 (-0.7 to +2.7) | -0.4 (-1.1 to +0.4) | -0.6 (-2.9 to +1.5) |\n| LAL | +1.3 (+0.4 to +2.2) | +0.9 (-0.8 to +2.5) | +0.1 (-0.6 to +0.8) | +0.2 (-1.3 to +2.0) |\n| MEM | -0.2 (-1.1 to +0.7) | -0.7 (-2.9 to +1.5) | -0.6 (-1.4 to +0.1) | -0.3 (-2.0 to +1.5) |\n| MIA | +0.6 (-0.6 to +1.7) | +0.4 (-1.5 to +2.8) | +0.6 (-0.6 to +1.7) | +0.4 (-2.4 to +2.4) |\n| MIL | +0.5 (-0.4 to +1.3) | +0.6 (-1.5 to +2.3) | -3.5 (-4.1 to -2.8) | -3.5 (-4.7 to -2.3) |\n| MIN | +1.3 (+0.4 to +2.1) | +1.7 (-0.4 to +3.7) | -1.5 (-2.3 to -0.7) | -1.5 (-3.5 to +0.3) |\n| NO | +2.2 (+1.4 to +3.2) | +6.8 (+5.3 to +8.2) | -1.4 (-2.2 to -0.7) | -4.2 (-5.8 to -2.8) |\n| NY | +5.1 (+4.3 to +5.9) | +5.6 (+3.7 to +7.6) | -3.8 (-4.4 to -3.2) | -4.9 (-6.6 to -3.1) |\n| OKC | -0.2 (-1.3 to +1.0) | +2.3 (+0.2 to +4.2) | +0.8 (-0.1 to +1.8) | -1.5 (-2.6 to -0.1) |\n| ORL | +0.2 (-0.7 to +1.0) | +2.5 (+0.4 to +4.4) | -0.7 (-1.5 to -0.0) | -2.6 (-4.6 to -0.7) |\n| PHI | +3.7 (+2.8 to +4.7) | +3.6 (+0.8 to +6.3) | -2.5 (-3.3 to -1.8) | -4.0 (-6.1 to -2.4) |\n| PHX | -2.0 (-3.1 to -0.5) | -3.2 (-5.3 to -0.6) | +1.6 (+0.5 to +2.7) | +1.9 (-0.4 to +3.9) |\n| POR | +2.0 (+1.1 to +3.0) | +0.2 (-1.8 to +2.3) | -2.8 (-3.5 to -2.1) | -2.1 (-3.6 to -0.4) |\n| SA | +3.6 (+2.7 to +4.5) | +3.4 (+1.2 to +5.6) | -3.2 (-3.9 to -2.6) | -3.6 (-4.9 to -2.1) |\n| SAC | -4.2 (-5.1 to -3.2) | -9.8 (-11.5 to -8.5) | +3.5 (+2.7 to +4.3) | +6.6 (+4.7 to +8.2) |\n| TOR | -1.5 (-2.5 to -0.6) | -1.3 (-3.4 to +0.7) | +1.8 (+1.0 to +2.5) | +1.3 (-0.0 to +2.5) |\n| UTAH | -7.7 (-8.5 to -7.0) | -9.1 (-11.1 to -6.7) | +5.8 (+5.0 to +6.5) | +7.4 (+5.7 to +9.0) |\n| WSH | -5.1 (-6.2 to -4.0) | -3.7 (-6.1 to -1.2) | +3.2 (+2.6 to +3.9) | +3.6 (+2.2 to +5.1) |",
+  "measures": "| Measure | Shared arena shift, typical size | 95% interval, by team | 95% interval, by season | Home vs visitor r | Lasting home part | Next-season r | NBA Stats, shared shift | Verdict |\n|---|---|---|---|---|---|---|---|---|\n| Rim, within 4 ft (%) | 2.73 | 2.18 to 3.26 | 2.30 to 3.14 | 0.77 | 0.46 | 0.77 | 3.35 | arenas differ |\n| Lane, 4 to 9 ft (%) | 2.31 | 1.88 to 2.82 | 1.89 to 2.69 | 0.87 | 0.32 | 0.78 | 2.94 | arenas differ |\n| Lane, past 9 ft (%) | 0.76 | 0.64 to 0.87 | 0.70 to 0.82 | 0.63 | 0.13 | 0.63 | 0.97 | arenas differ, by less than the difference that matters |\n| Mid-range (%) | 2.02 | 1.66 to 2.36 | 1.58 to 2.41 | 0.75 | -0.22 | 0.73 | 0.97 | arenas differ, by less than the difference that matters |\n| Corner 3 area (%) | 0.64 | 0.47 to 0.79 | 0.54 to 0.73 | 0.40 | 0.13 | 0.60 | 0.63 | arenas differ, by less than the difference that matters |\n| Other 3 area, under 27 ft (%) | 1.92 | 1.57 to 2.32 | 1.55 to 2.22 | 0.75 | -0.09 | 0.68 | 2.60 | arenas differ |\n| 3 area, 27 to 40 ft (%) | 1.25 | 0.99 to 1.49 | 0.92 to 1.52 | 0.87 | 0.20 | 0.76 | 2.87 | arenas differ, by less than the difference that matters |\n| Past 40 ft (%) | -0.05 | -0.06 to -0.03 | -0.06 to -0.03 | -0.14 | -0.02 | -0.05 | -0.03 | cannot be told apart (checks disagree); detectable size 0.02 |\n| Rim plus lane to 9 ft (%) | 1.12 | 0.86 to 1.34 | 0.96 to 1.27 | 0.34 | 0.45 | 0.56 | 1.35 | arenas differ, by less than the difference that matters |\n| All beyond the arc (%) | 1.71 | 1.30 to 2.13 | 1.20 to 2.13 | 0.63 | 0.28 | 0.67 | -0.06 | cannot be told apart (checks disagree); detectable size 0.47 |\n| Average distance (ft) | 0.27 | 0.20 to 0.33 | 0.24 to 0.31 | 0.43 | 0.09 | 0.60 | 0.32 | arenas differ, by less than the difference that matters |\n| Average distance, 3s past the corners (ft) | 0.35 | 0.29 to 0.40 | 0.32 to 0.37 | 0.92 | 0.03 | 0.86 | 0.41 | arenas differ |\n| 3s within 25 degrees of centre (%) | 5.32 | 4.60 to 6.00 | 4.71 to 5.81 | 0.79 | 0.20 | 0.68 | 4.65 | arenas differ |\n| Shots left of the hoop (%) | 2.31 | 1.92 to 2.72 | 2.02 to 2.62 | 0.70 | 0.62 | 0.41 | 1.49 | arenas differ, by less than the difference that matters |\n| Average side-to-side position (ft) | 0.19 | 0.10 to 0.26 | 0.02 to 0.28 | 0.22 | 0.17 | 0.44 | -0.08 | cannot be told apart (checks disagree); detectable size 0.13 |\n| Average dunk distance (ft) | 0.36 | 0.28 to 0.45 | 0.28 to 0.44 | 0.93 | -0.01 | 0.75 | not held | arenas differ, by less than the difference that matters |\n| Dunks recorded past 2 ft (%) | 14.76 | 12.02 to 17.57 | 12.02 to 16.99 | 0.93 | -0.59 | 0.78 | not held | arenas differ |\n| Make rate at the rim (%) | 1.83 | 1.41 to 2.27 | 1.71 to 1.96 | 0.41 | 0.31 | 0.57 | 2.21 | arenas differ |\n| Make rate, lane 4 to 9 ft (%) | 2.21 | 1.54 to 2.78 | 1.76 to 2.59 | 0.25 | 0.82 | 0.33 | 2.96 | arenas differ |",
+  "lags": "| Seasons apart | Pairs | r | 95% interval, by team |\n|---|---|---|---|\n| 1 | 390 | 0.77 | 0.69 to 0.82 |\n| 2 | 360 | 0.65 | 0.55 to 0.71 |\n| 3 | 330 | 0.54 | 0.42 to 0.63 |\n| 4 | 300 | 0.48 | 0.32 to 0.58 |\n| 5 | 270 | 0.40 | 0.25 to 0.52 |\n| 6 | 240 | 0.33 | 0.14 to 0.47 |\n| 7 | 240 | 0.28 | 0.09 to 0.43 |\n| 8 | 210 | 0.28 | 0.06 to 0.43 |\n| 9 | 180 | 0.34 | 0.12 to 0.50 |\n| 10 | 180 | 0.39 | 0.17 to 0.55 |",
+  "steps": "| Home team | First season at the new level | Before | After |\n|---|---|---|---|\n| ATL | 2013-14 | +1.9 | -0.5 |\n| ATL | 2022-23 | -0.5 | +4.6 |\n| BKN | 2015-16 | -0.2 | -2.2 |\n| BKN | 2020-21 | -2.2 | +1.2 |\n| BOS | 2013-14 | +3.3 | +1.1 |\n| BOS | 2020-21 | +1.1 | -3.6 |\n| CHA | 2015-16 | +3.6 | +1.4 |\n| CHA | 2017-18 | +1.4 | +4.1 |\n| CHI | 2018-19 | +0.7 | +3.2 |\n| CLE | 2020-21 | -1.3 | +1.4 |\n| CLE | 2023-24 | +1.4 | +3.5 |\n| DAL | 2022-23 | -1.5 | -0.1 |\n| DEN | 2015-16 | +0.8 | +2.5 |\n| DEN | 2020-21 | +2.5 | -3.6 |\n| DEN | 2022-23 | -3.6 | -0.4 |\n| DET | 2023-24 | +0.0 | -2.2 |\n| GS | 2018-19 | -1.6 | -4.6 |\n| GS | 2021-22 | -4.6 | -9.1 |\n| GS | 2024-25 | -9.1 | -4.9 |\n| LAC | 2013-14 | +0.1 | +2.1 |\n| LAL | 2015-16 | +1.4 | +3.8 |\n| LAL | 2022-23 | +3.8 | +0.7 |\n| MIA | 2021-22 | -1.5 | +0.5 |\n| MIL | 2012-13 | +0.4 | +2.9 |\n| MIL | 2018-19 | +2.9 | +0.1 |\n| MIN | 2021-22 | -0.7 | +1.2 |\n| NO | 2012-13 | -0.5 | +2.2 |\n| NO | 2025-26 | +2.2 | +6.8 |\n| NY | 2020-21 | +1.9 | +5.0 |\n| OKC | 2021-22 | +2.0 | -6.8 |\n| OKC | 2022-23 | -6.8 | +1.5 |\n| PHI | 2020-21 | -0.9 | +3.6 |\n| PHX | 2012-13 | -5.6 | -1.7 |\n| PHX | 2016-17 | -1.7 | +1.2 |\n| PHX | 2020-21 | +1.2 | -1.7 |\n| SA | 2021-22 | -0.5 | +3.6 |\n| SAC | 2013-14 | -4.7 | -7.8 |\n| SAC | 2016-17 | -7.8 | -4.6 |\n| SAC | 2018-19 | -4.6 | -0.6 |\n| SAC | 2024-25 | -0.6 | -9.6 |\n| TOR | 2018-19 | -0.3 | +3.0 |\n| TOR | 2020-21 | +3.0 | -1.7 |\n| UTAH | 2016-17 | -1.8 | +1.0 |\n| UTAH | 2017-18 | +1.0 | -4.0 |\n| UTAH | 2023-24 | -4.0 | -10.0 |\n| WSH | 2012-13 | -2.5 | -0.2 |\n| WSH | 2020-21 | -0.2 | -11.1 |\n| WSH | 2021-22 | -11.1 | -5.5 |",
+  "trade": "| Zone | Change per 1 point more at the rim | 95% interval, by team |\n|---|---|---|\n| Lane, 4 to 9 ft (%) | -0.77 | -0.86 to -0.68 |\n| Lane, past 9 ft (%) | -0.06 | -0.12 to -0.01 |\n| Mid-range (%) | -0.16 | -0.31 to -0.02 |\n| Corner 3 area (%) | +0.03 | -0.01 to +0.09 |\n| Other 3 area, under 27 ft (%) | +0.09 | -0.02 to +0.21 |\n| 3 area, 27 to 40 ft (%) | -0.14 | -0.26 to -0.02 |\n| Past 40 ft (%) | +0.00 | -0.00 to +0.00 |",
+  "moves": "| Home team | Move | Season before | Season after | Before | After | Change |\n|---|---|---|---|---|---|---|\n| BKN | Brooklyn | 2011-12 | 2012-13 | +0.1 | +1.0 | +1.0 |\n| SAC | new building | 2015-16 | 2016-17 | -8.4 | -5.5 | +2.9 |\n| DET | new building | 2016-17 | 2017-18 | +0.5 | -1.7 | -2.1 |\n| MIL | new building | 2017-18 | 2018-19 | +3.8 | +1.1 | -2.7 |\n| GSW | new building (opened in the dropped 2019-20 season) | 2018-19 | 2020-21 | -5.2 | -3.8 | +1.4 |\n| TOR | Tampa, one season | 2018-19 | 2020-21 | +3.0 | -2.5 | -5.4 |\n| TOR | back to Toronto | 2020-21 | 2021-22 | -2.5 | -1.7 | +0.8 |\n| LAC | own building, after sharing with LAL | 2023-24 | 2024-25 | +0.5 | +1.4 | +1.0 |",
+  "seasons": "| Season | Games | Shots | Dropped shots | Dropped games | Rim, shared shift | Home vs visitor r |\n|---|---|---|---|---|---|---|\n| 2010-11 | 1226 | 199068 | 2 | 1 | 2.09 | 0.68 |\n| 2011-12 | 990 | 161154 | 2 | 1 | 1.85 | 0.69 |\n| 2012-13 | 1226 | 200462 | 66 | 1 | 1.53 | 0.44 |\n| 2013-14 | 1225 | 203267 | 4 | 1 | 2.04 | 0.61 |\n| 2014-15 | 1226 | 204887 | 10 | 1 | 1.87 | 0.57 |\n| 2015-16 | 1227 | 203526 | 416 | 1 | 2.48 | 0.78 |\n| 2016-17 | 1230 | 210053 | 11 | 1 | 1.88 | 0.71 |\n| 2017-18 | 1226 | 210927 | 0 | 2 | 1.78 | 0.55 |\n| 2018-19 | 1230 | 219462 | 0 | 2 | 2.20 | 0.75 |\n| 2020-21 | 1080 | 190968 | 0 | 1 | 3.42 | 0.80 |\n| 2021-22 | 1230 | 216715 | 0 | 1 | 3.06 | 0.79 |\n| 2022-23 | 1230 | 217161 | 0 | 1 | 3.51 | 0.80 |\n| 2023-24 | 1231 | 218870 | 0 | 1 | 3.86 | 0.93 |\n| 2024-25 | 1231 | 219694 | 0 | 3 | 3.80 | 0.90 |\n| 2025-26 | 1230 | 220291 | 0 | 4 | 3.70 | 0.85 |"
+ }
+}
