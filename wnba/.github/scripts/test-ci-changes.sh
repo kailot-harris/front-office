@@ -20,4 +20,21 @@ check "web=true r=true"   tests/fixtures/classification_fixture.json
 check "web=true r=true"   build_cba_cap_dataset.R
 check "web=true r=true"   web/app/page.tsx R/gif_duration.R
 check "web=true r=true"   # empty list: diff unknown, run both
+
+# A push that changes R sources but no web code runs the R tests only, even
+# when web tests read the file (front-office#532).
+pcheck() { CI_EVENT=push check "$@"; }
+pcheck "web=false r=true"  config.R
+pcheck "web=false r=true"  build_cba_cap_dataset.R tests/fixtures/classification_fixture.json
+pcheck "web=false r=true"  .github/scripts/run-tests.R config.R
+# Web code, web/public, the workflow or the R dependency list: as before.
+pcheck "web=true r=false"  web/components/Foo.tsx
+pcheck "web=true r=true"   config.R web/components/Foo.tsx
+pcheck "web=true r=true"   config.R web/public/data/cba_cap_sheet.json
+pcheck "web=true r=true"   web/public/data/cba_cap_sheet.json
+pcheck "web=true r=true"   config.R .github/r-dependencies.txt
+pcheck "web=true r=true"   config.R .github/workflows/ci.yml
+pcheck "web=true r=true"   # empty list on a push still runs both
+# Pull requests are unchanged.
+CI_EVENT=pull_request check "web=true r=true" config.R
 exit $fail
