@@ -875,6 +875,17 @@ test_that("PAL-5g Finished game without prior forecast creates BACKTEST_PREWEEK 
              res$home_score[1], res$away_score[1], res$actual_winner[1], res$prediction_correct[1]))
 
   expect_true(cond_all)
+
+  # Same game at a neutral site (#498): half the ridge intercept and half of Elo's 48 points drop out.
+  neutral_bf <- compute_walkforward_backfill(
+    sch = transform(sch_df, location = "Neutral"), epa = epa_path_val, season = 2026L,
+    ridge_coefs = test_coefs, qb_starter_table = empty_starters)
+  cond_neutral <- isTRUE(neutral_bf$neutral[1]) && neutral_bf$step_home_field[1] == 0 &&
+    abs(neutral_bf$step_rounding[1]) <= 0.02 &&
+    abs((expected_bf$projected_margin[1] - neutral_bf$projected_margin[1]) -
+          (2.24 + ELO_HCA_POINTS / ELO_POINTS_PER_MARGIN_PT) / 2) < 0.02
+  ok("PAL-5h A neutral-site backfill row has no home term in its margin or its home step", cond_neutral)
+  expect_true(cond_neutral)
 })
 
 # ------------------------------------------------------------------------------

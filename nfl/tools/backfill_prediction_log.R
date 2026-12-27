@@ -215,7 +215,7 @@ compute_walkforward_backfill <- function(
     diff_raw   <- target_games$home_raw   - target_games$away_raw
     diff_prior <- target_games$home_prior - target_games$away_prior
     avg_gp     <- (target_games$home_gp + target_games$away_gp) / 2
-    target_games$ridge_margin_raw <- coefs$ridge_b_intercept +
+    target_games$ridge_margin_raw <- ifelse(target_games$neutral, 0, coefs$ridge_b_intercept) +
       coefs$ridge_b_raw * diff_raw +
       coefs$ridge_b_prior * diff_prior +
       coefs$ridge_b_raw_gp * (diff_raw * avg_gp) +
@@ -228,8 +228,7 @@ compute_walkforward_backfill <- function(
     }
     fit_ridge <- fit_ridge_massey(all_games[train_idx, ])
     coefs <- get_ridge_coefficient_list(fit_ridge)
-    x_target <- build_ridge_features(target_games)
-    target_games$ridge_margin_raw <- as.numeric(predict(fit_ridge, newx = x_target, s = "lambda.min"))
+    target_games$ridge_margin_raw <- predict_ridge_margin(fit_ridge, target_games)
   }
 
   home_adj <- ifelse(is.na(target_games$home_qb_backup), 0, as.integer(target_games$home_qb_backup))
@@ -278,7 +277,7 @@ compute_walkforward_backfill <- function(
     home_elo         = target_games$home_elo_pre,
     away_elo         = target_games$away_elo_pre,
     elo_available    = elo_avail,
-    neutral          = FALSE,
+    neutral          = target_games$neutral,
     home_qb_backup   = target_games$home_qb_backup,
     away_qb_backup   = target_games$away_qb_backup,
     b_intercept      = coefs$ridge_b_intercept,
@@ -317,7 +316,7 @@ compute_walkforward_backfill <- function(
     home_team          = as.character(target_games$home_team),
     away_team          = as.character(target_games$away_team),
     location           = as.character(target_games$location),
-    neutral            = FALSE,
+    neutral            = target_games$neutral,
     log_source         = "BACKTEST_PREWEEK",
     log_timestamp      = now_ts,
     logged_at          = now_ts,

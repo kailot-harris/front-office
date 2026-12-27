@@ -84,6 +84,7 @@ source("market_odds_engine.R")    # -> american_to_decimal(), american_to_prob()
 # independently-typed copy. This script's own Brier/Sharpe output is unchanged by the move
 # (re-run and diffed against the pre-refactor console output before this commit landed).
 source("tools/backtest_common.R")
+source("tools/ridge_massey_model.R")   # -> fallback_margin(): no home term at a neutral site
 
 if (!file.exists(CACHE_EPA_METRICS) || !file.exists(CACHE_SCHEDULES)) {
   stop("CACHE_EPA_METRICS / CACHE_SCHEDULES missing - run run_daily_ingest() and run_epa_metrics() first.")
@@ -129,13 +130,7 @@ cat(sprintf("Built %d walk-forward games across %d seasons.\n\n", nrow(games), l
 # Objective 1: RATING_SHRINKAGE_GAMES_K -> minimize Brier score
 # ------------------------------------------------------------------------------------------
 brier_for_k <- function(k) {
-  home_w <- games$home_gp / (games$home_gp + k)
-  away_w <- games$away_gp / (games$away_gp + k)
-  home_rating <- home_w * games$home_raw + (1 - home_w) * games$home_prior
-  away_rating <- away_w * games$away_raw + (1 - away_w) * games$away_prior
-
-  margin <- (home_rating - away_rating) + NFL_HCA
-  prob   <- pnorm(margin / NFL_MARGIN_SIGMA)
+  prob <- pnorm(fallback_margin(games, k) / NFL_MARGIN_SIGMA)
 
   mean((prob - games$home_win)^2)
 }
@@ -163,12 +158,7 @@ cat(sprintf("Staking backtest: %d games with real historical moneylines (seasons
             nrow(staking_games), min(STAKING_SEASONS), max(STAKING_SEASONS)))
 
 apply_k <- function(df, k) {
-  home_w <- df$home_gp / (df$home_gp + k)
-  away_w <- df$away_gp / (df$away_gp + k)
-  home_rating <- home_w * df$home_raw + (1 - home_w) * df$home_prior
-  away_rating <- away_w * df$away_raw + (1 - away_w) * df$away_prior
-  margin <- (home_rating - away_rating) + NFL_HCA
-  df$model_home_prob <- pnorm(margin / NFL_MARGIN_SIGMA)
+  df$model_home_prob <- pnorm(fallback_margin(df, k) / NFL_MARGIN_SIGMA)
   df
 }
 

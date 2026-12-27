@@ -170,13 +170,7 @@ cat(sprintf("Games with real participation history for BOTH teams: %d/%d.\n\n",
 # Shared building block every candidate's predict_fn() calls - the exact production blend
 # formula (K-shrinkage + HCA + pnorm), never a second copy.
 # ------------------------------------------------------------------------------------------
-baseline_margin <- function(games, k = RATING_SHRINKAGE_GAMES_K) {
-  home_w <- games$home_gp / (games$home_gp + k)
-  away_w <- games$away_gp / (games$away_gp + k)
-  home_rating <- home_w * games$home_raw + (1 - home_w) * games$home_prior
-  away_rating <- away_w * games$away_raw + (1 - away_w) * games$away_prior
-  (home_rating - away_rating) + NFL_HCA
-}
+baseline_margin <- fallback_margin   # tools/ridge_massey_model.R; no home term at a neutral site
 
 # NO-OP (Issue #137 follow-up, 2026-11-11): this used to blend a model probability with
 # historical market probability (weight * market_prob + (1 - weight) * model_prob), falling back

@@ -23,6 +23,11 @@ if (!exists("NFL_MARGIN_SIGMA", mode = "numeric")) {
   }
 }
 
+#' Home margin and win probability from a power-rating difference alone, used when a game has no
+#' ridge fit or no projected matchup. A neutral site has no home term.
+rating_diff_margin <- function(rating_diff, neutral) rating_diff + NFL_HCA * !(neutral %in% TRUE)
+rating_diff_home_prob <- function(rating_diff, neutral) pnorm(rating_diff_margin(rating_diff, neutral) / NFL_MARGIN_SIGMA)
+
 #' Compute unified game forecast from Ridge and Elo projected margins
 #'
 #' Evaluates Variant 1: 50% Ridge margin + 50% Elo margin (or 100% Ridge when

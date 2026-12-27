@@ -26,8 +26,12 @@
 #
 # An empty list (the diff could not be computed) runs both.
 #
-# CI_EVENT (optional env): the GitHub event name. On `push` (to main: the
-# scheduled pipeline's data publishes and game-flow archives), a file under
+# CI_EVENT (optional env): the GitHub event name. On `push` (to main), the web
+# job runs only when the push holds web code (web/** outside web/public/data/)
+# or a .github file that is not an R script. Everything else, R sources and
+# published data included, selects the R job at most (front-office#532): an
+# R-only merge would otherwise start the web tier for any file web tests read,
+# and for those the nightly run is the web check on main. A file under
 # web/public/data/ runs the R tests only. For the pipeline publishes made by
 # tools/publish_web.R, its contracts assertion already ran the web contract and
 # component suites on that data before the commit. The results refresh and
@@ -41,6 +45,7 @@ set -euo pipefail
 web=false
 r=false
 seen=false
+web_code=false   # a changed path that may start the web job on a push
 
 # web/public/data is included because some web tests take the files they read
 # from published JSON (a methodology file lists its source scripts).
@@ -62,14 +67,15 @@ while IFS= read -r path || [ -n "$path" ]; do
   base="${path##*/}"
   case "$path" in
     .github/*)
-      web=true; r=true ;;
+      web=true; r=true
+      [[ "$path" == *.R ]] || web_code=true ;;
     web/public/data/*)
       r=true
       if [ "${CI_EVENT:-}" != "push" ]; then web=true; fi ;;
     web/public/*)
-      web=true; r=true ;;
+      web=true; r=true; web_code=true ;;
     web/*)
-      web=true ;;
+      web=true; web_code=true ;;
     docs/*)
       # Some tests read files under docs/ (a study's JSON results, a study
       # write-up). Only the test folders are searched: tools and scripts
@@ -96,6 +102,8 @@ done
 
 if [ "$seen" = false ]; then
   web=true; r=true
+elif [ "${CI_EVENT:-}" = "push" ] && [ "$web_code" = false ]; then
+  web=false
 fi
 
 echo "web=$web"

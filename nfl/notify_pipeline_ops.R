@@ -95,6 +95,17 @@ build_health_description <- function(gov, genuine_classification = NULL) {
   )
 }
 
+# Alert text when the schedule cannot say which upcoming games are at a neutral site, else NULL.
+# Those games would silently get the home term. The pipeline keeps running either way.
+build_neutral_site_alert <- function(sch) {
+  upcoming <- sch[is.na(sch$home_score) | is.na(sch$away_score), , drop = FALSE]
+  if (nrow(upcoming) == 0) return(NULL)
+  blank <- if ("location" %in% names(upcoming)) sum(is.na(upcoming$location) | !nzchar(upcoming$location)) else nrow(upcoming)
+  if (blank == 0) return(NULL)
+  sprintf("The schedule has no location for %d of %d upcoming games. A neutral-site game among them may be forecast with a home term. Check `location` in the schedule cache.",
+          blank, nrow(upcoming))
+}
+
 run_notify_pipeline_ops <- function(sport = "NFL") {
   cat("\n==================================================================\n")
   cat(sprintf("     FRONT-OFFICE OPERATIONS ALERT DISPATCHER (%s)         \n", sport))
@@ -140,6 +151,14 @@ run_notify_pipeline_ops <- function(sport = "NFL") {
   sch_file <- if (exists("CACHE_SCHEDULES")) CACHE_SCHEDULES else file.path(CACHE_DIR, "schedules.rds")
   if (file.exists(sch_file)) {
     sch <- readRDS(sch_file)
+    neutral_alert <- build_neutral_site_alert(sch)
+    if (!is.null(neutral_alert)) {
+      embeds[[length(embeds) + 1]] <- list(
+        title       = sprintf(":warning: %s neutral-site games cannot be recognised", sport),
+        description = neutral_alert,
+        color       = 15105570 # Amber/Orange
+      )
+    }
     pending_games <- sch |> filter(is.na(home_score) | is.na(away_score)) |> head(5)
     if (nrow(pending_games) > 0) {
       matchup_lines <- vapply(seq_len(nrow(pending_games)), function(i) {

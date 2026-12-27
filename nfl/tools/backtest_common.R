@@ -122,10 +122,27 @@ build_week_snapshot <- function(epa, season, cutoff_date, avg_plays_per_game) {
 # a strict superset of the original backtest_shrinkage_optimizer.R game table shape, needed by
 # tools/derive_qb_injury_penalty.R's residual-based derivation (see that script). Existing
 # consumers that only read home_win/home_ml/away_ml are unaffected.
+#
+# Ratings are looked up by the club's current code (config.R current_team_code()); the output keeps
+# the schedule's own codes, for later joins. A team code with no ratings in any season stops the
+# build. A game played before a team's first rating is left out, and those games are counted by
+# season and team in a message, never dropped silently (NFL_analytics#488).
+#
+# `neutral` = config.R neutral_site_flags(); the ridge prediction reads it.
 # ------------------------------------------------------------------------------------------
 build_walkforward_games <- function(epa, completed, calibration_seasons, avg_plays_per_game) {
   game_rows <- list()
   row_i <- 0L
+
+  completed$neutral <- neutral_site_flags(completed)
+  in_range <- completed$season %in% calibration_seasons
+  codes <- unique(c(completed$home_team[in_range], completed$away_team[in_range]))
+  unknown <- codes[!current_team_code(codes) %in% epa$team]
+  if (length(unknown) > 0L) {
+    stop("build_walkforward_games: no ratings in any season for team code(s) ",
+         paste(sort(unknown), collapse = ", "), call. = FALSE)
+  }
+  left_out <- list()
 
   for (s in calibration_seasons) {
     prior_ratings <- build_prior_season_ratings(epa, s, avg_plays_per_game)
@@ -136,7 +153,10 @@ build_walkforward_games <- function(epa, completed, calibration_seasons, avg_pla
       week_games <- season_games |> filter(week == w)
       cutoff <- min(week_games$gameday, na.rm = TRUE)
       snap <- build_week_snapshot(epa, s, cutoff, avg_plays_per_game)
-      if (is.null(snap)) next
+      if (is.null(snap)) {
+        left_out[[length(left_out) + 1L]] <- data.frame(season = s, game_id = week_games$game_id, team = "every team")
+        next
+      }
 
       snap <- snap |> left_join(prior_ratings, by = "team") |>
         mutate(prior_season_rating = ifelse(is.na(prior_season_rating), 0, prior_season_rating))
@@ -155,15 +175,20 @@ build_walkforward_games <- function(epa, completed, calibration_seasons, avg_pla
       for (i in seq_len(nrow(week_games))) {
         g <- week_games[i, ]
         h <- g$home_team; a <- g$away_team
-        if (is.na(rating_lu[h]) || is.na(rating_lu[a])) next
+        hc <- current_team_code(h); ac <- current_team_code(a)
+        unrated <- c(h, a)[is.na(rating_lu[c(hc, ac)])]
+        if (length(unrated) > 0L) {
+          left_out[[length(left_out) + 1L]] <- data.frame(season = s, game_id = g$game_id, team = unrated)
+          next
+        }
 
         row_i <- row_i + 1L
         row <- data.frame(
           season = s, week = w, game_id = g$game_id, gameday = g$gameday,
-          home_team = h, away_team = a,
-          home_raw = unname(rating_lu[h]),   away_raw = unname(rating_lu[a]),
-          home_prior = unname(prior_lu[h]),  away_prior = unname(prior_lu[a]),
-          home_gp = unname(games_played_lu[h]), away_gp = unname(games_played_lu[a]),
+          home_team = h, away_team = a, neutral = g$neutral,
+          home_raw = unname(rating_lu[hc]),   away_raw = unname(rating_lu[ac]),
+          home_prior = unname(prior_lu[hc]),  away_prior = unname(prior_lu[ac]),
+          home_gp = unname(games_played_lu[hc]), away_gp = unname(games_played_lu[ac]),
           home_win = as.integer(g$home_score > g$away_score),
           home_margin = g$home_score - g$away_score,
           home_ml = g$home_moneyline, away_ml = g$away_moneyline,
@@ -171,11 +196,21 @@ build_walkforward_games <- function(epa, completed, calibration_seasons, avg_pla
         )
         # Phase 4: attach home_<col>/away_<col> for every situational rolling column.
         for (cn in SITUATIONAL_EPA_ROLL_COLS) {
-          row[[paste0("home_", cn)]] <- unname(situational_lu[[cn]][h])
-          row[[paste0("away_", cn)]] <- unname(situational_lu[[cn]][a])
+          row[[paste0("home_", cn)]] <- unname(situational_lu[[cn]][hc])
+          row[[paste0("away_", cn)]] <- unname(situational_lu[[cn]][ac])
         }
         game_rows[[row_i]] <- row
       }
+    }
+  }
+
+  if (length(left_out) > 0L) {
+    left_out <- bind_rows(left_out)
+    for (s in unique(left_out$season)) {
+      x <- left_out[left_out$season == s, ]
+      n <- length(unique(x$game_id)); by_team <- table(x$team)
+      message(sprintf("[build_walkforward_games] season %s: %d game%s left out, played before a team's first rating (%s)",
+                      s, n, if (n == 1L) "" else "s", paste(names(by_team), by_team, collapse = ", ")))
     }
   }
 
@@ -355,6 +390,7 @@ summarise_graded_games <- function(games) {
 # via compute_game_forecast() from tools/forecast_engine.R, with zero fatigue term. Each margin
 # includes the QB-injury penalty (config.R's QB_INJURY_RATING_PENALTY_PTS), margins are averaged,
 # and home win probability is computed once via pnorm(projected_margin / NFL_MARGIN_SIGMA).
+# Neutral games (config.R neutral_site_flags()) get no home term in either margin.
 #
 # Assumes the CALLER has already done everything build_walkforward_games() above assumes, PLUS:
 # source("market_odds_engine.R") (american_to_prob()), source("tools/qb_injury_features.R")

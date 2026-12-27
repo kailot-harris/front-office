@@ -169,7 +169,8 @@ COMPLETED <- SCHED[!is.na(SCHED$home_score) & !is.na(SCHED$away_score) &
 # game k") is the pre-game rating plus the same update the walk-forward applies;
 # within a season it is checked against the team's next pre-game rating.
 say("Running the production Elo walk-forward on %d completed games (%d-%d)", nrow(COMPLETED), ELO_FIRST_SEASON, HOLDOUT_SEASON)
-ELO <- run_elo_walkforward(COMPLETED, data.frame(game_id = character(0), team = character(0), fatigue_drag_pts = numeric(0)), ELO_K_FACTOR)
+# No `location` column: this keeps the home term this study was registered with (NFL_analytics#498).
+ELO <- run_elo_walkforward(COMPLETED[setdiff(names(COMPLETED), "location")], data.frame(game_id = character(0), team = character(0), fatigue_drag_pts = numeric(0)), ELO_K_FACTOR)
 ELO <- merge(ELO, COMPLETED[, c("game_id", "home_score", "away_score", "gameday", "game_type")], by = "game_id")
 local({
   ed <- (ELO$home_elo_pre + ELO_HCA_POINTS) - ELO$away_elo_pre

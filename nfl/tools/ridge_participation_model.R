@@ -136,7 +136,7 @@ predict_ridge_participation_walkforward <- function(games) {
 
     fit <- fit_ridge_participation(games[train_idx, ])
     x_test <- build_ridge_participation_features(games[test_idx, ])
-    pred_margin[test_idx] <- as.numeric(predict(fit, newx = x_test, s = "lambda.min"))
+    pred_margin[test_idx] <- predict_ridge_margin(fit, games[test_idx, ], x_test)
   }
 
   pred_margin

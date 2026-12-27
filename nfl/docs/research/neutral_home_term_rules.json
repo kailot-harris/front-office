@@ -1,0 +1,193 @@
+{
+  "study": "neutral_home_term",
+  "issue": 498,
+  "seed": 498,
+  "skill": "stat-study v1.3",
+  "question": "When a game is played at a neutral site, does leaving out the home term change how good our pre-game win chances were?",
+  "unit": "game",
+  "population": "Completed NFL games with a decided winner, seasons 2003 to 2026 to date, regular season and postseason, that the walk-forward table can rate. Ties are left out, as production grading does.",
+  "base": "bb638c85c3b6ae33e97bcdb10abb1655eebfe48f",
+  "n_boot": 2000,
+  "arms": {
+    "old": "the four model files exactly as at the base commit",
+    "map": "new code with the schedule's location column removed: only the old team codes are mapped (issue 488)",
+    "new": "new code: team codes mapped and no home term at neutral sites"
+  },
+  "primary": {
+    "name": "neutral_brier",
+    "what": "mean Brier score, new minus map, over neutral games"
+  },
+  "secondary": [
+    "neutral_logloss: log loss, new minus map, neutral games",
+    "all_brier: Brier, new minus map, all games",
+    "all_logloss: log loss, new minus map, all games",
+    "map_brier: Brier, map minus old, games all arms score"
+  ],
+  "smallest_difference": {
+    "neutral": 0.002,
+    "all": 0.0005,
+    "why": "Taking 1.9 points off a forecast moves the win chance by about 0.06. If the true home term at neutral sites were zero the expected gain is about 0.06 squared, 0.0036 a neutral game; about half of that is the least worth calling a gain. Neutral games are about 1 in 60 of all games, so the all-games figure can only move by a small part of that; 0.0005 is used there as the size below which nobody reading the site would notice."
+  },
+  "blocks": [
+    "home_team_season",
+    "season"
+  ],
+  "checks": [
+    "all games in the set",
+    "without the 20 listed games",
+    "regular season only",
+    "without 2020",
+    "each season left out in turn"
+  ],
+  "decision_rule": "The change is a correction to what the forecast means and was approved as one. It is recommended unless the primary comparison or all_brier reads 'worse'. A result of 'cannot be told apart' is expected and is not evidence of a gain.",
+  "known_scores": [
+    "Issue 439 study, neutral games 2016-2026 (66 games): Brier 0.2249 with production's term and 0.2233 with none, difference -0.0016 (-0.0153 to 0.0114), on a rating-only version of the model; about 0 without 2020.",
+    "The same study's all-game holdout scores and its per-game file for 2002-2026.",
+    "Production's published accuracy, Brier and log loss for 2025 and 2026, and the harness figures in earlier write-ups (5,548 games scored).",
+    "The 2026 games' results are known. There is no untouched test season."
+  ],
+  "no_tuning": "One rule is tested and no constant is fitted: K, sigma, NFL_HCA (1.93) and the Elo home term (48) stay as they are. There is no holdout stage because every season has been seen.",
+  "rehearsal": "synthetic games in tests/test_neutral_home_term.R and tests/test_neutral_home_term_lookahead.R only",
+  "data_files": [
+    {
+      "file": "depth_charts_2002.rds",
+      "bytes": 225990,
+      "md5": "153938a08b392876b88b5cea3de96177"
+    },
+    {
+      "file": "depth_charts_2003.rds",
+      "bytes": 216195,
+      "md5": "af395ae717146a24cfc99068fd075120"
+    },
+    {
+      "file": "depth_charts_2004.rds",
+      "bytes": 163391,
+      "md5": "d10fe94bce680f99388a9fdfa6498c1e"
+    },
+    {
+      "file": "depth_charts_2005.rds",
+      "bytes": 392588,
+      "md5": "24e84cc3b8087458b5c9b5bf3e507a65"
+    },
+    {
+      "file": "depth_charts_2006.rds",
+      "bytes": 243742,
+      "md5": "69739b1fa33d9abd3d38334cba9de98f"
+    },
+    {
+      "file": "depth_charts_2007.rds",
+      "bytes": 451668,
+      "md5": "3a3a1218d1348629901792dc4fe4a834"
+    },
+    {
+      "file": "depth_charts_2008.rds",
+      "bytes": 391267,
+      "md5": "1655230553472c3ab367c1dc4181f6a3"
+    },
+    {
+      "file": "depth_charts_2009.rds",
+      "bytes": 389315,
+      "md5": "29bc472781f26b483e58277abd37b3e7"
+    },
+    {
+      "file": "depth_charts_2010.rds",
+      "bytes": 387800,
+      "md5": "e24f2e32d42d9c102b85c463803013f8"
+    },
+    {
+      "file": "depth_charts_2011.rds",
+      "bytes": 381778,
+      "md5": "e007cd3f476d661ec1fc87537855b92e"
+    },
+    {
+      "file": "depth_charts_2012.rds",
+      "bytes": 380049,
+      "md5": "4c4cb547c60ec8776708be07a3ae9f80"
+    },
+    {
+      "file": "depth_charts_2013.rds",
+      "bytes": 376035,
+      "md5": "23686aa0805c43721d6cd590fc2cef0a"
+    },
+    {
+      "file": "depth_charts_2014.rds",
+      "bytes": 389116,
+      "md5": "421ff9525c0277c7b0b876fe01e5288e"
+    },
+    {
+      "file": "depth_charts_2015.rds",
+      "bytes": 396695,
+      "md5": "878c6326acd17fe495133046bba8ca0d"
+    },
+    {
+      "file": "depth_charts_2016.rds",
+      "bytes": 359827,
+      "md5": "afac7c8b23628754a2bed86ee039771c"
+    },
+    {
+      "file": "depth_charts_2017.rds",
+      "bytes": 594233,
+      "md5": "96c4198cdf9ce945b2fbb4495aece990"
+    },
+    {
+      "file": "depth_charts_2018.rds",
+      "bytes": 595422,
+      "md5": "721a25bbffad444cadcd8d4f765610a4"
+    },
+    {
+      "file": "depth_charts_2019.rds",
+      "bytes": 410327,
+      "md5": "562e19ee6ff43fb0906736781534dc4d"
+    },
+    {
+      "file": "depth_charts_2020.rds",
+      "bytes": 408321,
+      "md5": "9e441da54aaf5c498a29c8f9f525204a"
+    },
+    {
+      "file": "depth_charts_2021.rds",
+      "bytes": 433510,
+      "md5": "b22999b2905ae69340a4ef70c19200d8"
+    },
+    {
+      "file": "depth_charts_2022.rds",
+      "bytes": 424934,
+      "md5": "e426721c2baa80bb4d0aa7717f46fc97"
+    },
+    {
+      "file": "depth_charts_2023.rds",
+      "bytes": 411204,
+      "md5": "f8020cf203f6fad255ff9dc210fb07a4"
+    },
+    {
+      "file": "depth_charts_2024.rds",
+      "bytes": 419410,
+      "md5": "052d6c5d4ceaf0b37cd71597f00eb40c"
+    },
+    {
+      "file": "depth_charts_2025.rds",
+      "bytes": 7970199,
+      "md5": "2cc0bf5e5e59408b4b12f862fac29c41"
+    },
+    {
+      "file": "depth_charts_2026.rds",
+      "bytes": 14116750,
+      "md5": "58a0330d721a4dbbe80a2f1763d2efee"
+    },
+    {
+      "file": "fatigue_metrics.rds",
+      "bytes": 200388,
+      "md5": "6d295ddea3b5d7e060f37cdd806d9f65"
+    },
+    {
+      "file": "schedules_cache.rds",
+      "bytes": 397175,
+      "md5": "27cd2e8079740917a606eaed1fa4e1c3"
+    },
+    {
+      "file": "team_epa_metrics.rds",
+      "bytes": 3012615,
+      "md5": "e48f718ef3e7f85a19da106172b1aecc"
+    }
+  ]
+}

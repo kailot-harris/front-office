@@ -111,7 +111,7 @@ mb_elo_games <- function(sched, last_season) {
                                               fatigue_drag_pts = numeric(0)), ELO_K_FACTOR)
   elo <- as.data.frame(elo, stringsAsFactors = FALSE)
   sc <- done[match(elo$game_id, done$game_id), ]
-  ed <- (elo$home_elo_pre + ELO_HCA_POINTS) - elo$away_elo_pre
+  ed <- (elo$home_elo_pre + elo$elo_home_term) - elo$away_elo_pre
   y <- ifelse(sc$home_score == sc$away_score, 0.5, as.numeric(sc$home_score > sc$away_score))
   wd <- ifelse(sc$home_score > sc$away_score, ed, -ed)
   mult <- log(pmax(abs(sc$home_score - sc$away_score), 1) + 1) * (ELO_MOV_C / (0.001 * wd + ELO_MOV_C))
@@ -226,8 +226,8 @@ mb_team_games <- function(sched, epa, detail, elo, first_season, season) {
   H$elo_pre <- ifelse(H$home, e$home_elo_pre, e$away_elo_pre)
   H$opp_elo_pre <- ifelse(H$home, e$away_elo_pre, e$home_elo_pre)
   H$elo_post <- ifelse(H$home, e$home_elo_post, e$away_elo_post)
-  H$home_sign <- ifelse(H$home, 1, -1)   # production Elo gives the listed home team home field at every site
-  H$elo_exp_margin <- (H$elo_pre - H$opp_elo_pre + H$home_sign * ELO_HCA_POINTS) / ELO_POINTS_PER_MARGIN_PT
+  H$home_sign <- ifelse(H$home, 1, -1)
+  H$elo_exp_margin <- (H$elo_pre - H$opp_elo_pre + H$home_sign * e$elo_home_term) / ELO_POINTS_PER_MARGIN_PT
   H$elo_delta <- H$elo_post - H$elo_pre
   H$resid <- H$margin - H$elo_exp_margin
   H <- H[order(H$team, H$game_date, H$game_id), , drop = FALSE]; rownames(H) <- NULL
@@ -810,7 +810,7 @@ mb_methods <- function(hist, hist_written, hist_note) {
     elo = list(model = "production walk-forward, tools/elo_model.R run_elo_walkforward()", k = ELO_K_FACTOR,
                home_advantage_elo = ELO_HCA_POINTS, points_per_margin_point = ELO_POINTS_PER_MARGIN_PT,
                season_carryover = ELO_SEASON_CARRYOVER, first_season = MODERN_ERA_START_SEASON,
-               expected_margin = "(Elo - opponent Elo + home advantage x home sign) / points per margin point; pregame ratings"),
+               expected_margin = "(Elo - opponent Elo + home advantage x home sign; no home advantage at a neutral site) / points per margin point; pregame ratings"),
     flags = list(
       significance_shown = FALSE,
       significance_hidden_reason = sprintf(paste("No candidate flag reaches %d%% simulated detection of a plausible effect at 3, 6 or 9",

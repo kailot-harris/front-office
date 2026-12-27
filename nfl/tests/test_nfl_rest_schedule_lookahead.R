@@ -99,7 +99,9 @@ test_that("K refitted on earlier seasons ignores later results", {
 
 test_that("the quick Elo equals run_elo_walkforward()", {
   fat <- data.frame(game_id = g$game_id, team = g$home_team, fatigue_drag_pts = 0)
-  slow <- run_elo_walkforward(g[g$season <= 2005, ], fat, 28)
+  # Without the location column: the study was registered before production dropped the home term at
+  # neutral sites (NFL_analytics#498), and keeps the rule it was scored on.
+  slow <- run_elo_walkforward(g[g$season <= 2005, names(g) != "location"], fat, 28)
   expect_equal(nrs_elo_margin(g[g$season <= 2005, ], 28), slow$elo_margin_pts, tolerance = 1e-12)
   expect_gt(max(abs(nrs_elo_margin(g[g$season <= 2005, ], 20) - slow$elo_margin_pts)), 0.01)
 })
