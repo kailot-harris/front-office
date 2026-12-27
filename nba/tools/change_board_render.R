@@ -1,19 +1,29 @@
 # ==============================================================================
 # tools/change_board_render.R - render the Change board write-up and PR body from
-# the results JSON (stat-study v1.3, verification recipe 1; NBA_analytics#613).
+# the results JSON (stat-study v1.3, verification recipe 1; NBA_analytics#613, #620).
 #
-# Templates: docs/research/change_board.md.tmpl, change_board_pr_body.md.tmpl.
-# Every figure is {{key.path|sprintf-format}} bound to docs/research/change_board_results.json
+# Which study: env CB_RULES_JSON (default docs/research/change_board_rules.json, #613); every
+# file below is prefixed with the rules' `name` (<name> = change_board, change_board_stats).
+# Templates: docs/research/<name>.md.tmpl, <name>_pr_body.md.tmpl.
+# Every figure is {{key.path|sprintf-format}} ({{key.path|format|na}}: null renders "n/a") bound to docs/research/<name>_results.json
 # (array elements by 1-based index). Numbers typed outside a placeholder must be listed in
-# docs/research/change_board_literals.csv (file, line, token, class: year/season/issue/section).
+# docs/research/<name>_literals.csv (file, line, token, class: year/season/issue/section).
+# Files bound when present: <name>_rederive.json, _addendum.json, _minutes_results.json
+# (#613 Amendment 1), _handcheck.csv, _listed_real.csv.
 #
 # Usage: Rscript tools/change_board_render.R            # write the rendered files
 #        Rscript tools/change_board_render.R --check    # fail on any difference or typed number
 #        Rscript tools/change_board_render.R --selftest # show the checks failing on planted errors
 # ==============================================================================
 suppressPackageStartupMessages(library(jsonlite))
-DIR <- "docs/research"; NAME <- "change_board"
-OUTPUTS <- c(writeup = "change_board.md", pr_body = "change_board_pr_body.md")
+DIR <- "docs/research"
+RULES_JSON <- { p <- Sys.getenv("CB_RULES_JSON"); if (nzchar(p)) p else file.path(DIR, "change_board_rules.json") }
+RULES_ <- fromJSON(RULES_JSON, simplifyVector = FALSE)
+NAME <- RULES_$name
+MINUTES_STUDY <- !is.null(RULES_$amendment_1$stats)
+source("tools/change_board_study_lib.R"); cbs_lock_script("tools/change_board_render.R", "change_board_render")   # owner 2026-12-24: runs only under the compute lock
+if (is.null(NAME) || !nzchar(NAME)) stop("rules file has no name: ", RULES_JSON)
+OUTPUTS <- c(writeup = paste0(NAME, ".md"), pr_body = paste0(NAME, "_pr_body.md"))
 LITERAL_CLASSES <- c("year", "season", "issue", "section")
 TERMS <- c("md5", "sha1", "sha256", "utf-8")   # words that contain digits; never a figure
 BANNED <- c("caused", "because", "best", "won the game for", "spread", "odds", "line", "value", "edge",
@@ -44,7 +54,12 @@ fill <- function(tmpl, res) {
   m <- gregexpr("\\{\\{[^}]+\\}\\}", tmpl)
   regmatches(tmpl, m) <- lapply(regmatches(tmpl, m), function(ph) vapply(ph, function(p) {
     parts <- strsplit(gsub("^\\{\\{|\\}\\}$", "", p), "|", fixed = TRUE)[[1]]
-    fmt_value(get_key(res, parts[1]), if (length(parts) > 1) parts[2] else NULL)
+    f <- if (length(parts) > 1 && nzchar(parts[2])) parts[2] else NULL
+    # {{key|fmt|na}}: a null value (no real listing to divide by, no check for that view) renders as
+    # "n/a" instead of failing; a key that does not exist still fails.
+    if (length(parts) > 2 && parts[3] == "na") { v <- tryCatch(get_key(res, parts[1]), error = function(e) if (grepl("is null", conditionMessage(e))) NULL else stop(e))
+      return(if (is.null(v)) "n/a" else fmt_value(v, f)) }
+    fmt_value(get_key(res, parts[1]), f)
   }, ""))
   tmpl
 }
@@ -84,23 +99,30 @@ banned_hits <- function(lines, f, words = BANNED) {
 # (change_board_listed_real.csv; found by the hand-check, exploratory) and the rules commit
 # (git log of the rules JSON), and the fixed-minutes check (change_board_minutes_results.json,
 # rules Amendment 1; tools/change_board_minutes_check.R).
+opt_json <- function(dir, suffix) { f <- file.path(dir, paste0(NAME, suffix)); if (file.exists(f)) fromJSON(f, simplifyVector = FALSE) else NULL }
 load_results <- function(dir = DIR) {
   res <- fromJSON(file.path(dir, paste0(NAME, "_results.json")), simplifyVector = FALSE)
-  res$rederive <- fromJSON(file.path(dir, paste0(NAME, "_rederive.json")), simplifyVector = FALSE)
-  res$addendum <- fromJSON(file.path(dir, paste0(NAME, "_addendum.json")), simplifyVector = FALSE)   # fix round 1: added after the run
-  res$minutes <- fromJSON(file.path(dir, paste0(NAME, "_minutes_results.json")), simplifyVector = FALSE)   # rules Amendment 1: fixed-minutes check
-  h <- read.csv(file.path(dir, paste0(NAME, "_handcheck.csv")), stringsAsFactors = FALSE)
-  res$handcheck <- list(drawn = nrow(h), read = sum(nzchar(h$seen)), correct = sum(h$verdict == "correct"),
-                        wrong = sum(h$verdict %in% c("false positive", "false negative")), unclear = sum(h$verdict == "unclear"))
+  res$rederive <- opt_json(dir, "_rederive.json")
+  res$addendum <- opt_json(dir, "_addendum.json")   # #613 fix round 1: added after the run
+  res$owner_decision <- opt_json(dir, "_owner_decision.json")   # owner 2026-12-24: the shown views
+  res$crosscheck <- opt_json(dir, "_crosscheck.json")   # #620 study fix round 1: checks added after the review
+  # #613 rules Amendment 1 (the fixed-minutes check) is the amendment_1 that names stats; #620's amendment_1
+  # is a rules amendment with no check of its own, so no minutes results and no -Samendment_1 receipt.
+  res$minutes <- if (MINUTES_STUDY) opt_json(dir, "_minutes_results.json") else NULL
+  hf <- file.path(dir, paste0(NAME, "_handcheck.csv"))
+  if (file.exists(hf)) { h <- read.csv(hf, stringsAsFactors = FALSE)
+    res$handcheck <- list(drawn = nrow(h), read = sum(nzchar(h$seen)), correct = sum(h$verdict == "correct"),
+                          wrong = sum(h$verdict %in% c("false positive", "false negative")), unclear = sum(h$verdict == "unclear")) }
   L <- read.csv(file.path(dir, paste0(NAME, "_listed_real.csv")), stringsAsFactors = FALSE)
-  res$posthoc <- list(listed = nrow(L), zero_side = sum(L$earlier36 == 0 | L$recent36 == 0),
-                      zero_side_blk = sum((L$earlier36 == 0 | L$recent36 == 0) & L$stat == "blk"),
-                      zero_side_fg3m = sum((L$earlier36 == 0 | L$recent36 == 0) & L$stat == "fg3m"))
+  if (!"earlier" %in% names(L)) { L$earlier <- L$earlier36; L$recent <- L$recent36 }   # #613 CSV: per-36 column names
+  zs <- L$earlier == 0 | L$recent == 0
+  res$posthoc <- list(listed = nrow(L), zero_side = sum(zs), zero_side_blk = sum(zs & L$stat == "blk"), zero_side_fg3m = sum(zs & L$stat == "fg3m"))
   # Rules receipts (fix round 2): the original rules are the commit that added the rules JSON (the first
   # run's rules); Amendment 1 is the commit that added its "amendment_1" block. Neither moves when the file
   # changes later. receipt_problems() checks each against the run that used it.
   rules <- shQuote(file.path(dir, paste0(NAME, "_rules.json")))
   res$audit$rules_commit <- system(paste("git log --diff-filter=A --format=%H --", rules), intern = TRUE)
+  if (is.null(res$minutes)) return(res)
   res$minutes$audit$rules_commit <- utils::tail(system2("git", c("log", "--format=%H", "-Samendment_1", "--", rules), stdout = TRUE), 1L)
   res$minutes$audit$rules_commit_time <- system(paste("git log -1 --format=%ad --date=format:%H:%M:%S", res$minutes$audit$rules_commit), intern = TRUE)
   # Figures for the fixed-minutes write-up from the committed CSVs (fix round 2, review of the
@@ -135,6 +157,7 @@ receipt_problems <- function(res) {
   anc <- function(a, b) system2("git", c("merge-base", "--is-ancestor", a, b)) == 0L
   p <- character()
   if (!anc(res$audit$rules_commit, res$audit$source_commit)) p <- c(p, "rules commit is not in the first run's history")
+  if (is.null(res$minutes)) return(p)
   if (anc(res$minutes$audit$rules_commit, res$audit$source_commit)) p <- c(p, "the first run's rules commit is Amendment 1 or later")
   if (!anc(res$minutes$audit$rules_commit, res$minutes$audit$source_commit)) p <- c(p, "Amendment 1 is not in the fixed-minutes run's history")
   if (identical(res$audit$rules_commit, res$minutes$audit$rules_commit)) p <- c(p, "the two rules commits are the same")
@@ -167,7 +190,10 @@ selftest <- function() {
   tm <- lapply(stats::setNames(OUTPUTS, OUTPUTS), function(f) readLines(file.path(DIR, paste0(f, ".tmpl")), warn = FALSE, encoding = "UTF-8"))
   base <- render(check = TRUE)
   cases <- list()
-  r2 <- res; r2$primary$max_mean <- r2$primary$max_mean + 0.5                      # a figure moved in the JSON
+  # A figure moved in the JSON: #613's primary.max_mean, or for a study whose write-up does not show it (#620) a figure
+  # its write-up shows (owner_decision.nights). Moving a key no template reads would catch nothing.
+  r2 <- res
+  if (any(grepl("{{primary.max_mean", unlist(tm), fixed = TRUE))) r2$primary$max_mean <- r2$primary$max_mean + 0.5 else r2$owner_decision$nights <- r2$owner_decision$nights + 1L
   cases$changed_figure <- render(check = TRUE, res = r2)
   t2 <- tm; t2[[1]] <- c(t2[[1]], "A figure typed by hand: 0.42.")                 # a typed number
   cases$typed_number <- render(check = TRUE, templates = t2)
@@ -175,9 +201,14 @@ selftest <- function() {
   cases$missing_key <- render(check = TRUE, templates = t3)
   l4 <- rbind(lit, data.frame(file = OUTPUTS[[1]], line = "1", token = "1.5", class = "figure"))   # a bad literal class
   cases$bad_literal_class <- render(check = TRUE, literals = l4)
-  r5 <- res; r5$audit$rules_commit <- res$minutes$audit$rules_commit                # rules commits swapped
-  r5$minutes$audit$rules_commit <- res$audit$rules_commit
-  cases$swapped_rules_commits <- render(check = TRUE, res = r5)
+  if (!is.null(res$minutes)) {
+    r5 <- res; r5$audit$rules_commit <- res$minutes$audit$rules_commit              # rules commits swapped
+    r5$minutes$audit$rules_commit <- res$audit$rules_commit
+    cases$swapped_rules_commits <- render(check = TRUE, res = r5)
+  } else {
+    r5 <- res; r5$audit$source_commit <- "0000000000000000000000000000000000000000"  # a run commit without the rules
+    cases$rules_not_in_run <- render(check = TRUE, res = r5)
+  }
   cat("baseline problems:", length(base), "\n")
   for (k in names(cases)) cat(sprintf("%-18s caught: %s (%d problems)\n", k, length(cases[[k]]) > 0, length(cases[[k]])))
   ok <- length(base) == 0 && all(vapply(cases, length, 0L) > 0)
@@ -186,11 +217,11 @@ selftest <- function() {
 }
 
 args <- commandArgs(trailingOnly = TRUE)
-if ("--selftest" %in% args) { selftest(); quit(save = "no") }
+if ("--selftest" %in% args) { selftest(); cbs_exit(0L) }
 check <- "--check" %in% args
 pb <- if (length(i <- grep("^--posted-body=", args))) paste(readLines(sub("^--posted-body=", "", args[i]), warn = FALSE), collapse = "\n") else NULL
 p <- render(check = check, posted_body = pb)
 b <- attr(p, "banned")
 if (length(b)) { cat("banned words for the review to rule on:\n"); cat(paste0("  ", b), sep = "\n") }
-if (length(p)) { cat(paste0("PROBLEM: ", p), sep = "\n"); quit(status = 1) }
+if (length(p)) { cat(paste0("PROBLEM: ", p), sep = "\n"); cbs_exit(1L) }
 cat(if (check) "render check passed\n" else "rendered\n")

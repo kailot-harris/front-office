@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-26T23:35:13Z",
-  "schedule_through_date": "2026-12-25",
+  "generated_at": "2026-12-27T00:08:34Z",
+  "schedule_through_date": "2026-12-26",
   "datasets": {
     "cba_cap_sheet.json": {
       "description": "Team payrolls, cap space, and salary cap, tax and apron lines (Payroll & Cap page).",
@@ -20,12 +20,12 @@
       "lifecycle": "live"
     },
     "change_board.json": {
-      "description": "Players whose points, rebounds, assists, threes or blocks per minute over their last 9 or 18 games differ from their own earlier games this season by more than chance usually explains (Change board page).",
-      "generated_at": "2026-12-26T23:31:07Z",
+      "description": "Players whose points, rebounds, offensive rebounds, defensive rebounds, assists or usage rate over their last 5, 9 or 18 games differ from their own earlier games this season by more than chance usually explains (Change board page).",
+      "generated_at": "2026-12-27T00:08:08Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "975f32b4e772d5991b55d72c53681909c68ad9c7321032fe2e467bcc9e1b9243",
+      "content_sha256": "1394cd80bbc2e398584f6fef2d6932cca9b46283edcf49102a27c839ceb1505c",
       "coverage_note": "Regular-season games only, so its own through_date stands still in the All-Star break and playoffs; aged by when it was built.",
       "source_season": "2026-27",
       "builder": "build_change_board.R",
@@ -460,7 +460,7 @@
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "34d3962b339375fff973b3dc16bc283f28d1964215471e369d1448526cdc6b6f",
+      "content_sha256": "2a36ee19b429e1151087141035d1cfb7fb34fcd5e5cf880366fada06d61b5503",
       "coverage_note": "Per-variant component-signal grading on resolved pre-game games; calendar month labels only, no per-game dates.",
       "source_season": "2026-27",
       "builder": "accuracy_governance.R",

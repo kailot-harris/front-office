@@ -1,22 +1,29 @@
 'use client';
 
 /**
- * Change board: two lists, Improved and Slumped, for one stat and one window. A player is listed only
- * when their per-minute level over the last n games differs from their own earlier games this season by
- * more than chance explains (the file's rules.q false-alarm limit). Describes games already played.
+ * Change board: two lists, Improved and Slumped (Up and Down for usage), for one stat and one window. A player is listed only
+ * when their level (per 36 minutes, or a percentage) over the last n games differs from their own earlier
+ * games this season by more than chance explains (the file's rules.q false-alarm limit). Describes games
+ * already played. The page offers only the stats and windows the file holds; a stat that exists but is not
+ * shown for the chosen window gets a plain "not shown" state with one-click choices. An early-read view
+ * (status early_read) is shown the site's early-read way: values greyed, the words "early read", and its counts.
  *
  * Filters only hide rows; they never change who is listed.
  */
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { TeamLogo } from '@/components/TeamLogo';
 import {
   CHANGE_DEFAULT_STAT,
   CHANGE_DEFAULT_WINDOW,
+  CHANGE_SCHEMA_VERSION,
+  CHANGE_STAT_ORDER,
+  changeListTitles,
   type ChangeBoardPayload,
   type ChangeRow,
   type ChangeStatKey,
+  type ChangeUnit,
 } from '@/lib/changeBoardTypes';
 
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
@@ -31,11 +38,27 @@ function shortDate(iso: string): string {
 const selectClass =
   'mt-1 block w-full bg-surface border border-slate-800 text-sm text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500';
 
-function List({ title, rows, total, empty }: { title: string; rows: ChangeRow[]; total: number; empty: string }) {
+/** ["a", "b", "c"] -> "a, b and c". */
+const andList = (xs: string[]) => (xs.length <= 2 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+const COLUMNS: Record<ChangeUnit, { earlier: string; recent: string; change: string; caption: string }> = {
+  per36: { earlier: 'Earlier /36', recent: 'Recent /36', change: 'Change /36', caption: 'per 36 minutes' },
+  pct: { earlier: 'Earlier %', recent: 'Recent %', change: 'Change (pp)', caption: 'in percent' },
+};
+
+function List({ title, rows, total, empty, unit, earlyRead }: { title: string; rows: ChangeRow[]; total: number; empty: string; unit: ChangeUnit; earlyRead: boolean }) {
+  const cols = COLUMNS[unit];
+  // Early read: values in the site's muted token, as early-read values are elsewhere on the site.
+  const value = earlyRead ? 'text-fo-muted' : '';
   return (
     <section aria-label={title} className="min-w-0 space-y-2">
       <h2 className="text-lg font-bold text-white">
         {title} <span className="text-sm font-normal text-slate-400">({rows.length})</span>
+        {earlyRead ? (
+          <span data-testid="change-early-read-tag" className="ml-2 text-xs font-normal text-fo-muted">
+            early read
+          </span>
+        ) : null}
       </h2>
       {rows.length === 0 ? (
         <p role="note" className="rounded-xl border border-slate-800 p-4 text-sm text-slate-300">
@@ -44,14 +67,14 @@ function List({ title, rows, total, empty }: { title: string; rows: ChangeRow[];
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-800 bg-surface-raised/70" tabIndex={0} role="region" aria-label={`${title} table`}>
           <table className="w-full border-collapse text-left text-sm">
-            <caption className="sr-only">{`${title}: per 36 minutes, earlier games against the recent window`}</caption>
+            <caption className="sr-only">{`${title}: ${cols.caption}, earlier games against the recent window`}</caption>
             <thead>
               <tr className="border-b border-slate-800 bg-surface/80 text-xs text-slate-400">
                 <th scope="col" className="sticky left-0 z-10 bg-surface px-3 py-3">Player</th>
                 <th scope="col" className="px-3 py-3">Team</th>
-                <th scope="col" className="px-3 py-3 text-right">Earlier /36</th>
-                <th scope="col" className="px-3 py-3 text-right">Recent /36</th>
-                <th scope="col" className="px-3 py-3 text-right">Change /36</th>
+                <th scope="col" className="px-3 py-3 text-right">{cols.earlier}</th>
+                <th scope="col" className="px-3 py-3 text-right">{cols.recent}</th>
+                <th scope="col" className="px-3 py-3 text-right">{cols.change}</th>
                 <th scope="col" className="px-3 py-3">Since (est.)</th>
                 <th scope="col" className="px-3 py-3 text-right">Min/game (earlier → recent)</th>
               </tr>
@@ -68,9 +91,9 @@ function List({ title, rows, total, empty }: { title: string; rows: ChangeRow[];
                       <TeamLogo team={p.team} size="xs" /> {p.team}
                     </TeamLink>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{p.earlier36.toFixed(1)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{p.recent36.toFixed(1)}</td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums">{signed(p.change36)}</td>
+                  <td className={`px-3 py-2 text-right tabular-nums ${value}`}>{p.earlier.toFixed(1)}</td>
+                  <td className={`px-3 py-2 text-right tabular-nums ${value}`}>{p.recent.toFixed(1)}</td>
+                  <td data-testid="change-value" className={`px-3 py-2 text-right font-semibold tabular-nums ${value}`}>{signed(p.change)}</td>
                   <td className="whitespace-nowrap px-3 py-2">
                     {p.since ? (
                       <>
@@ -96,13 +119,29 @@ function List({ title, rows, total, empty }: { title: string; rows: ChangeRow[];
   );
 }
 
-export function ChangeBoardClient({ data }: { data: ChangeBoardPayload | null }) {
+// The minimum a rate stat needs, in words, for its denominator (R/change_board.R CB_STAT_DEFS min_den).
+function minimumText(stat: ChangeStatKey, n: number): string {
+  if (stat === 'ft_pct') return `attempted at least ${n} free throws`;
+  if (stat === 'ts_pct') return `had at least ${n / 2} true-shooting attempts (field-goal attempts plus 0.44 of free-throw attempts)`;
+  return `had a denominator of at least ${n}`;
+}
+
+export function ChangeBoardClient({ data: fileData }: { data: ChangeBoardPayload | null }) {
+  // A file of another schema is never read as rows (its fields differ).
+  const data = fileData && fileData.schema_version === CHANGE_SCHEMA_VERSION ? fileData : null;
   const windowsAvailable = data?.windows.map((w) => w.n) ?? [];
+  // The stats the file holds in any window, in menu order (never a stat the file lacks).
+  const statOptions = CHANGE_STAT_ORDER.flatMap((k) => {
+    const b = data?.windows.flatMap((w) => w.stats).find((s) => s.key === k);
+    return b ? [{ key: k, label: b.label }] : [];
+  });
   const [games, setGames] = useState(() => (windowsAvailable.includes(CHANGE_DEFAULT_WINDOW) ? CHANGE_DEFAULT_WINDOW : (windowsAvailable[windowsAvailable.length - 1] ?? CHANGE_DEFAULT_WINDOW)));
-  const [stat, setStat] = useState<ChangeStatKey>(CHANGE_DEFAULT_STAT);
+  const [stat, setStat] = useState<ChangeStatKey>(() => (statOptions.some((s) => s.key === CHANGE_DEFAULT_STAT) ? CHANGE_DEFAULT_STAT : (statOptions[0]?.key ?? CHANGE_DEFAULT_STAT)));
   const [position, setPosition] = useState('all');
   const [conference, setConference] = useState('all');
   const [group, setGroup] = useState('all');
+  // The Games menu takes focus when a "Show last N games" button (which then disappears) is pressed.
+  const gamesRef = useRef<HTMLSelectElement>(null);
 
   const board = data?.windows.find((w) => w.n === games)?.stats.find((s) => s.key === stat);
   const keep = useMemo(
@@ -128,17 +167,21 @@ export function ChangeBoardClient({ data }: { data: ChangeBoardPayload | null })
     );
   }
 
-  const label = board?.label ?? stat;
+  const label = board?.label ?? statOptions.find((s) => s.key === stat)?.label ?? stat;
+  // The windows in which this stat is shown (the file holds only shown views).
+  const shownIn = data.windows.filter((w) => w.stats.some((s) => s.key === stat)).map((w) => w.n);
+  const unit: ChangeUnit = board?.unit ?? 'per36';
   // Both lists empty: "changed". Only one empty: that list says "rose" or "fell", so it
-  // never claims nobody changed while the other list has players.
+  // never claims nobody changed while the other list has players. "per minute" only for rates.
   const emptyText = (verb: string) =>
-    `No player's ${label.toLowerCase()} per minute ${verb} by more than chance explains over the last ${games} games.`;
+    `No player's ${label.toLowerCase()}${unit === 'per36' ? ' per minute' : ''} ${verb} by more than chance explains over the last ${games} games.`;
   const noneListed = (board?.improved.length ?? 0) === 0 && (board?.slumped.length ?? 0) === 0;
   const emptyImproved = emptyText(noneListed ? 'changed' : 'rose');
   const emptySlumped = emptyText(noneListed ? 'changed' : 'fell');
+  const [upTitle, downTitle] = changeListTitles(stat);
+  const earlyRead = board?.status === 'early_read';
   const improved = (board?.improved ?? []).filter(keep);
   const slumped = (board?.slumped ?? []).filter(keep);
-  const statOptions = data.windows[0].stats;
   const rookiesUnknown =
     group === 'rookies' && [...(board?.improved ?? []), ...(board?.slumped ?? [])].length > 0 &&
     [...(board?.improved ?? []), ...(board?.slumped ?? [])].every((p) => p.rookie === null);
@@ -149,7 +192,7 @@ export function ChangeBoardClient({ data }: { data: ChangeBoardPayload | null })
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           <label className="text-xs text-slate-400">
             Games
-            <select className={selectClass} value={games} onChange={(e) => setGames(Number(e.target.value))}>
+            <select ref={gamesRef} className={selectClass} value={games} onChange={(e) => setGames(Number(e.target.value))}>
               {data.windows.map((w) => (
                 <option key={w.n} value={w.n}>{`Last ${w.n}`}</option>
               ))}
@@ -190,19 +233,57 @@ export function ChangeBoardClient({ data }: { data: ChangeBoardPayload | null })
         </div>
       </div>
 
-      <p className="text-sm text-slate-400" data-testid="change-summary" aria-live="polite">
+      <p className="sr-only" aria-live="polite" data-testid="change-status">
+        {board
+          ? `${label}, last ${games} games${earlyRead ? ' (early read)' : ''}: ${improved.length + slumped.length} ${improved.length + slumped.length === 1 ? 'player' : 'players'} shown.`
+          : `${label} over the last ${games} games isn't shown.`}
+      </p>
+      {!board ? (
+        <div role="note" data-testid="change-not-shown" className="rounded-xl border border-slate-800 bg-surface-raised/70 p-4 text-sm text-slate-300">
+          <p>
+            {`${label} over the last ${games} games isn't shown: in past seasons this view could not tell real changes from chance well enough. `}
+            {`Shown for ${label}: ${andList(shownIn.map((n) => `last ${n}`))} games.`}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {shownIn.map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => {
+                  setGames(n);
+                  gamesRef.current?.focus();
+                }}
+                className="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:border-indigo-500 focus:outline-none focus:border-indigo-500"
+              >
+                {`Show last ${n} games`}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <>
+      <p className="text-sm text-slate-400" data-testid="change-summary">
         {improved.length + slumped.length} {improved.length + slumped.length === 1 ? 'player' : 'players'} shown.{' '}
         {`${board?.tested ?? 0} players were checked: each played at least ${games + data.rules.earlier_min_games} games, ` +
           `averaged ${data.rules.min_minutes} or more minutes a game both in their earlier games and in the last ${games}, ` +
-          `and played in the last ${data.rules.active_days} days.`}{' '}
+          `and played in the last ${data.rules.active_days} days` +
+          (board?.min_den != null ? `, and ${minimumText(stat, board.min_den)} in each stretch.` : '.')}{' '}
         Season {data.season}, games through {data.through_date}.
       </p>
+      {earlyRead && board?.past_listings ? (
+        <p role="note" data-testid="change-early-read" className="text-sm text-fo-muted">
+          {`Early read: in past seasons this view listed ${board.past_listings.real} players on real games against ${board.past_listings.chance} ` +
+            'when nothing was changing, close to the bar for showing it. Its values are greyed: treat these changes as likely, not proven.'}
+        </p>
+      ) : null}
       {rookiesUnknown ? <p role="note" className="text-sm text-slate-400">This season’s rookies are not listed yet.</p> : null}
 
       <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
-        <List title="Improved" rows={improved} total={board?.improved.length ?? 0} empty={emptyImproved} />
-        <List title="Slumped" rows={slumped} total={board?.slumped.length ?? 0} empty={emptySlumped} />
+        <List title={upTitle} rows={improved} total={board?.improved.length ?? 0} empty={emptyImproved} unit={unit} earlyRead={earlyRead} />
+        <List title={downTitle} rows={slumped} total={board?.slumped.length ?? 0} empty={emptySlumped} unit={unit} earlyRead={earlyRead} />
       </div>
+        </>
+      )}
     </div>
   );
 }

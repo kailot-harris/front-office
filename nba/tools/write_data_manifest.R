@@ -46,6 +46,39 @@ suppressPackageStartupMessages(library(jsonlite))
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+# The Change board sentence names the stats and windows the board shows, from
+# R/change_board.R (CB_STAT_DEFS labels, CB_HIDDEN_VIEWS), so it cannot drift from them.
+.dm_change_board_description <- function() {
+  # Find R/change_board.R from the script's own path (Rscript, or source() of this file) or the
+  # working directory, so it works from any directory this file is run or sourced from.
+  argv <- commandArgs(FALSE); f <- sub("^--file=", "", argv[grepl("^--file=", argv)])
+  of <- unlist(lapply(sys.frames(), function(fr) if (exists("ofile", envir = fr, inherits = FALSE)) get("ofile", envir = fr) else NULL))
+  pd <- Sys.getenv("PROJECT_DIR")   # set by schedule_daily.bat; tried first when R/change_board.R is there
+  roots <- c(if (nzchar(pd) && file.exists(file.path(pd, "R", "change_board.R"))) pd,
+             if (length(f)) dirname(dirname(f[1])), if (length(of)) dirname(dirname(of[1])), ".")
+  cand <- file.path(roots, "R", "change_board.R"); cand <- cand[file.exists(cand)]
+  if (!length(cand)) stop("write_data_manifest.R: cannot find R/change_board.R from the script path or the working directory")
+  e <- new.env(); sys.source(cand[1], envir = e)
+  w <- e$cb_shown_windows()
+  if (!length(w)) stop("write_data_manifest.R: no Change board view is shown (CB_HIDDEN_VIEWS hides all of them); cannot describe the file")
+  st <- unique(unlist(lapply(w, e$cb_shown_stats)))
+  lab <- tolower(vapply(e$CB_STAT_DEFS[e$CB_STATS[e$CB_STATS %in% st]], `[[`, "", "label"))
+  or_list <- function(x) if (length(x) < 2L) paste(x) else paste0(paste(x[-length(x)], collapse = ", "), " or ", x[length(x)])
+  sprintf("Players whose %s over their last %s games differ from their own earlier games this season by more than chance usually explains (Change board page).",
+          or_list(lab), if (length(w) == 1L) paste(w) else or_list(w))
+}
+
+# The manifest describes every dataset, so a fault in the Change board code must not stop it
+# (run_full_pipeline.R keeps the board's stage apart for the same reason). On any error the
+# entry gets a general sentence and a [WARN] line says why; the other entries are unaffected.
+DM_CHANGE_BOARD_FALLBACK <- "Players whose recent games differ from their own earlier games this season by more than chance usually explains (Change board page)."
+.dm_change_board_description_safe <- function(describe = .dm_change_board_description) {
+  tryCatch(describe(), error = function(e) {
+    cat(sprintf("[WARN] write_data_manifest.R: Change board description fell back to the general sentence: %s\n", conditionMessage(e)))
+    DM_CHANGE_BOARD_FALLBACK
+  })
+}
+
 # One plain sentence per dataset: what the file is for and which page reads
 # it. Published as each entry's `description`; the site's llms.txt (the guide
 # for AI agents, front-office tools/build_llms_txt.mjs) reads it from there.
@@ -60,7 +93,7 @@ DM_DESCRIPTIONS <- list(
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "leader_methodology.json"          = "How the player leaderboards are calculated (leaderboard methodology page).",
   "halftime_comebacks.json"          = "Halftime comeback study: how often teams trailing at halftime win, by deficit, against an expectation, and whether comeback performance is a reliable team trait (Methodology page).",
-  "change_board.json"                = "Players whose points, rebounds, assists, threes or blocks per minute over their last 9 or 18 games differ from their own earlier games this season by more than chance usually explains (Change board page).",
+  "change_board.json"                = .dm_change_board_description_safe(),
   "live_params.json"                 = "Model settings used to compute live in-game win probability.",
   "matchups_slates.json"             = "Games by date with model win probabilities and graded results (Matchups page).",
   "momentum_board.json"              = "Team form and momentum ratings (Momentum Board page).",

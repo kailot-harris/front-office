@@ -4,7 +4,7 @@ import { ChangeBoardClient } from '@/components/ChangeBoardClient';
 import { DataFreshness } from '@/components/DataFreshness';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
-import type { ChangeBoardPayload } from '@/lib/changeBoardTypes';
+import { joinWindows, type ChangeBoardPayload } from '@/lib/changeBoardTypes';
 
 function getChangeBoard(): ChangeBoardPayload | null {
   try {
@@ -15,10 +15,17 @@ function getChangeBoard(): ChangeBoardPayload | null {
   }
 }
 
-export const metadata = {
-  title: 'Change',
-  description: 'NBA players whose last 9 or 18 games differ, per minute, from their own earlier games this season by more than chance explains.',
-};
+const windowsText = (data: ChangeBoardPayload | null) => (data?.rules?.windows?.length ? joinWindows(data.rules.windows) : null);
+
+export function generateMetadata() {
+  const windows = windowsText(getChangeBoard());
+  return {
+    title: 'Change',
+    description: windows
+      ? `NBA players whose last ${windows} games differ from their own earlier games this season by more than chance explains.`
+      : 'NBA players whose recent games differ from their own earlier games this season by more than chance explains.',
+  };
+}
 
 export default function ChangePage() {
   const data = getChangeBoard();
@@ -32,11 +39,16 @@ export default function ChangePage() {
         </p>
       </div>
       <HowToReadDisclosure pageKey="change">
-        Each player is compared with their own earlier games this season, per minute. Minutes per game are shown beside each
-        rate: a big change in minutes can still put a player on the list. Players whose change is larger than chance usually
-        explains. Some may still be luck, more often on 9-game lists and for threes and blocks. The start date is an
-        estimate. Each season the board opens after {data?.rules.min_league_games ?? 150} league games. It describes games
-        already played, not what comes next.
+        Each player is compared with their own earlier games this season, in the stat you pick: a rate per 36 minutes, or a
+        percentage for usage rate. Changes in percentage points (pp): a rise from 25% to 28% is +3 pp. {windowsText(data) ? `The recent stretch is the last ${windowsText(data)} games, and each stat ` : 'Each stat '}
+        is offered only for the stretches where the board held up in past seasons. Minutes per game are shown beside each
+        rate: a big change in minutes can still put a player on the list. A player is listed only when the change is larger
+        than chance usually explains. Some listed players may still be there by luck: in past seasons, with nothing
+        changing, each view shown here listed well under one player a night by chance. Views marked &ldquo;early read&rdquo; held up only
+        just in past seasons: their values are greyed, with their past-season counts, and their changes are likely, not
+        proven. Usage rate is neither better nor worse up or down, so its lists are Up and Down. The start date is an estimate. Each
+        season the board opens after {data?.rules.min_league_games ?? 150} league games. It describes games already played,
+        not what comes next.
       </HowToReadDisclosure>
       <ChangeBoardClient data={data} />
     </div>

@@ -216,5 +216,16 @@ check(identical(sm$datasets[["defensive_metrics.json"]]$description, DM_DESCRIPT
 check(identical(rm_$datasets[["rotations/index.json"]]$description, DM_SUBDIR_SPEC$rotations$description),
       "subfolder entries carry the folder's description")
 
+cat("\n(z2) a Change board fault never stops the manifest (NBA_analytics#621 review)\n")
+out <- capture.output(fb <- .dm_change_board_description_safe(function() stop("planted: R/change_board.R failed")))
+check(identical(fb, DM_CHANGE_BOARD_FALLBACK) && nzchar(fb),
+      "a failing board description falls back to the general sentence")
+check(any(grepl("^\\[WARN\\] .*planted: R/change_board.R failed", out)),
+      "the fallback prints a [WARN] line naming the error")
+check(identical(.dm_change_board_description_safe(), .dm_change_board_description()),
+      "with a working board the safe description is the board's own sentence")
+check(identical(DM_DESCRIPTIONS[["change_board.json"]], .dm_change_board_description()),
+      "the manifest's Change board entry is the board's own sentence")
+
 cat(sprintf("\n%d passed, %d failed\n", n_pass, n_fail))
 quit(status = if (n_fail == 0L) 0L else 1L)

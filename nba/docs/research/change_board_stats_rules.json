@@ -1,0 +1,328 @@
+{
+  "name": "change_board_stats",
+  "skill": "stat-study v1.3",
+  "issue": 620,
+  "seed": 620,
+  "date": "2026-12-23",
+  "follows": "change_board (NBA_analytics#613): same frame, changed only where this file says so",
+  "question": "For each new Change board view (11 stats over the last 5, 9 and 18 games), when no player has really changed, how many players does the board list on a night?",
+  "unit": "one view (stat x window, and for ft_pct and ts_pct one candidate minimum) on one night",
+  "views": {
+    "stats": ["pts", "reb", "oreb", "dreb", "ast", "fg3m", "blk", "tov", "ft_pct", "ts_pct", "usg"],
+    "windows": [5, 9, 18],
+    "count": 33,
+    "already_passed_613": {
+      "stats": ["pts", "reb", "ast", "fg3m", "blk"],
+      "windows": [9, 18],
+      "note": "already passed in #613, re-run as a check"
+    }
+  },
+  "definitions": {
+    "source": "R/change_board.R CB_STAT_DEFS at the rules commit (num / den as ratios of sums over a stretch; scale 36 for per-36 stats, 100 for the rates); fields from hp_clean_box() plus cb_box_fields() (R/change_board_fields.R)",
+    "pts":    {"num": "pts",     "den": "min",     "scale": 36,  "better": "up"},
+    "reb":    {"num": "reb",     "den": "min",     "scale": 36,  "better": "up"},
+    "oreb":   {"num": "oreb",    "den": "min",     "scale": 36,  "better": "up"},
+    "dreb":   {"num": "dreb",    "den": "min",     "scale": 36,  "better": "up"},
+    "ast":    {"num": "ast",     "den": "min",     "scale": 36,  "better": "up"},
+    "fg3m":   {"num": "fg3m",    "den": "min",     "scale": 36,  "better": "up"},
+    "blk":    {"num": "blk",     "den": "min",     "scale": 36,  "better": "up"},
+    "tov":    {"num": "tov",     "den": "min",     "scale": 36,  "better": "down"},
+    "ft_pct": {"num": "ftm",     "den": "fta",     "scale": 100, "better": "up"},
+    "ts_pct": {"num": "pts",     "den": "ts_den",  "scale": 100, "better": "up"},
+    "usg":    {"num": "usg_num", "den": "usg_den", "scale": 100, "better": "up"},
+    "ts_den": "2 * (fga + 0.44 * fta)",
+    "usg_num": "fga + 0.44 * fta + tov",
+    "usg_den": "team usg_num * min / (team min / 5); NA in a team-game with under 200 team minutes (CB_TEAM_MIN_FLOOR), and that game is dropped for usage only"
+  },
+  "minimums": {
+    "stats": ["ft_pct", "ts_pct"],
+    "candidates_attempts": [10, 20, 40],
+    "attempts": {
+      "ft_pct": "free-throw attempts (FTA) in the stretch: min_den = candidate",
+      "ts_pct": "true-shooting attempts (FGA + 0.44 x FTA) in the stretch: ts_den = 2 x attempts, so min_den = 2 x candidate"
+    },
+    "per_stretch": "the minimum holds in the recent stretch and in the earlier stretch, each (cb_eligible(): both sums >= min_den)",
+    "other_stats": "no minimum (min_den = NA); usage gets no extra minimum (owner note below)",
+    "rule_owner_verbatim": "**Choosing a minimum is tuning.** The rule is fixed in the rules commit: the smallest of 10, 20 and 40 attempts per stretch that passes the family rule and the fixed-denominator check, **and** still passes in every \"each season left out\" re-run. All three candidates are reported; the owner sets the value.",
+    "rule": "per view (stat x window): the proposed minimum is the smallest candidate at which (1) the primary passes the family rule, (2) the fixed-denominator check passes the family rule, and (3) with each season left out in turn, both (1) and (2) still pass, recomputed on the remaining eight seasons. No candidate passing all three: the view fails. Per stat, the largest of its windows' proposed minimums is also reported (the one value that works in every window that passes). All three candidates are reported for every view whatever passes.",
+    "computation": "a player's p does not depend on the minimum (seed = nightly seed + cb_player_seed(id, stat, window)), and a higher minimum keeps a subset of the players a lower one keeps; so each night is tested once at the smallest candidate, and each larger candidate keeps the rows whose recent and earlier denominator sums both reach it, with Benjamini-Hochberg redone over those rows. Check minimum_equivalence compares this with cb_test_view(min_den = candidate) itself."
+  },
+  "population": "NBA regular season, ESPN seasons 2017, 2018, 2019, 2021-2026 (2019-20 dropped: shutdown and bubble); 2026-27 not read",
+  "seasons": [2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026],
+  "excluded_seasons": [
+    {"season": 2020, "why": "2019-20 shutdown and bubble"},
+    {"season": 2027, "why": "season in progress, never fitted or printed; its rows are dropped from the 2024-26 file before cleaning"}
+  ],
+  "board": "R/change_board.R at the rules commit: cb_test_view() (cb_eligible with min_den, cb_usable, cb_rates, cb_shuffle_p b = 2000 then 200000 when p < 0.01, BH 10% per view) and cb_start() (b = 1000, den == 0 games dropped before dating), unchanged by the study",
+  "nights": {
+    "first": "first date with 150 distinct regular-season game_ids in hp_clean_box() (HP_MIN_LEAGUE_GAMES)",
+    "no_change_every_days": 14,
+    "real_and_planted_every_days": 28,
+    "last": "season last regular-season date",
+    "runtime_decision": "not yet made: the night spacing is #613's. Before any real run, part B times one night on made-up seasons; if the run must be made shorter, that goes in an amendment written before any real figure (night spacing and worker count only), saying what had been seen by then"
+  },
+  "runs": {
+    "shuffle1": "no change: each player-season's box rows (minutes and every field a view reads: pts, reb, oreb, dreb, ast, fg3m, blk, tov, fgm, fga, ftm, fta, ts_den, usg_num, usg_den) shuffled across the player's dates once, all fields of a game moving together",
+    "shuffle3": "no change: player-season games in date order cut into runs of 3 (last may be shorter), runs shuffled; nightly test unchanged",
+    "fixden": "fixed denominator (secondary below), on the no-change nights",
+    "real": "real order",
+    "planted": "on run shuffle1, 28-day nights, every view (and each ft_pct / ts_pct candidate) with a run-real median: 3 random eligible players; true start uniform over 3..min(40, games - 10) back, counted over the player's usable games with den > 0 (the games cb_start dates); up/down equal chance; numerator from the true start on multiplied by f = 1 +/- m/e (e = the player's rate before the true start in the stat's unit, m = median |change| of rows listed in that view in run real, all seasons pooled); e = 0 skipped and counted; down with f <= 0 planted up and counted; ft_pct only: an up change that would give any game more makes than attempts is planted down instead and counted, and skipped and counted if down is also impossible; denominators and minutes unchanged, so eligibility is unchanged; other players keep run shuffle1 p; planted p via cb_shuffle_p called as cb_test_view calls it; BH redone; dating error = |games_since(cb_start) - true games since| for planted players listed in the planted direction"
+  },
+  "primary": {
+    "what": "mean players listed (Improved + Slumped) per view per night, run shuffle1, all nights of all nine seasons, each of the 33 views (ft_pct and ts_pct at each candidate minimum)",
+    "bar": "1 listed a night",
+    "family_rule_owner_verbatim": "**33 views, 33 tests.** Some views would pass or fail the no-change bar by luck alone. The rules commit fixes the family rule before any result: a view passes only if the upper end of its season-block interval at the 1 − 0.05/33 level (Bonferroni over the 33 views) is at most 1 listed a night. #613's plain 95% upper ends are reported beside it.",
+    "family_rule": {
+      "level": "1 - 0.05/33",
+      "upper_quantile": "1 - 0.025/33 of the season-block bootstrap means (the two-sided interval built as #613's 95% interval, at the family level)",
+      "lower_quantile": "0.025/33",
+      "pass": "a view passes only if that upper end is <= 1 listed a night",
+      "also_reported": "the plain 95% season-block and season-month intervals, as #613 reported them",
+      "candidates": "the family size stays 33 when ft_pct and ts_pct are each tried at 3 minimums: the choice among candidates is fixed by the minimum rule, not by the family level"
+    },
+    "pass": "for the 27 views without a minimum: the family rule; for the 6 ft_pct / ts_pct views: a proposed minimum exists (minimums.rule)",
+    "also": "share of nights with anyone listed, k of N, per view"
+  },
+  "secondary": [
+    {
+      "name": "fixed_denominator",
+      "what": "the board on data where each player's level never changes but the denominator keeps its real game-by-game order: within each player-season, real games, dates, minutes and every denominator in real order; each player's numerator shared out over the player's games in proportion to the denominator (one rmultinom(1, S, prob = den / sum(den)) draw); ft_pct by one binomial draw per game at the player's season rate (ftm_g ~ Binomial(fta_g, sum(ftm) / sum(fta))), so makes never exceed attempts; usg: fga, fta and tov each shared out in proportion to usg_den, usg_num rebuilt from them, usg_den unchanged; games with an NA value for a stat keep NA and are left out of that stat's draw; one draw per player-season per stat, players in id order, stats in the order of views.stats; each stat's draw replaces only that stat's numerator column in its own copy of the season",
+      "nights": "the no-change nights (every 14 days)",
+      "bar": "the family rule, as the primary: season-block upper end at 1 - 0.05/33 <= 1 listed a night; plain 95% intervals beside it",
+      "one_in_ten": "per view, this check's mean divided by the real-order mean on the same (28-day) nights, against the about 1 in 10 guide from #613",
+      "gate": "for ft_pct and ts_pct it is part of the minimum rule; for the other views a failure is reported to the owner, not a change to the board"
+    },
+    {
+      "name": "usage_denominator",
+      "owner_verbatim": "**What protects usage.** Usage's denominator is the team's plays while the player is on the floor. The eligibility rule (15+ minutes a game in both stretches) gives at least 75 minutes over 5 games, about 150 team plays, so usage gets no extra minimum. The study reports the smallest usage denominator among tested players per window, so this is measured, not assumed.",
+      "what": "per window, per run (shuffle1, fixden, real): the smallest usg_den sum over the recent stretch, and over the earlier stretch, among all tested player-nights, with its season and night; also the 1st percentile; the same figures for ft_pct (attempts) and ts_pct (FGA + 0.44 x FTA) at each candidate minimum"
+    },
+    {
+      "name": "real_by_month",
+      "what": "run real listed count per view per night: median and range by calendar month, and per view"
+    },
+    {
+      "name": "dating_error",
+      "what": "planted dating error in games, per view (all 33, ft_pct and ts_pct at each candidate) with planted n and listed n, and pooled over the per-36 views, over the rate views (ft_pct, ts_pct, usg) and over all: median and 90th percentile. cb_start() dates rate stats by the denominator-weighted fit over games with den > 0; that dating has not been studied before (Task 2 notes), so this is its first measure"
+    },
+    {
+      "name": "display_rule",
+      "what": "the #613 rule (pooled median dating error <= 3 games: date; 4-7: week; > 7: month) applied pooled over all views and per view; CB_DATE_DISPLAY stays \"date\" (#613) unless the owner decides otherwise; any view whose median implies a coarser display is reported"
+    }
+  ],
+  "checks": [
+    {
+      "name": "shuffle3_vs_shuffle1",
+      "what": "per view mean listed per night, run shuffle3 minus run shuffle1 (nights paired); report to owner if |difference| > 1 in any view"
+    },
+    {
+      "name": "season_left_out",
+      "what": "primary and fixed-denominator per view without each season in turn (8 seasons): the mean and the family-rule upper end (8 season blocks); name any season whose removal moves a view's mean above 1 or makes it fail the family rule. For ft_pct and ts_pct it is part of the minimum rule"
+    },
+    {
+      "name": "minimum_equivalence",
+      "what": "on the first night of each season in run shuffle1 with any ft_pct or ts_pct row tested, cb_test_view(min_den = each larger candidate) gives the same ids, p and listed set as the subset derived from the smallest candidate; shown failing once on a planted error"
+    },
+    {
+      "name": "planted_equivalence",
+      "what": "cb_test_view() on one planted night and view gives the same p and listed set as the planted reconstruction; shown failing once on a planted error"
+    },
+    {
+      "name": "rerun_613",
+      "what": "pts, reb, ast, fg3m, blk over 9 and 18 games: this study's primary mean, 95% season-block upper end and fixed-denominator mean beside #613's (known_scores). New seed (620), so the figures differ by chance; reported, not a gate, and the family rule decides these views like the others"
+    }
+  ],
+  "blocks": [
+    {"name": "season", "count_expected": 9, "note": "optimistic interval: 9 blocks; the family rule reads this block"},
+    {"name": "season_month", "count_expected": "about 50"}
+  ],
+  "interval": {
+    "level": 95,
+    "family_level": "1 - 0.05/33",
+    "method": "block bootstrap over nights grouped by block",
+    "resamples": 20000,
+    "resamples_why": "the family level's upper tail is 0.025/33 (about 0.00076): 1,000 resamples would leave under one resample beyond it, 20,000 leave about 15. Used for every interval on a mean listed a night (primary, shuffle3, fixed denominator, real, each season left out)",
+    "dating_resamples": 1000,
+    "dating_resamples_why": "dating-error medians and 90th percentiles: 95% only, as #613"
+  },
+  "smallest_difference": {
+    "value": 1,
+    "units": "listed players per view per night",
+    "why": "the design no-change bar and its 3-game-run threshold (#613); for dating error the display-rule cut points 3 and 7 games"
+  },
+  "verdict_rule": {
+    "pass": "the view may be shown when the owner agrees",
+    "fail": "the view is not shown (design: a view the study does not pass is not published)",
+    "owner": "the owner picks the shown views and the ft_pct / ts_pct minimums from the results; Tasks 4 to 6 wait for that"
+  },
+  "known_scores": [
+    {
+      "source": "docs/research/change_board_results.json (#613, source commit afbad4f1b346803a44b2d1a2f1cfad2d37dde068), run shuffle1, mean listed a night and 95% season-block upper end, 100 nights per view",
+      "by_view": [
+        {"stat": "pra", "window": 9, "mean": 0.15, "season_high": 0.2626},
+        {"stat": "pra", "window": 18, "mean": 0.12, "season_high": 0.1942},
+        {"stat": "pts", "window": 9, "mean": 0.09, "season_high": 0.1685},
+        {"stat": "pts", "window": 18, "mean": 0.07, "season_high": 0.1486},
+        {"stat": "reb", "window": 9, "mean": 0.14, "season_high": 0.2376},
+        {"stat": "reb", "window": 18, "mean": 0.08, "season_high": 0.1359},
+        {"stat": "ast", "window": 9, "mean": 0.16, "season_high": 0.2551},
+        {"stat": "ast", "window": 18, "mean": 0.17, "season_high": 0.3077},
+        {"stat": "fg3m", "window": 9, "mean": 0.15, "season_high": 0.2121},
+        {"stat": "fg3m", "window": 18, "mean": 0.08, "season_high": 0.1584},
+        {"stat": "stl", "window": 9, "mean": 0.19, "season_high": 0.2871},
+        {"stat": "stl", "window": 18, "mean": 0.18, "season_high": 0.2772},
+        {"stat": "blk", "window": 9, "mean": 0.10, "season_high": 0.1881},
+        {"stat": "blk", "window": 18, "mean": 0.07, "season_high": 0.1188}
+      ]
+    },
+    {
+      "source": "docs/research/change_board_results.json (#613), run real, mean listed a night, 53 nights per view",
+      "by_view": [
+        {"stat": "pra", "window": 9, "mean": 0.8491}, {"stat": "pra", "window": 18, "mean": 1.9811},
+        {"stat": "pts", "window": 9, "mean": 0.5094}, {"stat": "pts", "window": 18, "mean": 1.434},
+        {"stat": "reb", "window": 9, "mean": 0.3962}, {"stat": "reb", "window": 18, "mean": 0.7925},
+        {"stat": "ast", "window": 9, "mean": 1.0755}, {"stat": "ast", "window": 18, "mean": 2.2075},
+        {"stat": "fg3m", "window": 9, "mean": 0.3019}, {"stat": "fg3m", "window": 18, "mean": 0.4906},
+        {"stat": "stl", "window": 9, "mean": 0.2264}, {"stat": "stl", "window": 18, "mean": 0.1132},
+        {"stat": "blk", "window": 9, "mean": 0.2642}, {"stat": "blk", "window": 18, "mean": 0.3019}
+      ]
+    },
+    {
+      "source": "docs/research/change_board_minutes_results.json (#613 Amendment 1, source commit 2c7b6eb5e95d07c4fb53674b0eb18942193dff3a), fixed-minutes check: mean listed a night, 95% season-block upper end, and ratio to real",
+      "by_view": [
+        {"stat": "pra", "window": 9, "mean": 0.12, "season_high": 0.1845, "ratio": 0.1333},
+        {"stat": "pra", "window": 18, "mean": 0.06, "season_high": 0.1111, "ratio": 0.019},
+        {"stat": "pts", "window": 9, "mean": 0.08, "season_high": 0.1263, "ratio": 0.1481},
+        {"stat": "pts", "window": 18, "mean": 0.11, "season_high": 0.1633, "ratio": 0.0921},
+        {"stat": "reb", "window": 9, "mean": 0.13, "season_high": 0.198, "ratio": 0.2857},
+        {"stat": "reb", "window": 18, "mean": 0.20, "season_high": 0.4661, "ratio": 0.2143},
+        {"stat": "ast", "window": 9, "mean": 0.10, "season_high": 0.1456, "ratio": 0.0877},
+        {"stat": "ast", "window": 18, "mean": 0.13, "season_high": 0.1881, "ratio": 0.0769},
+        {"stat": "fg3m", "window": 9, "mean": 0.13, "season_high": 0.181, "ratio": 0.3125},
+        {"stat": "fg3m", "window": 18, "mean": 0.17, "season_high": 0.2501, "ratio": 0.3462},
+        {"stat": "blk", "window": 9, "mean": 0.09, "season_high": 0.1275, "ratio": 0.3571},
+        {"stat": "blk", "window": 18, "mean": 0.10, "season_high": 0.1961, "ratio": 0.1875}
+      ]
+    },
+    {
+      "source": "docs/research/change_board_results.json (#613), planted dating error pooled over its 14 views",
+      "figures": {"listed": 124, "median_games": 1, "p90_games": 8.7}
+    }
+  ],
+  "known_scores_note": "#613's whole study (results, CSVs, write-up, review) was read before these rules, and its figures above are known. Nothing is known for oreb, dreb, tov, ft_pct, ts_pct, usg, for any 5-game window, or for any figure with seed 620. Tasks 1-2 of this branch ran only on made-up players and did not read the box files' values",
+  "data_files": [
+    {"file": "player_box_2017.rds", "bytes": 837877, "md5": "12d0d87e164a0897e13a2dced393c4a3"},
+    {"file": "player_box_2018.rds", "bytes": 839113, "md5": "8565404249665dc7386951e9c29e7e22"},
+    {"file": "player_box_2019.rds", "bytes": 843840, "md5": "8561fc3222f3c8e7935d257bd2727dbe"},
+    {"file": "player_box_2021.rds", "bytes": 806635, "md5": "2776f2fa0a9f681c6dce8bb423188de7"},
+    {"file": "player_box_2022.rds", "bytes": 887048, "md5": "7197f956ef5b56d01d8edc488e30c447"},
+    {"file": "player_box_2023.rds", "bytes": 884216, "md5": "2e6a05d81acdc882a96ac8c3e68b446b"},
+    {"file": "player_box_2024_2026.rds", "bytes": 2875747, "md5": "783764ae5cdce1dafa2149a3b2249409"}
+  ],
+  "data_files_note": "size and md5 read on 2026-12-23 from .nba-worktrees/player-trends-study/cache/player_trends_study/box (read-only; the same bytes #613 listed)",
+  "data_dir_env": "HP_BOX_DIR",
+  "not_read": "player_box_2020.rds",
+  "loader": "readRDS(), rows of the nine seasons only, then hp_clean_box() (R/hot_players.R), then cb_box_fields(raw, d) (R/change_board_fields.R)",
+  "data_quality": "per season, counted and reported: as #613, plus rows with ftm > fta, fgm > fga, fg3m > fgm, any negative count among the new fields, and team-games under 200 team minutes (usage NA). cb_box_fields() stops on a missing value among played rows",
+  "fetch": "none",
+  "rehearsal": "made-up seasons generated by the study script with CB_SYNTHETIC=1 (raw-shaped tables run through hp_clean_box() and cb_box_fields()), output to cache/change_board_stats_smoke; CB_N_BOOT shrinks counts and is refused unless CB_SYNTHETIC=1. No dry run on real games",
+  "compute": {
+    "lock_env": "FO_COMPUTE_LOCK",
+    "lock": "every run, synthetic or real, goes through with_lock() (stat-study recipe 6) on the path in FO_COMPUTE_LOCK, the shared compute lock NBA_analytics#261's agent also uses; the script stop()s before loading any data if the variable is unset or the lock cannot be taken, and removes the lock only if it still carries its own tag",
+    "run_windows": ["17:45-18:45", "01:45-03:00", "08:30-09:30"],
+    "run_windows_rule": "owner 2026-12-23: no R or test runs 17:45-18:45, 01:45-03:00, or from 08:30 until the 09:00 pipelines finish. The script refuses to start inside a window and, before each night, waits while the local time is inside one; 09:30 stands for the end of the 09:00 pipelines, and the operator does not start a run while they are still going",
+    "workers": 4
+  },
+  "seeds": {
+    "season_shuffle": "620 + 1000*(season-2000) + run (1 or 2)",
+    "nightly_test": "620 + days since 2000-01-01",
+    "plant": "620 + 1000*(season-2000) + 4",
+    "fixed_denominator": "620 + 1000*(season-2000) + 5, set once per season",
+    "bootstrap": "set.seed(620) once, before the first interval, intervals in the order the script computes them"
+  },
+  "rederive": {
+    "season": 2023,
+    "real_night_index": 3,
+    "what": "second derivation, fixed here before any result: season 2023 (2022-23), the 3rd real-order night (first 150-game date + 56 days), all 33 views (ft_pct and ts_pct at each candidate), own eligibility, own rates, own shuffle p, own Benjamini-Hochberg; plus the headline figures recomputed from the committed CSVs"
+  },
+  "handcheck": {"rows": 30, "seed": 620, "from": "change_board_stats_listed_real.csv"},
+  "base": "feat/change-board-stats on main 1ebaa49bbfedbb5435c4f1571fdbcf834cb9bf3c (Tasks 1-2 of the plan: 6b3e500c, 044c5412, ac5fd883); not stacked on an unmerged PR",
+  "outputs": "docs/research/change_board_stats_*; the study script's per-season intermediate files under cache/change_board_stats_study/<commit>/",
+  "amendment_1": {
+    "date": "2026-12-23",
+    "time": "10:22",
+    "seen_before": "nothing: no figure of this study computed on real or made-up seasons; the study script has not been run",
+    "what": "check minimum_equivalence, which night: per view (ft_pct and ts_pct x each window), the season's first night in run shuffle1 on which the largest candidate (40 attempts) tests anyone, instead of the season's first night with any ft_pct or ts_pct row tested. On that earlier night the 40-attempt set can be empty, and two empty sets agree without showing anything. Each case compares 20 and 40 attempts with cb_test_view(min_den) itself, and drops one player as the planted error",
+    "why": "found while writing the study code (part A), before any run"
+  },
+  "amendment_2": {
+    "date": "2026-12-23",
+    "time": "10:34",
+    "seen_before": "nothing: no figure of this study computed on real or made-up seasons; the study script has not been run",
+    "kind": "run safety only; changes no test, view, minimum, night, seed or pass rule",
+    "run_windows": ["17:45-18:45", "01:45-03:00", "08:30-09:00"],
+    "morning": {
+      "from": "08:30",
+      "after": "09:00",
+      "give_up": "11:00",
+      "tasks": ["NBA Analytics Daily Pipeline", "WNBA Analytics Schedule Daily"],
+      "rule": "the morning window runs from 08:30 until both scheduled tasks show a Last Run Time today at or after 09:00 and neither is Running (read-only schtasks /query /tn <task> /v /fo csv). If the query fails, a task is missing, or a task has not run today and is not running, the window holds until 11:00 and the run then goes on with a logged warning; a task still Running keeps the window shut. Replaces the 09:30 placeholder in compute.run_windows. The WNBA task's registered name is WNBA Analytics Schedule Daily (checked with schtasks /query /fo csv on 2026-12-23; there is no WNBA Analytics Daily Pipeline)"
+    },
+    "night_margin": {
+      "env": "CBS_NIGHT_MARGIN_MIN",
+      "default_minutes": 30,
+      "rule": "a night (and the run itself) does not start if a no-run window opens within the margin, so no night is still running when a window opens. Part B sets the margin from the measured time of one night and records the value in a further amendment before the real run"
+    },
+    "why": "fix round 1 of the part A review: windows were checked only between nights, so a night started just before a window could run inside it; the morning end was a fixed 09:30 guess"
+  },
+  "amendment_3": {
+    "date": "2026-12-23",
+    "time": "11:31",
+    "seen_before": "nothing: no figure of this study computed on real or made-up seasons; the study script has not been run",
+    "kind": "run safety only; changes no test, view, minimum, night, seed or pass rule",
+    "lock_rules_owner": [
+      "take the lock with a plain mkdir that fails if the folder exists: success means this job holds it, failure means someone else does; never a form that succeeds on an existing folder",
+      "remove it only if this job's own mkdir created it; never clear a lock that was already there, even if it looks stale: report it instead",
+      "if the lock is never acquired, give up and report; do not proceed (no retry, no fallback run)",
+      "release it on every exit path, including an error and a stop at a no-run window; a hard kill cannot release it, and such a lock is reported, not cleared",
+      "the lock path stays out of anything tracked or pushed: it is read only from env FO_COMPUTE_LOCK; outputs may record that FO_COMPUTE_LOCK was set and the lock folder's basename, never the full path"
+    ],
+    "morning_11_00_rule": "replaces Amendment 2's 11:00 give-up, which failed open. From 08:30 until 11:00 the run is blocked until both pipeline tasks show today's run at or after 09:00 and neither is Running. At 11:00 or later, if they are still unconfirmed (query failed, task missing, no run today, or a date that cannot be parsed), a read-only process check looks for any process whose command line names schedule_daily (either repo's schedule_daily.bat) or the aggregator's run_slot_a.ps1. None found: go on and log a warning. One found, or cannot tell (the check fails or returns nothing parseable): skip that morning - stop the run cleanly, release the lock, write a report line saying why, exit non-zero; no wait and no retry. The WNBA task runs at 09:00 in the off-season too, so this path is the exception",
+    "why": "owner, 2026-12-23, before the rehearsal: an unreadable pipeline status can mean the pipeline is still running or hung, and the study would then start beside it"
+  },
+  "amendment_4": {
+    "date": "2026-12-23",
+    "time": "12:21",
+    "seen_before": "nothing real: no real box score had been loaded and no figure of this study computed on real games. Seen by then: only the two rehearsals on made-up seasons (cache/change_board_stats_smoke, small, 50 shuffles; cache/change_board_stats_smoke_full, full scale, the rules' shuffle counts), whose figures describe made-up players only",
+    "kind": "run timing and run safety; changes no test, view, minimum, night spacing, worker count, seed or pass rule",
+    "measured_night": "made-up seasons at about a real season's scale (CB_SYNTH_SIZE=full: 30 teams x 14 players, 82 games, 2 seasons; about 175 to 220 players tested a night per view), 4 workers, the rules' shuffle counts (2,000, then 200,000 when p < 0.01): one night of all 45 tests took 18 to 258 seconds, growing through the season (early November about 20 s, March and April 160 to 258 s). Season jobs: real order 10.3 to 10.6 minutes (6 nights), shuffle1 20.1 to 20.4, shuffle3 19.7 to 19.9, fixden 17.6 to 17.9 (12 nights each); planted 2.3 minutes; whole run 39.5 minutes",
+    "night_margin_minutes": 20,
+    "night_margin_rule": "CBS_NIGHT_MARGIN_MIN=20 for the real run: the longest measured night (258 s, about 4.3 minutes) times about 4.6, an allowance for real seasons having more players tested and more small p-values (each of which costs a 200,000-shuffle rerun) than the made-up ones. If any real night in the run's logs takes longer than 20 minutes, the write-up says so",
+    "projected_runtime": "about 68 worker-minutes per season at the measured scale x 9 seasons = about 615 worker-minutes over 4 workers = about 2.6 hours, plus planted changes and aggregation: about 2.7 hours; allowing real nights up to twice as long, at most about 5.5 hours, plus up to an hour paused for each no-run window it meets. Under 10 hours, so night spacing (14 / 28 days) and workers (4) stay as set",
+    "exploratory_45": "the write-up adds, beside the pre-registered family rule (33 views, upper quantile 1 - 0.025/33), a column for 45 tests (1 - 0.05/45, the owner's count of the tests run: free throws and true shooting each try three minimums). That column is exploratory, added after the rules commit, at the owner's request; it does not change any verdict",
+    "rehearsal_fixes": "none to the analysis code. Added during the rehearsal: CB_SYNTH_SIZE=full for the timing run (made-up seasons only) and, before it, the lock release registered before its tag is written",
+    "why": "the rules (nights.runtime_decision) asked part B to time one night on made-up seasons before any real run and to record any runtime change before any real figure"
+  },
+  "amendment_5": {
+    "date": "2026-12-24",
+    "time": "09:50",
+    "seen_before": "everything: the #620 results, the review and the owner's decision of 2026-12-24",
+    "kind": "code defect and fix recorded; changes no test, view, minimum, night, seed, pass rule or owner-decision view; the study was not rerun",
+    "defect": "cb_shuffle_p (R/change_board.R) tie tolerance scaled with the observed change only; when the true change is 0, obs is rounding noise and p can be about 5e-6 (usage 15.32 over 105.76415094339622 for 31 games, n = 5, seed 20261223: old 4.999975e-06, new 1). Found by the Task 4 review after the #620 results had been seen",
+    "old_line": "tol <- 1e-9 * max(obs, 1e-12)",
+    "old_commit": "75068a49",
+    "new_line": "tol <- 1e-9 * max(obs, abs(earlier), abs(recent), 1e-12)",
+    "new_commit": "8d6c88dc",
+    "why_p_only_rises": "the new tolerance is never smaller than the old one, so the tie band only widens and p can only rise",
+    "real_run_check": "0 of 1426 real-run listings in change_board_stats_listed_real.csv have |change| below 1e-6 x max(|earlier|, |recent|); none is exactly 0",
+    "not_checkable": "shuffled and fixed-denominator runs are stored as counts only; since p can only rise, their counts can only stay the same or fall",
+    "effect": "no verdict and no owner-decision view can be affected in the direction of showing more",
+    "old_beside_new": "results reported are from the old code; the fix cannot lower any p",
+    "rerun": false,
+    "owner_condition": "2026-12-24: the owner accepted no rerun on the condition that the write-up must not claim the study's chance figures are exact for the fixed code; they are upper limits for it",
+    "chance_figures_for_fixed_code": "upper limits, not exact values: every figure from the shuffled and fixed-denominator runs (listings a night, upper ends, single-season means)",
+    "ratios_for_fixed_code": "The ratios of real to chance listings (such as \"4 times\") are therefore lower limits: for the fixed code they can only stay the same or rise.",
+    "real_run_listings": "unchanged: 0 of 1426 affected",
+    "owner_rule_effect": "real >= 4 x fixed-denominator with floor 10: a lower fixed-denominator count only makes a view pass more easily, so no shown view can fail because of the fix; hidden views might pass on a rerun but stay hidden by the owner's decision, made on these figures"
+  }
+}
