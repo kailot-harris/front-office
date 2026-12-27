@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910396",
-  "generated_at": "2026-12-26T23:29:50Z",
+  "generated_at": "2026-12-27T14:13:41Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 10.23,
     "predicted_home_win_prob": 0.8063,
-    "sigma_game": 11.8351,
+    "sigma_game": 11.8348,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 1.91,
-        "detail": "20% Shot/Fatigue blend (SAS +8.47 vs MIN -1.06)"
+        "detail": "20% Shot/Fatigue blend (SAS +8.38 vs MIN -1.15)"
       },
       {
         "key": "embeddings",
@@ -78,8 +78,8 @@
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": 3.2778,
           "z_score": 1.0738,
-          "shap_log_odds": 0.31878,
-          "shap_prob_approx": 0.0766
+          "shap_log_odds": 0.31872,
+          "shap_prob_approx": 0.0765
         },
         {
           "feature": "diff_roll_ts",
@@ -108,9 +108,9 @@
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": -0.6111,
-          "z_score": -0.2638,
-          "shap_log_odds": -0.03832,
+          "feature_value": -0.6667,
+          "z_score": -0.2881,
+          "shap_log_odds": -0.03855,
           "shap_prob_approx": -0.0095
         },
         {
@@ -118,7 +118,7 @@
           "label": "18-Game Blocks Diff",
           "feature_value": 0.8333,
           "z_score": 0.5878,
-          "shap_log_odds": 0.03378,
+          "shap_log_odds": 0.03392,
           "shap_prob_approx": 0.0083
         },
         {
@@ -150,7 +150,7 @@
           "label": "Days Rest Diff",
           "feature_value": 0,
           "z_score": -0.102,
-          "shap_log_odds": -0.00489,
+          "shap_log_odds": -0.00475,
           "shap_prob_approx": -0.0012
         },
         {

@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910695",
-  "generated_at": "2026-12-27T07:25:50Z",
+  "generated_at": "2026-12-27T14:13:41Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 6.81,
-    "predicted_home_win_prob": 0.7078,
-    "sigma_game": 12.4524,
+    "predicted_margin": 6.84,
+    "predicted_home_win_prob": 0.7089,
+    "sigma_game": 12.4331,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -0.11,
-        "detail": "20% Shot/Fatigue blend (GSW +6.37 vs POR +6.90)"
+        "points": -0.07,
+        "detail": "20% Shot/Fatigue blend (GSW +6.34 vs POR +6.69)"
       },
       {
         "key": "embeddings",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 1.04,
         "detail": "POR fatigue 1.04 minus GSW fatigue 0.00"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -86,7 +80,7 @@
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0117,
           "z_score": 0.6386,
-          "shap_log_odds": -0.18723,
+          "shap_log_odds": -0.18689,
           "shap_prob_approx": -0.0465
         },
         {
@@ -118,7 +112,7 @@
           "label": "18-Game Scoring Diff (PPG)",
           "feature_value": 1.2222,
           "z_score": 0.1916,
-          "shap_log_odds": -0.0333,
+          "shap_log_odds": -0.03332,
           "shap_prob_approx": -0.0082
         },
         {
@@ -140,10 +134,10 @@
         {
           "feature": "diff_roll_blk",
           "label": "18-Game Blocks Diff",
-          "feature_value": -0.6111,
-          "z_score": -0.4261,
-          "shap_log_odds": -0.01627,
-          "shap_prob_approx": -0.004
+          "feature_value": -0.6667,
+          "z_score": -0.4651,
+          "shap_log_odds": -0.01659,
+          "shap_prob_approx": -0.0041
         },
         {
           "feature": "style_similarity",

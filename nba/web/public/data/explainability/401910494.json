@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910494",
-  "generated_at": "2026-12-27T07:25:50Z",
+  "generated_at": "2026-12-27T14:13:41Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 8.51,
-    "predicted_home_win_prob": 0.7639,
-    "sigma_game": 11.8392,
+    "predicted_margin": 8.34,
+    "predicted_home_win_prob": 0.7596,
+    "sigma_game": 11.8278,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 1.76,
-        "detail": "20% Shot/Fatigue blend (SAS +8.47 vs ORL -0.32)"
+        "points": 1.59,
+        "detail": "20% Shot/Fatigue blend (SAS +8.38 vs ORL +0.42)"
       },
       {
         "key": "embeddings",
@@ -72,8 +72,8 @@
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": 2.1667,
           "z_score": 0.7097,
-          "shap_log_odds": 0.27804,
-          "shap_prob_approx": 0.0671
+          "shap_log_odds": 0.27797,
+          "shap_prob_approx": 0.067
         },
         {
           "feature": "diff_roll_ts",
@@ -96,15 +96,15 @@
           "label": "18-Game eFG% Diff",
           "feature_value": -0.0265,
           "z_score": -0.7561,
-          "shap_log_odds": -0.05519,
+          "shap_log_odds": -0.05527,
           "shap_prob_approx": -0.0137
         },
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": -1.0556,
-          "z_score": -0.4579,
-          "shap_log_odds": -0.04286,
+          "feature_value": -1.1111,
+          "z_score": -0.4822,
+          "shap_log_odds": -0.04272,
           "shap_prob_approx": -0.0106
         },
         {
@@ -112,7 +112,7 @@
           "label": "Schedule Fatigue Index Diff",
           "feature_value": 1,
           "z_score": 0.9247,
-          "shap_log_odds": -0.03812,
+          "shap_log_odds": -0.03811,
           "shap_prob_approx": -0.0094
         },
         {

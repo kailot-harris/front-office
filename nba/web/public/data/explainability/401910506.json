@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910506",
-  "generated_at": "2026-12-27T07:25:50Z",
+  "generated_at": "2026-12-27T14:13:41Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 0.13,
-    "predicted_home_win_prob": 0.5042,
-    "sigma_game": 12.2145,
+    "predicted_margin": 0.25,
+    "predicted_home_win_prob": 0.5082,
+    "sigma_game": 12.1952,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -1.87,
-        "detail": "20% Shot/Fatigue blend (MEM -2.46 vs POR +6.90)"
+        "points": -1.75,
+        "detail": "20% Shot/Fatigue blend (MEM -2.07 vs POR +6.69)"
       },
       {
         "key": "embeddings",
@@ -70,7 +70,7 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0384,
           "z_score": 1.194,
-          "shap_log_odds": 0.54547,
+          "shap_log_odds": 0.54576,
           "shap_prob_approx": 0.1274
         },
         {
@@ -78,15 +78,15 @@
           "label": "18-Game eFG% Diff",
           "feature_value": 0.034,
           "z_score": 1.003,
-          "shap_log_odds": 0.093,
-          "shap_prob_approx": 0.0228
+          "shap_log_odds": 0.09335,
+          "shap_prob_approx": 0.0229
         },
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": -1.5556,
           "z_score": -0.5098,
-          "shap_log_odds": -0.07172,
+          "shap_log_odds": -0.07173,
           "shap_prob_approx": -0.0178
         },
         {
@@ -134,8 +134,8 @@
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0065,
           "z_score": 0.3502,
-          "shap_log_odds": -0.01982,
-          "shap_prob_approx": -0.0049
+          "shap_log_odds": -0.01782,
+          "shap_prob_approx": -0.0044
         },
         {
           "feature": "style_similarity",
@@ -150,16 +150,16 @@
           "label": "18-Game Assists Diff",
           "feature_value": 0.1667,
           "z_score": 0.0628,
-          "shap_log_odds": -0.00571,
-          "shap_prob_approx": -0.0014
+          "shap_log_odds": -0.00593,
+          "shap_prob_approx": -0.0015
         },
         {
           "feature": "diff_roll_blk",
           "label": "18-Game Blocks Diff",
-          "feature_value": -0.5,
-          "z_score": -0.3481,
-          "shap_log_odds": -0.00339,
-          "shap_prob_approx": -0.0008
+          "feature_value": -0.5556,
+          "z_score": -0.3871,
+          "shap_log_odds": -0.00581,
+          "shap_prob_approx": -0.0014
         },
         {
           "feature": "diff_days_rest",

@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910891",
-  "generated_at": "2026-12-27T07:25:50Z",
+  "generated_at": "2026-12-27T14:13:41Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -6.8,
-    "predicted_home_win_prob": 0.3009,
-    "sigma_game": 13.0306,
+    "predicted_margin": -6.55,
+    "predicted_home_win_prob": 0.3062,
+    "sigma_game": 12.9284,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -4.03,
-        "detail": "20% Shot/Fatigue blend (UTA -13.25 vs POR +6.90)"
+        "points": -3.78,
+        "detail": "20% Shot/Fatigue blend (UTA -12.21 vs POR +6.69)"
       },
       {
         "key": "embeddings",
@@ -72,7 +72,7 @@
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0158,
           "z_score": 0.8695,
-          "shap_log_odds": -0.17619,
+          "shap_log_odds": -0.17605,
           "shap_prob_approx": -0.0438
         },
         {
@@ -104,15 +104,15 @@
           "label": "18-Game Scoring Diff (PPG)",
           "feature_value": 5.6111,
           "z_score": 0.8046,
-          "shap_log_odds": -0.05567,
-          "shap_prob_approx": -0.0138
+          "shap_log_odds": -0.05554,
+          "shap_prob_approx": -0.0137
         },
         {
           "feature": "diff_fatigue_index",
           "label": "Schedule Fatigue Index Diff",
           "feature_value": 0,
           "z_score": 0.061,
-          "shap_log_odds": -0.04067,
+          "shap_log_odds": -0.04068,
           "shap_prob_approx": -0.0101
         },
         {
@@ -134,9 +134,9 @@
         {
           "feature": "diff_roll_blk",
           "label": "18-Game Blocks Diff",
-          "feature_value": -1.2778,
-          "z_score": -0.8941,
-          "shap_log_odds": -0.02412,
+          "feature_value": -1.3333,
+          "z_score": -0.9331,
+          "shap_log_odds": -0.02439,
           "shap_prob_approx": -0.006
         },
         {
