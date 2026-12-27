@@ -132,68 +132,76 @@ source("tools/elo_model.R")           # -> run_elo_walkforward()/project_elo_rat
 source("tools/forecast_engine.R")     # -> compute_game_forecast() (Variant 1 shared forecast)
 
 # ------------------------------------------------------------------------------------------
-# get_live_qb_backup_flags() - live analog of tools/qb_injury_features.R's walk-forward
-# definition. NOTE A REAL DATA QUIRK, VERIFIED LIVE 2026-09-17 (not in CLAUDE.md yet - add it
-# there if this file is revisited): nflreadr::load_depth_charts() returns TWO DIFFERENT
-# SCHEMAS depending on season, and the cutoff is NOT simply "current season vs. history" -
-# checked live season-by-season: 2002-2024 use the nflverse weekly-release shape (season/week/
-# club_code/depth_team/game_type/position - what tools/qb_injury_features.R's
-# get_qb_starter_table() expects and tools/derive_qb_injury_penalty.R's backtest actually used),
-# while 2025 AND 2026 (i.e. CURRENT_SEASON - 1 too, not just CURRENT_SEASON) already use a live
-# ESPN-scrape shape instead (columns: dt (a timestamp string, NOT season/week), team, gsis_id,
-# pos_abb, pos_rank - no game_type/depth_team/position/season/week columns at all). This means
-# get_qb_starter_table() (the historical/backtest function) cannot be reused for EITHER of the
-# two seasons this live function needs - both calls below query the new schema directly.
+# get_live_qb_backup_flags(): which teams start a backup quarterback in their next game, by the rule
+# QB_INJURY_RATING_PENALTY_PTS was derived on (NFL_analytics#490): the current starter against the
+# team's most common starter in this season's earlier games. tools/qb_injury_features.R holds the
+# rule (live_qb_backup_flags()) and the reader; this function only loads the files. `at` is when the
+# forecast is made: later charts are not used.
 #
-#   1. "Established" starter: mode gsis_id at pos_abb=="QB" & pos_rank==1 across ALL of
-#      CURRENT_SEASON - 1's snapshots (that team's most common 2025 starter).
-#   2. "Current" starter: the single most recent `dt` snapshot's pos_rank==1 QB for
-#      CURRENT_SEASON - that team's actual starter right now.
-# A mismatch => qb_backup_started = TRUE. Returns a named logical vector (by NFL_TEAMS
-# abbreviation), NA for any team with no usable depth-chart data in either call.
+# Until #490 the comparison was with LAST season's most common starter all season long, which kept
+# flagging every team that changed quarterback in the offseason. Last season now counts only for a
+# team with no usable start this season, and its file is loaded only while such a team exists. That is a
+# team that has not played, or (rare) one whose finished games all lack a usable chart or kickoff time.
+# compute_qb_backup_flags() falls back to last season for both; the second kind is logged.
+#
+# Both seasons read here are in the dated depth-chart layout (2025 on, NFL_analytics#489).
+#
+# Playoff forecasts keep the adjustment (as before #490), against the regular season's usual starter;
+# the backtest covers the regular season only.
+#
+# Returns a named logical vector by NFL_TEAMS abbreviation. NA = unknown = no adjustment: every team
+# if this season's file or the schedule fails, only the teams that needed last season's if that one
+# fails. One bad chart or schedule row costs at most the team or game it belongs to, not the league
+# (live_qb_charts(), qb_starters_finished_games()). Those cases are logged. Not detected:
+# - a finished game with a wrong season, game type or team code. Its teams lose that week, which early
+#   in the season can mean a silent comparison with last season; a wrong team code can also give
+#   another team an extra week.
+# - a first-listed quarterback whose `pos_rank` is missing: the team's previous chart is used.
 # ------------------------------------------------------------------------------------------
-get_live_qb_backup_flags <- function() {
-  fetch_qb_rows <- function(season) {
-    tryCatch(as.data.frame(nflreadr::load_depth_charts(seasons = season)), error = function(e) {
-      log_warn(sprintf("get_live_qb_backup_flags(): load_depth_charts(%d) failed.", season),
-               call = "get_live_qb_backup_flags()", error_message = conditionMessage(e))
-      NULL
-    })
-  }
+get_live_qb_backup_flags <- function(sch = readRDS(CACHE_SCHEDULES),
+                                     load_charts = function(season) nflreadr::load_depth_charts(seasons = season),
+                                     at = Sys.time()) {
+  warn <- function(msg, why = NULL) log_warn(msg, call = "get_live_qb_backup_flags()", error_message = why)
+  teams <- names(NFL_TEAMS)
 
-  established_raw <- fetch_qb_rows(CURRENT_SEASON - 1L)
-  current_raw      <- fetch_qb_rows(CURRENT_SEASON)
-
-  if (is.null(established_raw) || nrow(established_raw) == 0 ||
-      is.null(current_raw) || nrow(current_raw) == 0) {
-    return(setNames(rep(NA, length(names(NFL_TEAMS))), names(NFL_TEAMS)))
-  }
-
-  established_mode <- established_raw |>
-    dplyr::filter(pos_abb == "QB", pos_rank == 1) |>
-    dplyr::count(team, gsis_id, sort = TRUE) |>
-    dplyr::group_by(team) |>
-    dplyr::slice_head(n = 1) |>
-    dplyr::ungroup()
-  established_lu <- setNames(established_mode$gsis_id, established_mode$team)
-
-  current_starter <- current_raw |>
-    dplyr::filter(pos_abb == "QB", pos_rank == 1) |>
-    dplyr::arrange(team, dplyr::desc(dt)) |>
-    dplyr::group_by(team) |>
-    dplyr::slice_head(n = 1) |>
-    dplyr::ungroup()
-  current_lu <- setNames(current_starter$gsis_id, current_starter$team)
-
-  lookup <- setNames(rep(NA, length(names(NFL_TEAMS))), names(NFL_TEAMS))
-  for (tm in names(NFL_TEAMS)) {
-    est <- established_lu[[tm]]
-    cur <- current_lu[[tm]]
-    if (!is.null(est) && !is.null(cur) && !is.na(est) && !is.na(cur)) {
-      lookup[tm] <- (cur != est)
+  tryCatch({
+    charts <- live_qb_charts(as.data.frame(load_charts(CURRENT_SEASON)), at, CURRENT_SEASON, note = warn)
+    starts <- qb_starters_finished_games(charts, sch, CURRENT_SEASON, note = warn)
+    no_start <- setdiff(teams, starts$team)
+    if (length(no_start) > 0L) {
+      done <- finished_season_games(sch, CURRENT_SEASON)
+      played <- intersect(no_start, c(done$home_team, done$away_team))
+      if (length(played) > 0L) {
+        warn(sprintf("None of the finished %d games could be used for these teams; they are compared with last season's usual starter, if known: %s.",
+                     CURRENT_SEASON, paste(played, collapse = ", ")))
+      }
+      prior <- tryCatch({
+        old <- as.data.frame(load_charts(CURRENT_SEASON - 1L))
+        old <- live_qb_charts(old[old$team %in% c(no_start, NA), ], at, CURRENT_SEASON - 1L, note = warn)
+        qb_starters_finished_games(old, sch, CURRENT_SEASON - 1L, teams = no_start, note = warn)
+      }, error = function(e) {
+        warn(sprintf("Depth charts for %d could not be read; teams with no usable start in %d get no quarterback adjustment.",
+                     CURRENT_SEASON - 1L, CURRENT_SEASON), conditionMessage(e))
+        NULL
+      })
+      starts <- rbind(prior, starts)
     }
-  }
-  lookup
+    flags <- live_qb_backup_flags(starts, charts, CURRENT_SEASON, at)
+    unknown <- setdiff(teams, qb_starters_now(charts, CURRENT_SEASON, 1L, at)$team)
+    if (length(unknown) > 0L) {
+      warn(sprintf("No depth chart from the last %d days names a starting quarterback for: %s. No quarterback adjustment for them.",
+                   QB_DEPTH_SNAPSHOT_MAX_AGE_DAYS, paste(unknown, collapse = ", ")))
+    }
+    no_earlier <- setdiff(teams[is.na(flags)], unknown)
+    if (length(no_earlier) > 0L) {
+      warn(sprintf("No earlier starting quarterback to compare with for: %s. No quarterback adjustment for them.",
+                   paste(no_earlier, collapse = ", ")))
+    }
+    flags
+  }, error = function(e) {
+    warn("Quarterback-backup flags could not be worked out; no quarterback adjustment for any team.", conditionMessage(e))
+    setNames(rep(NA, length(teams)), teams)
+  })
 }
 
 # Pythagorean exponent - see header comment. Not a config.R modeling constant
@@ -476,7 +484,7 @@ run_team_ratings <- function() {
     }
 
     # QB-injury adjustment lookup table for upcoming games
-    qb_backup_lookup <- get_live_qb_backup_flags()
+    qb_backup_lookup <- get_live_qb_backup_flags(sch)
 
     projected_rows <- vector("list", nrow(upcoming))
     n_skipped <- 0L

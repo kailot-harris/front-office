@@ -6,7 +6,8 @@
 #   * teams: for each of the 32 nflverse teams, its quarterbacks (gsis_id, name, play-text
 #     short name, the short names ESPN play text may use) and the pre-game `starter`, which is
 #     the starter the team-ratings engine assumes: the most recent depth-chart snapshot's
-#     pos_rank 1 QB (team_ratings_engine.R get_live_qb_backup_flags(), "current" starter).
+#     pos_rank 1 QB. team_ratings_engine.R's get_live_qb_backup_flags() reads the same rows but,
+#     unlike this file, ignores old charts and a first QB without an id (#490).
 #   * qb_change: margin_shift_pts, min_consecutive_passes and the back-test summary, copied
 #     from LIVE_QB_CHANGE_FIT_FILE, which tools/live_qb_change/backtest_qb_change.R writes.
 #   * status: "shipped" only if that back-test's gate passed and its rule matches config.R
@@ -32,7 +33,7 @@ if (!exists("qbc_short_name")) source(file.path("tools", "live_qb_change", "qb_c
   if (length(out) == 1 && grepl("^[0-9a-f]{40}$", out)) out else NA_character_
 }
 
-# Current starter per team, exactly as team_ratings_engine.R reads it: the latest `dt`
+# Current starter per team: the latest `dt`
 # snapshot's pos_abb == "QB" & pos_rank == 1 row. depth: nflreadr::load_depth_charts(CURRENT_SEASON).
 lqr_current_starters <- function(depth) {
   need <- c("dt", "team", "gsis_id", "pos_abb", "pos_rank")

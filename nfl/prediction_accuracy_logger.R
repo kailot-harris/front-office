@@ -510,7 +510,7 @@ run_prediction_accuracy_logger <- function(
   if (is.null(qb_lookup)) {
     qb_lookup <- tryCatch({
       if (exists("get_live_qb_backup_flags", mode = "function")) {
-        get_live_qb_backup_flags()
+        get_live_qb_backup_flags(sch)
       } else {
         list()
       }

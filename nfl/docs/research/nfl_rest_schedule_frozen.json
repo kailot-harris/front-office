@@ -1,0 +1,162 @@
+{
+  "rest_schedule_travel": {
+    "center": {
+      "rest_diff": -0.0672301946137212,
+      "short_diff": -0.00019657951641439,
+      "bye_diff": -0.000393159032828779,
+      "thursday": 0.0564183212109298,
+      "monday": 0.0701788873599371,
+      "both_short": 0.0517004128169845,
+      "opener": 0.0619225476705327,
+      "miles_home_diff": -0.876702464356329,
+      "east_home_diff": -0.417731472380578,
+      "west_home_diff": -0.414782779634362
+    },
+    "weights": {
+      "rest_diff": 0.0448423032398821,
+      "short_diff": -0.29293662241098,
+      "bye_diff": 0.251373078967734,
+      "thursday": -0.0419094937693373,
+      "monday": -0.101606166106206,
+      "both_short": -0.178500774110522,
+      "opener": -0.137523886147162,
+      "miles_home_diff": 0.0310266857520228,
+      "east_home_diff": 0.0706634096868172,
+      "west_home_diff": -0.00986351683697638
+    },
+    "constant": -0.147099578567249,
+    "lambda": 3.16227766016838
+  },
+  "rest": {
+    "center": {
+      "rest_diff": -0.0672301946137212,
+      "short_diff": -0.00019657951641439,
+      "bye_diff": -0.000393159032828779
+    },
+    "weights": {
+      "rest_diff": 0.276162023211135,
+      "short_diff": -0.767929171079923,
+      "bye_diff": -0.495733206687505
+    },
+    "constant": -0.147099578567249,
+    "lambda": null
+  },
+  "schedule": {
+    "center": {
+      "thursday": 0.0564183212109298,
+      "monday": 0.0701788873599371,
+      "both_short": 0.0517004128169845,
+      "opener": 0.0619225476705327
+    },
+    "weights": {
+      "thursday": 2.75810341184621,
+      "monday": -0.443256024395432,
+      "both_short": -3.49132751441212,
+      "opener": -0.767310143793424
+    },
+    "constant": -0.147099578567249,
+    "lambda": null
+  },
+  "travel_home": {
+    "center": {
+      "miles_home_diff": -0.876702464356329,
+      "east_home_diff": -0.417731472380578,
+      "west_home_diff": -0.414782779634362
+    },
+    "weights": {
+      "miles_home_diff": -0.204176190321073,
+      "east_home_diff": 0.438810385249186,
+      "west_home_diff": 0.165745701570932
+    },
+    "constant": -0.147099578567249,
+    "lambda": null
+  },
+  "travel_prev": {
+    "center": {
+      "miles_prev_diff": -0.302177965259685,
+      "east_prev_diff": -0.133477491645371,
+      "west_prev_diff": -0.15313544328681
+    },
+    "weights": {
+      "miles_prev_diff": -0.631438941954026,
+      "east_prev_diff": 0.864821180413562,
+      "west_prev_diff": 0.42444566589391
+    },
+    "constant": -0.147099578567249,
+    "lambda": null
+  },
+  "neutral": {
+    "center": {
+      "neutral": 0.0114016119520346
+    },
+    "weights": {
+      "neutral": -0.521124479842798
+    },
+    "constant": -0.147099578567249,
+    "lambda": null
+  },
+  "rest_schedule_travel_prev": {
+    "center": {
+      "rest_diff": -0.0672301946137212,
+      "short_diff": -0.00019657951641439,
+      "bye_diff": -0.000393159032828779,
+      "thursday": 0.0564183212109298,
+      "monday": 0.0701788873599371,
+      "both_short": 0.0517004128169845,
+      "opener": 0.0619225476705327,
+      "miles_prev_diff": -0.302177965259685,
+      "east_prev_diff": -0.133477491645371,
+      "west_prev_diff": -0.15313544328681
+    },
+    "weights": {
+      "rest_diff": 0.0857457080606322,
+      "short_diff": -0.544050492553395,
+      "bye_diff": 0.386477246995227,
+      "thursday": 0.0201317197434,
+      "monday": -0.209925288758038,
+      "both_short": -0.394879816541493,
+      "opener": -0.253258532650537,
+      "miles_prev_diff": 0.0232745589517764,
+      "east_prev_diff": 0.228089099859099,
+      "west_prev_diff": -0.0130115733031358
+    },
+    "constant": -0.147099578567249,
+    "lambda": 1
+  },
+  "rest_schedule_travel_neutral": {
+    "center": {
+      "rest_diff": -0.0672301946137212,
+      "short_diff": -0.00019657951641439,
+      "bye_diff": -0.000393159032828779,
+      "thursday": 0.0564183212109298,
+      "monday": 0.0701788873599371,
+      "both_short": 0.0517004128169845,
+      "opener": 0.0619225476705327,
+      "miles_home_diff": -0.876702464356329,
+      "east_home_diff": -0.417731472380578,
+      "west_home_diff": -0.414782779634362,
+      "neutral": 0.0114016119520346
+    },
+    "weights": {
+      "rest_diff": 0.0296267144085933,
+      "short_diff": -0.188245451761806,
+      "bye_diff": 0.173655022797772,
+      "thursday": -0.0343236010478072,
+      "monday": -0.0640273208454227,
+      "both_short": -0.111790868455821,
+      "opener": -0.0858350628430555,
+      "miles_home_diff": 0.022326420256274,
+      "east_home_diff": 0.0451960504187691,
+      "west_home_diff": -0.00631509157129534,
+      "neutral": -0.0860061413784741
+    },
+    "constant": -0.147099578567249,
+    "lambda": 5.62341325190349
+  },
+  "constant_only": {
+    "center": [],
+    "weights": [],
+    "constant": -0.147099578567249,
+    "lambda": null
+  }
+}

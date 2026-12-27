@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "issue": 484,
+    "sigma": 12.6,
+    "elo_k": 28,
+    "qb_points": 1.6
+  },
+  "audit": {
+    "source_commit": "f8117476a4c1d08c12bfdc3ef2d8f71d6a52d56a",
+    "skill_version": "stat-study v1.3"
+  },
+  "pass": true,
+  "same_games": true,
+  "harness": {
+    "n_games": 5548,
+    "brier": 0.22228898,
+    "logloss": 0.63527921,
+    "accuracy": 0.6405912
+  },
+  "reproduced": {
+    "n": 5548,
+    "brier": 0.22228884,
+    "logloss": 0.63527866,
+    "accuracy": 0.6405912
+  },
+  "per_game_gap": {
+    "largest": 0.0000381,
+    "median": 0,
+    "over_one_point": 0
+  },
+  "qb_adjusted_games": 1267,
+  "ties": 13,
+  "without_ties": {
+    "n": 5535,
+    "brier": 0.22216992,
+    "logloss": 0.63499775,
+    "accuracy": 0.64083107
+  },
+  "main_population": {
+    "n": 4023,
+    "brier": 0.22041353,
+    "logloss": 0.63058803,
+    "accuracy": 0.64205817
+  },
+  "main_population_seasons": 17,
+  "postseason_2009_2025": {
+    "n": 195,
+    "brier": 0.22512381,
+    "logloss": 0.64091314,
+    "accuracy": 0.63589744
+  }
+}

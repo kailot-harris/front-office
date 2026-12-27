@@ -1,0 +1,224 @@
+# Does a rest, schedule and travel term improve the NFL forecast? (NFL_analytics#484)
+
+Skill: {{audit.skill_version}}. Rules commit: `{{audit.rules_commit}}`. Walk-forward scores: `{{audit.fit_commit}}`. Holdout: `{{audit.holdout_commit}}`. These commits live on the branch `research/484-rest-schedule-study`, which must be kept after the squash merge.
+Script: `tools/nfl_rest_schedule_study.R`. Base: `main`. Run date: {{audit.run_date}}, R {{audit.r_version}}.
+Rules: `nfl_rest_schedule_rules.md` / `.json`. The first two amendments came before any rest or travel term was fitted or scored; the third, made after the results, only records the rules commit.
+Research only: nothing here changes the forecast, the pipeline or the site. This file is rendered; edit the `.tmpl`.
+
+## Answer
+**Verdict under the rules: {{decision}}.** Adding fitted rest, schedule and travel weights to today's forecast changed its
+Brier score by {{compare.rest_schedule_travel.brier.all.season_week.estimate|s}} per game over {{population.main|n}} regular-season games of 2009 to 2025 (above zero means the
+forecast got worse; today's score is {{production.brier|%.5f}}). The {{settings.level}}% interval is {{compare.rest_schedule_travel.brier.all.season_week|iv}} of season-weeks. In the
+skill's words the two forecasts **{{compare.rest_schedule_travel.verdict}}**. The smallest difference this test could detect is about {{compare.rest_schedule_travel.detectable_brier|%.5f}},
+{{power.half_bars|%.1f}} times the {{settings.smallest_difference|%.4f}} set in advance as the smallest that matters.
+
+So this is a "could not tell" for a gain of {{settings.smallest_difference|%.4f}} or so, and not proof that rest and travel play no part. It does speak against a gain
+big enough for the rule to adopt: that would need about {{power.gain_half_chance|%.4f}}, and the most favourable end of any of the three all-seasons intervals is {{power.lowest_end|s}}.
+Most of the width comes from the seasons 2009 to 2013, when the fit had little to learn from and moved forecasts most; since 2014 it has moved them by {{after_2013.mean_move|%.2f}} points on average.
+
+The old hand-set term is **{{compare.old_term_full.verdict}}** at full strength ({{compare.old_term_full.brier.all.season_week|iv}}), and
+**{{compare.old_term_half.verdict}}** at half strength. Taking it out in November stands.
+
+2026 to date, scored once ({{holdout.games|n}} games), does not change the verdict: {{holdout.compare.rest_schedule_travel.brier.all.season_week.estimate|s}},
+interval {{holdout.compare.rest_schedule_travel.brier.all.season_week|iv}}.
+
+## Question
+If the forecast knew how much rest each team had, when the game is played and how far each team travelled, would its win
+probabilities have been closer to what happened, in seasons it had not seen?
+
+- **Unit:** one completed game; ties left out of scores ({{population.ties}} in the main population). **Population:** the regular-season games of 2009 to 2025 that production's harness scores.
+- **Primary comparison:** `rest_schedule_travel` against production, mean paired difference in Brier.
+- **Secondary:** the ten other candidates below. Anything else is exploratory and labelled so.
+- **Smallest difference that matters:** {{settings.smallest_difference|%.4f}} Brier, about the effect of a typical move of {{power.typical_move_points|%.1f}} percentage points per game.
+- **Blocks:** season-week, home-club-season, season. **Checks:** each season left out in turn (2020 and 2022 named), the moved clubs' games added back, neutral sites left out.
+- **Rehearsal:** synthetic games only.
+
+## Data
+- The local schedule file (nflverse, read from the pipeline's cache) and the harness's per-game file. Sizes and md5 sums are in the rules JSON, and the script stops
+  if one differs. Nothing was downloaded.
+- 2004 on trains the weights; 2003 is left out as its ridge half is a fallback. 2026 was held out.
+  The rules give 2026-12-24 as the last date of its completed games; the file listed there runs to {{holdout.last}}, with the same number of games.
+- **Games production's harness drops.** Of {{data.completed|n}} completed games of 2003 to 2025, it scores {{baseline.n|n}}. The missing {{data.dropped|n}} all involve Oakland, San Diego or
+  St. Louis before their moves: the schedule has the old codes, the ratings only the new ones. The main result keeps production's population, and a check adds the games
+  back. The rules commit gave a wrong count; the second amendment corrects it. By season: `nfl_rest_schedule_dropped_games.csv`.
+
+## Method
+- **Production's score was reproduced first**, on all {{baseline.n|n}} games: Brier {{baseline.brier|%.6f}} against the harness's {{baseline.harness_brier|%.6f}}, log loss {{baseline.logloss|%.6f}} against {{baseline.harness_logloss|%.6f}}.
+- **Candidate** = production margin + adjustment, then the same normal curve (sigma {{settings.sigma|%.2f}}). For each test season the weights are fitted to production's leftover margin in
+  earlier seasons only. The fitted constant is not applied, so no candidate can win by re-setting the home term.
+- The primary is fitted by ridge regression, which shrinks weights toward zero; the penalty is picked inside the training seasons, and "no adjustment" is one of the choices.
+- **Rest days** are the calendar gap to the club's previous game, capped at {{limits.cap}} days, with no difference for an opener. Short week: {{limits.short}} days or fewer. Off a bye: {{limits.bye}} or more.
+- **Travel** is measured from home base and, separately, from the previous game's site. It is zero at neutral sites.
+- **Intervals:** paired block bootstrap, {{settings.n_boot|n}} resamples, seed {{settings.seed}}. Season blocks are few, so labelled optimistic.
+- **Candidates tried:** {{candidates_tried}}, all listed in the rules before any fit. None was added.
+- **Production is not blind to these seasons:** its sigma, Elo K and quarterback adjustment were chosen on 2003 to 2025. Both forecasts share them.
+- **Holdout stage:** frozen weights and fit results were committed and the tree was clean; receipt lines: {{audit.receipts}}; the scoring marker was committed before the first score. It ran once.
+  Production's own 2026 scores were known beforehand (see the rules).
+
+## Findings
+
+### Primary: rest, schedule and travel together
+| | Production | With the term |
+|---|---|---|
+| Brier | {{production.brier|%.5f}} | {{compare.rest_schedule_travel.scores.brier|%.5f}} |
+| Log loss | {{production.logloss|%.5f}} | {{compare.rest_schedule_travel.scores.logloss|%.5f}} |
+| Winner picked | {{production.correct|n}} of {{production.n|n}} ({{production.accuracy|p}}) | {{compare.rest_schedule_travel.scores.correct|n}} of {{compare.rest_schedule_travel.scores.n|n}} ({{compare.rest_schedule_travel.scores.accuracy|p}}) |
+| Calibration slope (one is ideal) | {{production.slope|%.3f}} | {{compare.rest_schedule_travel.scores.slope|%.3f}} |
+
+| Difference, by block choice | Brier | Log loss |
+|---|---|---|
+| season-week | {{compare.rest_schedule_travel.brier.all.season_week|iv}} | {{compare.rest_schedule_travel.logloss.all.season_week|iv}} |
+| home-club-season | {{compare.rest_schedule_travel.brier.all.home_team_season|iv}} | {{compare.rest_schedule_travel.logloss.all.home_team_season|iv}} |
+| season | {{compare.rest_schedule_travel.brier.all.season|iv}} | {{compare.rest_schedule_travel.logloss.all.season|iv}} |
+
+Verdict: Brier "{{compare.rest_schedule_travel.verdict}}", detectable size {{compare.rest_schedule_travel.detectable_brier|%.5f}}; log loss "{{compare.rest_schedule_travel.verdict_logloss}}", detectable size {{compare.rest_schedule_travel.detectable_logloss|%.5f}}.
+At the precision shown, the checks disagree in one place: with 2010 left out and seasons as blocks, the interval is {{compare.rest_schedule_travel.brier.leave_out_2010.season|iv}}, just on the worse side.
+With 2010 left out, home-club-season blocks also start just above zero, by less than the precision shown ({{compare.rest_schedule_travel.brier.leave_out_2010.home_team_season.low|%+.7f}}).
+
+| Check | Games | Difference | Interval, season-week blocks |
+|---|---|---|---|
+| Without 2020 | {{compare.rest_schedule_travel.brier.without_2020.season_week.n|n}} | {{compare.rest_schedule_travel.brier.without_2020.season_week.estimate|s}} | {{compare.rest_schedule_travel.brier.without_2020.season_week|iv}} |
+| Without 2022 | {{compare.rest_schedule_travel.brier.without_2022.season_week.n|n}} | {{compare.rest_schedule_travel.brier.without_2022.season_week.estimate|s}} | {{compare.rest_schedule_travel.brier.without_2022.season_week|iv}} |
+| Without neutral sites | {{compare.rest_schedule_travel.brier.without_neutral.season_week.n|n}} | {{compare.rest_schedule_travel.brier.without_neutral.season_week.estimate|s}} | {{compare.rest_schedule_travel.brier.without_neutral.season_week|iv}} |
+| Moved clubs' games added | {{compare.rest_schedule_travel.brier.with_relocated_clubs.season_week.n|n}} | {{compare.rest_schedule_travel.brier.with_relocated_clubs.season_week.estimate|s}} | {{compare.rest_schedule_travel.brier.with_relocated_clubs.season_week|iv}} |
+
+### How large a gain this test could find
+The rule adopts only when the whole interval is beyond {{settings.smallest_difference|%.4f}} on the better side. With an interval reaching {{power.half_width|%.5f}} either way:
+- a true gain of about **{{power.gain_half_chance|%.4f}}** Brier would have an even chance of being adopted, and about **{{power.gain_80|%.4f}}** four chances in five.
+  Both are floors, as the rule also asks every check to agree;
+- a true gain of up to about {{power.half_width|%.4f}} would more often than not have been reported as it is here.
+
+**What would settle it.** The width is not shared evenly: about {{before_2014.share_of_noise|p}} of the variation behind the interval (season-week blocks) comes from the seasons 2009 to 2013,
+{{before_2014.n|n}} of the {{production.n|n}} games, when few training seasons were available. So the count of further seasons needed cannot be read off this interval. In 2014 to 2025 alone the widest
+half-width is {{power.largest_half_width_late|%.5f}} (exploratory, see the next section), and there the fitted term barely moves the forecast. The practical question is therefore less "more seasons" than
+"a term with more to say". That would be a narrower candidate, or a finer record of trips and rest than the schedule holds, fixed in advance and tested in a new study. A candidate
+that moves forecasts less has a tighter interval, but also less room to gain.
+
+### What the fit did, season by season (descriptive)
+Difference is candidate minus production. The last column is the ridge penalty chosen from earlier seasons; larger means a smaller adjustment.
+
+| Season | Games | Brier difference | Mean move, points | Largest move, points | Penalty |
+|---|---|---|---|---|---|
+| 2009 | {{by_season.2009.games}} | {{by_season.2009.difference|s}} | {{by_season.2009.mean_move|%.2f}} | {{by_season.2009.largest_move|%.2f}} | {{by_season.2009.penalty}} |
+| 2010 | {{by_season.2010.games}} | {{by_season.2010.difference|s}} | {{by_season.2010.mean_move|%.2f}} | {{by_season.2010.largest_move|%.2f}} | {{by_season.2010.penalty}} |
+| 2011 | {{by_season.2011.games}} | {{by_season.2011.difference|s}} | {{by_season.2011.mean_move|%.2f}} | {{by_season.2011.largest_move|%.2f}} | {{by_season.2011.penalty}} |
+| 2012 | {{by_season.2012.games}} | {{by_season.2012.difference|s}} | {{by_season.2012.mean_move|%.2f}} | {{by_season.2012.largest_move|%.2f}} | {{by_season.2012.penalty}} |
+| 2013 | {{by_season.2013.games}} | {{by_season.2013.difference|s}} | {{by_season.2013.mean_move|%.2f}} | {{by_season.2013.largest_move|%.2f}} | {{by_season.2013.penalty}} |
+| 2014 | {{by_season.2014.games}} | {{by_season.2014.difference|s}} | {{by_season.2014.mean_move|%.2f}} | {{by_season.2014.largest_move|%.2f}} | {{by_season.2014.penalty}} |
+| 2015 | {{by_season.2015.games}} | {{by_season.2015.difference|s}} | {{by_season.2015.mean_move|%.2f}} | {{by_season.2015.largest_move|%.2f}} | {{by_season.2015.penalty}} |
+| 2016 | {{by_season.2016.games}} | {{by_season.2016.difference|s}} | {{by_season.2016.mean_move|%.2f}} | {{by_season.2016.largest_move|%.2f}} | {{by_season.2016.penalty}} |
+| 2017 | {{by_season.2017.games}} | {{by_season.2017.difference|s}} | {{by_season.2017.mean_move|%.2f}} | {{by_season.2017.largest_move|%.2f}} | {{by_season.2017.penalty}} |
+| 2018 | {{by_season.2018.games}} | {{by_season.2018.difference|s}} | {{by_season.2018.mean_move|%.2f}} | {{by_season.2018.largest_move|%.2f}} | {{by_season.2018.penalty}} |
+| 2019 | {{by_season.2019.games}} | {{by_season.2019.difference|s}} | {{by_season.2019.mean_move|%.2f}} | {{by_season.2019.largest_move|%.2f}} | {{by_season.2019.penalty}} |
+| 2020 | {{by_season.2020.games}} | {{by_season.2020.difference|s}} | {{by_season.2020.mean_move|%.2f}} | {{by_season.2020.largest_move|%.2f}} | {{by_season.2020.penalty}} |
+| 2021 | {{by_season.2021.games}} | {{by_season.2021.difference|s}} | {{by_season.2021.mean_move|%.2f}} | {{by_season.2021.largest_move|%.2f}} | {{by_season.2021.penalty}} |
+| 2022 | {{by_season.2022.games}} | {{by_season.2022.difference|s}} | {{by_season.2022.mean_move|%.2f}} | {{by_season.2022.largest_move|%.2f}} | {{by_season.2022.penalty}} |
+| 2023 | {{by_season.2023.games}} | {{by_season.2023.difference|s}} | {{by_season.2023.mean_move|%.2f}} | {{by_season.2023.largest_move|%.2f}} | {{by_season.2023.penalty}} |
+| 2024 | {{by_season.2024.games}} | {{by_season.2024.difference|s}} | {{by_season.2024.mean_move|%.2f}} | {{by_season.2024.largest_move|%.2f}} | {{by_season.2024.penalty}} |
+| 2025 | {{by_season.2025.games}} | {{by_season.2025.difference|s}} | {{by_season.2025.mean_move|%.2f}} | {{by_season.2025.largest_move|%.2f}} | {{by_season.2025.penalty}} |
+
+Most of the movement is in the first years, when few training seasons were available. With more of them the fit settled on small adjustments, and on none in 2021 to 2023.
+Split after seeing the results, so **exploratory**: 2009 to 2013, {{before_2014.n|n}} games, mean move {{before_2014.mean_move|%.2f}} points, difference {{before_2014.difference|s}};
+2014 to 2025, {{after_2013.n|n}} games, mean move {{after_2013.mean_move|%.2f}} points, difference {{after_2013.difference|s}}. Intervals for 2014 to 2025: {{after_2013.brier.season_week|iv}} (season-weeks);
+{{after_2013.brier.home_team_season|iv}} (home-club-seasons); {{after_2013.brier.season|iv}} (seasons).
+
+### Secondary candidates
+{{candidates_tried}} candidates were tried in all. Under the rules none of these can be adopted from this study.
+
+| Candidate | Difference | season-week | home-club-season | season | Detectable | Verdict | Slope |
+|---|---|---|---|---|---|---|---|
+| rest days, short week, off a bye (`rest`) | {{compare.rest.brier.all.season_week.estimate|s}} | {{compare.rest.brier.all.season_week|iv}} | {{compare.rest.brier.all.home_team_season|iv}} | {{compare.rest.brier.all.season|iv}} | {{compare.rest.detectable_brier|%.5f}} | {{compare.rest.verdict}} | {{compare.rest.scores.slope|%.3f}} |
+| Thursday, Monday, both short, opener (`schedule`) | {{compare.schedule.brier.all.season_week.estimate|s}} | {{compare.schedule.brier.all.season_week|iv}} | {{compare.schedule.brier.all.home_team_season|iv}} | {{compare.schedule.brier.all.season|iv}} | {{compare.schedule.detectable_brier|%.5f}} | {{compare.schedule.verdict}} | {{compare.schedule.scores.slope|%.3f}} |
+| travel from home base (`travel_home`) | {{compare.travel_home.brier.all.season_week.estimate|s}} | {{compare.travel_home.brier.all.season_week|iv}} | {{compare.travel_home.brier.all.home_team_season|iv}} | {{compare.travel_home.brier.all.season|iv}} | {{compare.travel_home.detectable_brier|%.5f}} | {{compare.travel_home.verdict}} | {{compare.travel_home.scores.slope|%.3f}} |
+| travel from the previous site (`travel_prev`) | {{compare.travel_prev.brier.all.season_week.estimate|s}} | {{compare.travel_prev.brier.all.season_week|iv}} | {{compare.travel_prev.brier.all.home_team_season|iv}} | {{compare.travel_prev.brier.all.season|iv}} | {{compare.travel_prev.detectable_brier|%.5f}} | {{compare.travel_prev.verdict}} | {{compare.travel_prev.scores.slope|%.3f}} |
+| neutral site (`neutral`) | {{compare.neutral.brier.all.season_week.estimate|s}} | {{compare.neutral.brier.all.season_week|iv}} | {{compare.neutral.brier.all.home_team_season|iv}} | {{compare.neutral.brier.all.season|iv}} | {{compare.neutral.detectable_brier|%.5f}} | {{compare.neutral.verdict}} | {{compare.neutral.scores.slope|%.3f}} |
+| all three, travel from the previous site (`rest_schedule_travel_prev`) | {{compare.rest_schedule_travel_prev.brier.all.season_week.estimate|s}} | {{compare.rest_schedule_travel_prev.brier.all.season_week|iv}} | {{compare.rest_schedule_travel_prev.brier.all.home_team_season|iv}} | {{compare.rest_schedule_travel_prev.brier.all.season|iv}} | {{compare.rest_schedule_travel_prev.detectable_brier|%.5f}} | {{compare.rest_schedule_travel_prev.verdict}} | {{compare.rest_schedule_travel_prev.scores.slope|%.3f}} |
+| all three, plus neutral site (`rest_schedule_travel_neutral`) | {{compare.rest_schedule_travel_neutral.brier.all.season_week.estimate|s}} | {{compare.rest_schedule_travel_neutral.brier.all.season_week|iv}} | {{compare.rest_schedule_travel_neutral.brier.all.home_team_season|iv}} | {{compare.rest_schedule_travel_neutral.brier.all.season|iv}} | {{compare.rest_schedule_travel_neutral.detectable_brier|%.5f}} | {{compare.rest_schedule_travel_neutral.verdict}} | {{compare.rest_schedule_travel_neutral.scores.slope|%.3f}} |
+| old hand-set term, full strength (`old_term_full`) | {{compare.old_term_full.brier.all.season_week.estimate|s}} | {{compare.old_term_full.brier.all.season_week|iv}} | {{compare.old_term_full.brier.all.home_team_season|iv}} | {{compare.old_term_full.brier.all.season|iv}} | {{compare.old_term_full.detectable_brier|%.5f}} | {{compare.old_term_full.verdict}} | {{compare.old_term_full.scores.slope|%.3f}} |
+| old hand-set term, half strength (`old_term_half`) | {{compare.old_term_half.brier.all.season_week.estimate|s}} | {{compare.old_term_half.brier.all.season_week|iv}} | {{compare.old_term_half.brier.all.home_team_season|iv}} | {{compare.old_term_half.brier.all.season|iv}} | {{compare.old_term_half.detectable_brier|%.5f}} | {{compare.old_term_half.verdict}} | {{compare.old_term_half.scores.slope|%.3f}} |
+| re-set home constant alone (`constant_only`) | {{compare.constant_only.brier.all.season_week.estimate|s}} | {{compare.constant_only.brier.all.season_week|iv}} | {{compare.constant_only.brier.all.home_team_season|iv}} | {{compare.constant_only.brier.all.season|iv}} | {{compare.constant_only.detectable_brier|%.5f}} | {{compare.constant_only.verdict}} | {{compare.constant_only.scores.slope|%.3f}} |
+
+### Calibration by tenth of forecast (home win)
+| Forecast | Games, production | Mean forecast | Home wins | Games, with the term | Mean forecast | Home wins |
+|---|---|---|---|---|---|---|
+| from {{tenths.1.from|%.1f}} | {{tenths.1.n|n}} | {{tenths.1.forecast|p}} | {{tenths.1.won|n}} of {{tenths.1.n|n}} ({{tenths.1.share|p}}) | {{tenths.1.primary_n|n}} | {{tenths.1.primary_forecast|p}} | {{tenths.1.primary_won|n}} of {{tenths.1.primary_n|n}} ({{tenths.1.primary_share|p}}) |
+| from {{tenths.2.from|%.1f}} | {{tenths.2.n|n}} | {{tenths.2.forecast|p}} | {{tenths.2.won|n}} of {{tenths.2.n|n}} ({{tenths.2.share|p}}) | {{tenths.2.primary_n|n}} | {{tenths.2.primary_forecast|p}} | {{tenths.2.primary_won|n}} of {{tenths.2.primary_n|n}} ({{tenths.2.primary_share|p}}) |
+| from {{tenths.3.from|%.1f}} | {{tenths.3.n|n}} | {{tenths.3.forecast|p}} | {{tenths.3.won|n}} of {{tenths.3.n|n}} ({{tenths.3.share|p}}) | {{tenths.3.primary_n|n}} | {{tenths.3.primary_forecast|p}} | {{tenths.3.primary_won|n}} of {{tenths.3.primary_n|n}} ({{tenths.3.primary_share|p}}) |
+| from {{tenths.4.from|%.1f}} | {{tenths.4.n|n}} | {{tenths.4.forecast|p}} | {{tenths.4.won|n}} of {{tenths.4.n|n}} ({{tenths.4.share|p}}) | {{tenths.4.primary_n|n}} | {{tenths.4.primary_forecast|p}} | {{tenths.4.primary_won|n}} of {{tenths.4.primary_n|n}} ({{tenths.4.primary_share|p}}) |
+| from {{tenths.5.from|%.1f}} | {{tenths.5.n|n}} | {{tenths.5.forecast|p}} | {{tenths.5.won|n}} of {{tenths.5.n|n}} ({{tenths.5.share|p}}) | {{tenths.5.primary_n|n}} | {{tenths.5.primary_forecast|p}} | {{tenths.5.primary_won|n}} of {{tenths.5.primary_n|n}} ({{tenths.5.primary_share|p}}) |
+| from {{tenths.6.from|%.1f}} | {{tenths.6.n|n}} | {{tenths.6.forecast|p}} | {{tenths.6.won|n}} of {{tenths.6.n|n}} ({{tenths.6.share|p}}) | {{tenths.6.primary_n|n}} | {{tenths.6.primary_forecast|p}} | {{tenths.6.primary_won|n}} of {{tenths.6.primary_n|n}} ({{tenths.6.primary_share|p}}) |
+| from {{tenths.7.from|%.1f}} | {{tenths.7.n|n}} | {{tenths.7.forecast|p}} | {{tenths.7.won|n}} of {{tenths.7.n|n}} ({{tenths.7.share|p}}) | {{tenths.7.primary_n|n}} | {{tenths.7.primary_forecast|p}} | {{tenths.7.primary_won|n}} of {{tenths.7.primary_n|n}} ({{tenths.7.primary_share|p}}) |
+| from {{tenths.8.from|%.1f}} | {{tenths.8.n|n}} | {{tenths.8.forecast|p}} | {{tenths.8.won|n}} of {{tenths.8.n|n}} ({{tenths.8.share|p}}) | {{tenths.8.primary_n|n}} | {{tenths.8.primary_forecast|p}} | {{tenths.8.primary_won|n}} of {{tenths.8.primary_n|n}} ({{tenths.8.primary_share|p}}) |
+| from {{tenths.9.from|%.1f}} | {{tenths.9.n|n}} | {{tenths.9.forecast|p}} | {{tenths.9.won|n}} of {{tenths.9.n|n}} ({{tenths.9.share|p}}) | {{tenths.9.primary_n|n}} | {{tenths.9.primary_forecast|p}} | {{tenths.9.primary_won|n}} of {{tenths.9.primary_n|n}} ({{tenths.9.primary_share|p}}) |
+
+### Elo K
+K ({{settings.elo_k}} today) was tuned with the old term present. Refitted without it by the same optimiser, on {{elo_k.all_seasons.n|n}} games, it comes to **{{elo_k.all_seasons.k|%.1f}}**; using only seasons before each test
+season, {{elo_k.earlier_low|%.1f}} to {{elo_k.earlier_high|%.1f}}. **The comparison does not depend on it:** with K refitted on all seasons the primary difference is {{elo_k.all_seasons.primary.brier.all.season_week.estimate|s}} ({{elo_k.all_seasons.primary.brier.all.season_week|iv}}),
+and with earlier seasons only {{elo_k.earlier.primary.brier.all.season_week.estimate|s}} ({{elo_k.earlier.primary.brier.all.season_week|iv}}): "{{elo_k.all_seasons.primary.verdict}}" and "{{elo_k.earlier.primary.verdict}}", detectable sizes {{elo_k.all_seasons.primary.detectable_brier|%.5f}} and {{elo_k.earlier.primary.detectable_brier|%.5f}}.
+Exploratory: production at the refitted K scored {{elo_k.all_seasons.production_against_k28.brier.all.season_week.estimate|s}} against production at {{settings.elo_k}} ({{elo_k.all_seasons.production_against_k28.brier.all.season_week|iv}}). This study gives no reason to change K. Keeping it is the no-change default, not a finding for that figure.
+
+### Postseason (too few to judge)
+{{postseason.production.n|n}} games of 2009 to 2025. Production's Brier is {{postseason.production.brier|%.5f}}; the primary's difference is {{postseason.compare.rest_schedule_travel.brier.all.season_week.estimate|s}} ({{postseason.compare.rest_schedule_travel.brier.all.season_week|iv}}).
+The interval contains zero. No other postseason figure is judged; all are in the results JSON.
+
+### 2026 to date (held out, scored once)
+{{holdout.games|n}} games from {{holdout.first}} to {{holdout.last}}, {{holdout.ties}} ties left out. Production: Brier {{holdout.production.brier|%.5f}}, {{holdout.production.correct}} of {{holdout.production.n}} winners ({{holdout.production.accuracy|p}}).
+
+| Candidate | Difference | season-week | home-club-season | Detectable | Verdict in the JSON |
+|---|---|---|---|---|---|
+| `rest_schedule_travel` | {{holdout.compare.rest_schedule_travel.brier.all.season_week.estimate|s}} | {{holdout.compare.rest_schedule_travel.brier.all.season_week|iv}} | {{holdout.compare.rest_schedule_travel.brier.all.home_team_season|iv}} | {{holdout.compare.rest_schedule_travel.detectable_brier|%.5f}} | {{holdout.compare.rest_schedule_travel.verdict}} |
+| `rest` | {{holdout.compare.rest.brier.all.season_week.estimate|s}} | {{holdout.compare.rest.brier.all.season_week|iv}} | {{holdout.compare.rest.brier.all.home_team_season|iv}} | {{holdout.compare.rest.detectable_brier|%.5f}} | {{holdout.compare.rest.verdict}} |
+| `schedule` | {{holdout.compare.schedule.brier.all.season_week.estimate|s}} | {{holdout.compare.schedule.brier.all.season_week|iv}} | {{holdout.compare.schedule.brier.all.home_team_season|iv}} | {{holdout.compare.schedule.detectable_brier|%.5f}} | {{holdout.compare.schedule.verdict}} |
+| `travel_home` | {{holdout.compare.travel_home.brier.all.season_week.estimate|s}} | {{holdout.compare.travel_home.brier.all.season_week|iv}} | {{holdout.compare.travel_home.brier.all.home_team_season|iv}} | {{holdout.compare.travel_home.detectable_brier|%.5f}} | {{holdout.compare.travel_home.verdict}} |
+| `travel_prev` | {{holdout.compare.travel_prev.brier.all.season_week.estimate|s}} | {{holdout.compare.travel_prev.brier.all.season_week|iv}} | {{holdout.compare.travel_prev.brier.all.home_team_season|iv}} | {{holdout.compare.travel_prev.detectable_brier|%.5f}} | {{holdout.compare.travel_prev.verdict}} |
+| `neutral` | {{holdout.compare.neutral.brier.all.season_week.estimate|s}} | {{holdout.compare.neutral.brier.all.season_week|iv}} | {{holdout.compare.neutral.brier.all.home_team_season|iv}} | {{holdout.compare.neutral.detectable_brier|%.5f}} | {{holdout.compare.neutral.verdict}} |
+| `rest_schedule_travel_prev` | {{holdout.compare.rest_schedule_travel_prev.brier.all.season_week.estimate|s}} | {{holdout.compare.rest_schedule_travel_prev.brier.all.season_week|iv}} | {{holdout.compare.rest_schedule_travel_prev.brier.all.home_team_season|iv}} | {{holdout.compare.rest_schedule_travel_prev.detectable_brier|%.5f}} | {{holdout.compare.rest_schedule_travel_prev.verdict}} |
+| `rest_schedule_travel_neutral` | {{holdout.compare.rest_schedule_travel_neutral.brier.all.season_week.estimate|s}} | {{holdout.compare.rest_schedule_travel_neutral.brier.all.season_week|iv}} | {{holdout.compare.rest_schedule_travel_neutral.brier.all.home_team_season|iv}} | {{holdout.compare.rest_schedule_travel_neutral.detectable_brier|%.5f}} | {{holdout.compare.rest_schedule_travel_neutral.verdict}} |
+| `old_term_full` | {{holdout.compare.old_term_full.brier.all.season_week.estimate|s}} | {{holdout.compare.old_term_full.brier.all.season_week|iv}} | {{holdout.compare.old_term_full.brier.all.home_team_season|iv}} | {{holdout.compare.old_term_full.detectable_brier|%.5f}} | {{holdout.compare.old_term_full.verdict}} |
+| `old_term_half` | {{holdout.compare.old_term_half.brier.all.season_week.estimate|s}} | {{holdout.compare.old_term_half.brier.all.season_week|iv}} | {{holdout.compare.old_term_half.brier.all.home_team_season|iv}} | {{holdout.compare.old_term_half.detectable_brier|%.5f}} | {{holdout.compare.old_term_half.verdict}} |
+| `constant_only` | {{holdout.compare.constant_only.brier.all.season_week.estimate|s}} | {{holdout.compare.constant_only.brier.all.season_week|iv}} | {{holdout.compare.constant_only.brier.all.home_team_season|iv}} | {{holdout.compare.constant_only.detectable_brier|%.5f}} | {{holdout.compare.constant_only.verdict}} |
+
+One season is a single season block, so that block choice has no interval; its bare point is what makes the JSON say "checks disagree" here. For the candidates so marked, both
+intervals shown contain zero. The primary's point is on the better side in 2026 and on the worse side in 2009 to 2025; neither can be told from zero.
+
+### Related study
+`momentum_measures_study.md` tested a bye flag beyond Elo and did not keep it for next-game results. Nothing here conflicts with that.
+
+## Verification
+- **Second derivation:** `tools/nfl_rest_schedule_recheck.py` starts from the schedule and shares no function with `R/nfl_rest_schedule.R`: its own rest and travel inputs (another distance formula), Elo, least squares, ridge, scores and bootstrap.
+  It agrees for the 2009 to 2025, postseason and 2026 figures. It takes the ridge margin, quarterback adjustment and old term as given, and reads stadium coordinates from the same file. Slopes are allowed a wider gap than means, set after
+  one slope missed the first limit by a rounding-size amount. With one game moved by a day (`--planted`) it fails, as it should.
+- **Hand-check:** {{handcheck.read}} of {{handcheck.read}} drawn games read against the schedule rows, thirty per season group; {{handcheck.wrong}} wrong. `nfl_rest_schedule_handcheck.csv`. The reader was the session that wrote the study.
+  Dates, sites, rest and time zones were read; miles were only judged plausible.
+- **Look-ahead test:** `tests/test_nfl_rest_schedule_lookahead.R` runs the study's own functions on synthetic games, changes the results of a planted future season, and requires every earlier figure and penalty to stay the same. It was in the script commit of both runs.
+- **Render check:** `Rscript tools/nfl_rest_schedule_render.R --check`. **Independent review:** `nfl_rest_schedule_review.md`, by a separate Claude agent; no blocker, and its findings were fixed here (answers at its end).
+- **Fabrication guard:** the site-wide run passes, but its rules do not select this study's files (they publish nothing to the site), so there they are "not scanned". The study's three R files were then scanned as renamed copies, with an empty allowlist: no hits. The Python scripts are not scanned.
+
+## Data quality
+Per season in `nfl_rest_schedule_data_checks.csv`, 2002 to 2026.
+- Missing dates or kickoff times: {{data.missing}}. Weekday not matching the date: {{data.weekday}}. Duplicate games stop the script.
+- Neutral-site regular-season games: {{data.neutral_test}} in 2009 to 2025, {{data.neutral_2026}} scheduled in 2026. The schedule marks San Francisco's 2020 games in Arizona and Buffalo's 2014 and 2022 games in Detroit as neutral.
+- Listed as a home game but played elsewhere: {{data.moved}}, all 2005 to 2012 (New Orleans in 2005, Buffalo in Toronto, Minnesota in 2010). Their travel is measured to the usual stadium.
+- Rest days match the pipeline's own file for every season before 2026. In 2026, {{data.fatigue_2026}} team rows differ, all for unplayed games that moved after that file was built, or that follow one that moved.
+- nflverse's own rest columns differ in {{data.nflverse}} team rows of 2019, 2021 and 2022, where games were moved; this study follows the dates played.
+- Buffalo at Cincinnati in 2022 was abandoned and is not in the schedule, so rest for both clubs' next game counts from the game before.
+
+## What could be shown
+Nothing new. Rest days, byes and travel can stay on the site as schedule facts, with no claim that the forecast uses them.
+
+## Limits
+- The schedule records dates and home cities. It does not record when a team flew, where it stayed between games, or who rested.
+- Weights are fitted to production's leftover margin, not together with the ridge and Elo parts.
+- Distances use the clubs' present stadiums; neutral-site trips count as zero for both teams.
+- The word "production" here means today's constants applied to past seasons, not forecasts published at the time.
+
+## Not checked
+- **The quarterback adjustment is not independent of the harness file.** The starter table was not downloaded; each game's adjustment was recovered from the harness's own per-game file. If that file is wrong, both forecasts here share the error. For the moved clubs' games it is not known and set to zero.
+- The ridge margin comes from the repo's own function and was not derived a second way. The same is true of the old hand-set term, the moved-clubs check and the K optimiser itself.
+- The 2026 quarterback adjustment is as logged: zero in weeks before the log had that flag.
+- Neutral-site trips by real distance, altitude as a new input, and weights fitted jointly with the ridge or Elo parts.
+- No person has read the hand-check sample.
+
+## Reproduce
+From the repo root: `Rscript tools/nfl_rest_schedule_study.R baseline`, then `data`, then `fit`. The `holdout` phase refuses to run again. Then
+`python tools/nfl_rest_schedule_recheck.py <schedule.csv>` and `Rscript tools/nfl_rest_schedule_render.R --check`.

@@ -960,6 +960,23 @@ test_that("PAL-6 Game completion updates result fields while preserving pregame 
   pre_log <- readRDS(test_log_path)
   cond_pre_na <- is.na(pre_log$home_score[1]) && is.na(pre_log$actual_margin[1])
 
+  # Without a qb_lookup the logger asks get_live_qb_backup_flags(), handing it the schedule it read (#490).
+  # A stand-in takes the function's place here: no download, no cache.
+  had <- get0("get_live_qb_backup_flags", envir = globalenv(), inherits = FALSE)
+  on.exit(if (is.null(had)) rm("get_live_qb_backup_flags", envir = globalenv())
+          else assign("get_live_qb_backup_flags", had, envir = globalenv()), add = TRUE)
+  handed <- NULL
+  assign("get_live_qb_backup_flags", function(sch = NULL) { handed <<- sch; c(ARI = TRUE, LA = NA) }, envir = globalenv())
+  live_log_path <- file.path(temp_dir, "live_log.rds")
+  run_prediction_accuracy_logger(
+    log_path = live_log_path, schedules_path = test_sch_path, projected_matchups_path = test_pm_path,
+    team_ratings_path = test_tr_path, ridge_coefs = test_coefs, as_of = t_pre)
+  cond_live <- identical(handed$game_id, sch_df$game_id) &&
+    isTRUE(all.equal(readRDS(live_log_path)$step_qb_adjustment, pre_log$step_qb_adjustment)) &&
+    pre_log$step_qb_adjustment[1] < 0
+  ok("PAL-6d Without a qb_lookup the live flags are read with the logger's own schedule and applied", cond_live)
+  expect_true(cond_live)
+
   # Now game finishes: ARI 24, LA 20 (Upset: ARI wins by +4)
   sch_df$home_score[1] <- 24L
   sch_df$away_score[1] <- 20L

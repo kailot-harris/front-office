@@ -30,8 +30,8 @@
 # published before kickoff) so it is usable for live inference, not just backtesting.
 #
 # No top-level side effects beyond function definitions - safe to source() from any
-# script (derive_qb_injury_penalty.R, model_backtest_harness.R, and eventually
-# team_ratings_engine.R's live QB-adjustment step all reuse these two functions
+# script (derive_qb_injury_penalty.R, model_backtest_harness.R, and
+# team_ratings_engine.R's live QB-adjustment step all reuse these functions
 # rather than each re-deriving their own version).
 # ==============================================================================
 
@@ -203,4 +203,93 @@ compute_qb_backup_flags <- function(starter_tbl) {
   }
 
   bind_rows(out)
+}
+
+# ------------------------------------------------------------------------------------------
+# Live use of the same rule (NFL_analytics#490), called by team_ratings_engine.R's
+# get_live_qb_backup_flags().
+# live_qb_charts(): the first-listed quarterbacks in the charts published by `at`, without the rows the
+#   reader stop()s on. A backtest should stop there; a live forecast should lose one chart, not every
+#   team's adjustment. A row with no readable time or no team is left out. A chart listing two
+#   different starters for a team counts as naming none (id NA), like a first-listed row without an id.
+# qb_starters_finished_games(): starters for a season's finished regular-season games. A game
+#   with no week or kickoff time, or a team without a usable chart before its game, is left out: the rule
+#   then uses that team's other games this season, or last season if there are none, because that is what
+#   compute_qb_backup_flags() does. (A backtest stops earlier if a team has no start all season:
+#   check_qb_starter_coverage().) `note` is called with a message naming whatever either function leaves out.
+# qb_starters_now(): each NFL_TEAMS team's starter if it kicked off at `at`, so the reader's rules hold
+#   (last snapshot before `at`, no older than QB_DEPTH_SNAPSHOT_MAX_AGE_DAYS). No row = not known.
+# live_qb_backup_flags(): adds the current starters as one more week after the finished games in
+#   `starts` and lets compute_qb_backup_flags() decide, so the live rule cannot drift from the
+#   backtested one. One flag per NFL_TEAMS abbreviation, NA where no starter is known.
+# Playoff games: the usual starter is still the regular season's. The backtest has no playoff rows.
+# check_qb_starter_coverage() is not used here: it stop()s for the whole league, which is right for
+# a backtest, while a live forecast should lose the adjustment only for the team without a starter.
+# ------------------------------------------------------------------------------------------
+live_qb_charts <- function(charts, at, season, note = message) {
+  qb <- charts[charts$pos_abb %in% "QB" & charts$pos_rank %in% 1L, c("dt", "team", "gsis_id", "pos_abb", "pos_rank")]
+  taken <- as.POSIXct(qb$dt, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  lost <- is.na(taken) | is.na(qb$team)
+  if (any(lost)) {
+    note(sprintf("%d starting-quarterback row(s) in the %d depth charts have no readable time or no team and are left out (teams: %s).",
+                 sum(lost), season, paste(unique(qb$team[lost]), collapse = ", ")))
+  }
+  qb <- unique(qb[!lost & taken <= at, ])
+  key <- paste(qb$team, qb$dt)
+  clash <- key %in% key[duplicated(key)]
+  if (any(clash)) {
+    dts <- tapply(qb$dt[clash], qb$team[clash], function(d) sprintf("(%d, latest %s)", length(unique(d)), max(d)))
+    note(sprintf("Depth charts for %d that list two different starting quarterbacks count as naming none: %s.",
+                 season, paste(names(dts), dts, collapse = ", ")))
+    qb$gsis_id[clash] <- NA
+  }
+  unique(qb)
+}
+
+finished_season_games <- function(sch, season) {
+  games <- as.data.frame(sch)
+  games[games$season %in% season & games$game_type %in% "REG" & !is.na(games$home_score) & !is.na(games$away_score), ]
+}
+
+qb_starters_finished_games <- function(charts, sch, season, teams = names(NFL_TEAMS), note = message) {
+  absent <- setdiff(c("season", "week", "game_type", "gameday", "gametime", "home_team", "away_team", "home_score", "away_score"), names(sch))
+  if (length(absent) > 0L) stop("the schedule lacks: ", paste(absent, collapse = ", "))
+  games <- finished_season_games(sch, season)
+  games <- games[games$home_team %in% teams | games$away_team %in% teams, ]
+  kickoff <- as.POSIXct(paste(games$gameday, games$gametime), format = "%Y-%m-%d %H:%M", tz = "America/New_York")
+  lost <- is.na(kickoff) | is.na(games$week)
+  if (any(lost)) {
+    note(sprintf("Finished %d games with no week or no readable kickoff time are left out of the quarterback comparison: %s.",
+                 season, paste0(games$away_team[lost], " at ", games$home_team[lost], " (week ", games$week[lost], ")", collapse = ", ")))
+  }
+  games <- games[!lost, ]
+  starts <- qb_starters_dated_layout(charts, games)
+
+  played <- data.frame(week = rep(games$week, 2L), team = c(games$home_team, games$away_team), stringsAsFactors = FALSE)
+  gap <- played[played$team %in% teams & !paste(played$team, played$week) %in% paste(starts$team, starts$week), ]
+  if (nrow(gap) > 0L) {
+    weeks <- tapply(gap$week, gap$team, function(w) paste0(if (length(w) > 1L) "weeks " else "week ", paste(sort(w), collapse = ", ")))
+    note(sprintf("No usable depth chart before these finished %d games, which are left out of the quarterback comparison: %s.",
+                 season, paste(names(weeks), weeks, collapse = "; ")))
+  }
+  starts
+}
+
+qb_starters_now <- function(charts, season, week, at) {
+  teams <- names(NFL_TEAMS)
+  home <- seq_len(length(teams) / 2)
+  # The reader's kickoff times are whole minutes: round up, so a chart from seconds ago counts
+  # (live_qb_charts() has already dropped anything later than `at`).
+  at <- as.POSIXct(ceiling(as.numeric(at) / 60) * 60, origin = "1970-01-01", tz = "UTC")
+  qb_starters_dated_layout(charts, data.frame(
+    season = season, week = week, gameday = format(at, "%Y-%m-%d", tz = "America/New_York"),
+    gametime = format(at, "%H:%M", tz = "America/New_York"),
+    home_team = teams[home], away_team = teams[-home], stringsAsFactors = FALSE))
+}
+
+live_qb_backup_flags <- function(starts, charts, season, at) {
+  next_week <- max(c(0, starts$week)) + 1
+  flags <- compute_qb_backup_flags(rbind(starts, qb_starters_now(charts, season, next_week, at)))
+  flags <- flags[flags$season == season & flags$week == next_week, ]
+  setNames(flags$qb_backup_started[match(names(NFL_TEAMS), flags$team)], names(NFL_TEAMS))
 }
