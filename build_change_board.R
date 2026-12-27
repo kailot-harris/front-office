@@ -2,7 +2,8 @@
 # build_change_board.R - Change board data layer
 #
 # Writes web/public/data/change_board.json, read by the Change board page: for
-# each stat and window (last 9 or 18 games), the players whose per-minute level
+# each shown stat and window (last 5, 9 or 18 games; schema_version 2, with the views
+# in CB_HIDDEN_VIEWS left out), the players whose level (per minute, or per attempt)
 # over the window differs from their own earlier games this season by more than
 # shuffling the games explains (R/change_board.R), split into Improved and
 # Slumped. It describes games already played; it says nothing about later ones.
@@ -31,6 +32,7 @@ if (!exists("WEB_JSON_CHANGE_BOARD") || !exists("write_json_atomic")) source(fil
 source(file.path(.CB_DIR, "R", "standard_scores.R"), local = TRUE)
 source(file.path(.CB_DIR, "R", "hot_players.R"), local = TRUE)
 source(file.path(.CB_DIR, "R", "change_board.R"), local = TRUE)
+source(file.path(.CB_DIR, "R", "change_board_fields.R"), local = TRUE)
 
 # The parts a change_board.json must have besides its season (see hp_read_board).
 CB_BOARD_PARTS <- c("windows", "rules")
@@ -60,36 +62,45 @@ cb_list_order <- function(pub, change, id, improved) {
 
 # Listed players of one view as published rows, largest change first.
 # v: cb_test_view() output. d: the cleaned season. Returns list(improved, slumped).
+# earlier, recent and change are in the stat's own unit (per 36 minutes, or percentage
+# points). A stat that is better down (turnovers) lists a fall as Improved and a rise as
+# Slumped; each list is ordered by the size of the change, largest first.
 cb_view_rows <- function(d, v, stat, n, through, seed, conferences, prior, season) {
   L <- v[v$listed, , drop = FALSE]
   if (!nrow(L)) return(list(improved = list(), slumped = list()))
   rook <- hp_rookie(L$id, prior, season)
   if (anyNA(rook)) cat(sprintf("[WARN] build_change_board: rookie not known for %d listed players (%s, last %d games; after a new season starts, run tools/update_prior_player_ids.R)\n",
                                sum(is.na(rook)), stat, n))
-  pub <- cb_published_change(L$change36)
+  pub <- cb_published_change(L$change)
+  def <- CB_STAT_DEFS[[stat]]
+  use <- cb_usable(d, stat, through)   # the games the test used (usage drops short team-games)
   rows <- lapply(seq_len(nrow(L)), function(i) {
     id <- L$id[i]
     g <- d[d$id == id & d$date <= through, , drop = FALSE]
     g <- g[order(g$date, g$game_id), , drop = FALSE]; m <- nrow(g)
-    st <- cb_start(g[[stat]], g$min, g$date, sign(L$change36[i]), seed = seed + cb_player_seed(id, stat, n))
+    u <- use[use$id == id, , drop = FALSE]
+    st <- cb_start(u[[def$num]], u[[def$den]], u$date, sign(L$change[i]), seed = seed + cb_player_seed(id, stat, n))
     known <- g$name[!is.na(g$name) & nzchar(g$name)]   # the source has left names blank
     team <- hp_site_team(g$team[m]); conf <- unname(conferences[team])
     if (is.na(conf)) stop("no conference for team ", team, call. = FALSE)
     pos <- substr(g$position[m], 1, 1)
-    e36 <- round(L$earlier36[i], 1); r36 <- round(L$recent36[i], 1)
+    e1 <- round(L$earlier[i], 1); r1 <- round(L$recent[i], 1)
     list(id = id, name = if (length(known)) known[length(known)] else "Name not listed", team = team,
          position = if (!is.na(pos) && pos %in% SS_NBA_POSITIONS) pos else NA, conference = conf, rookie = rook[i],
          # The change is the unrounded change rounded once (cb_published_change), so it is
-         # never 0.0 and keeps the list in order; it is within 0.1 of recent36 - earlier36.
-         earlier36 = e36, recent36 = r36, change36 = pub[i],
+         # never 0.0 and keeps the list in order; it is within 0.1 of recent - earlier.
+         earlier = e1, recent = r1, change = pub[i],
          min_earlier = round(L$min_earlier[i], 1), min_recent = round(L$min_recent[i], 1),
          # Amendment 1: the estimated start only; its range is not published.
          since = if (is.na(st$start_date)) NA else as.character(st$start_date),
-         games_since = if (is.na(st$games_since)) NA else st$games_since)
+         # Games the player played on or after the start date (all played games, not only the
+         # games with a usable value: ft_pct drops 0-attempt games when dating the start).
+         games_since = if (is.na(st$start_date)) NA else sum(g$date >= st$start_date))
   })
-  up <- L$change36 > 0
-  list(improved = rows[which(up)[cb_list_order(pub[up], L$change36[up], L$id[up], TRUE)]],
-       slumped = rows[which(!up)[cb_list_order(pub[!up], L$change36[!up], L$id[!up], FALSE)]])
+  up <- L$change > 0
+  rose <- rows[which(up)[cb_list_order(pub[up], L$change[up], L$id[up], TRUE)]]
+  fell <- rows[which(!up)[cb_list_order(pub[!up], L$change[!up], L$id[!up], FALSE)]]
+  if (identical(def$better, "down")) list(improved = fell, slumped = rose) else list(improved = rose, slumped = fell)
 }
 
 cb_build_payload <- function(d, prior, conferences, season, now = Sys.time()) {
@@ -100,17 +111,26 @@ cb_build_payload <- function(d, prior, conferences, season, now = Sys.time()) {
   waiting <- league_games < HP_MIN_LEAGUE_GAMES   # before 150 league games: an empty board
   through <- if (nrow(d) && !waiting) max(d$date) else NA
   seed <- if (is.na(through)) NA_integer_ else cb_seed(through)
-  windows <- lapply(CB_WINDOWS, function(n) list(n = n, stats = lapply(CB_STATS, function(s) {
+  # Only the shown views (CB_HIDDEN_VIEWS) are tested or published; a window with no
+  # shown stat is absent.
+  shown_windows <- cb_shown_windows()
+  windows <- lapply(shown_windows, function(n) list(n = n, stats = lapply(cb_shown_stats(n), function(s) {
     v <- if (!waiting) cb_test_view(d, s, n, through, seed)
     r <- if (is.null(v)) list(improved = list(), slumped = list()) else cb_view_rows(d, v, s, n, through, seed, conferences, prior, season)
-    list(key = s, label = HP_STATS[[s]], tested = if (is.null(v)) 0L else nrow(v), improved = r$improved, slumped = r$slumped)
+    def <- CB_STAT_DEFS[[s]]
+    er <- CB_EARLY_READ_VIEWS[[paste(s, n, sep = ":")]]
+    list(key = s, label = def$label, unit = def$unit, better = def$better, min_den = def$min_den, tested = if (is.null(v)) 0L else nrow(v),
+         status = if (is.null(er)) "shown" else "early_read",
+         past_listings = if (is.null(er)) NULL else list(real = er[["real"]], chance = er[["chance"]]),
+         improved = r$improved, slumped = r$slumped)
   })))
   list(
+    schema_version = 2L,
     season = sprintf("%d-%02d", season - 1L, season %% 100L), generated_at = format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
     through_date = if (is.na(through)) NULL else as.character(through), league_games = league_games,
     date_display = CB_DATE_DISPLAY,
     rules = list(min_minutes = HP_MIN_MPG, active_days = HP_ACTIVE_DAYS, earlier_min_games = HP_USUAL_GAMES,
-                 min_league_games = HP_MIN_LEAGUE_GAMES, q = CB_BH_Q, windows = CB_WINDOWS),
+                 min_league_games = HP_MIN_LEAGUE_GAMES, q = CB_BH_Q, windows = shown_windows),
     windows = windows)
 }
 
@@ -124,15 +144,18 @@ build_change_board <- function(season = CURRENT_SEASON,
   for (p in c(prior_path, teams_path)) if (!file.exists(p)) stop("build_change_board: missing input ", basename(p), call. = FALSE)
   if (!file.exists(player_box_path) && !hp_may_write_empty(output_json, label, CB_BOARD_PARTS, cb_is_board))
     stop("build_change_board: missing input ", basename(player_box_path), call. = FALSE)
-  d <- if (file.exists(player_box_path)) hp_clean_box(readRDS(player_box_path)) else NULL
+  d <- if (file.exists(player_box_path)) { raw <- readRDS(player_box_path); cb_box_fields(raw, hp_clean_box(raw)) } else NULL
   if (is.null(d) || !nrow(d)) {
     if (!hp_may_write_empty(output_json, label, CB_BOARD_PARTS, cb_is_board))
       stop("build_change_board: no played regular-season games, but ", label, " has already started", call. = FALSE)
-    d <- hp_clean_box(data.frame(game_id = character(0), season = integer(0), season_type = integer(0), game_date = character(0),
+    raw <- data.frame(game_id = character(0), season = integer(0), season_type = integer(0), game_date = character(0),
       athlete_id = character(0), athlete_display_name = character(0), team_abbreviation = character(0),
       opponent_team_abbreviation = character(0), athlete_position_abbreviation = character(0), minutes = numeric(0),
       did_not_play = logical(0), points = numeric(0), rebounds = numeric(0), assists = numeric(0), steals = numeric(0),
-      blocks = numeric(0), three_point_field_goals_made = numeric(0)))
+      blocks = numeric(0), three_point_field_goals_made = numeric(0), field_goals_made = numeric(0),
+      field_goals_attempted = numeric(0), free_throws_made = numeric(0), free_throws_attempted = numeric(0),
+      offensive_rebounds = numeric(0), defensive_rebounds = numeric(0), turnovers = numeric(0))
+    d <- cb_box_fields(raw, hp_clean_box(raw))
   }
   hp_check_teams(d, "build_change_board")
   # Under 150 league games the board is empty; that may replace only an empty or

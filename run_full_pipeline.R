@@ -310,8 +310,9 @@ run_stage("build_player_leaders.R", "Build League Leaders Panel (scaled owner mi
           output = WEB_JSON_PLAYER_LEADERS)
 
 # 9.177. Change board. Reads the current-season player box (ingest) and writes
-# web/public/data/change_board.json: players whose per-minute level over their last
-# 9 or 18 games differs from their own earlier games by more than chance explains.
+# web/public/data/change_board.json: players whose level (per minute, or per attempt for
+# the percentage stats) over their last 5, 9 or 18 games differs from their own earlier
+# games by more than chance explains.
 # ISOLATED, like the cap sheet: on a failure the last good file stays, and
 # publish_web.R does not block the other pages when it sees ">>> [CHANGE-BOARD-FAILED]".
 # Its own tryCatch, not run_stage(): run_stage() would also log ">>> [FAILED]",

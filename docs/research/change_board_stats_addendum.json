@@ -1,0 +1,1327 @@
+{
+  "note": "added after the run, exploratory (fix round 1, review findings 1-6)",
+  "family_45": {
+    "note": "exploratory, added after the rules commit, at the owner's request (rules Amendment 4); changes no verdict",
+    "tests": 45,
+    "upper_quantile": 0.9994,
+    "upper_quantile_text": "1 - 0.025/45",
+    "resamples": 20000,
+    "by_variant": [
+      {
+        "stat": "pts",
+        "window": 5,
+        "min_attempts": null,
+        "key": "pts 5",
+        "primary_high_45": 0.2138,
+        "fixden_high_45": 0.2231,
+        "worst_season_left_out_high_45": 0.2421,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "pts",
+        "window": 9,
+        "min_attempts": null,
+        "key": "pts 9",
+        "primary_high_45": 0.3299,
+        "fixden_high_45": 0.1489,
+        "worst_season_left_out_high_45": 0.3566,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "pts",
+        "window": 18,
+        "min_attempts": null,
+        "key": "pts 18",
+        "primary_high_45": 0.21,
+        "fixden_high_45": 0.3238,
+        "worst_season_left_out_high_45": 0.3595,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "reb",
+        "window": 5,
+        "min_attempts": null,
+        "key": "reb 5",
+        "primary_high_45": 0.3029,
+        "fixden_high_45": 0.25,
+        "worst_season_left_out_high_45": 0.3333,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "reb",
+        "window": 9,
+        "min_attempts": null,
+        "key": "reb 9",
+        "primary_high_45": 0.1648,
+        "fixden_high_45": 0.1751,
+        "worst_season_left_out_high_45": 0.191,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "reb",
+        "window": 18,
+        "min_attempts": null,
+        "key": "reb 18",
+        "primary_high_45": 0.2268,
+        "fixden_high_45": 0.1442,
+        "worst_season_left_out_high_45": 0.2472,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "oreb",
+        "window": 5,
+        "min_attempts": null,
+        "key": "oreb 5",
+        "primary_high_45": 0.1887,
+        "fixden_high_45": 0.269,
+        "worst_season_left_out_high_45": 0.2872,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "oreb",
+        "window": 9,
+        "min_attempts": null,
+        "key": "oreb 9",
+        "primary_high_45": 0.1153,
+        "fixden_high_45": 0.2475,
+        "worst_season_left_out_high_45": 0.2667,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "oreb",
+        "window": 18,
+        "min_attempts": null,
+        "key": "oreb 18",
+        "primary_high_45": 0.1429,
+        "fixden_high_45": 0.2527,
+        "worst_season_left_out_high_45": 0.2849,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "dreb",
+        "window": 5,
+        "min_attempts": null,
+        "key": "dreb 5",
+        "primary_high_45": 0.2798,
+        "fixden_high_45": 0.1998,
+        "worst_season_left_out_high_45": 0.297,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "dreb",
+        "window": 9,
+        "min_attempts": null,
+        "key": "dreb 9",
+        "primary_high_45": 0.23,
+        "fixden_high_45": 0.2209,
+        "worst_season_left_out_high_45": 0.2688,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "dreb",
+        "window": 18,
+        "min_attempts": null,
+        "key": "dreb 18",
+        "primary_high_45": 0.0891,
+        "fixden_high_45": 0.1957,
+        "worst_season_left_out_high_45": 0.2152,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ast",
+        "window": 5,
+        "min_attempts": null,
+        "key": "ast 5",
+        "primary_high_45": 0.17,
+        "fixden_high_45": 0.2263,
+        "worst_season_left_out_high_45": 0.2524,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ast",
+        "window": 9,
+        "min_attempts": null,
+        "key": "ast 9",
+        "primary_high_45": 0.2448,
+        "fixden_high_45": 0.1373,
+        "worst_season_left_out_high_45": 0.2697,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ast",
+        "window": 18,
+        "min_attempts": null,
+        "key": "ast 18",
+        "primary_high_45": 0.1188,
+        "fixden_high_45": 0.2353,
+        "worst_season_left_out_high_45": 0.2686,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "fg3m",
+        "window": 5,
+        "min_attempts": null,
+        "key": "fg3m 5",
+        "primary_high_45": 0.1613,
+        "fixden_high_45": 0.2083,
+        "worst_season_left_out_high_45": 0.2244,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "fg3m",
+        "window": 9,
+        "min_attempts": null,
+        "key": "fg3m 9",
+        "primary_high_45": 0.2474,
+        "fixden_high_45": 0.1746,
+        "worst_season_left_out_high_45": 0.2674,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "fg3m",
+        "window": 18,
+        "min_attempts": null,
+        "key": "fg3m 18",
+        "primary_high_45": 0.1782,
+        "fixden_high_45": 0.4121,
+        "worst_season_left_out_high_45": 0.4616,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "blk",
+        "window": 5,
+        "min_attempts": null,
+        "key": "blk 5",
+        "primary_high_45": 0.2018,
+        "fixden_high_45": 0.2276,
+        "worst_season_left_out_high_45": 0.2273,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "blk",
+        "window": 9,
+        "min_attempts": null,
+        "key": "blk 9",
+        "primary_high_45": 0.1789,
+        "fixden_high_45": 0.3267,
+        "worst_season_left_out_high_45": 0.3412,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "blk",
+        "window": 18,
+        "min_attempts": null,
+        "key": "blk 18",
+        "primary_high_45": 0.1444,
+        "fixden_high_45": 0.4257,
+        "worst_season_left_out_high_45": 0.4719,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "tov",
+        "window": 5,
+        "min_attempts": null,
+        "key": "tov 5",
+        "primary_high_45": 0.1224,
+        "fixden_high_45": 0.2923,
+        "worst_season_left_out_high_45": 0.3258,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "tov",
+        "window": 9,
+        "min_attempts": null,
+        "key": "tov 9",
+        "primary_high_45": 0.2364,
+        "fixden_high_45": 0.198,
+        "worst_season_left_out_high_45": 0.2467,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "tov",
+        "window": 18,
+        "min_attempts": null,
+        "key": "tov 18",
+        "primary_high_45": 0.1164,
+        "fixden_high_45": 0.1735,
+        "worst_season_left_out_high_45": 0.1818,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ft_pct",
+        "window": 5,
+        "min_attempts": 10,
+        "key": "ft_pct 5 m10",
+        "primary_high_45": 0,
+        "fixden_high_45": 0.0594,
+        "worst_season_left_out_high_45": 0.0729,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ft_pct",
+        "window": 5,
+        "min_attempts": 20,
+        "key": "ft_pct 5 m20",
+        "primary_high_45": 0.1121,
+        "fixden_high_45": 0.0768,
+        "worst_season_left_out_high_45": 0.1318,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ft_pct",
+        "window": 5,
+        "min_attempts": 40,
+        "key": "ft_pct 5 m40",
+        "primary_high_45": 0.1187,
+        "fixden_high_45": 0.1921,
+        "worst_season_left_out_high_45": 0.2022,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ft_pct",
+        "window": 9,
+        "min_attempts": 10,
+        "key": "ft_pct 9 m10",
+        "primary_high_45": 0.0783,
+        "fixden_high_45": 0.1327,
+        "worst_season_left_out_high_45": 0.1395,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ft_pct",
+        "window": 9,
+        "min_attempts": 20,
+        "key": "ft_pct 9 m20",
+        "primary_high_45": 0.1153,
+        "fixden_high_45": 0.1222,
+        "worst_season_left_out_high_45": 0.1442,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ft_pct",
+        "window": 9,
+        "min_attempts": 40,
+        "key": "ft_pct 9 m40",
+        "primary_high_45": 0.14,
+        "fixden_high_45": 0.1714,
+        "worst_season_left_out_high_45": 0.1776,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ft_pct",
+        "window": 18,
+        "min_attempts": 10,
+        "key": "ft_pct 18 m10",
+        "primary_high_45": 0.2254,
+        "fixden_high_45": 0.2716,
+        "worst_season_left_out_high_45": 0.3,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ft_pct",
+        "window": 18,
+        "min_attempts": 20,
+        "key": "ft_pct 18 m20",
+        "primary_high_45": 0.1782,
+        "fixden_high_45": 0.15,
+        "worst_season_left_out_high_45": 0.1935,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ft_pct",
+        "window": 18,
+        "min_attempts": 40,
+        "key": "ft_pct 18 m40",
+        "primary_high_45": 0.2742,
+        "fixden_high_45": 0.2083,
+        "worst_season_left_out_high_45": 0.2967,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ts_pct",
+        "window": 5,
+        "min_attempts": 10,
+        "key": "ts_pct 5 m10",
+        "primary_high_45": 0.26,
+        "fixden_high_45": 0.2357,
+        "worst_season_left_out_high_45": 0.2809,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ts_pct",
+        "window": 5,
+        "min_attempts": 20,
+        "key": "ts_pct 5 m20",
+        "primary_high_45": 0.2574,
+        "fixden_high_45": 0.22,
+        "worst_season_left_out_high_45": 0.2809,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ts_pct",
+        "window": 5,
+        "min_attempts": 40,
+        "key": "ts_pct 5 m40",
+        "primary_high_45": 0.1923,
+        "fixden_high_45": 0.2074,
+        "worst_season_left_out_high_45": 0.2198,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ts_pct",
+        "window": 9,
+        "min_attempts": 10,
+        "key": "ts_pct 9 m10",
+        "primary_high_45": 0.1536,
+        "fixden_high_45": 0.5248,
+        "worst_season_left_out_high_45": 0.5795,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ts_pct",
+        "window": 9,
+        "min_attempts": 20,
+        "key": "ts_pct 9 m20",
+        "primary_high_45": 0.153,
+        "fixden_high_45": 0.5151,
+        "worst_season_left_out_high_45": 0.5778,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ts_pct",
+        "window": 9,
+        "min_attempts": 40,
+        "key": "ts_pct 9 m40",
+        "primary_high_45": 0.153,
+        "fixden_high_45": 0.48,
+        "worst_season_left_out_high_45": 0.5393,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ts_pct",
+        "window": 18,
+        "min_attempts": 10,
+        "key": "ts_pct 18 m10",
+        "primary_high_45": 0.1485,
+        "fixden_high_45": 0.2668,
+        "worst_season_left_out_high_45": 0.2841,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ts_pct",
+        "window": 18,
+        "min_attempts": 20,
+        "key": "ts_pct 18 m20",
+        "primary_high_45": 0.15,
+        "fixden_high_45": 0.2671,
+        "worst_season_left_out_high_45": 0.2907,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "ts_pct",
+        "window": 18,
+        "min_attempts": 40,
+        "key": "ts_pct 18 m40",
+        "primary_high_45": 0.1443,
+        "fixden_high_45": 0.26,
+        "worst_season_left_out_high_45": 0.2841,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "usg",
+        "window": 5,
+        "min_attempts": null,
+        "key": "usg 5",
+        "primary_high_45": 0.1196,
+        "fixden_high_45": 0.2115,
+        "worst_season_left_out_high_45": 0.234,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "usg",
+        "window": 9,
+        "min_attempts": null,
+        "key": "usg 9",
+        "primary_high_45": 0.1919,
+        "fixden_high_45": 0.1616,
+        "worst_season_left_out_high_45": 0.2135,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      },
+      {
+        "stat": "usg",
+        "window": 18,
+        "min_attempts": null,
+        "key": "usg 18",
+        "primary_high_45": 0.234,
+        "fixden_high_45": 0.3264,
+        "worst_season_left_out_high_45": 0.3516,
+        "primary_pass_45": true,
+        "fixden_pass_45": true,
+        "loso_pass_45": true,
+        "all_pass_45": true
+      }
+    ],
+    "by_view": [
+      {
+        "stat": "pts",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "pts",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "pts",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "reb",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "reb",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "reb",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "oreb",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "oreb",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "oreb",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "dreb",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "dreb",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "dreb",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "ast",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "ast",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "ast",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "fg3m",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "fg3m",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "fg3m",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "blk",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "blk",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "blk",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "tov",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "tov",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "tov",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "ft_pct",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": 10
+      },
+      {
+        "stat": "ft_pct",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": 10
+      },
+      {
+        "stat": "ft_pct",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": 10
+      },
+      {
+        "stat": "ts_pct",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": 10
+      },
+      {
+        "stat": "ts_pct",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": 10
+      },
+      {
+        "stat": "ts_pct",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": 10
+      },
+      {
+        "stat": "usg",
+        "window": 5,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "usg",
+        "window": 9,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      },
+      {
+        "stat": "usg",
+        "window": 18,
+        "pass_45": true,
+        "proposed_min_attempts_45": null
+      }
+    ],
+    "views_passing_45": 33,
+    "views": 33
+  },
+  "primary_untested": {
+    "view_nights": 4500,
+    "view_nights_none_tested": 708,
+    "max_mean_tested_nights": 0.191,
+    "max_view": "pts 9"
+  },
+  "chance_ratio": {
+    "by_view": [
+      {
+        "stat": "pts",
+        "window": 5,
+        "min_attempts": null,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.1099,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1321,
+        "real_mean": 0.2075,
+        "ratio_paired": 0.6364
+      },
+      {
+        "stat": "pts",
+        "window": 9,
+        "min_attempts": null,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.191,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.2264,
+        "real_mean": 0.5472,
+        "ratio_paired": 0.4138
+      },
+      {
+        "stat": "pts",
+        "window": 18,
+        "min_attempts": null,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.1507,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1698,
+        "real_mean": 1.434,
+        "ratio_paired": 0.1184
+      },
+      {
+        "stat": "reb",
+        "window": 5,
+        "min_attempts": null,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.1429,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0755,
+        "real_mean": 0.3019,
+        "ratio_paired": 0.25
+      },
+      {
+        "stat": "reb",
+        "window": 9,
+        "min_attempts": null,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.0562,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.3774,
+        "ratio_paired": 0.15
+      },
+      {
+        "stat": "reb",
+        "window": 18,
+        "min_attempts": null,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.1644,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0755,
+        "real_mean": 0.8679,
+        "ratio_paired": 0.087
+      },
+      {
+        "stat": "oreb",
+        "window": 5,
+        "min_attempts": null,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.0989,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0943,
+        "real_mean": 0.2075,
+        "ratio_paired": 0.4545
+      },
+      {
+        "stat": "oreb",
+        "window": 9,
+        "min_attempts": null,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.0562,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0755,
+        "real_mean": 0.3774,
+        "ratio_paired": 0.2
+      },
+      {
+        "stat": "oreb",
+        "window": 18,
+        "min_attempts": null,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0959,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0755,
+        "real_mean": 0.3774,
+        "ratio_paired": 0.2
+      },
+      {
+        "stat": "dreb",
+        "window": 5,
+        "min_attempts": null,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.1758,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1321,
+        "real_mean": 0.5283,
+        "ratio_paired": 0.25
+      },
+      {
+        "stat": "dreb",
+        "window": 9,
+        "min_attempts": null,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.1011,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0943,
+        "real_mean": 0.3208,
+        "ratio_paired": 0.2941
+      },
+      {
+        "stat": "dreb",
+        "window": 18,
+        "min_attempts": null,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0685,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0377,
+        "real_mean": 0.8491,
+        "ratio_paired": 0.0444
+      },
+      {
+        "stat": "ast",
+        "window": 5,
+        "min_attempts": null,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.0769,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0377,
+        "real_mean": 0.5283,
+        "ratio_paired": 0.0714
+      },
+      {
+        "stat": "ast",
+        "window": 9,
+        "min_attempts": null,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.1236,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1509,
+        "real_mean": 0.9811,
+        "ratio_paired": 0.1538
+      },
+      {
+        "stat": "ast",
+        "window": 18,
+        "min_attempts": null,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0548,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 2.2264,
+        "ratio_paired": 0.0254
+      },
+      {
+        "stat": "fg3m",
+        "window": 5,
+        "min_attempts": null,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.0879,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0755,
+        "real_mean": 0.283,
+        "ratio_paired": 0.2667
+      },
+      {
+        "stat": "fg3m",
+        "window": 9,
+        "min_attempts": null,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.0899,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0943,
+        "real_mean": 0.3208,
+        "ratio_paired": 0.2941
+      },
+      {
+        "stat": "fg3m",
+        "window": 18,
+        "min_attempts": null,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0959,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1132,
+        "real_mean": 0.4528,
+        "ratio_paired": 0.25
+      },
+      {
+        "stat": "blk",
+        "window": 5,
+        "min_attempts": null,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.0879,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0943,
+        "real_mean": 0.1321,
+        "ratio_paired": 0.7143
+      },
+      {
+        "stat": "blk",
+        "window": 9,
+        "min_attempts": null,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.0787,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.2642,
+        "ratio_paired": 0.2143
+      },
+      {
+        "stat": "blk",
+        "window": 18,
+        "min_attempts": null,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0822,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.3019,
+        "ratio_paired": 0.1875
+      },
+      {
+        "stat": "tov",
+        "window": 5,
+        "min_attempts": null,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.0549,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0189,
+        "real_mean": 0.0943,
+        "ratio_paired": 0.2
+      },
+      {
+        "stat": "tov",
+        "window": 9,
+        "min_attempts": null,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.1461,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0755,
+        "real_mean": 0.1698,
+        "ratio_paired": 0.4444
+      },
+      {
+        "stat": "tov",
+        "window": 18,
+        "min_attempts": null,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0685,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0377,
+        "real_mean": 0.1509,
+        "ratio_paired": 0.25
+      },
+      {
+        "stat": "ft_pct",
+        "window": 5,
+        "min_attempts": 10,
+        "nights_tested": 91,
+        "mean_tested_nights": 0,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0,
+        "real_mean": 0.0566,
+        "ratio_paired": 0
+      },
+      {
+        "stat": "ft_pct",
+        "window": 5,
+        "min_attempts": 20,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.044,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.0377,
+        "ratio_paired": 1.5
+      },
+      {
+        "stat": "ft_pct",
+        "window": 5,
+        "min_attempts": 40,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.044,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0189,
+        "real_mean": 0.0189,
+        "ratio_paired": 1
+      },
+      {
+        "stat": "ft_pct",
+        "window": 9,
+        "min_attempts": 10,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.0337,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0189,
+        "real_mean": 0.1321,
+        "ratio_paired": 0.1429
+      },
+      {
+        "stat": "ft_pct",
+        "window": 9,
+        "min_attempts": 20,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.0449,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0,
+        "real_mean": 0.1321,
+        "ratio_paired": 0
+      },
+      {
+        "stat": "ft_pct",
+        "window": 9,
+        "min_attempts": 40,
+        "nights_tested": 86,
+        "mean_tested_nights": 0.0698,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0755,
+        "real_mean": 0.0566,
+        "ratio_paired": 1.3333
+      },
+      {
+        "stat": "ft_pct",
+        "window": 18,
+        "min_attempts": 10,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.1507,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1132,
+        "real_mean": 0.2642,
+        "ratio_paired": 0.4286
+      },
+      {
+        "stat": "ft_pct",
+        "window": 18,
+        "min_attempts": 20,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0959,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0943,
+        "real_mean": 0.2264,
+        "ratio_paired": 0.4167
+      },
+      {
+        "stat": "ft_pct",
+        "window": 18,
+        "min_attempts": 40,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.1233,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1321,
+        "real_mean": 0.1698,
+        "ratio_paired": 0.7778
+      },
+      {
+        "stat": "ts_pct",
+        "window": 5,
+        "min_attempts": 10,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.1538,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1132,
+        "real_mean": 0.0943,
+        "ratio_paired": 1.2
+      },
+      {
+        "stat": "ts_pct",
+        "window": 5,
+        "min_attempts": 20,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.1648,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1321,
+        "real_mean": 0.0943,
+        "ratio_paired": 1.4
+      },
+      {
+        "stat": "ts_pct",
+        "window": 5,
+        "min_attempts": 40,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.0989,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.0943,
+        "ratio_paired": 0.6
+      },
+      {
+        "stat": "ts_pct",
+        "window": 9,
+        "min_attempts": 10,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.0674,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.0755,
+        "ratio_paired": 0.75
+      },
+      {
+        "stat": "ts_pct",
+        "window": 9,
+        "min_attempts": 20,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.0674,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.0755,
+        "ratio_paired": 0.75
+      },
+      {
+        "stat": "ts_pct",
+        "window": 9,
+        "min_attempts": 40,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.0787,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0755,
+        "real_mean": 0.0755,
+        "ratio_paired": 1
+      },
+      {
+        "stat": "ts_pct",
+        "window": 18,
+        "min_attempts": 10,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0959,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.1132,
+        "ratio_paired": 0.5
+      },
+      {
+        "stat": "ts_pct",
+        "window": 18,
+        "min_attempts": 20,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0959,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.1132,
+        "ratio_paired": 0.5
+      },
+      {
+        "stat": "ts_pct",
+        "window": 18,
+        "min_attempts": 40,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0959,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.0943,
+        "ratio_paired": 0.6
+      },
+      {
+        "stat": "usg",
+        "window": 5,
+        "min_attempts": null,
+        "nights_tested": 91,
+        "mean_tested_nights": 0.033,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 1.434,
+        "ratio_paired": 0.0395
+      },
+      {
+        "stat": "usg",
+        "window": 9,
+        "min_attempts": null,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.0899,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0943,
+        "real_mean": 3.6604,
+        "ratio_paired": 0.0258
+      },
+      {
+        "stat": "usg",
+        "window": 18,
+        "min_attempts": null,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.1233,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1321,
+        "real_mean": 7.5849,
+        "ratio_paired": 0.0174
+      }
+    ],
+    "real_nights": 53,
+    "min_short_window": 0,
+    "max_short_window": 1.5,
+    "min_short_view": "ft_pct 5 m10",
+    "max_short_view": "ft_pct 5 m20",
+    "views_above_tenth": 36,
+    "views": 45
+  },
+  "role": {
+    "listed": 1426,
+    "min_shift": 8,
+    "minutes_shift": 99,
+    "zero_side": 20
+  },
+  "dating": {
+    "listed": 468,
+    "true_in_range": 299,
+    "planted_inside_window": 2013,
+    "listed_inside_window": 191,
+    "planted_outside_window": 3462,
+    "listed_outside_window": 277,
+    "median_since_listed": 13,
+    "median_since_unlisted": 13
+  }
+}

@@ -1,0 +1,26 @@
+## Summary
+
+Past-seasons check of the new Change board views (NBA_analytics#620), before anything goes on the site. Research only. The owner has chosen the views and minimums ({{owner_decision.shown_n|%d}} views, {{owner_decision.date}}; {{owner_decision.final.shown_n|%d}} after the review, {{owner_decision.final.date}}); see "Owner decision" in the write-up.
+
+- **{{verdicts.primary}}** under the pre-registered family rule. The checks hold: three-game runs, fixed denominators, and each season left out. No single season's own mean reaches the bar in any no-change run.
+- **Free-throw and true-shooting minimums:** every candidate passes, so the rule's tie-break proposes the smallest ({{minimums.ft_pct.largest_proposed|%.0f}} attempts per stretch). Nothing measured separates the candidates, only coverage does, and the owner chooses.
+- **Real games:** usage and most counting stats list many times more than with fixed denominators, which is the pre-registered guide. The percentage views list too few players to separate chance from change per view: pooled, {{crosscheck.summary.rate_pooled.real|%d}} real against {{crosscheck.summary.rate_pooled.fixden|%d}} with fixed denominators.
+- **At {{addendum.family_45.tests|%d}} tests,** {{addendum.family_45.views_passing_45|%d}} of {{addendum.family_45.views|%d}} views pass. This count is exploratory, added after the rules commit, at the owner's request.
+- **Owner decision ({{owner_decision.date}}):** show {{owner_decision.shown_n|%d}} of {{owner_decision.views|%d}} views: real listings at least {{owner_decision.ratio|%d}} times the fixed-denominator listings and at least {{owner_decision.floor|%d}}, both thresholds chosen after the results (the rule only hides). Free throws at {{owner_decision.min_ft|%d}} attempts; true shooting hidden; {{owner_decision.tests|%d}} tests. **After the pull request review ({{owner_decision.final.date}}):** the owner hid {{owner_decision.final.hidden_by_owner}} and shows {{owner_decision.final.early_read}} greyed as early reads with their counts, so the page shows {{owner_decision.final.shown_n|%d}} views, {{owner_decision.final.early_read_n|%d}} of them early reads. Usage lists are titled {{owner_decision.final.usage_lists}} instead of Improved and Slumped; who is listed does not change.
+- **Fixes after the review** (`change_board_stats_review.md`):
+  - property checks of the shuffle and fixed-denominator constructions;
+  - denominators recomputed from the raw rows;
+  - rate hand-check rows;
+  - listing counts beside the guides;
+  - the #613 rerun explanation corrected.
+- **Tie-band fix, no rerun:** a rules amendment records it. The shuffled and fixed-denominator chance figures come from the run's code and are upper limits for the fixed code, not exact values; the real-run listings are unchanged ({{owner_decision.tie_fix.near_zero|%d}} of {{owner_decision.tie_fix.listed_real|%d}} affected), and no shown view can fail as a result of the fix.
+
+Write-up: `docs/research/change_board_stats.md`, rendered from `change_board_stats_results.json`, `change_board_stats_addendum.json`, `change_board_stats_rederive.json`, `change_board_stats_crosscheck.json`, `change_board_stats_owner_decision.json`, `change_board_stats_handcheck.csv` and `change_board_stats_handcheck_rate.csv`. Source commit `{{audit.source_commit}}`, rules commit `{{audit.rules_commit}}`. Skill: {{audit.skill_version}}.
+
+## Checks
+
+- Second derivation, construction property checks, hand-checks and render check: see the write-up's Verification section.
+- Fabrication guard: not scanned; it selects none of the study files ("No target R files found"), as for #613.
+- `npm run prepush`: not run by the study session (no push from it); run it before the push.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
