@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910496",
-  "generated_at": "2026-12-27T07:25:50Z",
+  "generated_at": "2026-12-27T14:13:41Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -0.43,
-    "predicted_home_win_prob": 0.4863,
-    "sigma_game": 12.5178,
+    "predicted_margin": -0.46,
+    "predicted_home_win_prob": 0.4853,
+    "sigma_game": 12.5006,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -0.52,
-        "detail": "20% Shot/Fatigue blend (POR +6.90 vs CLE +9.51)"
+        "points": -0.56,
+        "detail": "20% Shot/Fatigue blend (POR +6.69 vs CLE +9.47)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 2.4,
         "detail": "CLE fatigue 2.40 minus POR fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -120,7 +126,7 @@
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0042,
           "z_score": 0.221,
-          "shap_log_odds": 0.03287,
+          "shap_log_odds": 0.03288,
           "shap_prob_approx": 0.0081
         },
         {
@@ -128,16 +134,16 @@
           "label": "18-Game Assists Diff",
           "feature_value": -1.5556,
           "z_score": -0.4545,
-          "shap_log_odds": -0.02363,
+          "shap_log_odds": -0.02361,
           "shap_prob_approx": -0.0058
         },
         {
           "feature": "diff_roll_blk",
           "label": "18-Game Blocks Diff",
-          "feature_value": 0.9444,
-          "z_score": 0.6658,
-          "shap_log_odds": 0.0136,
-          "shap_prob_approx": 0.0034
+          "feature_value": 1,
+          "z_score": 0.7048,
+          "shap_log_odds": 0.01356,
+          "shap_prob_approx": 0.0033
         },
         {
           "feature": "diff_is_b2b",
