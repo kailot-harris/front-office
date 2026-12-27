@@ -73,13 +73,26 @@ fit_ridge_massey <- function(train_games) {
   glmnet::cv.glmnet(x, y, alpha = 0, nfolds = 5)
 }
 
-# Fallback margin - the exact production formula, never a second copy.
+# Predicted home margin from a fit. The fit's home term is its intercept (every other feature is a
+# home-minus-away difference), so a neutral game's margin is the prediction without it. The fit
+# itself is unchanged. `games$neutral` missing or NA = a normal home game. Shared by every ridge
+# model; `x` is that model's feature matrix for `games`.
+predict_ridge_margin <- function(fit, games, x = build_ridge_features(games)) {
+  margin <- as.numeric(predict(fit, newx = x, s = "lambda.min"))
+  neutral <- if (is.null(games$neutral)) rep(FALSE, nrow(games)) else games$neutral %in% TRUE
+  if (any(neutral)) margin[neutral] <- margin[neutral] - as.matrix(coef(fit, s = "lambda.min"))["(Intercept)", 1]
+  margin
+}
+
+# Fallback margin - the exact production formula, never a second copy. No home term when
+# `games$neutral` is TRUE.
 fallback_margin <- function(games, k = RATING_SHRINKAGE_GAMES_K) {
   home_w <- games$home_gp / (games$home_gp + k)
   away_w <- games$away_gp / (games$away_gp + k)
   home_rating <- home_w * games$home_raw + (1 - home_w) * games$home_prior
   away_rating <- away_w * games$away_raw + (1 - away_w) * games$away_prior
-  (home_rating - away_rating) + NFL_HCA
+  neutral <- if (is.null(games$neutral)) FALSE else games$neutral %in% TRUE
+  (home_rating - away_rating) + NFL_HCA * !neutral
 }
 
 predict_ridge_massey_walkforward <- function(games, return_fallback_flag = FALSE) {
@@ -102,8 +115,7 @@ predict_ridge_massey_walkforward <- function(games, return_fallback_flag = FALSE
     }
 
     fit <- fit_ridge_massey(games[train_idx, ])
-    x_test <- build_ridge_features(games[test_idx, ])
-    pred_margin[test_idx] <- as.numeric(predict(fit, newx = x_test, s = "lambda.min"))
+    pred_margin[test_idx] <- predict_ridge_margin(fit, games[test_idx, ])
   }
 
   if (isTRUE(return_fallback_flag)) {

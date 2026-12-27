@@ -56,6 +56,7 @@ source("logging_utils.R")
 source("team_ratings_engine.R")   # -> compute_power_rating_points()
 source("tools/backtest_common.R") # -> build_walkforward_games()
 source("tools/qb_injury_features.R")
+source("tools/ridge_massey_model.R") # -> fallback_margin()
 
 epa <- readRDS(CACHE_EPA_METRICS) |> mutate(game_date = as.Date(game_date))
 sch <- readRDS(CACHE_SCHEDULES)   |> mutate(gameday = as.Date(gameday))
@@ -91,13 +92,9 @@ cat(sprintf("Backup-QB games: home=%d, away=%d (of %d total; %d games have an un
 # ------------------------------------------------------------------------------------------
 # Baseline projected margin at the production K (RATING_SHRINKAGE_GAMES_K) - identical blend
 # formula to team_ratings_engine.R/backtest_shrinkage_optimizer.R, never a second copy.
+# No home term at a neutral site.
 # ------------------------------------------------------------------------------------------
-k <- RATING_SHRINKAGE_GAMES_K
-home_w <- games$home_gp / (games$home_gp + k)
-away_w <- games$away_gp / (games$away_gp + k)
-home_rating <- home_w * games$home_raw + (1 - home_w) * games$home_prior
-away_rating <- away_w * games$away_raw + (1 - away_w) * games$away_prior
-games$baseline_margin <- (home_rating - away_rating) + NFL_HCA
+games$baseline_margin <- fallback_margin(games)
 
 home_adj <- ifelse(is.na(games$home_qb_backup), 0, as.integer(games$home_qb_backup))
 away_adj <- ifelse(is.na(games$away_qb_backup), 0, as.integer(games$away_qb_backup))

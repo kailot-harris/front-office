@@ -83,6 +83,8 @@ qcf_elo_state <- function(sch, season) {
                 sch$season >= MODERN_ERA_START_SEASON & sch$season <= season, , drop = FALSE]
   done$gameday <- as.Date(done$gameday)
   if (nrow(done) < 100) stop("log_qb_change_forward: fewer than 100 completed games for the Elo state")
+  # No `location` column: the forward test keeps the home term it was registered with (NFL_analytics#498).
+  done$location <- NULL
   st <- run_elo_walkforward(done, data.frame(game_id = character(0), team = character(0),
                                              fatigue_drag_pts = numeric(0)),
                             ELO_K_FACTOR, return_final_state = TRUE)

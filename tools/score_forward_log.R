@@ -145,6 +145,8 @@ score_forward_log <- function(log_path = FORWARD_LOG_QB_CHANGE, schedules_path =
   sch <- as.data.frame(readRDS(schedules_path), stringsAsFactors = FALSE)
   sch$gameday <- as.Date(sch$gameday)
   done <- sch[!is.na(sch$home_score) & !is.na(sch$away_score) & sch$season >= MODERN_ERA_START_SEASON, , drop = FALSE]
+  # No `location` column: the forward test keeps the home term it was registered with (NFL_analytics#498).
+  done$location <- NULL
   elo_games <- if (nrow(done)) run_elo_walkforward(done, data.frame(game_id = character(0), team = character(0),
                                                                      fatigue_drag_pts = numeric(0)), ELO_K_FACTOR) else
     data.frame(game_id = character(0), home_team = character(0), away_team = character(0),

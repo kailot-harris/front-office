@@ -243,6 +243,50 @@ NFL_MARGIN_SIGMA <- 12.60
 NFL_HCA <- 1.93
 
 # ------------------------------------------------------------------------------------------
+# Relocated clubs: schedule code at the time -> code used today
+# ------------------------------------------------------------------------------------------
+# CACHE_SCHEDULES keeps the code of the season (OAK through 2019, SD through 2016, STL through
+# 2015); CACHE_EPA_METRICS and pbp posteam use today's code for every season. Look ratings up
+# through current_team_code(): without it every home and away game of these clubs in those
+# seasons finds no rating and drops out of the walk-forward table (NFL_analytics#488).
+RELOCATED_TEAM_CODES <- c(OAK = "LV", SD = "LAC", STL = "LA")
+current_team_code <- function(team) {
+  team <- as.character(team)
+  ifelse(team %in% names(RELOCATED_TEAM_CODES), unname(RELOCATED_TEAM_CODES[team]), team)
+}
+
+# ------------------------------------------------------------------------------------------
+# Neutral-site games: neither forecast half gives the listed home team a home term
+# ------------------------------------------------------------------------------------------
+# 20 games the schedule source labels location = "Home" that were played outside the club's home
+# area (NFL_analytics#498; compiled 2026-12-26, window 2002-2025). Source: the schedule's own
+# stadium field, committed in docs/research/home_advantage_study_games.csv; the 2005 Saints sites
+# were also checked against https://en.wikipedia.org/wiki/2005_New_Orleans_Saints_season.
+# Not listed: 2010_15_CHI_MIN, moved to another stadium in the same city.
+NEUTRAL_SITE_GAME_IDS <- c(
+  # Chicago at Champaign, 2002 (home stadium being rebuilt)
+  "2002_01_MIN_CHI", "2002_03_NO_CHI", "2002_05_GB_CHI", "2002_09_PHI_CHI",
+  "2002_10_NE_CHI", "2002_12_DET_CHI", "2002_15_NYJ_CHI", "2002_17_TB_CHI",
+  # New Orleans after Hurricane Katrina, 2005: East Rutherford, San Antonio (3), Baton Rouge (4)
+  "2005_02_NYG_NO", "2005_04_BUF_NO", "2005_06_ATL_NO", "2005_16_DET_NO",
+  "2005_08_MIA_NO", "2005_09_CHI_NO", "2005_13_TB_NO", "2005_15_CAR_NO",
+  # Buffalo in Toronto, 2009-2012
+  "2009_13_NYJ_BUF", "2010_09_CHI_BUF", "2011_08_WAS_BUF", "2012_15_SEA_BUF"
+)
+
+# One TRUE/FALSE per schedule row. Neutral = the schedule says so, the game is on the list above,
+# or it is a Super Bowl (owner, 2026-12-27: always neutral). An unknown location is not neutral.
+# A table with no `location` column gets no neutral games at all: finished studies and the running
+# forward log drop that column on purpose, to keep the rule they were registered with.
+neutral_site_flags <- function(games) {
+  if (!"location" %in% names(games)) return(rep(FALSE, nrow(games)))
+  neutral <- games$location %in% "Neutral"
+  if ("game_id" %in% names(games)) neutral <- neutral | games$game_id %in% NEUTRAL_SITE_GAME_IDS
+  if ("game_type" %in% names(games)) neutral <- neutral | games$game_type %in% "SB"
+  neutral
+}
+
+# ------------------------------------------------------------------------------------------
 # Salary-Cap Ceiling (per-club CURRENT_SEASON cap limit, $ millions)
 # ------------------------------------------------------------------------------------------
 # SINGLE SOURCE; do not restate this literal at a call site. Moved here 2026-10-24 (issue #46)
@@ -1431,7 +1475,7 @@ LIVE_WP_OT_PERIOD_SEC  <- 600
 # CACHE_EPA_METRICS and pbp posteam. The margin rebuild maps schedule teams through this before
 # the ratings lookup; without it every OAK/SD/STL game finds no ratings row (verified 2026-12-04:
 # ~45 games a season through 2015 fell back to Elo alone). Same map as build_momentum_board.R.
-LIVE_WP_FRANCHISE_MAP  <- c(OAK = "LV", SD = "LAC", STL = "LA")
+LIVE_WP_FRANCHISE_MAP  <- RELOCATED_TEAM_CODES
 # Significant digits for every number written to live_wp_model.json. Each fitted spec is
 # written and read back at this precision before it is scored, so the CV, the final test and
 # the parity sample all describe the rounded model that ships. 10 digits keep xgboost's 32-bit

@@ -71,6 +71,7 @@ source("logging_utils.R")
 # - same "source the file, call its top-level functions directly" pattern playoff_simulator.R
 # itself uses for nfl_tiebreakers.R. Also brings dplyr into scope via its own library() call.
 source("playoff_simulator.R")
+source("tools/forecast_engine.R")     # -> rating_diff_home_prob()
 
 # ------------------------------------------------------------------------------------------
 # .simulate_one_season(): simulates every not-yet-played CURRENT_SEASON REG game once, using
@@ -154,6 +155,7 @@ source("playoff_simulator.R")
   has_game_id <- "game_id" %in% names(remaining)
   n_fallback <- 0L
   if (nrow(remaining) > 0) {
+    neutral <- neutral_site_flags(remaining)
     sim_home_win <- vapply(seq_len(nrow(remaining)), function(i) {
       p_home_win <- NA_real_
       if (has_game_id && !is.null(pm_prob_lookup)) {
@@ -167,7 +169,7 @@ source("playoff_simulator.R")
         home <- remaining$home_team[i]
         away <- remaining$away_team[i]
         rating_diff <- .rating_for(home) - .rating_for(away)
-        p_home_win <- pnorm((rating_diff + NFL_HCA) / NFL_MARGIN_SIGMA)
+        p_home_win <- rating_diff_home_prob(rating_diff, neutral[i])
       }
       runif(1) < p_home_win
     }, logical(1))

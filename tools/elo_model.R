@@ -58,8 +58,15 @@ ELO_SEASON_CARRYOVER <- 2 / 3  # fraction of a team's rating retained at a new s
 # via tools/derive_elo_k.R). Returns one row per game with PRE-update elo ratings/probabilities
 # (no lookahead by construction) plus the fatigue-adjusted final probability.
 # ------------------------------------------------------------------------------------------
+# Neutral games (config.R neutral_site_flags(), read from sch_completed's `location`) get no home
+# term in the margin, the probability or the rating update; `elo_home_term` reports what was used.
+# elo_home_term()/elo_game_diff() are the only place the home term is added.
+elo_home_term <- function(neutral) ifelse(neutral %in% TRUE, 0, ELO_HCA_POINTS)
+elo_game_diff <- function(elo_h, elo_a, neutral) (elo_h + elo_home_term(neutral)) - elo_a
+
 run_elo_walkforward <- function(sch_completed, fatigue, k, return_final_state = FALSE) {
   sch_completed <- sch_completed |> dplyr::arrange(gameday, game_id)
+  neutral <- neutral_site_flags(sch_completed)
   fatigue_lu <- fatigue |> dplyr::select(game_id, team, fatigue_drag_pts)
 
   elo <- new.env(parent = emptyenv())     # team -> current rating
@@ -94,7 +101,7 @@ run_elo_walkforward <- function(sch_completed, fatigue, k, return_final_state = 
     elo_h <- get_elo(h, s)
     elo_a <- get_elo(a, s)
 
-    elo_diff <- (elo_h + ELO_HCA_POINTS) - elo_a
+    elo_diff <- elo_game_diff(elo_h, elo_a, neutral[i])
     p_elo <- 1 / (1 + 10^(-elo_diff / 400))
 
     home_win <- as.integer(g$home_score > g$away_score)
@@ -121,6 +128,7 @@ run_elo_walkforward <- function(sch_completed, fatigue, k, return_final_state = 
       game_id = g$game_id, season = s, week = g$week,
       home_team = h, away_team = a, home_win = home_win,
       home_elo_pre = elo_h, away_elo_pre = elo_a,
+      elo_home_term = elo_home_term(neutral[i]),
       elo_prob_pure = p_elo, elo_margin_pts = elo_margin_pts,
       fatigue_adj = fatigue_adj,
       home_win_prob = pnorm(adjusted_margin / NFL_MARGIN_SIGMA),

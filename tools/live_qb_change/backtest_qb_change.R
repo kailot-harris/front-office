@@ -63,6 +63,8 @@ qbc_elo_margins <- function(sch) {
   done <- sch[!is.na(sch$home_score) & !is.na(sch$away_score) &
                 sch$season >= MODERN_ERA_START_SEASON & sch$season <= CURRENT_SEASON, , drop = FALSE]
   done$gameday <- as.Date(done$gameday)
+  # No `location` column: the finished backtest keeps the home term it was registered with (NFL_analytics#498).
+  done$location <- NULL
   wf <- run_elo_walkforward(done, data.frame(game_id = character(0), team = character(0),
                                              fatigue_drag_pts = numeric(0)), ELO_K_FACTOR)
   setNames(wf$elo_margin_pts, wf$game_id)

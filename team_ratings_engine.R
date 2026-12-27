@@ -63,7 +63,7 @@
 # rating_points = net_epa_per_play * avg_plays_per_game
 #
 # Projected margin for a scheduled game (home perspective):
-#   projected_margin = (home_rating_points - away_rating_points) + NFL_HCA
+#   projected_margin = (home_rating_points - away_rating_points) + NFL_HCA   (no NFL_HCA at a neutral site)
 # Home win probability, per config.R's own comment on NFL_MARGIN_SIGMA
 # (empirically derived sd(home_score - away_score) - exactly the pnorm() use
 # case that constant exists for):
@@ -224,6 +224,17 @@ compute_power_rating_points <- function(off_epa_per_play_roll, def_epa_per_play_
   net_epa_per_play <- (off_epa_per_play_roll - league_avg_off) -
                        (def_epa_per_play_allowed_roll - league_avg_def)
   net_epa_per_play * avg_plays_per_game
+}
+
+# Forecast of one upcoming game: half ridge margin, half Elo margin (ridge alone without Elo).
+# `ratings` is one row with the ridge inputs (home_raw ... away_gp); `rating_diff` is used when
+# there is no fit. No home term in either half when `neutral` is TRUE.
+project_upcoming_game <- function(neutral, ratings, rating_diff, ridge_fit, home_elo, away_elo, qb_shift) {
+  ratings$neutral <- neutral
+  ridge_margin <- if (is.null(ridge_fit)) rating_diff_margin(rating_diff, neutral) else predict_ridge_margin(ridge_fit, ratings)
+  elo_available <- !is.na(home_elo) && !is.na(away_elo)
+  elo_margin <- if (elo_available) elo_game_diff(home_elo, away_elo, neutral) / ELO_POINTS_PER_MARGIN_PT + qb_shift else NA_real_
+  compute_game_forecast(ridge_margin = ridge_margin + qb_shift, elo_margin = elo_margin, elo_available = elo_available)
 }
 
 # ------------------------------------------------------------------------------------------
@@ -486,6 +497,12 @@ run_team_ratings <- function() {
     # QB-injury adjustment lookup table for upcoming games
     qb_backup_lookup <- get_live_qb_backup_flags(sch)
 
+    if (!"location" %in% names(upcoming)) {
+      log_warn("Schedules have no location column: neutral-site games cannot be recognised and get the home term.",
+               call = "run_team_ratings()")
+    }
+    upcoming$neutral <- neutral_site_flags(upcoming)
+
     projected_rows <- vector("list", nrow(upcoming))
     n_skipped <- 0L
     n_qb_adjusted <- 0L
@@ -513,18 +530,6 @@ run_team_ratings <- function() {
       if (is.null(home_games_played) || length(home_games_played) == 0) home_games_played <- NA_integer_
       if (is.null(away_games_played) || length(away_games_played) == 0) away_games_played <- NA_integer_
 
-      if (!is.null(ridge_fit)) {
-        feat <- build_ridge_features(data.frame(
-          home_raw = raw_lookup[[home]], away_raw = raw_lookup[[away]],
-          home_prior = prior_lookup[[home]], away_prior = prior_lookup[[away]],
-          home_gp = ifelse(is.na(home_games_played), 0L, home_games_played),
-          away_gp = ifelse(is.na(away_games_played), 0L, away_games_played)
-        ))
-        ridge_margin <- as.numeric(predict(ridge_fit, newx = feat, s = "lambda.min"))
-      } else {
-        ridge_margin <- (home_rating - away_rating) + NFL_HCA
-      }
-
       # QB-injury adjustment (config.R's QB_INJURY_RATING_PENALTY_PTS, empirically derived via
       # tools/derive_qb_injury_penalty.R). NA flag (unknown) => zero adjustment, same convention
       # as that derivation script's own handling of games with no usable depth-chart data.
@@ -532,26 +537,26 @@ run_team_ratings <- function() {
       away_backup <- isTRUE(qb_backup_lookup[[away]])
       if (home_backup || away_backup) n_qb_adjusted <- n_qb_adjusted + 1L
       qb_shift <- -QB_INJURY_RATING_PENALTY_PTS * home_backup + QB_INJURY_RATING_PENALTY_PTS * away_backup
-      ridge_margin <- ridge_margin + qb_shift
 
-      # Phase 3: Elo's own margin (HCA baked in via ELO_HCA_POINTS, converted to point-margin
-      # scale via ELO_POINTS_PER_MARGIN_PT), same QB-injury shift applied. NA if either team's
-      # live Elo state is unavailable (see elo_live/get_team_elo() above) - ridge-only that game.
+      # Phase 3: Elo is NA if either team's live state is unavailable (see elo_live/get_team_elo()
+      # above) - ridge-only that game.
       home_elo_r <- get_team_elo(home, g$season)
       away_elo_r <- get_team_elo(away, g$season)
       elo_available <- !is.na(home_elo_r) && !is.na(away_elo_r)
-      elo_margin <- if (elo_available) {
-        elo_diff <- (home_elo_r + ELO_HCA_POINTS) - away_elo_r
-        (elo_diff / ELO_POINTS_PER_MARGIN_PT) + qb_shift
-      } else {
-        NA_real_
-      }
 
-      # Shared forecast function (Variant 1: 50% Ridge margin + 50% Elo margin, no fatigue)
-      forecast <- compute_game_forecast(
-        ridge_margin  = ridge_margin,
-        elo_margin    = elo_margin,
-        elo_available = elo_available
+      forecast <- project_upcoming_game(
+        neutral     = g$neutral,
+        ratings     = data.frame(
+          home_raw = raw_lookup[[home]], away_raw = raw_lookup[[away]],
+          home_prior = prior_lookup[[home]], away_prior = prior_lookup[[away]],
+          home_gp = ifelse(is.na(home_games_played), 0L, home_games_played),
+          away_gp = ifelse(is.na(away_games_played), 0L, away_games_played)
+        ),
+        rating_diff = home_rating - away_rating,
+        ridge_fit   = ridge_fit,
+        home_elo    = home_elo_r,
+        away_elo    = away_elo_r,
+        qb_shift    = qb_shift
       )
       projected_margin <- forecast$projected_margin
       home_win_prob    <- forecast$home_win_prob
@@ -563,6 +568,7 @@ run_team_ratings <- function() {
         week               = g$week,
         home_team          = home,
         away_team          = away,
+        neutral            = g$neutral,
         home_power_rating  = home_rating,
         away_power_rating  = away_rating,
         home_games_played  = home_games_played,

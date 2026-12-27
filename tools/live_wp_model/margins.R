@@ -18,7 +18,7 @@
 #     lookahead by construction). Fatigue is not folded in (production's live ensemble does not).
 #   * Team codes: schedules carry old-city codes for relocated franchises (OAK, SD, STL); the
 #     EPA ratings and pbp use the current codes, so schedule teams are mapped through
-#     LIVE_WP_FRANCHISE_MAP first (one continuous history per franchise, ratings and Elo alike).
+#     config.R's current_team_code() first (one continuous history per franchise, ratings and Elo alike).
 #   * QB-backup shift: production reads depth charts (network). The shared pbp files carry the
 #     passer, so each team's starter for a game is its first dropback passer, and
 #     tools/qb_injury_features.R::compute_qb_backup_flags() compares it with that team's most
@@ -66,7 +66,7 @@ lw_ridge_walkforward <- function(games) {
       next
     }
     fit <- fit_ridge_massey(games[train_idx, ])
-    margin[test_idx] <- as.numeric(predict(fit, newx = build_ridge_features(games[test_idx, ]), s = "lambda.min"))
+    margin[test_idx] <- predict_ridge_margin(fit, games[test_idx, ])
     audit[[k]] <- data.frame(target_season = s, method = "ridge", n_train = length(train_idx),
                              min_train_season = min(games$season[train_idx]),
                              max_train_season = max(games$season[train_idx]))
@@ -78,8 +78,7 @@ lw_ridge_walkforward <- function(games) {
 # `epa` = CACHE_EPA_METRICS, `sch` = CACHE_SCHEDULES, `starters` = lw_qb_starters_from_pbp().
 lw_rebuild_margins <- function(epa, sch, starters, seasons) {
   epa <- epa |> dplyr::mutate(game_date = as.Date(game_date))
-  fr <- function(x) ifelse(x %in% names(LIVE_WP_FRANCHISE_MAP), unname(LIVE_WP_FRANCHISE_MAP[x]), x)
-  sch <- sch |> dplyr::mutate(home_team = fr(home_team), away_team = fr(away_team))
+  sch <- sch |> dplyr::mutate(home_team = current_team_code(home_team), away_team = current_team_code(away_team))
   completed <- sch |> dplyr::filter(!is.na(home_score), !is.na(away_score), season %in% seasons) |>
     dplyr::mutate(gameday = as.Date(gameday))
   avg_plays_per_game <- mean(epa$n_off_plays, na.rm = TRUE)

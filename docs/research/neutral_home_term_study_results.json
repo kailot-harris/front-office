@@ -1,0 +1,2878 @@
+{
+  "settings": {
+    "skill": "stat-study v1.3",
+    "issue": 498,
+    "seed": 498,
+    "n_boot": 2000,
+    "base": "bb638c85c3b6ae33e97bcdb10abb1655eebfe48f",
+    "seasons": [2003, 2026]
+  },
+  "audit": {
+    "source_commit": "c435c9048d869e0cf1d35f6e9fa7a79a8d8a203b",
+    "completed_games": 6460,
+    "rated_old": 5776,
+    "rated_new": 6460,
+    "ties": 16,
+    "unrated_new": [],
+    "unrated_old_by_season": [
+      {
+        "season": "2003",
+        "Freq": 47
+      },
+      {
+        "season": "2004",
+        "Freq": 49
+      },
+      {
+        "season": "2005",
+        "Freq": 46
+      },
+      {
+        "season": "2006",
+        "Freq": 45
+      },
+      {
+        "season": "2007",
+        "Freq": 49
+      },
+      {
+        "season": "2008",
+        "Freq": 48
+      },
+      {
+        "season": "2009",
+        "Freq": 47
+      },
+      {
+        "season": "2010",
+        "Freq": 44
+      },
+      {
+        "season": "2011",
+        "Freq": 46
+      },
+      {
+        "season": "2012",
+        "Freq": 46
+      },
+      {
+        "season": "2013",
+        "Freq": 48
+      },
+      {
+        "season": "2014",
+        "Freq": 44
+      },
+      {
+        "season": "2015",
+        "Freq": 46
+      },
+      {
+        "season": "2016",
+        "Freq": 31
+      },
+      {
+        "season": "2017",
+        "Freq": 16
+      },
+      {
+        "season": "2018",
+        "Freq": 16
+      },
+      {
+        "season": "2019",
+        "Freq": 16
+      }
+    ],
+    "unrated_old_by_team": [
+      {
+        "team": "OAK",
+        "Freq": 273
+      },
+      {
+        "team": "SD",
+        "Freq": 234
+      },
+      {
+        "team": "STL",
+        "Freq": 211
+      }
+    ],
+    "duplicate_game_ids": 0,
+    "missing_location": 0,
+    "missing_game_type": 0,
+    "location_values": {
+      "Home": 6361,
+      "Neutral": 99
+    },
+    "neutral_games": 111,
+    "neutral_decided": 110,
+    "listed_decided": 12,
+    "neutral_home_won": 44,
+    "neutral_by_season": [
+      {
+        "season": "2003",
+        "Freq": 2
+      },
+      {
+        "season": "2004",
+        "Freq": 1
+      },
+      {
+        "season": "2005",
+        "Freq": 10
+      },
+      {
+        "season": "2006",
+        "Freq": 1
+      },
+      {
+        "season": "2007",
+        "Freq": 2
+      },
+      {
+        "season": "2008",
+        "Freq": 3
+      },
+      {
+        "season": "2009",
+        "Freq": 3
+      },
+      {
+        "season": "2010",
+        "Freq": 4
+      },
+      {
+        "season": "2011",
+        "Freq": 3
+      },
+      {
+        "season": "2012",
+        "Freq": 3
+      },
+      {
+        "season": "2013",
+        "Freq": 4
+      },
+      {
+        "season": "2014",
+        "Freq": 5
+      },
+      {
+        "season": "2015",
+        "Freq": 4
+      },
+      {
+        "season": "2016",
+        "Freq": 5
+      },
+      {
+        "season": "2017",
+        "Freq": 6
+      },
+      {
+        "season": "2018",
+        "Freq": 4
+      },
+      {
+        "season": "2019",
+        "Freq": 6
+      },
+      {
+        "season": "2020",
+        "Freq": 4
+      },
+      {
+        "season": "2021",
+        "Freq": 4
+      },
+      {
+        "season": "2022",
+        "Freq": 7
+      },
+      {
+        "season": "2023",
+        "Freq": 6
+      },
+      {
+        "season": "2024",
+        "Freq": 7
+      },
+      {
+        "season": "2025",
+        "Freq": 8
+      },
+      {
+        "season": "2026",
+        "Freq": 9
+      }
+    ],
+    "qb_row_found_home": 0.914447,
+    "qb_row_found_away": 0.914124
+  },
+  "comparisons": {
+    "neutral_brier": {
+      "n_games": 110,
+      "before": 0.221499,
+      "after": 0.209484,
+      "smallest_difference": 0.002,
+      "detectable": 0.012324,
+      "verdict": "cannot be told apart (checks disagree)",
+      "intervals": [
+        {
+          "check": "all games in the set",
+          "block": "home_team_season",
+          "n_games": 110,
+          "estimate": -0.012015,
+          "lo": -0.023263,
+          "hi": 0.001117,
+          "n_blocks": 98
+        },
+        {
+          "check": "all games in the set",
+          "block": "season",
+          "n_games": 110,
+          "estimate": -0.012015,
+          "lo": -0.023324,
+          "hi": 0.001324,
+          "n_blocks": 24
+        },
+        {
+          "check": "without the 20 listed games",
+          "block": "home_team_season",
+          "n_games": 98,
+          "estimate": -0.00867,
+          "lo": -0.021149,
+          "hi": 0.003866,
+          "n_blocks": 93
+        },
+        {
+          "check": "without the 20 listed games",
+          "block": "season",
+          "n_games": 98,
+          "estimate": -0.00867,
+          "lo": -0.021585,
+          "hi": 0.006402,
+          "n_blocks": 24
+        },
+        {
+          "check": "regular season only",
+          "block": "home_team_season",
+          "n_games": 86,
+          "estimate": -0.00941,
+          "lo": -0.022581,
+          "hi": 0.005554,
+          "n_blocks": 76
+        },
+        {
+          "check": "regular season only",
+          "block": "season",
+          "n_games": 86,
+          "estimate": -0.00941,
+          "lo": -0.021351,
+          "hi": 0.004836,
+          "n_blocks": 22
+        },
+        {
+          "check": "without 2020",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.011525,
+          "lo": -0.023337,
+          "hi": 0.000936,
+          "n_blocks": 96
+        },
+        {
+          "check": "without 2020",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.011525,
+          "lo": -0.023478,
+          "hi": 0.002698,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2003",
+          "block": "home_team_season",
+          "n_games": 108,
+          "estimate": -0.01258,
+          "lo": -0.024511,
+          "hi": 0.000501,
+          "n_blocks": 96
+        },
+        {
+          "check": "without season 2003",
+          "block": "season",
+          "n_games": 108,
+          "estimate": -0.01258,
+          "lo": -0.024012,
+          "hi": 0.001034,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2004",
+          "block": "home_team_season",
+          "n_games": 109,
+          "estimate": -0.01171,
+          "lo": -0.023206,
+          "hi": 0.001634,
+          "n_blocks": 97
+        },
+        {
+          "check": "without season 2004",
+          "block": "season",
+          "n_games": 109,
+          "estimate": -0.01171,
+          "lo": -0.023285,
+          "hi": 0.001919,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2005",
+          "block": "home_team_season",
+          "n_games": 100,
+          "estimate": -0.010886,
+          "lo": -0.023193,
+          "hi": 0.00149,
+          "n_blocks": 95
+        },
+        {
+          "check": "without season 2005",
+          "block": "season",
+          "n_games": 100,
+          "estimate": -0.010886,
+          "lo": -0.023478,
+          "hi": 0.003831,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2006",
+          "block": "home_team_season",
+          "n_games": 109,
+          "estimate": -0.011461,
+          "lo": -0.023589,
+          "hi": 0.001318,
+          "n_blocks": 97
+        },
+        {
+          "check": "without season 2006",
+          "block": "season",
+          "n_games": 109,
+          "estimate": -0.011461,
+          "lo": -0.022956,
+          "hi": 0.002573,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2007",
+          "block": "home_team_season",
+          "n_games": 108,
+          "estimate": -0.011231,
+          "lo": -0.023202,
+          "hi": 0.001159,
+          "n_blocks": 96
+        },
+        {
+          "check": "without season 2007",
+          "block": "season",
+          "n_games": 108,
+          "estimate": -0.011231,
+          "lo": -0.022696,
+          "hi": 0.002734,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2008",
+          "block": "home_team_season",
+          "n_games": 107,
+          "estimate": -0.011745,
+          "lo": -0.023587,
+          "hi": 0.001276,
+          "n_blocks": 95
+        },
+        {
+          "check": "without season 2008",
+          "block": "season",
+          "n_games": 107,
+          "estimate": -0.011745,
+          "lo": -0.023411,
+          "hi": 0.002269,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2009",
+          "block": "home_team_season",
+          "n_games": 107,
+          "estimate": -0.010977,
+          "lo": -0.022781,
+          "hi": 0.001964,
+          "n_blocks": 95
+        },
+        {
+          "check": "without season 2009",
+          "block": "season",
+          "n_games": 107,
+          "estimate": -0.010977,
+          "lo": -0.022441,
+          "hi": 0.003073,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2010",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.012171,
+          "lo": -0.024318,
+          "hi": 0.000291,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2010",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.012171,
+          "lo": -0.023952,
+          "hi": 0.00224,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2011",
+          "block": "home_team_season",
+          "n_games": 107,
+          "estimate": -0.011314,
+          "lo": -0.022486,
+          "hi": 0.001549,
+          "n_blocks": 95
+        },
+        {
+          "check": "without season 2011",
+          "block": "season",
+          "n_games": 107,
+          "estimate": -0.011314,
+          "lo": -0.022889,
+          "hi": 0.003129,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2012",
+          "block": "home_team_season",
+          "n_games": 107,
+          "estimate": -0.01098,
+          "lo": -0.022266,
+          "hi": 0.001849,
+          "n_blocks": 95
+        },
+        {
+          "check": "without season 2012",
+          "block": "season",
+          "n_games": 107,
+          "estimate": -0.01098,
+          "lo": -0.022316,
+          "hi": 0.003433,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2013",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.011416,
+          "lo": -0.023481,
+          "hi": 0.001035,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2013",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.011416,
+          "lo": -0.02309,
+          "hi": 0.003079,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2014",
+          "block": "home_team_season",
+          "n_games": 105,
+          "estimate": -0.010737,
+          "lo": -0.022796,
+          "hi": 0.002075,
+          "n_blocks": 93
+        },
+        {
+          "check": "without season 2014",
+          "block": "season",
+          "n_games": 105,
+          "estimate": -0.010737,
+          "lo": -0.022574,
+          "hi": 0.003779,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2015",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.01404,
+          "lo": -0.025859,
+          "hi": -0.001647,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2015",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.01404,
+          "lo": -0.024978,
+          "hi": -0.000104,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2016",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.012501,
+          "lo": -0.024168,
+          "hi": 0.000184,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2016",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.012501,
+          "lo": -0.024083,
+          "hi": 0.001957,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2017",
+          "block": "home_team_season",
+          "n_games": 104,
+          "estimate": -0.012183,
+          "lo": -0.024191,
+          "hi": 0.001038,
+          "n_blocks": 92
+        },
+        {
+          "check": "without season 2017",
+          "block": "season",
+          "n_games": 104,
+          "estimate": -0.012183,
+          "lo": -0.023936,
+          "hi": 0.002323,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2018",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.0112,
+          "lo": -0.022667,
+          "hi": 0.001353,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2018",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.0112,
+          "lo": -0.023144,
+          "hi": 0.00309,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2019",
+          "block": "home_team_season",
+          "n_games": 104,
+          "estimate": -0.012472,
+          "lo": -0.024338,
+          "hi": 0.000426,
+          "n_blocks": 92
+        },
+        {
+          "check": "without season 2019",
+          "block": "season",
+          "n_games": 104,
+          "estimate": -0.012472,
+          "lo": -0.024704,
+          "hi": 0.002034,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2020",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.011525,
+          "lo": -0.023337,
+          "hi": 0.000936,
+          "n_blocks": 96
+        },
+        {
+          "check": "without season 2020",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.011525,
+          "lo": -0.023478,
+          "hi": 0.002698,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2021",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.013835,
+          "lo": -0.025802,
+          "hi": -0.001766,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2021",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.013835,
+          "lo": -0.025274,
+          "hi": -0.000505,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2022",
+          "block": "home_team_season",
+          "n_games": 103,
+          "estimate": -0.010618,
+          "lo": -0.022531,
+          "hi": 0.002861,
+          "n_blocks": 91
+        },
+        {
+          "check": "without season 2022",
+          "block": "season",
+          "n_games": 103,
+          "estimate": -0.010618,
+          "lo": -0.022295,
+          "hi": 0.003906,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2023",
+          "block": "home_team_season",
+          "n_games": 104,
+          "estimate": -0.01236,
+          "lo": -0.023868,
+          "hi": 0.000566,
+          "n_blocks": 93
+        },
+        {
+          "check": "without season 2023",
+          "block": "season",
+          "n_games": 104,
+          "estimate": -0.01236,
+          "lo": -0.023941,
+          "hi": 0.002962,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2024",
+          "block": "home_team_season",
+          "n_games": 103,
+          "estimate": -0.016808,
+          "lo": -0.028021,
+          "hi": -0.004918,
+          "n_blocks": 92
+        },
+        {
+          "check": "without season 2024",
+          "block": "season",
+          "n_games": 103,
+          "estimate": -0.016808,
+          "lo": -0.025259,
+          "hi": -0.007314,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2025",
+          "block": "home_team_season",
+          "n_games": 102,
+          "estimate": -0.01304,
+          "lo": -0.02512,
+          "hi": 0.000982,
+          "n_blocks": 90
+        },
+        {
+          "check": "without season 2025",
+          "block": "season",
+          "n_games": 102,
+          "estimate": -0.01304,
+          "lo": -0.02424,
+          "hi": 0.001432,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2026",
+          "block": "home_team_season",
+          "n_games": 101,
+          "estimate": -0.010645,
+          "lo": -0.02306,
+          "hi": 0.003057,
+          "n_blocks": 90
+        },
+        {
+          "check": "without season 2026",
+          "block": "season",
+          "n_games": 101,
+          "estimate": -0.010645,
+          "lo": -0.02277,
+          "hi": 0.002906,
+          "n_blocks": 23
+        }
+      ]
+    },
+    "neutral_logloss": {
+      "n_games": 110,
+      "before": 0.633259,
+      "after": 0.606535,
+      "smallest_difference": 0.002,
+      "detectable": 0.026351,
+      "verdict": "cannot be told apart (checks disagree)",
+      "intervals": [
+        {
+          "check": "all games in the set",
+          "block": "home_team_season",
+          "n_games": 110,
+          "estimate": -0.026724,
+          "lo": -0.050621,
+          "hi": 0.001221,
+          "n_blocks": 98
+        },
+        {
+          "check": "all games in the set",
+          "block": "season",
+          "n_games": 110,
+          "estimate": -0.026724,
+          "lo": -0.050799,
+          "hi": 0.001904,
+          "n_blocks": 24
+        },
+        {
+          "check": "without the 20 listed games",
+          "block": "home_team_season",
+          "n_games": 98,
+          "estimate": -0.019898,
+          "lo": -0.046687,
+          "hi": 0.006825,
+          "n_blocks": 93
+        },
+        {
+          "check": "without the 20 listed games",
+          "block": "season",
+          "n_games": 98,
+          "estimate": -0.019898,
+          "lo": -0.047333,
+          "hi": 0.011574,
+          "n_blocks": 24
+        },
+        {
+          "check": "regular season only",
+          "block": "home_team_season",
+          "n_games": 86,
+          "estimate": -0.021175,
+          "lo": -0.049037,
+          "hi": 0.009984,
+          "n_blocks": 76
+        },
+        {
+          "check": "regular season only",
+          "block": "season",
+          "n_games": 86,
+          "estimate": -0.021175,
+          "lo": -0.046262,
+          "hi": 0.008892,
+          "n_blocks": 22
+        },
+        {
+          "check": "without 2020",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.025727,
+          "lo": -0.050326,
+          "hi": 0.000505,
+          "n_blocks": 96
+        },
+        {
+          "check": "without 2020",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.025727,
+          "lo": -0.05176,
+          "hi": 0.00516,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2003",
+          "block": "home_team_season",
+          "n_games": 108,
+          "estimate": -0.027739,
+          "lo": -0.053648,
+          "hi": 0.000216,
+          "n_blocks": 96
+        },
+        {
+          "check": "without season 2003",
+          "block": "season",
+          "n_games": 108,
+          "estimate": -0.027739,
+          "lo": -0.052359,
+          "hi": 0.00083,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2004",
+          "block": "home_team_season",
+          "n_games": 109,
+          "estimate": -0.025982,
+          "lo": -0.050458,
+          "hi": 0.001814,
+          "n_blocks": 97
+        },
+        {
+          "check": "without season 2004",
+          "block": "season",
+          "n_games": 109,
+          "estimate": -0.025982,
+          "lo": -0.050461,
+          "hi": 0.003102,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2005",
+          "block": "home_team_season",
+          "n_games": 100,
+          "estimate": -0.024468,
+          "lo": -0.050561,
+          "hi": 0.001789,
+          "n_blocks": 95
+        },
+        {
+          "check": "without season 2005",
+          "block": "season",
+          "n_games": 100,
+          "estimate": -0.024468,
+          "lo": -0.051273,
+          "hi": 0.007242,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2006",
+          "block": "home_team_season",
+          "n_games": 109,
+          "estimate": -0.025618,
+          "lo": -0.051138,
+          "hi": 0.000789,
+          "n_blocks": 97
+        },
+        {
+          "check": "without season 2006",
+          "block": "season",
+          "n_games": 109,
+          "estimate": -0.025618,
+          "lo": -0.050274,
+          "hi": 0.004437,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2007",
+          "block": "home_team_season",
+          "n_games": 108,
+          "estimate": -0.024492,
+          "lo": -0.049949,
+          "hi": 0.001364,
+          "n_blocks": 96
+        },
+        {
+          "check": "without season 2007",
+          "block": "season",
+          "n_games": 108,
+          "estimate": -0.024492,
+          "lo": -0.049021,
+          "hi": 0.005067,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2008",
+          "block": "home_team_season",
+          "n_games": 107,
+          "estimate": -0.026264,
+          "lo": -0.051434,
+          "hi": 0.00123,
+          "n_blocks": 95
+        },
+        {
+          "check": "without season 2008",
+          "block": "season",
+          "n_games": 107,
+          "estimate": -0.026264,
+          "lo": -0.051277,
+          "hi": 0.004105,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2009",
+          "block": "home_team_season",
+          "n_games": 107,
+          "estimate": -0.02447,
+          "lo": -0.049159,
+          "hi": 0.00337,
+          "n_blocks": 95
+        },
+        {
+          "check": "without season 2009",
+          "block": "season",
+          "n_games": 107,
+          "estimate": -0.02447,
+          "lo": -0.049538,
+          "hi": 0.005832,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2010",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.027169,
+          "lo": -0.052704,
+          "hi": -0.000856,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2010",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.027169,
+          "lo": -0.052835,
+          "hi": 0.004151,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2011",
+          "block": "home_team_season",
+          "n_games": 107,
+          "estimate": -0.025369,
+          "lo": -0.049091,
+          "hi": 0.001995,
+          "n_blocks": 95
+        },
+        {
+          "check": "without season 2011",
+          "block": "season",
+          "n_games": 107,
+          "estimate": -0.025369,
+          "lo": -0.050249,
+          "hi": 0.005491,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2012",
+          "block": "home_team_season",
+          "n_games": 107,
+          "estimate": -0.024451,
+          "lo": -0.048515,
+          "hi": 0.002872,
+          "n_blocks": 95
+        },
+        {
+          "check": "without season 2012",
+          "block": "season",
+          "n_games": 107,
+          "estimate": -0.024451,
+          "lo": -0.048694,
+          "hi": 0.005822,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2013",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.025339,
+          "lo": -0.051319,
+          "hi": 0.001004,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2013",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.025339,
+          "lo": -0.050542,
+          "hi": 0.005144,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2014",
+          "block": "home_team_season",
+          "n_games": 105,
+          "estimate": -0.024061,
+          "lo": -0.049177,
+          "hi": 0.003052,
+          "n_blocks": 93
+        },
+        {
+          "check": "without season 2014",
+          "block": "season",
+          "n_games": 105,
+          "estimate": -0.024061,
+          "lo": -0.049214,
+          "hi": 0.006712,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2015",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.03109,
+          "lo": -0.055727,
+          "hi": -0.005507,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2015",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.03109,
+          "lo": -0.05494,
+          "hi": -0.001321,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2016",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.027757,
+          "lo": -0.051901,
+          "hi": -0.000452,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2016",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.027757,
+          "lo": -0.05232,
+          "hi": 0.002827,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2017",
+          "block": "home_team_season",
+          "n_games": 104,
+          "estimate": -0.02672,
+          "lo": -0.051886,
+          "hi": 0.000494,
+          "n_blocks": 92
+        },
+        {
+          "check": "without season 2017",
+          "block": "season",
+          "n_games": 104,
+          "estimate": -0.02672,
+          "lo": -0.052024,
+          "hi": 0.004784,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2018",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.025196,
+          "lo": -0.049247,
+          "hi": 0.001587,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2018",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.025196,
+          "lo": -0.050685,
+          "hi": 0.005319,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2019",
+          "block": "home_team_season",
+          "n_games": 104,
+          "estimate": -0.028182,
+          "lo": -0.053298,
+          "hi": -0.001415,
+          "n_blocks": 92
+        },
+        {
+          "check": "without season 2019",
+          "block": "season",
+          "n_games": 104,
+          "estimate": -0.028182,
+          "lo": -0.054724,
+          "hi": 0.003409,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2020",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.025727,
+          "lo": -0.050326,
+          "hi": 0.000505,
+          "n_blocks": 96
+        },
+        {
+          "check": "without season 2020",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.025727,
+          "lo": -0.05176,
+          "hi": 0.00516,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2021",
+          "block": "home_team_season",
+          "n_games": 106,
+          "estimate": -0.030499,
+          "lo": -0.056142,
+          "hi": -0.004707,
+          "n_blocks": 94
+        },
+        {
+          "check": "without season 2021",
+          "block": "season",
+          "n_games": 106,
+          "estimate": -0.030499,
+          "lo": -0.054822,
+          "hi": -0.00195,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2022",
+          "block": "home_team_season",
+          "n_games": 103,
+          "estimate": -0.023989,
+          "lo": -0.049292,
+          "hi": 0.004822,
+          "n_blocks": 91
+        },
+        {
+          "check": "without season 2022",
+          "block": "season",
+          "n_games": 103,
+          "estimate": -0.023989,
+          "lo": -0.049418,
+          "hi": 0.007121,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2023",
+          "block": "home_team_season",
+          "n_games": 104,
+          "estimate": -0.027037,
+          "lo": -0.051239,
+          "hi": -0.000066,
+          "n_blocks": 93
+        },
+        {
+          "check": "without season 2023",
+          "block": "season",
+          "n_games": 104,
+          "estimate": -0.027037,
+          "lo": -0.051821,
+          "hi": 0.005307,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2024",
+          "block": "home_team_season",
+          "n_games": 103,
+          "estimate": -0.037065,
+          "lo": -0.060322,
+          "hi": -0.012351,
+          "n_blocks": 92
+        },
+        {
+          "check": "without season 2024",
+          "block": "season",
+          "n_games": 103,
+          "estimate": -0.037065,
+          "lo": -0.054775,
+          "hi": -0.01715,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2025",
+          "block": "home_team_season",
+          "n_games": 102,
+          "estimate": -0.028975,
+          "lo": -0.054804,
+          "hi": 0.000818,
+          "n_blocks": 90
+        },
+        {
+          "check": "without season 2025",
+          "block": "season",
+          "n_games": 102,
+          "estimate": -0.028975,
+          "lo": -0.052786,
+          "hi": 0.001283,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2026",
+          "block": "home_team_season",
+          "n_games": 101,
+          "estimate": -0.023895,
+          "lo": -0.049819,
+          "hi": 0.004829,
+          "n_blocks": 90
+        },
+        {
+          "check": "without season 2026",
+          "block": "season",
+          "n_games": 101,
+          "estimate": -0.023895,
+          "lo": -0.049394,
+          "hi": 0.005172,
+          "n_blocks": 23
+        }
+      ]
+    },
+    "all_brier": {
+      "n_games": 6444,
+      "before": 0.220933,
+      "after": 0.220747,
+      "smallest_difference": 0.0005,
+      "detectable": 0.000227,
+      "verdict": "cannot be told apart (checks disagree)",
+      "intervals": [
+        {
+          "check": "all games in the set",
+          "block": "home_team_season",
+          "n_games": 6444,
+          "estimate": -0.000186,
+          "lo": -0.000431,
+          "hi": 0.000023,
+          "n_blocks": 768
+        },
+        {
+          "check": "all games in the set",
+          "block": "season",
+          "n_games": 6444,
+          "estimate": -0.000186,
+          "lo": -0.000384,
+          "hi": 0.000042,
+          "n_blocks": 24
+        },
+        {
+          "check": "without the 20 listed games",
+          "block": "home_team_season",
+          "n_games": 6432,
+          "estimate": -0.000113,
+          "lo": -0.000306,
+          "hi": 0.000078,
+          "n_blocks": 767
+        },
+        {
+          "check": "without the 20 listed games",
+          "block": "season",
+          "n_games": 6432,
+          "estimate": -0.000113,
+          "lo": -0.000312,
+          "hi": 0.000115,
+          "n_blocks": 24
+        },
+        {
+          "check": "regular season only",
+          "block": "home_team_season",
+          "n_games": 6179,
+          "estimate": -0.000111,
+          "lo": -0.00033,
+          "hi": 0.000087,
+          "n_blocks": 768
+        },
+        {
+          "check": "regular season only",
+          "block": "season",
+          "n_games": 6179,
+          "estimate": -0.000111,
+          "lo": -0.000295,
+          "hi": 0.000096,
+          "n_blocks": 24
+        },
+        {
+          "check": "without 2020",
+          "block": "home_team_season",
+          "n_games": 6176,
+          "estimate": -0.000177,
+          "lo": -0.000412,
+          "hi": 0.000044,
+          "n_blocks": 736
+        },
+        {
+          "check": "without 2020",
+          "block": "season",
+          "n_games": 6176,
+          "estimate": -0.000177,
+          "lo": -0.000386,
+          "hi": 0.000068,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2003",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000199,
+          "lo": -0.000439,
+          "hi": 0.000034,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2003",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000199,
+          "lo": -0.000407,
+          "hi": 0.000038,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2004",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000186,
+          "lo": -0.000428,
+          "hi": 0.000048,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2004",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000186,
+          "lo": -0.000403,
+          "hi": 0.000052,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2005",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000162,
+          "lo": -0.000361,
+          "hi": 0.000039,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2005",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000162,
+          "lo": -0.000371,
+          "hi": 0.000079,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2006",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000179,
+          "lo": -0.000423,
+          "hi": 0.000048,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2006",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000179,
+          "lo": -0.000397,
+          "hi": 0.000067,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2007",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000178,
+          "lo": -0.000413,
+          "hi": 0.000051,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2007",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000178,
+          "lo": -0.000394,
+          "hi": 0.000067,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2008",
+          "block": "home_team_season",
+          "n_games": 6178,
+          "estimate": -0.000185,
+          "lo": -0.000419,
+          "hi": 0.00004,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2008",
+          "block": "season",
+          "n_games": 6178,
+          "estimate": -0.000185,
+          "lo": -0.000401,
+          "hi": 0.000059,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2009",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000169,
+          "lo": -0.000405,
+          "hi": 0.000065,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2009",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000169,
+          "lo": -0.000382,
+          "hi": 0.000072,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2010",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.00019,
+          "lo": -0.000425,
+          "hi": 0.000043,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2010",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.00019,
+          "lo": -0.000405,
+          "hi": 0.000057,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2011",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.00018,
+          "lo": -0.000419,
+          "hi": 0.000048,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2011",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.00018,
+          "lo": -0.000394,
+          "hi": 0.00007,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2012",
+          "block": "home_team_season",
+          "n_games": 6178,
+          "estimate": -0.000171,
+          "lo": -0.000407,
+          "hi": 0.00006,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2012",
+          "block": "season",
+          "n_games": 6178,
+          "estimate": -0.000171,
+          "lo": -0.000382,
+          "hi": 0.000077,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2013",
+          "block": "home_team_season",
+          "n_games": 6178,
+          "estimate": -0.000177,
+          "lo": -0.00041,
+          "hi": 0.000044,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2013",
+          "block": "season",
+          "n_games": 6178,
+          "estimate": -0.000177,
+          "lo": -0.000389,
+          "hi": 0.000068,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2014",
+          "block": "home_team_season",
+          "n_games": 6178,
+          "estimate": -0.000161,
+          "lo": -0.000395,
+          "hi": 0.000062,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2014",
+          "block": "season",
+          "n_games": 6178,
+          "estimate": -0.000161,
+          "lo": -0.000372,
+          "hi": 0.000077,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2015",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000221,
+          "lo": -0.000453,
+          "hi": 1.930879e-06,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2015",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000221,
+          "lo": -0.000411,
+          "hi": 0.000018,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2016",
+          "block": "home_team_season",
+          "n_games": 6179,
+          "estimate": -0.000196,
+          "lo": -0.000429,
+          "hi": 0.00003,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2016",
+          "block": "season",
+          "n_games": 6179,
+          "estimate": -0.000196,
+          "lo": -0.000398,
+          "hi": 0.000055,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2017",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000187,
+          "lo": -0.00042,
+          "hi": 0.000039,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2017",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000187,
+          "lo": -0.00039,
+          "hi": 0.000066,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2018",
+          "block": "home_team_season",
+          "n_games": 6179,
+          "estimate": -0.000172,
+          "lo": -0.000409,
+          "hi": 0.000055,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2018",
+          "block": "season",
+          "n_games": 6179,
+          "estimate": -0.000172,
+          "lo": -0.00038,
+          "hi": 0.000073,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2019",
+          "block": "home_team_season",
+          "n_games": 6178,
+          "estimate": -0.000192,
+          "lo": -0.000434,
+          "hi": 0.000032,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2019",
+          "block": "season",
+          "n_games": 6178,
+          "estimate": -0.000192,
+          "lo": -0.000402,
+          "hi": 0.000054,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2020",
+          "block": "home_team_season",
+          "n_games": 6176,
+          "estimate": -0.000177,
+          "lo": -0.000412,
+          "hi": 0.000044,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2020",
+          "block": "season",
+          "n_games": 6176,
+          "estimate": -0.000177,
+          "lo": -0.000386,
+          "hi": 0.000068,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2021",
+          "block": "home_team_season",
+          "n_games": 6160,
+          "estimate": -0.000223,
+          "lo": -0.000468,
+          "hi": 2.128051e-06,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2021",
+          "block": "season",
+          "n_games": 6160,
+          "estimate": -0.000223,
+          "lo": -0.000417,
+          "hi": 4.847497e-08,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2022",
+          "block": "home_team_season",
+          "n_games": 6162,
+          "estimate": -0.000161,
+          "lo": -0.000401,
+          "hi": 0.000067,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2022",
+          "block": "season",
+          "n_games": 6162,
+          "estimate": -0.000161,
+          "lo": -0.000354,
+          "hi": 0.000084,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2023",
+          "block": "home_team_season",
+          "n_games": 6159,
+          "estimate": -0.000192,
+          "lo": -0.000444,
+          "hi": 0.000034,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2023",
+          "block": "season",
+          "n_games": 6159,
+          "estimate": -0.000192,
+          "lo": -0.000391,
+          "hi": 0.000063,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2024",
+          "block": "home_team_season",
+          "n_games": 6159,
+          "estimate": -0.000261,
+          "lo": -0.000499,
+          "hi": -0.000036,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2024",
+          "block": "season",
+          "n_games": 6159,
+          "estimate": -0.000261,
+          "lo": -0.000413,
+          "hi": -0.000096,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2025",
+          "block": "home_team_season",
+          "n_games": 6160,
+          "estimate": -0.000193,
+          "lo": -0.000439,
+          "hi": 0.000028,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2025",
+          "block": "season",
+          "n_games": 6160,
+          "estimate": -0.000193,
+          "lo": -0.000388,
+          "hi": 0.000043,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2026",
+          "block": "home_team_season",
+          "n_games": 6218,
+          "estimate": -0.000151,
+          "lo": -0.000399,
+          "hi": 0.000064,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2026",
+          "block": "season",
+          "n_games": 6218,
+          "estimate": -0.000151,
+          "lo": -0.00034,
+          "hi": 0.000069,
+          "n_blocks": 23
+        }
+      ]
+    },
+    "all_logloss": {
+      "n_games": 6444,
+      "before": 0.632122,
+      "after": 0.631711,
+      "smallest_difference": 0.0005,
+      "detectable": 0.000479,
+      "verdict": "cannot be told apart (checks disagree)",
+      "intervals": [
+        {
+          "check": "all games in the set",
+          "block": "home_team_season",
+          "n_games": 6444,
+          "estimate": -0.000411,
+          "lo": -0.000927,
+          "hi": 0.000031,
+          "n_blocks": 768
+        },
+        {
+          "check": "all games in the set",
+          "block": "season",
+          "n_games": 6444,
+          "estimate": -0.000411,
+          "lo": -0.000828,
+          "hi": 0.000078,
+          "n_blocks": 24
+        },
+        {
+          "check": "without the 20 listed games",
+          "block": "home_team_season",
+          "n_games": 6432,
+          "estimate": -0.000258,
+          "lo": -0.000674,
+          "hi": 0.000153,
+          "n_blocks": 767
+        },
+        {
+          "check": "without the 20 listed games",
+          "block": "season",
+          "n_games": 6432,
+          "estimate": -0.000258,
+          "lo": -0.000681,
+          "hi": 0.000227,
+          "n_blocks": 24
+        },
+        {
+          "check": "regular season only",
+          "block": "home_team_season",
+          "n_games": 6179,
+          "estimate": -0.000247,
+          "lo": -0.000719,
+          "hi": 0.000172,
+          "n_blocks": 768
+        },
+        {
+          "check": "regular season only",
+          "block": "season",
+          "n_games": 6179,
+          "estimate": -0.000247,
+          "lo": -0.000639,
+          "hi": 0.00019,
+          "n_blocks": 24
+        },
+        {
+          "check": "without 2020",
+          "block": "home_team_season",
+          "n_games": 6176,
+          "estimate": -0.000392,
+          "lo": -0.000894,
+          "hi": 0.000081,
+          "n_blocks": 736
+        },
+        {
+          "check": "without 2020",
+          "block": "season",
+          "n_games": 6176,
+          "estimate": -0.000392,
+          "lo": -0.000827,
+          "hi": 0.000131,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2003",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000436,
+          "lo": -0.000945,
+          "hi": 0.000054,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2003",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000436,
+          "lo": -0.000882,
+          "hi": 0.000067,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2004",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000409,
+          "lo": -0.000925,
+          "hi": 0.000094,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2004",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000409,
+          "lo": -0.000867,
+          "hi": 0.000094,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2005",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000361,
+          "lo": -0.000794,
+          "hi": 0.000067,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2005",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000361,
+          "lo": -0.000795,
+          "hi": 0.000154,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2006",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000399,
+          "lo": -0.000912,
+          "hi": 0.000086,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2006",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000399,
+          "lo": -0.000857,
+          "hi": 0.000126,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2007",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000385,
+          "lo": -0.000878,
+          "hi": 0.000096,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2007",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000385,
+          "lo": -0.000837,
+          "hi": 0.000132,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2008",
+          "block": "home_team_season",
+          "n_games": 6178,
+          "estimate": -0.000411,
+          "lo": -0.000906,
+          "hi": 0.000072,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2008",
+          "block": "season",
+          "n_games": 6178,
+          "estimate": -0.000411,
+          "lo": -0.00086,
+          "hi": 0.000116,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2009",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000374,
+          "lo": -0.000879,
+          "hi": 0.00012,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2009",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000374,
+          "lo": -0.000819,
+          "hi": 0.000132,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2010",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000421,
+          "lo": -0.000921,
+          "hi": 0.000064,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2010",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000421,
+          "lo": -0.000872,
+          "hi": 0.000107,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2011",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.0004,
+          "lo": -0.000917,
+          "hi": 0.000088,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2011",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.0004,
+          "lo": -0.000855,
+          "hi": 0.000134,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2012",
+          "block": "home_team_season",
+          "n_games": 6178,
+          "estimate": -0.000378,
+          "lo": -0.000887,
+          "hi": 0.000113,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2012",
+          "block": "season",
+          "n_games": 6178,
+          "estimate": -0.000378,
+          "lo": -0.000823,
+          "hi": 0.000139,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2013",
+          "block": "home_team_season",
+          "n_games": 6178,
+          "estimate": -0.00039,
+          "lo": -0.000894,
+          "hi": 0.000074,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2013",
+          "block": "season",
+          "n_games": 6178,
+          "estimate": -0.00039,
+          "lo": -0.000837,
+          "hi": 0.000132,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2014",
+          "block": "home_team_season",
+          "n_games": 6178,
+          "estimate": -0.000359,
+          "lo": -0.000852,
+          "hi": 0.000116,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2014",
+          "block": "season",
+          "n_games": 6178,
+          "estimate": -0.000359,
+          "lo": -0.0008,
+          "hi": 0.000149,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2015",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000486,
+          "lo": -0.000979,
+          "hi": -0.000016,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2015",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000486,
+          "lo": -0.000891,
+          "hi": 0.000034,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2016",
+          "block": "home_team_season",
+          "n_games": 6179,
+          "estimate": -0.000433,
+          "lo": -0.000924,
+          "hi": 0.00005,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2016",
+          "block": "season",
+          "n_games": 6179,
+          "estimate": -0.000433,
+          "lo": -0.000863,
+          "hi": 0.000101,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2017",
+          "block": "home_team_season",
+          "n_games": 6177,
+          "estimate": -0.000406,
+          "lo": -0.000904,
+          "hi": 0.000076,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2017",
+          "block": "season",
+          "n_games": 6177,
+          "estimate": -0.000406,
+          "lo": -0.000838,
+          "hi": 0.000129,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2018",
+          "block": "home_team_season",
+          "n_games": 6179,
+          "estimate": -0.000385,
+          "lo": -0.000879,
+          "hi": 0.000099,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2018",
+          "block": "season",
+          "n_games": 6179,
+          "estimate": -0.000385,
+          "lo": -0.000824,
+          "hi": 0.000142,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2019",
+          "block": "home_team_season",
+          "n_games": 6178,
+          "estimate": -0.000432,
+          "lo": -0.000947,
+          "hi": 0.000047,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2019",
+          "block": "season",
+          "n_games": 6178,
+          "estimate": -0.000432,
+          "lo": -0.000873,
+          "hi": 0.000094,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2020",
+          "block": "home_team_season",
+          "n_games": 6176,
+          "estimate": -0.000392,
+          "lo": -0.000894,
+          "hi": 0.000081,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2020",
+          "block": "season",
+          "n_games": 6176,
+          "estimate": -0.000392,
+          "lo": -0.000827,
+          "hi": 0.000131,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2021",
+          "block": "home_team_season",
+          "n_games": 6160,
+          "estimate": -0.000487,
+          "lo": -0.001005,
+          "hi": -8.891874e-06,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2021",
+          "block": "season",
+          "n_games": 6160,
+          "estimate": -0.000487,
+          "lo": -0.000898,
+          "hi": -5.799541e-06,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2022",
+          "block": "home_team_season",
+          "n_games": 6162,
+          "estimate": -0.000361,
+          "lo": -0.000874,
+          "hi": 0.000121,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2022",
+          "block": "season",
+          "n_games": 6162,
+          "estimate": -0.000361,
+          "lo": -0.000766,
+          "hi": 0.000162,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2023",
+          "block": "home_team_season",
+          "n_games": 6159,
+          "estimate": -0.000416,
+          "lo": -0.000953,
+          "hi": 0.000063,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2023",
+          "block": "season",
+          "n_games": 6159,
+          "estimate": -0.000416,
+          "lo": -0.000838,
+          "hi": 0.000128,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2024",
+          "block": "home_team_season",
+          "n_games": 6159,
+          "estimate": -0.000571,
+          "lo": -0.001077,
+          "hi": -0.000104,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2024",
+          "block": "season",
+          "n_games": 6159,
+          "estimate": -0.000571,
+          "lo": -0.000884,
+          "hi": -0.000223,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2025",
+          "block": "home_team_season",
+          "n_games": 6160,
+          "estimate": -0.000428,
+          "lo": -0.000953,
+          "hi": 0.000042,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2025",
+          "block": "season",
+          "n_games": 6160,
+          "estimate": -0.000428,
+          "lo": -0.000838,
+          "hi": 0.00007,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2026",
+          "block": "home_team_season",
+          "n_games": 6218,
+          "estimate": -0.000339,
+          "lo": -0.000852,
+          "hi": 0.000121,
+          "n_blocks": 736
+        },
+        {
+          "check": "without season 2026",
+          "block": "season",
+          "n_games": 6218,
+          "estimate": -0.000339,
+          "lo": -0.000733,
+          "hi": 0.000129,
+          "n_blocks": 23
+        }
+      ]
+    },
+    "map_brier": {
+      "n_games": 5761,
+      "before": 0.221943,
+      "after": 0.221975,
+      "smallest_difference": 0.0005,
+      "detectable": 0.000145,
+      "verdict": "cannot be told apart",
+      "intervals": [
+        {
+          "check": "all games in the set",
+          "block": "home_team_season",
+          "n_games": 5761,
+          "estimate": 0.000033,
+          "lo": -0.000098,
+          "hi": 0.000161,
+          "n_blocks": 724
+        },
+        {
+          "check": "all games in the set",
+          "block": "season",
+          "n_games": 5761,
+          "estimate": 0.000033,
+          "lo": -0.00012,
+          "hi": 0.000171,
+          "n_blocks": 24
+        },
+        {
+          "check": "without the 20 listed games",
+          "block": "home_team_season",
+          "n_games": 5749,
+          "estimate": 0.000038,
+          "lo": -0.000091,
+          "hi": 0.00017,
+          "n_blocks": 723
+        },
+        {
+          "check": "without the 20 listed games",
+          "block": "season",
+          "n_games": 5749,
+          "estimate": 0.000038,
+          "lo": -0.00011,
+          "hi": 0.000175,
+          "n_blocks": 24
+        },
+        {
+          "check": "regular season only",
+          "block": "home_team_season",
+          "n_games": 5510,
+          "estimate": 0.000028,
+          "lo": -0.00011,
+          "hi": 0.000162,
+          "n_blocks": 724
+        },
+        {
+          "check": "regular season only",
+          "block": "season",
+          "n_games": 5510,
+          "estimate": 0.000028,
+          "lo": -0.00013,
+          "hi": 0.000178,
+          "n_blocks": 24
+        },
+        {
+          "check": "without 2020",
+          "block": "home_team_season",
+          "n_games": 5493,
+          "estimate": 0.000034,
+          "lo": -0.000101,
+          "hi": 0.000168,
+          "n_blocks": 692
+        },
+        {
+          "check": "without 2020",
+          "block": "season",
+          "n_games": 5493,
+          "estimate": 0.000034,
+          "lo": -0.000127,
+          "hi": 0.000177,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2003",
+          "block": "home_team_season",
+          "n_games": 5541,
+          "estimate": 0.000034,
+          "lo": -0.000102,
+          "hi": 0.000165,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2003",
+          "block": "season",
+          "n_games": 5541,
+          "estimate": 0.000034,
+          "lo": -0.000122,
+          "hi": 0.000177,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2004",
+          "block": "home_team_season",
+          "n_games": 5543,
+          "estimate": 0.000019,
+          "lo": -0.000111,
+          "hi": 0.00015,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2004",
+          "block": "season",
+          "n_games": 5543,
+          "estimate": 0.000019,
+          "lo": -0.000136,
+          "hi": 0.000158,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2005",
+          "block": "home_team_season",
+          "n_games": 5540,
+          "estimate": 0.00008,
+          "lo": -0.000044,
+          "hi": 0.000205,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2005",
+          "block": "season",
+          "n_games": 5540,
+          "estimate": 0.00008,
+          "lo": -0.000042,
+          "hi": 0.000196,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2006",
+          "block": "home_team_season",
+          "n_games": 5539,
+          "estimate": 0.000012,
+          "lo": -0.000122,
+          "hi": 0.000139,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2006",
+          "block": "season",
+          "n_games": 5539,
+          "estimate": 0.000012,
+          "lo": -0.000143,
+          "hi": 0.000154,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2007",
+          "block": "home_team_season",
+          "n_games": 5543,
+          "estimate": 0.000056,
+          "lo": -0.000065,
+          "hi": 0.00018,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2007",
+          "block": "season",
+          "n_games": 5543,
+          "estimate": 0.000056,
+          "lo": -0.000098,
+          "hi": 0.000192,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2008",
+          "block": "home_team_season",
+          "n_games": 5543,
+          "estimate": 0.000025,
+          "lo": -0.000109,
+          "hi": 0.000153,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2008",
+          "block": "season",
+          "n_games": 5543,
+          "estimate": 0.000025,
+          "lo": -0.000128,
+          "hi": 0.000168,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2009",
+          "block": "home_team_season",
+          "n_games": 5541,
+          "estimate": 0.000031,
+          "lo": -0.000105,
+          "hi": 0.000164,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2009",
+          "block": "season",
+          "n_games": 5541,
+          "estimate": 0.000031,
+          "lo": -0.000123,
+          "hi": 0.000175,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2010",
+          "block": "home_team_season",
+          "n_games": 5538,
+          "estimate": 8.062391e-06,
+          "lo": -0.000123,
+          "hi": 0.00014,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2010",
+          "block": "season",
+          "n_games": 5538,
+          "estimate": 8.062391e-06,
+          "lo": -0.000138,
+          "hi": 0.000145,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2011",
+          "block": "home_team_season",
+          "n_games": 5540,
+          "estimate": 0.000057,
+          "lo": -0.000073,
+          "hi": 0.000188,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2011",
+          "block": "season",
+          "n_games": 5540,
+          "estimate": 0.000057,
+          "lo": -0.0001,
+          "hi": 0.000187,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2012",
+          "block": "home_team_season",
+          "n_games": 5540,
+          "estimate": 0.000039,
+          "lo": -0.000094,
+          "hi": 0.000176,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2012",
+          "block": "season",
+          "n_games": 5540,
+          "estimate": 0.000039,
+          "lo": -0.000121,
+          "hi": 0.000175,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2013",
+          "block": "home_team_season",
+          "n_games": 5543,
+          "estimate": 0.000043,
+          "lo": -0.000086,
+          "hi": 0.000176,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2013",
+          "block": "season",
+          "n_games": 5543,
+          "estimate": 0.000043,
+          "lo": -0.000117,
+          "hi": 0.000179,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2014",
+          "block": "home_team_season",
+          "n_games": 5539,
+          "estimate": 0.000038,
+          "lo": -0.000093,
+          "hi": 0.000172,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2014",
+          "block": "season",
+          "n_games": 5539,
+          "estimate": 0.000038,
+          "lo": -0.000123,
+          "hi": 0.000179,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2015",
+          "block": "home_team_season",
+          "n_games": 5540,
+          "estimate": 0.000032,
+          "lo": -0.000096,
+          "hi": 0.000164,
+          "n_blocks": 695
+        },
+        {
+          "check": "without season 2015",
+          "block": "season",
+          "n_games": 5540,
+          "estimate": 0.000032,
+          "lo": -0.000126,
+          "hi": 0.000174,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2016",
+          "block": "home_team_season",
+          "n_games": 5527,
+          "estimate": 0.000028,
+          "lo": -0.000104,
+          "hi": 0.000159,
+          "n_blocks": 694
+        },
+        {
+          "check": "without season 2016",
+          "block": "season",
+          "n_games": 5527,
+          "estimate": 0.000028,
+          "lo": -0.00013,
+          "hi": 0.00017,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2017",
+          "block": "home_team_season",
+          "n_games": 5510,
+          "estimate": 0.000027,
+          "lo": -0.000103,
+          "hi": 0.000164,
+          "n_blocks": 693
+        },
+        {
+          "check": "without season 2017",
+          "block": "season",
+          "n_games": 5510,
+          "estimate": 0.000027,
+          "lo": -0.000132,
+          "hi": 0.00017,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2018",
+          "block": "home_team_season",
+          "n_games": 5512,
+          "estimate": 0.000026,
+          "lo": -0.000108,
+          "hi": 0.00016,
+          "n_blocks": 693
+        },
+        {
+          "check": "without season 2018",
+          "block": "season",
+          "n_games": 5512,
+          "estimate": 0.000026,
+          "lo": -0.000134,
+          "hi": 0.000169,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2019",
+          "block": "home_team_season",
+          "n_games": 5511,
+          "estimate": 0.000048,
+          "lo": -0.000089,
+          "hi": 0.00018,
+          "n_blocks": 693
+        },
+        {
+          "check": "without season 2019",
+          "block": "season",
+          "n_games": 5511,
+          "estimate": 0.000048,
+          "lo": -0.000109,
+          "hi": 0.000186,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2020",
+          "block": "home_team_season",
+          "n_games": 5493,
+          "estimate": 0.000034,
+          "lo": -0.000101,
+          "hi": 0.000168,
+          "n_blocks": 692
+        },
+        {
+          "check": "without season 2020",
+          "block": "season",
+          "n_games": 5493,
+          "estimate": 0.000034,
+          "lo": -0.000127,
+          "hi": 0.000177,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2021",
+          "block": "home_team_season",
+          "n_games": 5477,
+          "estimate": 0.000024,
+          "lo": -0.000112,
+          "hi": 0.000157,
+          "n_blocks": 692
+        },
+        {
+          "check": "without season 2021",
+          "block": "season",
+          "n_games": 5477,
+          "estimate": 0.000024,
+          "lo": -0.000138,
+          "hi": 0.000171,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2022",
+          "block": "home_team_season",
+          "n_games": 5479,
+          "estimate": 5.609168e-06,
+          "lo": -0.000126,
+          "hi": 0.000135,
+          "n_blocks": 692
+        },
+        {
+          "check": "without season 2022",
+          "block": "season",
+          "n_games": 5479,
+          "estimate": 5.609168e-06,
+          "lo": -0.000154,
+          "hi": 0.00014,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2023",
+          "block": "home_team_season",
+          "n_games": 5476,
+          "estimate": 0.000022,
+          "lo": -0.000109,
+          "hi": 0.000159,
+          "n_blocks": 692
+        },
+        {
+          "check": "without season 2023",
+          "block": "season",
+          "n_games": 5476,
+          "estimate": 0.000022,
+          "lo": -0.000146,
+          "hi": 0.000167,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2024",
+          "block": "home_team_season",
+          "n_games": 5476,
+          "estimate": 0.000026,
+          "lo": -0.000105,
+          "hi": 0.000163,
+          "n_blocks": 692
+        },
+        {
+          "check": "without season 2024",
+          "block": "season",
+          "n_games": 5476,
+          "estimate": 0.000026,
+          "lo": -0.000146,
+          "hi": 0.000173,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2025",
+          "block": "home_team_season",
+          "n_games": 5477,
+          "estimate": 0.000039,
+          "lo": -0.000096,
+          "hi": 0.000171,
+          "n_blocks": 692
+        },
+        {
+          "check": "without season 2025",
+          "block": "season",
+          "n_games": 5477,
+          "estimate": 0.000039,
+          "lo": -0.000131,
+          "hi": 0.000186,
+          "n_blocks": 23
+        },
+        {
+          "check": "without season 2026",
+          "block": "home_team_season",
+          "n_games": 5535,
+          "estimate": 0.000033,
+          "lo": -0.000105,
+          "hi": 0.000167,
+          "n_blocks": 692
+        },
+        {
+          "check": "without season 2026",
+          "block": "season",
+          "n_games": 5535,
+          "estimate": 0.000033,
+          "lo": -0.000133,
+          "hi": 0.000178,
+          "n_blocks": 23
+        }
+      ]
+    }
+  },
+  "levels": {
+    "all_old": {
+      "n": 5761,
+      "brier": 0.221943,
+      "logloss": 0.634374,
+      "correct": 3688
+    },
+    "all_map": {
+      "n": 6444,
+      "brier": 0.220933,
+      "logloss": 0.632122,
+      "correct": 4130
+    },
+    "all_new": {
+      "n": 6444,
+      "brier": 0.220747,
+      "logloss": 0.631711,
+      "correct": 4146
+    },
+    "both_old": {
+      "n": 5761,
+      "brier": 0.221943,
+      "logloss": 0.634374,
+      "correct": 3688
+    },
+    "both_map": {
+      "n": 5761,
+      "brier": 0.221975,
+      "logloss": 0.634415,
+      "correct": 3690
+    },
+    "both_new": {
+      "n": 5761,
+      "brier": 0.221763,
+      "logloss": 0.633955,
+      "correct": 3704
+    },
+    "neutral_map": {
+      "n": 110,
+      "brier": 0.221499,
+      "logloss": 0.633259,
+      "correct": 71
+    },
+    "neutral_new": {
+      "n": 110,
+      "brier": 0.209484,
+      "logloss": 0.606535,
+      "correct": 79
+    }
+  },
+  "neutral_margin_gap": {
+    "map": {
+      "n_games": 111,
+      "estimate": -2.634708,
+      "lo": -5.260585,
+      "hi": -0.107903,
+      "n_blocks": 99
+    },
+    "new": {
+      "n_games": 111,
+      "estimate": -0.423019,
+      "lo": -3.045217,
+      "hi": 2.104587,
+      "n_blocks": 99
+    }
+  },
+  "home_term_fitted": {
+    "all_rows": 2.288268,
+    "without_neutral_rows": 2.343074,
+    "n_train": 6232,
+    "n_neutral": 102
+  },
+  "current_season": {
+    "season": 2026,
+    "games": 228,
+    "neutral_games": 9,
+    "other_games_max_change_neutral_rule": 0.007474,
+    "other_games_max_change_total": 0.007365,
+    "other_games_mean_change_total": 0.001981,
+    "neutral_mean_change": -0.063579,
+    "map_old": {
+      "n": 226,
+      "brier": 0.216376,
+      "logloss": 0.619102,
+      "correct": 141
+    },
+    "new": {
+      "n": 226,
+      "brier": 0.215277,
+      "logloss": 0.616675,
+      "correct": 142
+    }
+  }
+}

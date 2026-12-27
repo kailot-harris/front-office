@@ -126,6 +126,7 @@ run_kalman_walkforward <- function(sch_completed, return_final_state = FALSE) {
   season_v    <- sch_completed$season
   home_score_v <- sch_completed$home_score
   away_score_v <- sch_completed$away_score
+  neutral_v    <- neutral_site_flags(sch_completed)   # config.R; no home term in these games
 
   for (i in seq_len(n)) {
     h <- home_team_v[i]; a <- away_team_v[i]; s <- season_v[i]
@@ -135,7 +136,7 @@ run_kalman_walkforward <- function(sch_completed, return_final_state = FALSE) {
     mu_h <- st_h[["mu"]]; var_h <- st_h[["var"]]
     mu_a <- st_a[["mu"]]; var_a <- st_a[["var"]]
 
-    pred_margin <- (mu_h - mu_a) + NFL_HCA
+    pred_margin <- (mu_h - mu_a) + NFL_HCA * !neutral_v[i]
     pred_var    <- var_h + var_a + KALMAN_OBSERVATION_VARIANCE
     margin      <- home_score_v[i] - away_score_v[i]
     residual    <- margin - pred_margin

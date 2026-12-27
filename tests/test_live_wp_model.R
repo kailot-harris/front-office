@@ -70,6 +70,7 @@ ok("WP-12 config: CV seasons 2018-2025, test season after them, not in them",
      LIVE_WP_TEST_SEASON > max(LIVE_WP_CV_SEASONS))
 # Ridge walk-forward with a recording stand-in for the ridge fit: every fit for target s may
 # see only seasons < s.
+source(file.path("tools", "ridge_massey_model.R"))   # predict_ridge_margin(); the fit is replaced below
 source(file.path("tools", "live_wp_model", "margins.R"))
 seen <- list()
 fit_ridge_massey <- function(g) { seen[[length(seen) + 1]] <<- sort(unique(g$season)); structure(list(n = nrow(g)), class = "mockridge") }

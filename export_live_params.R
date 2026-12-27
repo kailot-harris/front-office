@@ -85,7 +85,7 @@ build_live_params <- function(now = Sys.time(), commit = .lp_git_commit()) {
     win_probability = list(
       margin_sigma             = NFL_MARGIN_SIGMA,
       home_field_advantage_pts = NFL_HCA,
-      formula = "home_win_prob = pnorm(projected_margin / margin_sigma); projected_margin includes home_field_advantage_pts"
+      formula = "home_win_prob = pnorm(projected_margin / margin_sigma); projected_margin includes home_field_advantage_pts, except at a neutral site"
     ),
     elo = list(
       k_factor                 = ELO_K_FACTOR,

@@ -111,6 +111,7 @@ source("logging_utils.R")
 # dplyr - same "source the file, call its top-level functions directly" pattern
 # playoff_odds_engine.R itself uses.
 source("playoff_simulator.R")
+source("tools/forecast_engine.R")     # -> rating_diff_home_prob()
 
 # ------------------------------------------------------------------------------------------
 # .simulate_one_season_asof(): one hypothetical-season trial AS OF `week_cutoff`. Returns a
@@ -139,11 +140,12 @@ source("playoff_simulator.R")
   # ---- Simulate every not-yet-real-as-of-week_cutoff game once (same team-vs-team formula
   # .simulate_one_season() uses) ----
   if (nrow(remaining) > 0) {
+    neutral <- neutral_site_flags(remaining)
     sim_home_win <- vapply(seq_len(nrow(remaining)), function(i) {
       home <- remaining$home_team[i]
       away <- remaining$away_team[i]
       rating_diff <- .rating_for(home) - .rating_for(away)
-      p_home_win <- pnorm((rating_diff + NFL_HCA) / NFL_MARGIN_SIGMA)
+      p_home_win <- rating_diff_home_prob(rating_diff, neutral[i])
       runif(1) < p_home_win
     }, logical(1))
 
