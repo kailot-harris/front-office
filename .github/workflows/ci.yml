@@ -41,6 +41,8 @@ name: CI
 # Two tiers (front-office#306). A pull request runs the PR tier: browser specs
 # on core routes plus the routes it changed (web/tests/e2e/routes.ts). A push to
 # main that changes web code, the nightly run and a dispatch run the full tier.
+# A push to main that changes R sources runs the R pipeline tests
+# (front-office#532).
 # The scheduled data publishes (web/public/data/**) run the quick checks and
 # the R pipeline tests on main, not the web tier (NFL_analytics#444): the local
 # publish gate runs the web contract suites but no R test. The fabrication
@@ -65,6 +67,10 @@ on:
   # - the R dependency list. A pull request can restore caches saved on main
   #   but not ones saved by another pull request, so the R library cache has
   #   to be saved from main for later pull requests to reuse it.
+  # - R sources: the R pipeline tests (front-office#532). The pull request ran
+  #   them, but usually against an older main: the scheduled pipelines commit
+  #   to main several times a day. An R push with no web code runs the R job
+  #   only (.github/scripts/ci-changes.sh, CI_EVENT=push).
   # - published data: the R pipeline tests. The scheduled
   #   pipeline commits web/public/data straight to main; on 2026-12-18 a
   #   publish broke an R test and main showed no failed check for three hours
@@ -73,9 +79,6 @@ on:
   # The quick-checks job classifies the push, so a web push skips the R job
   # and a dependency-list push runs both. Order matters: a later pattern
   # overrides an earlier one, so web/public/data comes after the exclusion.
-  # R sources are not listed: a code change reaches main through a pull
-  # request, which already ran the R tests, and an R push here could start the
-  # full web tier (the classifier runs web too for files web tests read).
   push:
     branches: [ main ]
     paths:
@@ -83,6 +86,7 @@ on:
       - 'web/**'
       - '!web/public/**'
       - 'web/public/data/**'
+      - '**.R'
 
 # A new push to a PR makes the in-flight run obsolete. Manually dispatched and
 # nightly runs are left to finish; the event is in the group so a push to main

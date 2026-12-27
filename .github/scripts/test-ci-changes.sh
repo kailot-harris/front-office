@@ -32,4 +32,17 @@ pcheck "web=true r=false"  web/components/Foo.tsx
 pcheck "web=false r=true"  R/gif_duration.R
 pcheck "web=true r=true"   # empty list on a push still runs both
 CI_EVENT=pull_request check "web=true r=true" web/public/data/teams_index.json
+
+# A push that changes R sources but no web code runs the R tests only, even
+# when web tests read the file (front-office#532).
+pcheck "web=false r=true"  config.R
+pcheck "web=false r=true"  build_momentum_board.R tests/fixtures/classification_fixture.json
+pcheck "web=false r=true"  .github/scripts/run-tests.R config.R
+pcheck "web=false r=true"  config.R web/public/data/teams_index.json
+# Web code, the workflow or the R dependency list in the same push: as before.
+pcheck "web=true r=true"   config.R web/components/Foo.tsx
+pcheck "web=true r=true"   config.R .github/r-dependencies.txt
+pcheck "web=true r=true"   config.R .github/workflows/ci.yml
+# Pull requests are unchanged.
+CI_EVENT=pull_request check "web=true r=true" config.R
 exit $fail
