@@ -288,10 +288,9 @@ ok("Option B (shadow_inj_bu_prob) moves home prob up when away star is Out",
    bu_delta1 > 0 && !is.na(as.numeric(g1$shadow_inj_bu_prob)) &&
      as.numeric(g1$shadow_inj_bu_prob) > p_base1)
 
-# 4. Backward-compatible games.csv migration (legacy 12-col CSV -> 14-col CSV)
+# 4. Backward-compatible games.csv migration (legacy 12-col CSV -> today's columns)
 legacy_dir <- normalizePath(tempfile("shadow-legacy-"), winslash = "/", mustWork = FALSE)
 dir.create(file.path(legacy_dir, "records"), recursive = TRUE)
-legacy_cols <- setdiff(lib$SHADOW_GAME_COLS, c("shadow_inj_offset_prob", "shadow_inj_bu_prob"))
 legacy_row <- data.frame(
   game_id = "999", game_day = "2026-12-10", game_start = "2026-12-11T00:00:00Z",
   home_team = "Knicks", away_team = "Celtics", decision = "log",
@@ -299,13 +298,14 @@ legacy_row <- data.frame(
   weekly_logged_at = "2026-12-08T05:39:44Z", weekly_prob = "0.50",
   diff = "0.02", home_won = "TRUE", stringsAsFactors = FALSE
 )
-utils::write.csv(legacy_row[, legacy_cols, drop = FALSE], file.path(legacy_dir, "games.csv"),
+utils::write.csv(legacy_row, file.path(legacy_dir, "games.csv"),
                  row.names = FALSE, na = "")
 migrated <- lib$read_shadow_games(legacy_dir)
-ok("legacy games.csv migrates cleanly with NA in new injury columns",
+ok("legacy games.csv migrates cleanly with NA in the columns added since",
    nrow(migrated) == 1L && identical(names(migrated), lib$SHADOW_GAME_COLS) &&
      migrated$game_id[1] == "999" &&
-     is.na(migrated$shadow_inj_offset_prob[1]) && is.na(migrated$shadow_inj_bu_prob[1]))
+     is.na(migrated$shadow_inj_offset_prob[1]) && is.na(migrated$shadow_inj_bu_prob[1]) &&
+     is.na(migrated$shadow_ratings_prob[1]))
 
 # 5. shadow_compare_injury() threshold gate (n < 20 vs n >= 20)
 cmp_inj_small <- lib$shadow_compare_injury(g_fresh_inj, n_boot = 50L)

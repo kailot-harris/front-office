@@ -12,6 +12,8 @@
 #   NBA_SHADOW_DIR        required; a folder outside every git checkout
 #   NBA_SHADOW_CACHE_DIR  optional; the cache/ to read (read-only), e.g. the
 #                         primary checkout's. Default: this checkout's cache/.
+#   NBA_SHADOW_IN_SEASON_RATINGS  optional; "1" adds a second forecast per game
+#                         with this season's games in the player ratings (#637).
 # Usage:
 #   Rscript tools/shadow_daily_forecast.R
 #   Rscript tools/shadow_daily_forecast.R --now 2026-12-13T14:00:00Z   # replay/test
@@ -41,6 +43,24 @@ suppressPackageStartupMessages({ library(dplyr); library(jsonlite) })
   bu$CACHE_PLAYER_BOX <- file.path(cache, "player_box_scores_cache.rds")
   bu$CACHE_INJURY_DATA <- file.path(cache, "injury_data_cache.rds")
   bu
+}
+
+# The published ratings with this season's games added to the player ratings (#637).
+# Returns list(ok, reason, ratings); ok = FALSE leaves that arm blank for the day.
+.sh_ratings_arm <- function(bu, lib, ratings, day, weights, asked) {
+  no <- function(reason) list(ok = FALSE, reason = reason, ratings = NULL)
+  if (!isTRUE(asked)) return(no("not switched on"))
+  if (isTRUE(bu$nba_in_season_ratings_active(day))) return(no("the change is already live"))
+  tryCatch({
+    rosters <- readRDS(file.path(bu$CACHE_DIR, "active_rosters_cache.rds"))
+    teams <- sort(unique(rosters$team_name))
+    team_ratings <- function(in_season) {
+      p <- bu$get_player_bpm_ratings(in_season = in_season, as_of = day)
+      v <- vapply(teams, function(t) bu$compute_team_live_rating(t, rosters, p)$net_rating, numeric(1))
+      setNames(round(v - mean(v), 2), teams)
+    }
+    lib$shadow_reblend_ratings(ratings, team_ratings(FALSE), team_ratings(TRUE), weights)
+  }, error = function(e) no(conditionMessage(e)))
 }
 
 shadow_run <- function(root, now = Sys.time(), dir = Sys.getenv("NBA_SHADOW_DIR", unset = ""),
@@ -146,6 +166,21 @@ shadow_run <- function(root, now = Sys.time(), dir = Sys.getenv("NBA_SHADOW_DIR"
     }
   }
 
+  asked <- identical(Sys.getenv("NBA_SHADOW_IN_SEASON_RATINGS"), "1")
+  arm <- list(ok = FALSE, reason = if (asked) "no game to price" else "not switched on")
+  sp_ratings <- rep(NA_real_, nrow(rep))
+  if (asked && any(rep$decision == "log")) {
+    arm <- tryCatch({
+      a <- .sh_ratings_arm(.sh_load_bu(root, cache), lib, ratings, day, proj$PWP_WEIGHTS, asked)
+      if (isTRUE(a$ok)) {
+        rows <- dfl$dfl_build_game_day(now, spine, a$ratings, ratings_mtime, existing_log = NULL, proj,
+                                       tz = tz, cutoff_mins = 15)$rows
+        sp_ratings <- rows$predicted_home_win_prob[match(rep$game_id, rows$game_id)]
+      }
+      a
+    }, error = function(e) list(ok = FALSE, reason = conditionMessage(e)))
+  }
+
   new <- data.frame(
     game_id = rep$game_id, game_day = rep(format(day), nrow(rep)), game_start = rep$game_start,
     home_team = rep$home_team, away_team = rep$away_team, decision = rep$decision,
@@ -153,6 +188,7 @@ shadow_run <- function(root, now = Sys.time(), dir = Sys.getenv("NBA_SHADOW_DIR"
     shadow_prob = sp,
     shadow_inj_offset_prob = sp_inj_offset,
     shadow_inj_bu_prob = sp_inj_bu,
+    shadow_ratings_prob = sp_ratings,
     weekly_logged_at = wk$weekly_logged_at, weekly_prob = wk$weekly_prob,
     diff = round(sp - wk$weekly_prob, 4), home_won = rep(NA_character_, nrow(rep)), stringsAsFactors = FALSE)
   new <- lib$grade_shadow_games(new, spine)
@@ -171,11 +207,12 @@ shadow_run <- function(root, now = Sys.time(), dir = Sys.getenv("NBA_SHADOW_DIR"
     ratings_written = lib$.iso(as.POSIXct(ratings_mtime)),
     injury_ok = isTRUE(inj_fresh$ok), injury_reason = inj_fresh$reason,
     injury_written = inj_written,
+    ratings_arm_ok = isTRUE(arm$ok), ratings_arm_reason = arm$reason,
     n_games = nrow(rep), n_priced = sum(rep$decision == "log"),
     n_refused = sum(rep$decision != "log"),
     games = new[, c("game_id", "game_start", "away_team", "home_team", "decision",
                     "shadow_prob", "shadow_inj_offset_prob", "shadow_inj_bu_prob",
-                    "weekly_prob", "weekly_logged_at", "diff")])
+                    "shadow_ratings_prob", "weekly_prob", "weekly_logged_at", "diff")])
   writeLines(toJSON(record, auto_unbox = TRUE, digits = 4, na = "null", pretty = TRUE), rec_path)
   cat(sprintf("[SHADOW] %s: %d game(s), %d priced, %d refused (injuries: %s). Record: %s\n",
               format(day), record$n_games, record$n_priced, record$n_refused,

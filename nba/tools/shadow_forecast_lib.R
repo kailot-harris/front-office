@@ -20,6 +20,7 @@
 SHADOW_GAME_COLS <- c("game_id", "game_day", "game_start", "home_team", "away_team",
                       "decision", "shadow_logged_at", "shadow_prob",
                       "shadow_inj_offset_prob", "shadow_inj_bu_prob",
+                      "shadow_ratings_prob",
                       "weekly_logged_at", "weekly_prob", "diff", "home_won")
 
 # Frozen #547 morning injury-report parameters (2024-26 completed seasons, zero tuning).
@@ -386,6 +387,70 @@ shadow_compare_injury <- function(games, n_boot = 2000L, seed = 515L, min_n = 20
   res$brier_diff_bu_ci <- unname(stats::quantile(boot_dbu, c(0.025, 0.975)))
   res$mean_abs_diff_offset <- mean(abs(po - pb))
   res$mean_abs_diff_bu <- mean(abs(pbu - pb))
+  res$n_boot <- n_boot
+  res
+}
+
+# ---- in-season ratings arm (NBA_analytics#637) -------------------------------
+# The published ratings with `new - old` box-score team ratings put through the
+# blend the way season_simulator.R does: the shots/fatigue and team-profile
+# ratings are built on the box-score rating, so all three move and are recentred;
+# the possession rating does not. `old` must reproduce the published box-score
+# ratings, otherwise the difference would be measured from the wrong place.
+SHADOW_BOX_BUILT <- c("bottom_up", "shot_fatigue", "embeddings")
+
+shadow_reblend_ratings <- function(R0, old, new, weights, tol = 0.05) {
+  no <- function(reason) list(ok = FALSE, ratings = NULL, reason = reason)
+  teams <- names(old)
+  if (length(teams) != R0$n || !setequal(teams, names(new)) || !all(teams %in% names(R0$abbr))) {
+    return(no("a team is missing from the recomputed ratings"))
+  }
+  new <- new[teams]
+  M <- vapply(names(weights), function(k) as.numeric(R0[[k]][teams]), numeric(length(teams)))
+  if (!all(is.finite(c(M, old, new)))) return(no("a team rating is missing or not a number"))
+  if (max(abs(old - M[, "bottom_up"])) > tol) {
+    return(no("recomputed player ratings do not match the published ones"))
+  }
+  blend <- c(M %*% weights)
+  if (max(abs(blend - R0$rating[teams])) > tol) {
+    return(no("the published blend does not match its parts"))
+  }
+  d <- unname(new - old)
+  if (all(d == 0)) return(list(ok = TRUE, ratings = R0, reason = ""))
+  for (k in SHADOW_BOX_BUILT) {
+    v <- M[, k] + d
+    M[, k] <- round(v - mean(v), 2)
+  }
+  blend <- c(M %*% weights)
+  put <- function(v) c(setNames(v, teams), setNames(v, unname(R0$abbr[teams])))
+  R <- R0
+  R$rating <- put(round(blend, 2))[names(R0$rating)]
+  R$sd <- put(round(sqrt(c((M - blend)^2 %*% weights)), 2))[names(R0$sd)]
+  for (k in SHADOW_BOX_BUILT) R[[k]] <- put(M[, k])[names(R0[[k]])]
+  list(ok = TRUE, ratings = R, reason = "")
+}
+
+# Paired comparison of the in-season ratings arm with the normal shadow forecast on
+# finished morning-window games. Negative = the arm was closer.
+shadow_compare_ratings <- function(games, n_boot = 2000L, seed = 637L, min_n = 20L) {
+  keep <- shadow_in_window(games$shadow_logged_at) & !is.na(games$shadow_prob) &
+    !is.na(games$shadow_ratings_prob) & !is.na(games$home_won)
+  g <- games[keep, , drop = FALSE]
+  n <- nrow(g)
+  res <- list(n = n, min_n = min_n, ready = n >= min_n)
+  if (!res$ready) return(res)
+  y <- as.numeric(g$home_won == "TRUE")
+  p0 <- as.numeric(g$shadow_prob); p1 <- as.numeric(g$shadow_ratings_prob)
+  ll <- function(p) { p <- pmin(pmax(p, 1e-6), 1 - 1e-6); -(y * log(p) + (1 - y) * log(1 - p)) }
+  d <- ll(p1) - ll(p0)
+  set.seed(seed)
+  boot <- vapply(seq_len(n_boot), function(i) mean(d[sample.int(n, n, replace = TRUE)]), numeric(1))
+  res$base_correct <- sum((p0 >= 0.5) == (y == 1))
+  res$arm_correct <- sum((p1 >= 0.5) == (y == 1))
+  res$logloss_base <- mean(ll(p0)); res$logloss_arm <- mean(ll(p1))
+  res$logloss_diff <- mean(d)
+  res$logloss_diff_ci <- unname(stats::quantile(boot, c(0.025, 0.975)))
+  res$mean_abs_diff <- mean(abs(p1 - p0))
   res$n_boot <- n_boot
   res
 }

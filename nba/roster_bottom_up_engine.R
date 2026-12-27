@@ -37,11 +37,73 @@ if (!exists("CACHE_INJURY_DATA")) CACHE_INJURY_DATA <- file.path(CACHE_DIR, "inj
 # ------------------------------------------------------------------------------
 # 1. Compute Historical Player Impact (Empirically Centered BPM)
 # ------------------------------------------------------------------------------
+# This season's regular-season games between two NBA teams, played before `as_of`.
+# Anything wrong with the file stops the stage: the pipeline then keeps the last
+# good ratings, instead of the forecasts flipping between two methods.
+IN_SEASON_BOX_COLS <- c("game_id", "season", "season_type", "game_date", "athlete_id",
+                        "athlete_display_name", "team_abbreviation", "opponent_team_abbreviation",
+                        "minutes", "points", "rebounds", "assists", "steals", "blocks",
+                        "turnovers", "plus_minus")
+IN_SEASON_MAX_GAP_DAYS <- 10
+
+.add_in_season_box <- function(past, as_of) {
+  as_of <- as.Date(as_of)
+  if (length(as_of) != 1L || is.na(as_of)) stop("In-season ratings need one forecast date.")
+  if (any(past$season >= CURRENT_SEASON, na.rm = TRUE)) {
+    stop("The past-seasons box file already holds this season; its games would count twice.")
+  }
+  # Games are due from about 1 November; after 10 April a file that stopped growing is normal.
+  due_from <- as.Date(sprintf("%d-11-01", CURRENT_SEASON - 1L))
+  due_to   <- as.Date(sprintf("%d-04-10", CURRENT_SEASON))
+  no_games <- function() {
+    message("[RATINGS] No games of this season before ", as_of, "; using past seasons only.")
+    past
+  }
+
+  path <- CACHE_MATCHUPS_PLAYER_BOX(CURRENT_SEASON)
+  if (!file.exists(path)) {
+    if (as_of < due_from) return(no_games())
+    stop("This season's player box file is missing: ", basename(path))
+  }
+  box <- tryCatch(as.data.frame(readRDS(path)), error = function(e) {
+    stop("This season's player box file cannot be read: ", conditionMessage(e), call. = FALSE)
+  })
+  absent <- setdiff(IN_SEASON_BOX_COLS, names(box))
+  if (length(absent)) stop("This season's player box file lacks: ", paste(absent, collapse = ", "))
+  if (anyNA(box$season) || any(box$season != CURRENT_SEASON)) {
+    stop("This season's player box file holds rows from another season.")
+  }
+
+  # All-Star and exhibition sides are filed as regular season, so check both teams.
+  hp <- new.env(parent = globalenv())
+  sys.source(file.path(.THIS_DIR, "R", "hot_players.R"), envir = hp)
+  box$game_date <- as.Date(box$game_date)
+  box <- box[which(box$season_type == 2L & box$game_date < as_of &
+                     box$team_abbreviation %in% hp$HP_NBA_TEAMS &
+                     box$opponent_team_abbreviation %in% hp$HP_NBA_TEAMS),
+             IN_SEASON_BOX_COLS, drop = FALSE]
+  if (anyDuplicated(box[, c("game_id", "athlete_id")])) {
+    stop("This season's player box file lists a player twice in one game.")
+  }
+  last_day <- if (nrow(box)) max(box$game_date) else due_from
+  behind <- as.integer(as_of - last_day)
+  if (as_of <= due_to && behind > IN_SEASON_MAX_GAP_DAYS) {
+    stop(sprintf("This season's player box file is %d days behind the forecast date.", behind))
+  }
+  if (!nrow(box)) return(no_games())
+  bind_rows(past, box)
+}
+
 # 1. Compute Ground-Truth Player Impact (Box Creation + Empirical Plus-Minus Fusion)
-get_player_bpm_ratings <- function() {
+# in_season: add this season's games before `as_of` (NBA_analytics#637, config.R).
+get_player_bpm_ratings <- function(in_season = nba_in_season_ratings_active(),
+                                   as_of = nba_forecast_today(),
+                                   in_season_weight = NBA_IN_SEASON_RATINGS_WEIGHT) {
   if (!file.exists(CACHE_PLAYER_BOX)) stop("Player box cache missing.")
   
   player_box <- readRDS(CACHE_PLAYER_BOX)
+  # Appended last, so a player's name comes from the newest row.
+  if (isTRUE(in_season)) player_box <- .add_in_season_box(player_box, as_of)
   
   # Clean numeric plus_minus from raw game logs
   player_clean <- player_box |>
@@ -51,6 +113,9 @@ get_player_bpm_ratings <- function() {
       pm_numeric = coalesce(pm_numeric, 0.0),
       weight     = if_else(season >= 2025, 1.5, 1.0)
     )
+  if (isTRUE(in_season)) {
+    player_clean$weight[player_clean$season == CURRENT_SEASON] <- in_season_weight
+  }
   
   # Aggregate across all games
   raw_stats <- player_clean |>

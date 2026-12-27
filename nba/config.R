@@ -629,6 +629,27 @@ nba_daily_forecast_active <- function(today = nba_forecast_today(),
     !is.na(start) && today >= as.Date(start)
 }
 
+# ---------------------------------------------------------------------------
+# This season's games in the player ratings (NBA_analytics#637). OFF.
+#
+# The player ratings in roster_bottom_up_engine.R use past seasons only. When
+# this is on, this season's regular-season games before the forecast date are
+# added at the weight below (past seasons count 1.0 or 1.5). The change passed
+# its test on 2024-25 and 2025-26; the weight was fixed before that test, so do
+# not retune it here. It moves game forecasts and season projections alike.
+#
+# On only when BOTH hold: the flag is TRUE (flipping it needs the owner's yes)
+# and the run's date is on or after the start date. To undo: set it to FALSE.
+NBA_IN_SEASON_RATINGS_ENABLED <- FALSE
+NBA_IN_SEASON_RATINGS_START   <- as.Date("2027-01-15")
+NBA_IN_SEASON_RATINGS_WEIGHT  <- 12
+
+nba_in_season_ratings_active <- function(today = nba_forecast_today(),
+                                         enabled = NBA_IN_SEASON_RATINGS_ENABLED,
+                                         start = NBA_IN_SEASON_RATINGS_START) {
+  nba_daily_forecast_active(today, enabled = enabled, start = start)
+}
+
 # Date the daily picture draws by default: the forecast date (US Eastern) once
 # game-day logging is on, the machine's own date until then.
 nba_picture_today <- function(now = Sys.time()) {

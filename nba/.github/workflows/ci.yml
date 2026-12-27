@@ -58,20 +58,25 @@ on:
   # restore (a PR cannot restore another PR's cache).
   schedule:
     - cron: '23 9 * * *'
-  # Pushes to main run CI for two things:
+  # Pushes to main run CI for three things (front-office#306, front-office#532):
   # - web code (not the published data under web/public): the full web tier,
   #   which is what catches a full-tier failure that a pull request skipped.
   # - the R dependency list. A pull request can restore caches saved on main
   #   but not ones saved by another pull request, so the R library cache has
   #   to be saved from main for later pull requests to reuse it.
-  # The quick-checks job classifies the push like a pull request, so a web
-  # push skips the R job and a dependency-list push runs both.
+  # - R sources: the R pipeline tests (front-office#532). The pull request ran
+  #   them, but possibly against an older main. An R push with no web code runs
+  #   the R job only (.github/scripts/ci-changes.sh, CI_EVENT=push).
+  # The quick-checks job classifies the push, so a web push skips the R job and
+  # a dependency-list push runs both. Order matters: a later pattern wins, so
+  # '**.R' would also match an R file under web/public/.
   push:
     branches: [ main ]
     paths:
       - '.github/r-dependencies.txt'
       - 'web/**'
       - '!web/public/**'
+      - '**.R'
 
 # A new push to a PR makes the in-flight run obsolete, and so does a new push to
 # main: the newer main run tests every change the older one would have. The
@@ -157,6 +162,7 @@ jobs:
         timeout-minutes: 5
         env:
           EVENT_NAME: ${{ github.event_name }}
+          CI_EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
         run: |
           case "$EVENT_NAME" in
