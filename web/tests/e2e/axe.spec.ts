@@ -21,6 +21,7 @@ export const AXE_ROUTES = [
   '/coaches',
   '/cap-sheet',
   '/playoffs',
+  '/postseason',
   '/players',
   '/variants',
   '/diagnostics',

@@ -57,3 +57,49 @@ export interface PostseasonDataset {
   rounds: PostseasonRound[];
   summary: { games_scheduled: number; games_final: number; graded: number; correct: number };
 }
+
+/**
+ * postseason_projected_field.json (NFL_analytics#507), written by run_export_projected_field() in
+ * export_postseason.R (Stage 14.0f2). The field if the season ended with the standings at `as_of`.
+ * Holds no scheduled game and no forecast; those stay in postseason.json.
+ */
+export type ProjectedFieldStatus = 'projected' | 'no_games' | 'bracket_set' | 'not_available';
+
+export interface ProjectedClub {
+  seed: number;
+  team: string;
+  name: string;
+  role: 'division_winner' | 'wildcard';
+  record: string;
+  win_pct: number;
+  /** The simulator's chance of making the playoffs, 0-1. */
+  playoff_prob: number | null;
+}
+
+export interface LevelGroup {
+  /** Null when the clubs share a win percentage but not a record (different ties). */
+  record: string | null;
+  in_field: string[];
+  out: string[];
+}
+
+export interface ProjectedConference {
+  conference: 'AFC' | 'NFC';
+  seeds: ProjectedClub[];
+  wild_card: { home_seed: number; away_seed: number }[];
+  next_out: { team: string; name: string; playoff_prob: number }[];
+  level_on_record: LevelGroup[];
+}
+
+export interface ProjectedField {
+  schema_version: 1;
+  sport: 'nfl';
+  season: number;
+  generated_at: string;
+  as_of: string | null;
+  status: ProjectedFieldStatus;
+  /** Filled only when status is "projected". */
+  conferences: ProjectedConference[];
+  /** Filled only when status is "bracket_set": the clubs with no Wild Card game. */
+  byes: { conference: 'AFC' | 'NFC'; seed: number; team: string; name: string; record: string | null }[];
+}

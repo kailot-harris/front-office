@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-28T13:00:34Z",
+  "generated_at": "2026-12-28T13:12:26Z",
   "schedule_through_date": "2026-12-27",
   "datasets": {
     "clutch_leverage_metrics.json": {
@@ -351,6 +351,19 @@
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "No postseason game is final yet",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live"
+    },
+    "postseason_projected_field.json": {
+      "builder": "export_postseason.R",
+      "description": "The playoff field if the season ended with the latest standings: seeds, records, playoff probability and wild-card pairings, never a scheduled game (Postseason page).",
+      "generated_at": "2026-12-28T13:12:25Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "d1d1f700f3f403a1516cf0d750c85b0631e6dbe6f5b64b2fa00678d5d3c6e2eb",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "Projected seeds from the latest standings (NFL_analytics#507); as_of is the standings run, and no game is listed",
       "static": false,
       "max_lag_days": 8,
       "lifecycle": "live"

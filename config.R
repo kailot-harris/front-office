@@ -1013,6 +1013,10 @@ LEDGER_ARCHIVE_DIR <- file.path("data", "forecast_ledger_archive")
 # export_postseason.R (Stage 14.0f) from CACHE_SCHEDULES, forecast_ledger.json and
 # playoff_picture.json. Declared as that stage's own strict output, not a WEB_DATA_FILES member.
 WEB_JSON_POSTSEASON <- file.path(WEB_DATA_DIR, "postseason.json")
+# The field as it would stand if the season ended now (NFL_analytics#507), for the bracket drawn
+# before the league schedules games. Written by run_export_projected_field() in the same script
+# (Stage 14.0f2), always a separate file: no game ids, no forecasts, never graded.
+WEB_JSON_POSTSEASON_PROJECTED <- file.path(WEB_DATA_DIR, "postseason_projected_field.json")
 # Offseason page (front-office#292): pending free agents, next-season cap commitments,
 # first-round draft order and offseason trades, written by export_offseason.R (Stage 14.0g).
 # Declared as that stage's own strict output, not a WEB_DATA_FILES member.
