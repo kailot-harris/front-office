@@ -1218,10 +1218,10 @@ describe('variant_comparison.json — Plan C invariants', () => {
   const vc = variantComparison();
   const d = diagnostics();
 
-  it('grades all 18 candidates on identical 5,548 walk-forward games with production first', () => {
+  it('grades all 18 candidates on identical 6,232 walk-forward games with production first', () => {
     expect(vc.populations).toHaveLength(1);
     const pop = vc.populations[0];
-    expect(pop.games).toBe(5548);
+    expect(pop.games).toBe(6232);
     expect(pop.variants).toHaveLength(18);
     expect(pop.variants[0].id).toBe('prod_ridge_elo_2model');
     expect(pop.variants[0].provenance).toBe('production');
