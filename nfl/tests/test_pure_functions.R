@@ -401,6 +401,7 @@ saveRDS(
   data.frame(
     season = c(CURRENT_SEASON, CURRENT_SEASON, CURRENT_SEASON),
     week = c(1L, 2L, 3L),
+    game_type = "REG",
     gameday = as.character(c(Sys.Date() - 14L, Sys.Date() - 1L, Sys.Date() + 3L)),
     stringsAsFactors = FALSE
   ),

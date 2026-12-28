@@ -474,8 +474,11 @@ grade_walkforward_games <- function(epa, sch, fatigue, season) {
   all_games$projected_margin   <- forecast$projected_margin
   all_games$home_win_prob_prod <- forecast$home_win_prob
 
-  # Filter down to the target season's games for grading and reporting
-  games <- all_games |> filter(season == .env$season)
+  # Filter down to the target season's regular-season games for grading and reporting.
+  # Postseason games still train the models above; their forecasts are graded on the
+  # Postseason page (NFL_analytics#506).
+  if (!exists("regular_season_rows", mode = "function")) source("R/regular_season.R")
+  games <- regular_season_rows(all_games |> filter(season == .env$season), sch)
 
   if (nrow(games) == 0) {
     return(list(

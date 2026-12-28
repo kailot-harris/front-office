@@ -315,8 +315,10 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
 .compute_active_week_from_schedules <- function(schedules_path = CACHE_SCHEDULES) {
   if (!file.exists(schedules_path)) return(NA_integer_)
   sched <- tryCatch(readRDS(schedules_path), error = function(e) NULL)
-  if (is.null(sched) || !all(c("season", "week", "gameday") %in% names(sched))) return(NA_integer_)
-  s <- sched[!is.na(sched$season) & as.integer(sched$season) == CURRENT_SEASON, ]
+  if (is.null(sched) || !all(c("season", "week", "gameday", "game_type") %in% names(sched))) return(NA_integer_)
+  # Regular season only, as the exporter does (NFL_analytics#506).
+  s <- sched[!is.na(sched$season) & as.integer(sched$season) == CURRENT_SEASON &
+               !is.na(sched$game_type) & sched$game_type == "REG", ]
   wk <- as.integer(s$week)
   gd <- as.Date(as.character(s$gameday))
   ok <- !is.na(wk) & !is.na(gd)

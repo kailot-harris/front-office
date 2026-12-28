@@ -39,6 +39,7 @@ cat("\n--- Section 1: ESPN summary -> GameDetailEnvelope transform ---\n")
 matchup_row <- data.frame(
   game_id = "2026_10_KC_LA",
   season = 2026L,
+  game_type = "REG",
   week = 10L,
   gameday = "2026-11-15",
   weekday = "Sunday",
@@ -170,6 +171,7 @@ initial_matchups <- list(
     list(
       game_id = "2026_10_KC_LA",
       season = 2026L,
+      game_type = "REG",
       week = 10L,
       gameday = "2026-11-15",
       weekday = "Sunday",
@@ -200,6 +202,7 @@ initial_matchups <- list(
     list(
       game_id = "2026_10_BUF_NYJ",
       season = 2026L,
+      game_type = "REG",
       week = 10L,
       gameday = "2026-11-15",
       weekday = "Sunday",
@@ -371,6 +374,7 @@ if (has_dplyr) {
   sched_one <- data.frame(
     game_id = "2026_10_KC_LA",
     season = 2026L,
+    game_type = "REG",
     week = 10L,
     gameday = "2026-11-15",
     weekday = "Sunday",

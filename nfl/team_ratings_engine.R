@@ -404,8 +404,13 @@ run_team_ratings <- function() {
         )
       )
 
+    # What standings_projections.json publishes: regular season only
+    # (NFL_analytics#506). games_played and points_for above keep every completed
+    # game because the ratings use them.
+    if (!exists("regular_season_team_totals", mode = "function")) source("R/regular_season.R")
     team_ratings <- latest_epa |>
       full_join(pf_pa, by = "team") |>
+      left_join(regular_season_team_totals(sch, CURRENT_SEASON, names(NFL_TEAMS)), by = "team") |>
       arrange(desc(power_rating))
 
     n_missing_pyth <- sum(is.na(team_ratings$win_pct_pyth))
