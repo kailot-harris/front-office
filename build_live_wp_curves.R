@@ -35,7 +35,12 @@
 # says how many. Plays whose
 # stored name is absent from the description are only reported.
 #
-# Usage: Rscript build_live_wp_curves.R [season] [--rebuild]   (default: the
+# Converted archives (WNBA_analytics#431): a file with a textVersion holds site-written play
+# text (WNBA_analytics#417). This script writes the provider's text, so --rebuild keeps such a
+# file and says how many; --force-text overwrites them anyway (the text must then be converted
+# again with web/scripts/describe-flow.mjs).
+#
+# Usage: Rscript build_live_wp_curves.R [season] [--rebuild] [--force-text]   (default: the
 # season in matchups_slates.json). Not wired into run_full_pipeline.R yet.
 # ==============================================================================
 
@@ -210,7 +215,16 @@ load_season_box <- function(season) {
   b[as.integer(b$season) == as.integer(season), , drop = FALSE]
 }
 
-run_live_wp_curves <- function(season = NULL, rebuild = FALSE) {
+#' TRUE when the archive at `path` carries a textVersion (its play text is site-written).
+#' textVersion sits right after generatedAt, so the first 600 bytes are enough.
+flow_has_text_version <- function(path) {
+  if (!file.exists(path)) return(FALSE)
+  con <- file(path, "rb"); on.exit(close(con))
+  head <- rawToChar(readBin(con, "raw", 600L))
+  grepl("\"textVersion\":[0-9]", head)
+}
+
+run_live_wp_curves <- function(season = NULL, rebuild = FALSE, force_text = FALSE) {
   pre <- read_pregame()
   if (is.null(season)) season <- pre$season
   if (is.na(season)) stop("build_live_wp_curves: no season (matchups_slates.json missing)")
@@ -224,10 +238,11 @@ run_live_wp_curves <- function(season = NULL, rebuild = FALSE) {
   # Games being rebuilt are left out of the name scan, so their old files do not
   # count against their new names.
   on_disk <- flow_names_on_disk(WEB_FLOW_DIR, exclude = if (rebuild) names(by_game) else character(0))
-  written <- 0L; kept <- 0L; skipped <- character(0); no_inputs <- character(0)
+  written <- 0L; kept <- 0L; kept_converted <- character(0); skipped <- character(0); no_inputs <- character(0)
   for (gid in names(by_game)) {
     path <- file.path(WEB_FLOW_DIR, paste0(gid, ".json"))
     if (file.exists(path) && !rebuild) { kept <- kept + 1L; next }
+    if (rebuild && !force_text && flow_has_text_version(path)) { kept_converted <- c(kept_converted, gid); next }
     arch <- build_game_curve(p[by_game[[gid]], , drop = FALSE], pre$games[[gid]])
     if (is.null(arch)) { skipped <- c(skipped, gid); next }
     chk <- flow_check_game(arch, box_ids[[gid]], on_disk)
@@ -240,6 +255,7 @@ run_live_wp_curves <- function(season = NULL, rebuild = FALSE) {
   missing_pbp <- setdiff(names(pre$games), names(by_game))
   cat(sprintf(">>> [DONE] live WP curves %s: %d written, %d kept, %d not final or not a league game, %d without pre-game inputs (homeWp null), %d slate games without play-by-play\n",
               season, written, kept, length(skipped), length(no_inputs), length(missing_pbp)))
+  if (length(kept_converted)) cat(sprintf(">>> [KEPT] %d archive(s) with site-written play text were not rebuilt (WNBA_analytics#431); --force-text overwrites them with the provider's text\n", length(kept_converted)))
   if (length(missing_pbp)) cat(">>> no play-by-play yet:", paste(missing_pbp, collapse = ", "), "\n")
   if (unexplained) cat(sprintf(">>> [REPORT] %d athlete names absent from their play description (not on the known lists); run tools/check_flow_athletes.R\n", unexplained))
   if (length(refused)) {
@@ -249,11 +265,11 @@ run_live_wp_curves <- function(season = NULL, rebuild = FALSE) {
     stop(paste0(sprintf("build_live_wp_curves: %d game(s) not written, failed the athlete id check (WNBA_analytics#421)", length(refused)),
                 if (kept_old) sprintf("; %d of them keep their previous file, so the folder mixes old and new archives until they pass", kept_old) else ""))
   }
-  invisible(list(written = written, kept = kept, skipped = skipped, no_inputs = no_inputs, missing_pbp = missing_pbp))
+  invisible(list(written = written, kept = kept, kept_converted = kept_converted, skipped = skipped, no_inputs = no_inputs, missing_pbp = missing_pbp))
 }
 
 if (sys.nframe() == 0L) {
   args <- commandArgs(trailingOnly = TRUE)
   yr <- suppressWarnings(as.integer(args[!startsWith(args, "--")][1]))
-  run_live_wp_curves(season = if (is.na(yr)) NULL else yr, rebuild = "--rebuild" %in% args)
+  run_live_wp_curves(season = if (is.na(yr)) NULL else yr, rebuild = "--rebuild" %in% args, force_text = "--force-text" %in% args)
 }

@@ -183,6 +183,19 @@ invisible(file.remove(file.path(WEB_FLOW_DIR, "900000009.json")))
 err <- tryCatch({ run_live_wp_curves(season = 2026L, rebuild = TRUE); NULL }, error = function(e) conditionMessage(e))
 ok("--rebuild is not refused by the old file of the game being rebuilt", is.null(err))
 
+# Converted archives (WNBA_analytics#431): --rebuild keeps a file that carries a textVersion.
+conv <- file.path(WEB_FLOW_DIR, "900000001.json")
+txt <- readLines(conv, warn = FALSE)
+ok("a rebuilt-from-R archive has no textVersion", !flow_has_text_version(conv))
+writeLines(sub("\"generatedAt\":(\"[^\"]*\"),", "\"generatedAt\":\\1,\"textVersion\":1,", txt), conv)
+ok("textVersion is detected", flow_has_text_version(conv))
+before <- readLines(conv, warn = FALSE)
+res <- run_live_wp_curves(season = 2026L, rebuild = TRUE)
+ok("--rebuild keeps the converted archive byte for byte", identical(readLines(conv, warn = FALSE), before))
+ok("--rebuild reports it as kept, not written", identical(res$kept_converted, "900000001") && res$written == 0L)
+res <- run_live_wp_curves(season = 2026L, rebuild = TRUE, force_text = TRUE)
+ok("--force-text rewrites it", res$written == 1L && !flow_has_text_version(conv))
+
 # The box rows are filtered to the season: another season's rows for the game do not count.
 saveRDS(data.frame(game_id = "900000001", season = 2025L, athlete_id = c("11", "33"), stringsAsFactors = FALSE),
         file.path(tmp, "box.rds"))
