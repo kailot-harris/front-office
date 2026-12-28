@@ -25,6 +25,11 @@ jobs:
       # front-office#350: the shared ESPN request budget and the live-config.json switch.
       - name: Live scores budget and config
         run: node --test tools/test_live_budget.mjs
+      # NBA_analytics#643: the settings store, its key list, and no unlisted storage key.
+      - name: Browser settings store and key list
+        run: |
+          node --test tools/test_fo_settings.mjs
+          node tools/check_settings_keys.mjs
       - name: llms.txt generator tests
         run: node --test tools/test_build_llms_txt.mjs
       - name: Site header drift
@@ -40,3 +45,5 @@ jobs:
         run: node --test tools/test_landing_live_fallback.mjs
       - name: Welcome, board and card trophies (browser)
         run: node --test tools/test_landing_states.mjs
+      - name: Browser settings and footer strip (browser)
+        run: node --test tools/test_fo_settings_browser.mjs
