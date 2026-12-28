@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import fixture from '../fixtures/mlb-scoreboard-20261030.json';
 
@@ -47,6 +47,20 @@ async function setUp(page: Page, initial: Phase | 'fail') {
   return feed;
 }
 
+/**
+ * Waits for the first live element after a navigation, so the assertions after it check
+ * content rather than race the page start. goto() returns at domcontentloaded, but the live
+ * strip is rendered only in the browser: after hydration, then the slate, then the first
+ * scoreboard answer. On a busy CI runner that can take longer than the 5 s an expect() polls
+ * (MLB-Analytics#334; the same fault as waitForPlayerPanel in player-panel.spec.ts). The wait
+ * has its own bound because without one a strip that never renders would hold a worker for
+ * the whole test timeout, in every live-cards test. Every assertion keeps its normal 5 s.
+ */
+const LIVE_READY_MS = 60_000;
+async function waitForLive(element: Locator): Promise<void> {
+  await element.waitFor({ timeout: LIVE_READY_MS });
+}
+
 async function expectNoSeriousAxe(page: Page, selector: string) {
   const results = await new AxeBuilder({ page })
     .include(selector)
@@ -69,6 +83,7 @@ test.describe('MLB live cards (front-office#351)', () => {
       // A reload would wipe this marker.
       await page.evaluate(() => ((window as unknown as { __liveCardsNoReload?: boolean }).__liveCardsNoReload = true));
       const card = page.locator(`[data-testid="matchups-live-game"][data-game-id="${GAME.id}"]`);
+      await waitForLive(card);
       await expect(card).toHaveAttribute('data-card-phase', 'scheduled');
       await expect(card).toContainText(`${GAME.away} @ ${GAME.home}`);
       const totals = await seasonRecord(page);
@@ -103,6 +118,7 @@ test.describe('MLB live cards (front-office#351)', () => {
 
       await page.goto(`${MATCHUPS_URL}?game=${GAME.id}`, { waitUntil: 'domcontentloaded' });
       const panelRow = page.locator(`[data-testid="game-panel-live-game"][data-game-id="${GAME.id}"]`);
+      await waitForLive(panelRow);
       await expect(panelRow).toHaveAttribute('data-card-phase', 'final-unpublished');
       await expect(panelRow).toContainText(`${GAME.away} 3 @ ${GAME.home} 4`);
       await expect(panelRow.getByTestId('game-panel-live-grade')).toContainText('Pick correct');
@@ -113,6 +129,7 @@ test.describe('MLB live cards (front-office#351)', () => {
 
       await page.goto(TEAM_URL, { waitUntil: 'domcontentloaded' });
       const teamRow = page.locator(`[data-testid="team-live-results-game"][data-game-id="${GAME.id}"]`);
+      await waitForLive(teamRow);
       await expect(teamRow).toHaveAttribute('data-card-phase', 'final-unpublished');
       await expect(teamRow).toContainText('Final, not yet in season totals');
       await expect(teamRow.getByTestId('team-live-results-grade')).toContainText('Pick correct');
@@ -125,12 +142,14 @@ test.describe('MLB live cards (front-office#351)', () => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await setUp(page, 'fail');
       await page.goto(MATCHUPS_URL, { waitUntil: 'domcontentloaded' });
+      await waitForLive(page.getByTestId('matchups-live-unavailable'));
       await expect(page.getByTestId('matchups-live-unavailable')).toHaveText('Live scores unavailable; showing last published results');
       await expect(page.getByTestId('matchups-live-game')).toHaveCount(0);
       await expect(page.getByText('Season Record')).toBeVisible();
       await expectNoSeriousAxe(page, '[data-testid="matchups-live-unavailable"]');
 
       await page.goto(TEAM_URL, { waitUntil: 'domcontentloaded' });
+      await waitForLive(page.getByTestId('team-live-results-unavailable'));
       await expect(page.getByTestId('team-live-results-unavailable')).toHaveText('Live scores unavailable; showing last published results');
       await expect(page.locator(`[data-testid="team-schedule-game"][data-game-id="${GAME.id}"]`)).toBeVisible();
     });
