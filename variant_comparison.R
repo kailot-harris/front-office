@@ -5,7 +5,7 @@
 # games the production row is graded on. A variant whose game ids differ from
 # production stops the build: there is no partial or pooled comparison.
 #
-# Pure base R.
+# Pure base R. The NFL builder also needs config.R (current_team_code()).
 # ==============================================================================
 
 if (!exists("compute_classification_report", mode = "function", inherits = TRUE)) {
@@ -261,12 +261,14 @@ build_nfl_variant_comparison <- function(pergame_df,
   ord <- order(as.integer(prod_sub$season), as.integer(prod_sub$week), as.character(prod_sub$game_id))
   prod_sub <- prod_sub[ord, , drop = FALSE]
 
+  # The per-game cache keeps the schedule's code of the season (OAK, SD, STL); the team
+  # breakdown lists each club once, under today's code.
   prod_rows <- data.frame(
     game_id   = as.character(prod_sub$game_id),
     p_home    = as.numeric(prod_sub$home_win_prob),
     home_won  = as.integer(prod_sub$home_win),
-    home_team = as.character(prod_sub$home_team),
-    away_team = as.character(prod_sub$away_team),
+    home_team = current_team_code(prod_sub$home_team),
+    away_team = current_team_code(prod_sub$away_team),
     period    = as.character(prod_sub$season),
     stringsAsFactors = FALSE
   )

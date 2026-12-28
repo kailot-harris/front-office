@@ -11,6 +11,7 @@ if (!file.exists("config.R")) {
   setwd(proj_dir)
 }
 
+source("config.R")
 source("classification_metrics.R")
 source("variant_comparison.R")
 
@@ -75,7 +76,7 @@ test_that("NFL 18-candidate builder reproduces the saved per-game cache and pres
   out <- build_nfl_variant_comparison(pg, "2026-12-04T00:00:00Z")
   expect_length(out$populations, 1L)
   pop <- out$populations[[1]]
-  expect_identical(pop$games, 5548L)
+  expect_identical(pop$games, 6232L)
   expect_length(pop$variants, 18L)
   expect_identical(pop$variants[[1]]$id, "prod_ridge_elo_2model")
   expect_identical(pop$variants[[1]]$provenance, "production")
@@ -91,6 +92,18 @@ test_that("NFL 18-candidate builder reproduces the saved per-game cache and pres
   expect_equal(diag$production_backtest$brier, round(prod_bt$brier, 4))
   expect_equal(diag$production_backtest$logloss, round(prod_bt$logloss, 4))
   expect_identical(diag$production_backtest$n_games, as.integer(prod_bt$n_games))
+})
+
+test_that("a relocated club's games are listed under its current code", {
+  pg <- data.frame(
+    candidate = "prod_ridge_elo_2model", game_id = c("g1", "g2", "g3"),
+    season = c(2015L, 2016L, 2020L), week = 1L,
+    home_team = c("OAK", "SD", "LV"), away_team = c("STL", "OAK", "LAC"),
+    home_win = c(1L, 0L, 1L), home_win_prob = c(0.6, 0.4, 0.7), stringsAsFactors = FALSE
+  )
+  team <- build_nfl_variant_comparison(pg, "2026-12-04T00:00:00Z")$populations[[1]]$variants[[1]]$
+    classification$breakdowns$team
+  expect_setequal(vapply(team, `[[`, "", "label"), c("LA", "LAC", "LV"))
 })
 
 test_that("empty NFL per-game input yields zero populations", {

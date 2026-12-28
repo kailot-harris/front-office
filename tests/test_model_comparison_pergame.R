@@ -53,7 +53,7 @@ if (file.exists(pergame_path) && file.exists(summary_path)) {
   bt <- readRDS(summary_path)
   comp <- bt$comparison
 
-  test_that("per-game cache schema covers 18 candidates x 5548 games without market_blend_only", {
+  test_that("per-game cache schema covers 18 candidates x 6232 games without market_blend_only", {
     req_cols <- c("candidate", "game_id", "season", "week",
                   "home_team", "away_team", "home_win", "home_win_prob")
     expect_true(all(req_cols %in% names(pg)))
@@ -64,11 +64,11 @@ if (file.exists(pergame_path) && file.exists(summary_path)) {
     expect_setequal(cands, comp$candidate)
 
     prod_ids <- pg$game_id[pg$candidate == "prod_ridge_elo_2model"]
-    expect_length(prod_ids, 5548L)
+    expect_length(prod_ids, 6232L)
     expect_equal(anyDuplicated(prod_ids), 0L)
     for (cn in cands) {
       sub <- pg[pg$candidate == cn, , drop = FALSE]
-      expect_equal(nrow(sub), 5548L)
+      expect_equal(nrow(sub), 6232L)
       expect_true(all(is.finite(sub$home_win_prob)))
       expect_true(setequal(sub$game_id, prod_ids))
     }
@@ -89,11 +89,11 @@ if (file.exists(pergame_path) && file.exists(summary_path)) {
     }
 
     r_prod <- read_production_backtest(summary_path)
-    expect_identical(r_prod$n_games, 5548L)
+    expect_identical(r_prod$n_games, 6232L)
     expect_true(!is.na(r_prod$brier) && !is.na(r_prod$logloss))
   })
 
-  test_that("compute_variant_comparison grades all 18 candidates on the 5548 games cleanly", {
+  test_that("compute_variant_comparison grades all 18 candidates on the 6232 games cleanly", {
     prod_sub <- pg[pg$candidate == "prod_ridge_elo_2model", , drop = FALSE]
     prod_rows <- data.frame(
       game_id   = prod_sub$game_id,
@@ -115,7 +115,7 @@ if (file.exists(pergame_path) && file.exists(summary_path)) {
       list(id = "nfl_wf", label = "2003-2025 walk-forward", note = NA_character_),
       list(id = "prod_ridge_elo_2model", name = "Production", family = "Production")
     )
-    expect_identical(vc$games, 5548L)
+    expect_identical(vc$games, 6232L)
     expect_length(vc$variants, 18L)
     for (v in vc$variants) {
       sub <- pg[pg$candidate == v$id, , drop = FALSE]
