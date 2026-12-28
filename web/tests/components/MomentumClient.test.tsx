@@ -81,6 +81,12 @@ describe('MomentumClient: windows', () => {
 describe('MomentumClient: carried games', () => {
   it('labels a row whose window includes last season, regressed to the mean', () => {
     const data = clone();
+    // One carried row only, whatever today's board carries.
+    for (const r of data.boards[D].rows) {
+      r.carried_games = 0;
+      r.current_season_games_in_window = r.games_in_window;
+      r.carried_from_season = null;
+    }
     const row = data.boards[D].rows[0];
     row.carried_games = 2;
     row.current_season_games_in_window = row.games_in_window - 2;

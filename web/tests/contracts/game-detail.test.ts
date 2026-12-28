@@ -15,8 +15,10 @@ const gameFiles = fs.existsSync(GAMES_DIR)
   : [];
 
 describe('Game Detail Contract Suite (All Game Files)', () => {
-  it('finds at least 100 generated game detail JSON files', () => {
-    expect(gameFiles.length).toBeGreaterThanOrEqual(100);
+  it('finds a game detail JSON file for each completed game, up to 100', () => {
+    const slate = JSON.parse(fs.readFileSync(MATCHUPS_FILE, 'utf8')) as { matchups: { is_completed: boolean }[] };
+    const completed = slate.matchups.filter((m) => m.is_completed).length;
+    expect(gameFiles.length).toBeGreaterThanOrEqual(Math.min(100, completed));
   });
 
   it('validates every game JSON file against gameDetailEnvelopeSchema', () => {
@@ -131,6 +133,7 @@ describe('Game Detail Contract Suite (All Game Files)', () => {
 
 /** The matchups_current_week.json fields these parity checks read. */
 interface MatchupRow {
+  is_completed: boolean;
   game_id: string;
   has_game_detail?: boolean;
   has_box_score?: boolean;
@@ -179,7 +182,8 @@ describe('Cross-Dataset Parity: games/<id>.json vs matchups_current_week.json', 
     const rawMatchups = JSON.parse(fs.readFileSync(MATCHUPS_FILE, 'utf8')) as { matchups: MatchupRow[] };
     const matchupsWithDetail = rawMatchups.matchups.filter((m) => m.has_game_detail);
 
-    expect(matchupsWithDetail.length).toBeGreaterThanOrEqual(100);
+    const completed = rawMatchups.matchups.filter((m) => m.is_completed).length;
+    expect(matchupsWithDetail.length).toBeGreaterThanOrEqual(Math.min(100, completed));
 
     const mismatches: string[] = [];
 

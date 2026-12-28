@@ -40,6 +40,20 @@ function mockFetch(scoreboard: unknown, summary: unknown = {}) {
 /** The followed game's panel state is the URL (?game=); an unmounted view leaves it behind. */
 const closePanelUrl = () => window.history.replaceState(null, '', '/');
 
+/** The published roster file with the KC and LA quarterbacks fixed to those in the frozen box score. */
+function fixedRosters() {
+  const published = parseLiveQbRosters(rostersFile)!;
+  const qb = (gsis_id: string, name: string, short: string) => ({ gsis_id, name, short, espn_short: [short] });
+  return {
+    ...published,
+    teams: {
+      ...published.teams,
+      KC: { starter: 'P.Mahomes', qbs: [qb('00-0033873', 'Patrick Mahomes', 'P.Mahomes'), qb('00-0036945', 'Justin Fields', 'J.Fields')] },
+      LA: { starter: 'M.Stafford', qbs: [qb('00-0026498', 'Matthew Stafford', 'M.Stafford')] },
+    },
+  };
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
   closePanelUrl();
@@ -213,9 +227,9 @@ describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
 
   it('shows a QB-change badge in the followed game only when a backup has taken over', async () => {
     const kcLa: LiveTrackedGame = { game_id: '2026_13_KC_LA', event_id: '401873096', game_date: '2026-12-06', home_team: 'LA', away_team: 'KC', predicted_margin: 4.2, predicted_home_win_prob: 0.631 };
-    const real = parseLiveQbRosters(rostersFile)!;
-    expect(real).not.toBeNull();
-    // Real rosters: Mahomes and Stafford are the starters, so no change.
+    expect(parseLiveQbRosters(rostersFile)).not.toBeNull();
+    const real = fixedRosters();
+    // Mahomes and Stafford are the listed starters, so no change.
     mockFetch({ events: [ev('401873096', ['LAR', '10', '14'], ['KC', '17', '12'], 4, 0, 'post', 'STATUS_FINAL')] }, fixture);
     const { unmount } = render(<LiveToday games={[kcLa]} sigma={12.6} now={NOW} qbRosters={real} />);
     fireEvent.click(await screen.findByRole('button', { name: /Follow this game/ }));
@@ -236,7 +250,7 @@ describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
 
   it('applies the fitted QB-change shift to the followed game when the roster file ships one', async () => {
     const kcLa: LiveTrackedGame = { game_id: '2026_13_KC_LA', event_id: '401873096', game_date: '2026-12-06', home_team: 'LA', away_team: 'KC', predicted_margin: 4.2, predicted_home_win_prob: 0.631 };
-    const real = parseLiveQbRosters(rostersFile)!;
+    const real = fixedRosters();
     const inPlay = () => ({ events: [ev('401873096', ['LAR', '10', '14'], ['KC', '10', '12'], 3, 600, 'in', 'STATUS_IN_PROGRESS')] });
     const homePct = () => Number(/LA (\d+)%/.exec(screen.getByTestId('live-card-2026_13_KC_LA').textContent ?? '')![1]);
     const follow = async (rosters: typeof real) => {

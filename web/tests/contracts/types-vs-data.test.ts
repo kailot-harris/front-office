@@ -110,8 +110,7 @@ describe('lib/types.ts optional fields reflect real optionality', () => {
     // for away_score / actual_winner / prediction_correct), then delete this
     // test's expectation that nulls are present.
     const ungraded = matchups().matchups.filter((m) => !m.is_completed);
-    expect(ungraded.length, 'no ungraded games in the dataset to inspect').toBeGreaterThan(0);
-
+    // None are left once the season ends; the type must admit null either way.
     const declaresNull = /home_score\?:[^;]*\bnull\b/.test(TYPES_SRC);
     const shipsNull = ungraded.every((m) => m.home_score === null);
 

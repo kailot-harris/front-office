@@ -20,13 +20,49 @@ vi.mock('next/navigation', () => ({
 const dataset = matchups();
 const weekGames = (week: number) => dataset.matchups.filter((m) => m.week === week);
 
+/**
+ * A three-week season built from published games, for behaviour that needs a graded week, a
+ * completed card and an unplayed card with a projection. The published file has each of these
+ * only for part of a season (NFL_analytics#503).
+ */
+const fixed = (() => {
+  const games = [1, 2, 3].flatMap((week) =>
+    weekGames(week).map((g, i) => {
+      const played = week < 3;
+      const margin = (i % 2 === 0 ? 1 : -1) * (2 + i * 0.3);
+      return {
+        ...g,
+        has_projection: true,
+        projected_margin: Number(margin.toFixed(1)),
+        is_completed: played,
+        has_box_score: played,
+        has_game_detail: played,
+        home_score: played ? 24 : null,
+        away_score: played ? 17 : null,
+        actual_winner: played ? g.home_team_name : null,
+        prediction_correct: played ? margin > 0 : null,
+      } as unknown as (typeof dataset.matchups)[number];
+    }),
+  );
+  return {
+    dataset: {
+      ...dataset,
+      active_week: 3,
+      available_weeks: [1, 2, 3] as unknown as typeof dataset.available_weeks,
+      total_games: games.length,
+      matchups: games,
+    },
+    weekGames: (week: number) => games.filter((m) => m.week === week),
+  };
+})();
+
 function stubDetailFetch() {
   const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) => {
     const url = typeof input === 'string' ? input : input.toString();
     const match = url.match(/\/data\/games\/([^/?]+)\.json/);
     if (match) {
       const gameId = match[1];
-      const game = dataset.matchups.find((m) => m.game_id === gameId);
+      const game = [...fixed.dataset.matchups, ...dataset.matchups].find((m) => m.game_id === gameId);
       const awayTeam = game ? game.away_team : 'BUF';
       const homeTeam = game ? game.home_team : 'MIA';
       const awayName = game ? game.away_team_name : 'Buffalo Bills';
@@ -273,6 +309,8 @@ describe('MatchupsClient weekday filter', () => {
 });
 
 describe('MatchupsClient derived statistics', () => {
+  const { dataset, weekGames } = fixed;
+
   it('reports the graded record for a completed week', () => {
     const completed = dataset.available_weeks.find((w) =>
       weekGames(w).every((g) => g.prediction_correct !== null && g.prediction_correct !== undefined),
@@ -299,7 +337,9 @@ describe('MatchupsClient derived statistics', () => {
     const biggest = [...weekGames(dataset.active_week)]
       .filter((g) => g.has_projection && g.projected_margin != null)
       .sort((a, b) => Math.abs(b.projected_margin!) - Math.abs(a.projected_margin!))[0];
-    expect(container.textContent).toContain(Math.abs(biggest.projected_margin!).toFixed(1));
+    // Team and margin together, as the highlight prints them: the bare number is also on a card.
+    const favorite = biggest.projected_margin! > 0 ? biggest.home_team : biggest.away_team;
+    expect(container.textContent).toContain(`${favorite} (+${Math.abs(biggest.projected_margin!).toFixed(1)})`);
   });
 
   it('identifies the closest projected game in the active week', () => {
@@ -361,8 +401,13 @@ describe('MatchupsClient result badges agree with the projection on the same car
       }
     }
 
-    // Guard against the test passing because it found nothing to look at.
-    expect(inspected, 'no completed matchup cards were inspected — the selector is stale').toBeGreaterThan(50);
+    // Guard against the test passing because it found nothing to look at. Early in a season
+    // there are few graded games, so the floor follows the file.
+    const graded = dataset.matchups.filter(
+      (g) =>
+        g.week <= dataset.active_week && g.is_completed && g.projected_margin != null && g.home_score !== g.away_score,
+    ).length;
+    expect(inspected, 'no completed matchup cards were inspected — the selector is stale').toBeGreaterThanOrEqual(Math.min(51, graded));
     expect(
       offenders.slice(0, 6),
       `${offenders.length} of ${inspected} completed matchup cards contradict themselves on screen. ` +
@@ -386,6 +431,8 @@ describe('MatchupsClient resilience', () => {
 });
 
 describe('MatchupsClient Grid & Table game detail panel integration', () => {
+  const { dataset, weekGames } = fixed;
+
   it('opens the game detail panel from completed card click, syncs ?game=, and closes on close button', async () => {
     const user = userEvent.setup();
     stubDetailFetch();
@@ -540,6 +587,8 @@ describe('MatchupsClient Grid & Table game detail panel integration', () => {
 });
 
 describe('MatchupsClient ?game= URL deep-linking', () => {
+  const { dataset, weekGames } = fixed;
+
   it('switches selectedWeek and opens the game detail panel when ?game= is in useSearchParams', async () => {
     stubDetailFetch();
 
@@ -555,6 +604,8 @@ describe('MatchupsClient ?game= URL deep-linking', () => {
     expect(dialog).toBeInTheDocument();
     expect(within(dialog).getByText(targetGame.away_team_name)).toBeInTheDocument();
     expect(within(dialog).getByText(targetGame.home_team_name)).toBeInTheDocument();
+    // The week ribbon behind the dialog has moved to the game's week.
+    expect(document.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toContain(`Week ${targetWeek}`);
   });
 
   it('switches selectedWeek and opens the game detail panel from window.location.search on initial load', async () => {
@@ -571,6 +622,8 @@ describe('MatchupsClient ?game= URL deep-linking', () => {
     expect(dialog).toBeInTheDocument();
     expect(within(dialog).getByText(targetGame.away_team_name)).toBeInTheDocument();
     expect(within(dialog).getByText(targetGame.home_team_name)).toBeInTheDocument();
+    // The week ribbon behind the dialog has moved to the game's week.
+    expect(document.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toContain(`Week ${targetWeek}`);
   });
 
   it('responds to popstate events to sync panel state', async () => {
@@ -600,6 +653,8 @@ describe('MatchupsClient ?game= URL deep-linking', () => {
 });
 
 describe('MatchupsClient game detail panel: focus, Back and team links', () => {
+  const { dataset, weekGames } = fixed;
+
   it('returns focus to the card on close and closes on browser Back', async () => {
     const user = userEvent.setup();
     stubDetailFetch();

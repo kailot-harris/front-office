@@ -15,7 +15,22 @@ import { loadRaw } from '../helpers/datasets';
 const DATA = loadRaw('player_leaders.json') as PlayerLeadersPayload;
 const card = (key: string) => screen.getByTestId(`leader-card-${key}`);
 const rows = (key: string) => within(card(key)).queryAllByTestId('leader-row').map((li) => li.textContent ?? '');
-const big = DATA.cards.find((c) => c.leaders.length === 10) as LeaderCard;
+// Ten fixed rows: early in a season no published card has ten.
+const big: LeaderCard = {
+  ...DATA.cards[0],
+  status: 'ok',
+  leaders: Array.from({ length: 10 }, (_, i) => ({
+    rank: i + 1,
+    player_id: `fixed-${i + 1}`,
+    player: `Fixed Player ${i + 1}`,
+    team: 'GB',
+    position: 'QB',
+    value: 300 - i,
+    sample: 10,
+    required: 5,
+    team_games_played: 10,
+  })),
+};
 
 describe('LeagueLeadersPanel', () => {
   it('renders the five groups and one card per stat', () => {
@@ -25,7 +40,7 @@ describe('LeagueLeadersPanel', () => {
   });
 
   it('shows the top 3 and expands to the top 10', async () => {
-    render(<LeagueLeadersPanel data={DATA} />);
+    render(<LeagueLeadersPanel data={{ ...DATA, cards: [big] }} />);
     expect(rows(big.key)).toHaveLength(3);
     await userEvent.click(within(card(big.key)).getByRole('button', { name: 'Show top 10' }));
     expect(rows(big.key)).toHaveLength(10);
@@ -76,7 +91,7 @@ describe('LeagueLeadersPanel', () => {
   });
 
   it('methods note states the scaling, traded-player and total EPA rules, with no link anywhere', () => {
-    render(<LeagueLeadersPanel data={DATA} />);
+    render(<LeagueLeadersPanel data={{ ...DATA, cards: [big] }} />);
     const methods = screen.getByTestId('leader-methods');
     expect(methods).toHaveTextContent('team games played / 17');
     expect(methods).toHaveTextContent('traded player');

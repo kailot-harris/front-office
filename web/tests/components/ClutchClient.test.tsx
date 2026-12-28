@@ -24,6 +24,14 @@ function renderClutchPanel(rows: ClutchProfile[], id: string) {
 describe('ClutchClient', () => {
   const profiles = clutch();
   const min = profiles[0].minClutchAttempts;
+  // A qualified QB with a fixed sample: early in a season the file has none.
+  const qualified: ClutchProfile = {
+    ...profiles[0],
+    playerId: 'QB-FIXED',
+    playerName: 'Fixed Qualified',
+    provenance: 'REAL_CURRENT_SEASON',
+    clutchAttempts: min + 20,
+  };
 
   it('names both count columns and drops the old labels', () => {
     const { container } = render(<ClutchClient initialProfiles={profiles} />);
@@ -32,7 +40,7 @@ describe('ClutchClient', () => {
     expect(headers).toContain('Clutch dropbacks');
     expect(headers).not.toContain('Att');
     expect(container.textContent).not.toContain('Total Drops');
-    const panel = renderClutchPanel(profiles, profiles.find((p) => p.clutchAttempts > 0)!.playerId);
+    const panel = renderClutchPanel([qualified], qualified.playerId);
     expect(panel.getByTestId('player-section-clutch').textContent).toContain('Baseline dropbacks');
   });
 
@@ -63,15 +71,14 @@ describe('ClutchClient', () => {
     const { container } = render(<ClutchClient initialProfiles={profiles} />);
     expect(container.textContent).toContain('4th Conv %');
     expect(container.textContent).not.toContain('4th Down Aggressiveness');
-    const qualified = profiles.find((p) => p.provenance === 'REAL_CURRENT_SEASON')!;
-    const panel = renderClutchPanel(profiles, qualified.playerId);
+    const panel = renderClutchPanel([qualified], qualified.playerId);
     const section = panel.getByTestId('player-section-clutch');
     expect(section.textContent).toContain('4th Down Conversion %');
     expect(section.textContent).not.toContain('4th Down Aggressiveness');
   });
 
   it('reads fourthDownConversionRate (including null as "—") and stays backward-compatible with fourthDownAggressiveness', () => {
-    const base = profiles.find((p) => p.provenance === 'REAL_CURRENT_SEASON')!;
+    const base = qualified;
     const { fourthDownAggressiveness: _legacy, fourthDownConversionRate: _conv, ...baseWithoutLegacy } = base;
     const fixtures = [
       {

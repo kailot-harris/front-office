@@ -173,10 +173,15 @@ describe('player_leaders.json shape', () => {
     expect(data.cards.some((c) => /route/i.test(c.key) || /route/i.test(c.label))).toBe(false);
   });
 
-  it('is the 2026 regular season only', () => {
-    expect(data.season).toBe('2026');
+  it('is the current regular season only', () => {
+    const season = configInt('CURRENT_SEASON');
+    expect(data.season).toBe(String(season));
     expect(data.season_type).toBe('REG');
-    for (const c of data.cards) if (c.through_date) expect(c.through_date.startsWith('2026')).toBe(true);
+    // A regular season runs into January, so the window ends the following spring.
+    for (const c of data.cards) {
+      if (!c.through_date) continue;
+      expect(c.through_date >= `${season}-09-01` && c.through_date < `${season + 1}-03-01`, c.through_date).toBe(true);
+    }
   });
 });
 
