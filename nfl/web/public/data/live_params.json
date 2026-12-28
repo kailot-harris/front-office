@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-12-27T09:27:31Z",
+  "generated_at": "2026-12-28T07:06:03Z",
   "schema_version": 1,
   "sport": "nfl",
   "season": 2026,
-  "model_version": "ensemble_ridge_elo@719a88dd189b",
+  "model_version": "ensemble_ridge_elo@87ea4309ae74",
   "model": {
     "id": "ensemble_ridge_elo",
-    "code_commit": "719a88dd189b80f813266dfdfb578446b8c18672"
+    "code_commit": "87ea4309ae74d1a787af3c57a0f0b25b528d0abd"
   },
   "win_probability": {
     "margin_sigma": 12.6,
     "home_field_advantage_pts": 1.93,
-    "formula": "home_win_prob = pnorm(projected_margin / margin_sigma); projected_margin includes home_field_advantage_pts"
+    "formula": "home_win_prob = pnorm(projected_margin / margin_sigma); projected_margin includes home_field_advantage_pts, except at a neutral site"
   },
   "elo": {
     "k_factor": 28,
