@@ -27,9 +27,8 @@ export function changeListTitles(stat: ChangeStatKey): [string, string] {
   return stat === 'usg' ? ['Up', 'Down'] : ['Improved', 'Slumped'];
 }
 
-/** The page opens on these (the file does not carry them). */
+/** The page opens on All stats over this window when it lists anyone; otherwise see changeOpeningWindow. */
 export const CHANGE_DEFAULT_WINDOW = 18;
-export const CHANGE_DEFAULT_STAT: ChangeStatKey = 'pts';
 
 export interface ChangeRow {
   id: string;
@@ -89,4 +88,27 @@ export interface ChangeBoardPayload {
     windows: number[];
   };
   windows: { n: number; stats: ChangeStatBoard[] }[];
+}
+
+/** True when the view lists anyone. */
+export const changeHasMovers = (s: ChangeStatBoard) => s.improved.length + s.slumped.length > 0;
+
+/** Sort order inside a window: shown views before early reads, then menu order. */
+export const byChangeStat = (a: ChangeStatBoard, b: ChangeStatBoard) =>
+  Number(a.status === 'early_read') - Number(b.status === 'early_read') ||
+  CHANGE_STAT_ORDER.indexOf(a.key) - CHANGE_STAT_ORDER.indexOf(b.key);
+
+/**
+ * The window the page opens on (always with All stats): the default window when any of its stats lists
+ * anyone; otherwise a window where a shown view does, before one where only an early read does, then the
+ * longest. When no window lists anyone, the default window, or the longest the file holds.
+ */
+export function changeOpeningWindow(windows: ChangeBoardPayload['windows']): number {
+  // 2: a shown view lists someone. 1: only an early read does. 0: nobody is listed.
+  const rank = (w: ChangeBoardPayload['windows'][number]) =>
+    w.stats.some((s) => changeHasMovers(s) && s.status !== 'early_read') ? 2 : w.stats.some(changeHasMovers) ? 1 : 0;
+  const preferred = windows.find((w) => w.n === CHANGE_DEFAULT_WINDOW);
+  if (preferred && (rank(preferred) > 0 || windows.every((w) => rank(w) === 0))) return preferred.n;
+  const [first] = [...windows].sort((a, b) => rank(b) - rank(a) || b.n - a.n);
+  return first?.n ?? CHANGE_DEFAULT_WINDOW;
 }

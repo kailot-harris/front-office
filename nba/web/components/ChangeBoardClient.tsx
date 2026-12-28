@@ -1,12 +1,14 @@
 'use client';
 
 /**
- * Change board: two lists, Improved and Slumped (Up and Down for usage), for one stat and one window. A player is listed only
+ * Change board: two lists, Improved and Slumped (Up and Down for usage), for one stat and one window, or for
+ * every stat with movers in that window (All stats, the opening view). A player is listed only
  * when their level (per 36 minutes, or a percentage) over the last n games differs from their own earlier
  * games this season by more than chance explains (the file's rules.q false-alarm limit). Describes games
  * already played. The page offers only the stats and windows the file holds; a stat that exists but is not
  * shown for the chosen window gets a plain "not shown" state with one-click choices. An early-read view
- * (status early_read) is shown the site's early-read way: values greyed, the words "early read", and its counts.
+ * (status early_read) is shown the site's early-read way: values greyed and marked "early read", and its counts.
+ * The page opens on All stats over the last 18 games, or another window when that one lists nobody (changeOpeningWindow).
  *
  * Filters only hide rows; they never change who is listed.
  */
@@ -15,13 +17,15 @@ import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { TeamLogo } from '@/components/TeamLogo';
 import {
-  CHANGE_DEFAULT_STAT,
-  CHANGE_DEFAULT_WINDOW,
   CHANGE_SCHEMA_VERSION,
   CHANGE_STAT_ORDER,
+  byChangeStat,
+  changeHasMovers,
   changeListTitles,
+  changeOpeningWindow,
   type ChangeBoardPayload,
   type ChangeRow,
+  type ChangeStatBoard,
   type ChangeStatKey,
   type ChangeUnit,
 } from '@/lib/changeBoardTypes';
@@ -46,28 +50,35 @@ const COLUMNS: Record<ChangeUnit, { earlier: string; recent: string; change: str
   pct: { earlier: 'Earlier %', recent: 'Recent %', change: 'Change (pp)', caption: 'in percent' },
 };
 
-function List({ title, rows, total, empty, unit, earlyRead }: { title: string; rows: ChangeRow[]; total: number; empty: string; unit: ChangeUnit; earlyRead: boolean }) {
+/** The mark beside a heading whose view is an early read. */
+const EarlyReadTag = () => (
+  <span data-testid="change-early-read-tag" className="ml-2 text-xs font-normal text-fo-muted">
+    early read
+  </span>
+);
+
+/** One list. `stat` is given in All stats, where the list sits under its stat's heading (which carries the early-read mark). */
+function List({ title, rows, total, empty, unit, earlyRead, stat }: { title: string; rows: ChangeRow[]; total: number; empty: string; unit: ChangeUnit; earlyRead: boolean; stat?: string }) {
+  const Heading = stat ? 'h3' : 'h2';
+  const name = stat ? `${stat}: ${title}` : title;
   const cols = COLUMNS[unit];
-  // Early read: values in the site's muted token, as early-read values are elsewhere on the site.
-  const value = earlyRead ? 'text-fo-muted' : '';
+  // Early read: the theme's faint text tone, never bold, with the words under the change. The muted token
+  // alone is too close to this table's body text (1.1 to 1.5 to 1 across the themes) to read as grey.
+  const value = earlyRead ? 'text-slate-500' : '';
   return (
-    <section aria-label={title} className="min-w-0 space-y-2">
-      <h2 className="text-lg font-bold text-white">
+    <section aria-label={name} className="min-w-0 space-y-2">
+      <Heading className={stat ? 'text-sm font-bold text-slate-200' : 'text-lg font-bold text-white'}>
         {title} <span className="text-sm font-normal text-slate-400">({rows.length})</span>
-        {earlyRead ? (
-          <span data-testid="change-early-read-tag" className="ml-2 text-xs font-normal text-fo-muted">
-            early read
-          </span>
-        ) : null}
-      </h2>
+        {earlyRead && !stat ? <EarlyReadTag /> : null}
+      </Heading>
       {rows.length === 0 ? (
         <p role="note" className="rounded-xl border border-slate-800 p-4 text-sm text-slate-300">
           {total === 0 ? empty : 'No players match these filters.'}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-surface-raised/70" tabIndex={0} role="region" aria-label={`${title} table`}>
+        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-surface-raised/70" tabIndex={0} role="region" aria-label={`${name} table`}>
           <table className="w-full border-collapse text-left text-sm">
-            <caption className="sr-only">{`${title}: ${cols.caption}, earlier games against the recent window`}</caption>
+            <caption className="sr-only">{`${name}: ${cols.caption}, earlier games against the recent window`}</caption>
             <thead>
               <tr className="border-b border-slate-800 bg-surface/80 text-xs text-slate-400">
                 <th scope="col" className="sticky left-0 z-10 bg-surface px-3 py-3">Player</th>
@@ -93,7 +104,12 @@ function List({ title, rows, total, empty, unit, earlyRead }: { title: string; r
                   </td>
                   <td className={`px-3 py-2 text-right tabular-nums ${value}`}>{p.earlier.toFixed(1)}</td>
                   <td className={`px-3 py-2 text-right tabular-nums ${value}`}>{p.recent.toFixed(1)}</td>
-                  <td data-testid="change-value" className={`px-3 py-2 text-right font-semibold tabular-nums ${value}`}>{signed(p.change)}</td>
+                  <td data-testid="change-value" className={`px-3 py-2 text-right tabular-nums ${earlyRead ? value : 'font-semibold'}`}>
+                    {signed(p.change)}
+                    {earlyRead ? (
+                      <span data-testid="change-early-read-row" className="block whitespace-nowrap text-xs">early read</span>
+                    ) : null}
+                  </td>
                   <td className="whitespace-nowrap px-3 py-2">
                     {p.since ? (
                       <>
@@ -126,17 +142,82 @@ function minimumText(stat: ChangeStatKey, n: number): string {
   return `had a denominator of at least ${n}`;
 }
 
+/** The early-read note: how the view did in past seasons. */
+function EarlyReadNote({ board }: { board: ChangeStatBoard }) {
+  if (board.status !== 'early_read' || !board.past_listings) return null;
+  return (
+    <p role="note" data-testid="change-early-read" className="text-sm text-fo-muted">
+      {`Early read: in past seasons this view listed ${board.past_listings.real} players on real games against ${board.past_listings.chance} ` +
+        'when nothing was changing, close to the bar for showing it. Its values are greyed and marked “early read”: treat these changes as likely, not proven.'}
+    </p>
+  );
+}
+
+/** All stats: a section for each stat with movers in the window; the other stats are named in one line each way. */
+function AllStats({ boards, notShown, games, keep }: { boards: ChangeStatBoard[]; notShown: string[]; games: number; keep: (p: ChangeRow) => boolean }) {
+  const noMovers = boards.filter((b) => !changeHasMovers(b));
+  const quiet = noMovers.filter((b) => b.tested > 0).map((b) => (b.status === 'early_read' ? `${b.label} (early read)` : b.label));
+  // Nobody checked is not the same as nobody changed.
+  const unchecked = noMovers.filter((b) => b.tested === 0).map((b) => b.label);
+  return (
+    <>
+      {boards.filter(changeHasMovers).sort(byChangeStat).map((b) => {
+        const [up, down] = changeListTitles(b.key);
+        const earlyRead = b.status === 'early_read';
+        // A side nobody is on is left out here; the single-stat view says so in words.
+        const lists = [{ title: up, all: b.improved }, { title: down, all: b.slumped }].filter((l) => l.all.length > 0);
+        return (
+          <section key={b.key} aria-label={b.label} data-testid="change-stat-section" className="space-y-2">
+            <h2 className="text-lg font-bold text-white">
+              {b.label}
+              {earlyRead ? <> <EarlyReadTag /></> : null}
+            </h2>
+            <p data-testid="change-checked" className="text-sm text-slate-400">
+              {`${b.tested} players checked${b.min_den != null ? `, each of whom ${minimumText(b.key, b.min_den)} in each stretch` : ''}.`}
+            </p>
+            <EarlyReadNote board={b} />
+            {lists.some((l) => l.all.some(keep)) ? (
+              <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
+                {lists.map((l) => (
+                  <List key={l.title} stat={b.label} title={l.title} rows={l.all.filter(keep)} total={l.all.length} empty="" unit={b.unit} earlyRead={earlyRead} />
+                ))}
+              </div>
+            ) : (
+              <p role="note" className="rounded-xl border border-slate-800 p-4 text-sm text-slate-300">No players match these filters.</p>
+            )}
+          </section>
+        );
+      })}
+      {quiet.length > 0 ? (
+        <p role="note" data-testid="change-quiet" className="rounded-xl border border-slate-800 p-4 text-sm text-slate-300">
+          {`No changes larger than chance explains over the last ${games} games: ${andList(quiet)}.`}
+        </p>
+      ) : null}
+      {unchecked.length > 0 ? (
+        <p role="note" data-testid="change-unchecked" className="text-sm text-slate-400">
+          {`No players could be checked over the last ${games} games: ${andList(unchecked)}.`}
+        </p>
+      ) : null}
+      {notShown.length > 0 ? (
+        <p role="note" data-testid="change-all-not-shown" className="text-sm text-slate-400">
+          {`Not shown over the last ${games} games: ${andList(notShown)}. In past seasons ` +
+            `${notShown.length === 1 ? 'this view' : 'these views'} could not tell real changes from chance well enough.`}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 export function ChangeBoardClient({ data: fileData }: { data: ChangeBoardPayload | null }) {
   // A file of another schema is never read as rows (its fields differ).
   const data = fileData && fileData.schema_version === CHANGE_SCHEMA_VERSION ? fileData : null;
-  const windowsAvailable = data?.windows.map((w) => w.n) ?? [];
   // The stats the file holds in any window, in menu order (never a stat the file lacks).
   const statOptions = CHANGE_STAT_ORDER.flatMap((k) => {
     const b = data?.windows.flatMap((w) => w.stats).find((s) => s.key === k);
     return b ? [{ key: k, label: b.label }] : [];
   });
-  const [games, setGames] = useState(() => (windowsAvailable.includes(CHANGE_DEFAULT_WINDOW) ? CHANGE_DEFAULT_WINDOW : (windowsAvailable[windowsAvailable.length - 1] ?? CHANGE_DEFAULT_WINDOW)));
-  const [stat, setStat] = useState<ChangeStatKey>(() => (statOptions.some((s) => s.key === CHANGE_DEFAULT_STAT) ? CHANGE_DEFAULT_STAT : (statOptions[0]?.key ?? CHANGE_DEFAULT_STAT)));
+  const [games, setGames] = useState(() => changeOpeningWindow(data?.windows ?? []));
+  const [stat, setStat] = useState<ChangeStatKey | 'all'>('all');
   const [position, setPosition] = useState('all');
   const [conference, setConference] = useState('all');
   const [group, setGroup] = useState('all');
@@ -167,7 +248,9 @@ export function ChangeBoardClient({ data: fileData }: { data: ChangeBoardPayload
     );
   }
 
-  const label = board?.label ?? statOptions.find((s) => s.key === stat)?.label ?? stat;
+  const all = stat === 'all';
+  const windowBoards = data.windows.find((w) => w.n === games)?.stats ?? [];
+  const label = all ? 'All stats' : board?.label ?? statOptions.find((s) => s.key === stat)?.label ?? stat;
   // The windows in which this stat is shown (the file holds only shown views).
   const shownIn = data.windows.filter((w) => w.stats.some((s) => s.key === stat)).map((w) => w.n);
   const unit: ChangeUnit = board?.unit ?? 'per36';
@@ -178,13 +261,19 @@ export function ChangeBoardClient({ data: fileData }: { data: ChangeBoardPayload
   const noneListed = (board?.improved.length ?? 0) === 0 && (board?.slumped.length ?? 0) === 0;
   const emptyImproved = emptyText(noneListed ? 'changed' : 'rose');
   const emptySlumped = emptyText(noneListed ? 'changed' : 'fell');
-  const [upTitle, downTitle] = changeListTitles(stat);
+  const [upTitle, downTitle] = all ? ['', ''] : changeListTitles(stat);
   const earlyRead = board?.status === 'early_read';
   const improved = (board?.improved ?? []).filter(keep);
   const slumped = (board?.slumped ?? []).filter(keep);
-  const rookiesUnknown =
-    group === 'rookies' && [...(board?.improved ?? []), ...(board?.slumped ?? [])].length > 0 &&
-    [...(board?.improved ?? []), ...(board?.slumped ?? [])].every((p) => p.rookie === null);
+  // Players shown; in All stats a player listed for several stats counts once.
+  const shown = new Set((all ? windowBoards : board ? [board] : []).flatMap((b) => [...b.improved, ...b.slumped]).filter(keep).map((p) => p.id)).size;
+  const shownText = `${shown} ${shown === 1 ? 'player' : 'players'} shown.`;
+  const listed = (all ? windowBoards : board ? [board] : []).flatMap((b) => [...b.improved, ...b.slumped]);
+  const rookiesUnknown = group === 'rookies' && listed.length > 0 && listed.every((p) => p.rookie === null);
+  const checkedRule =
+    `each played at least ${games + data.rules.earlier_min_games} games, ` +
+    `averaged ${data.rules.min_minutes} or more minutes a game both in their earlier games and in the last ${games}, ` +
+    `and played in the last ${data.rules.active_days} days`;
 
   return (
     <div className="space-y-4">
@@ -200,7 +289,8 @@ export function ChangeBoardClient({ data: fileData }: { data: ChangeBoardPayload
           </label>
           <label className="text-xs text-slate-400">
             Stat
-            <select className={selectClass} value={stat} onChange={(e) => setStat(e.target.value as ChangeStatKey)}>
+            <select className={selectClass} value={stat} onChange={(e) => setStat(e.target.value as ChangeStatKey | 'all')}>
+              <option value="all">All stats</option>
               {statOptions.map((s) => (
                 <option key={s.key} value={s.key}>{s.label}</option>
               ))}
@@ -234,11 +324,24 @@ export function ChangeBoardClient({ data: fileData }: { data: ChangeBoardPayload
       </div>
 
       <p className="sr-only" aria-live="polite" data-testid="change-status">
-        {board
-          ? `${label}, last ${games} games${earlyRead ? ' (early read)' : ''}: ${improved.length + slumped.length} ${improved.length + slumped.length === 1 ? 'player' : 'players'} shown.`
+        {all || board
+          ? `${label}, last ${games} games${earlyRead ? ' (early read)' : ''}: ${shownText}`
           : `${label} over the last ${games} games isn't shown.`}
       </p>
-      {!board ? (
+      {all ? (
+        <>
+          <p className="text-sm text-slate-400" data-testid="change-summary">
+            {`${shownText} Players were checked for each stat: ${checkedRule}. Season ${data.season}, games through ${data.through_date}.`}
+          </p>
+          {rookiesUnknown ? <p role="note" className="text-sm text-slate-400">This season’s rookies are not listed yet.</p> : null}
+          <AllStats
+            boards={windowBoards}
+            notShown={statOptions.filter((o) => !windowBoards.some((b) => b.key === o.key)).map((o) => o.label)}
+            games={games}
+            keep={keep}
+          />
+        </>
+      ) : !board ? (
         <div role="note" data-testid="change-not-shown" className="rounded-xl border border-slate-800 bg-surface-raised/70 p-4 text-sm text-slate-300">
           <p>
             {`${label} over the last ${games} games isn't shown: in past seasons this view could not tell real changes from chance well enough. `}
@@ -263,19 +366,12 @@ export function ChangeBoardClient({ data: fileData }: { data: ChangeBoardPayload
       ) : (
         <>
       <p className="text-sm text-slate-400" data-testid="change-summary">
-        {improved.length + slumped.length} {improved.length + slumped.length === 1 ? 'player' : 'players'} shown.{' '}
-        {`${board?.tested ?? 0} players were checked: each played at least ${games + data.rules.earlier_min_games} games, ` +
-          `averaged ${data.rules.min_minutes} or more minutes a game both in their earlier games and in the last ${games}, ` +
-          `and played in the last ${data.rules.active_days} days` +
-          (board?.min_den != null ? `, and ${minimumText(stat, board.min_den)} in each stretch.` : '.')}{' '}
+        {shownText}{' '}
+        {`${board.tested} players were checked: ${checkedRule}` +
+          (board.min_den != null ? `, and ${minimumText(stat, board.min_den)} in each stretch.` : '.')}{' '}
         Season {data.season}, games through {data.through_date}.
       </p>
-      {earlyRead && board?.past_listings ? (
-        <p role="note" data-testid="change-early-read" className="text-sm text-fo-muted">
-          {`Early read: in past seasons this view listed ${board.past_listings.real} players on real games against ${board.past_listings.chance} ` +
-            'when nothing was changing, close to the bar for showing it. Its values are greyed: treat these changes as likely, not proven.'}
-        </p>
-      ) : null}
+      <EarlyReadNote board={board} />
       {rookiesUnknown ? <p role="note" className="text-sm text-slate-400">This season’s rookies are not listed yet.</p> : null}
 
       <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
