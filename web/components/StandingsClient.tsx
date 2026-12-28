@@ -431,7 +431,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
             <BarChart2 className="w-4 h-4 text-amber-400 pointer-events-none" />
             <span className="pointer-events-none">Playoff Contenders (Box-Whisker)</span>
             <span
-              className={`text-[11px] sm:text-[10px] px-2 py-0.5 rounded font-mono pointer-events-none ${
+              className={`text-[0.6875rem] sm:text-[0.625rem] px-2 py-0.5 rounded font-mono pointer-events-none ${
                 activeTab === 'visualizer' ? 'border border-on-accent/50 text-on-accent font-bold' : 'bg-slate-800 text-slate-400'
               }`}
             >
@@ -456,7 +456,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
             <Table className="w-4 h-4 text-indigo-300 pointer-events-none" />
             <span className="pointer-events-none">Full Standings Table</span>
             <span
-              className={`text-[11px] sm:text-[10px] px-2 py-0.5 rounded font-mono pointer-events-none ${
+              className={`text-[0.6875rem] sm:text-[0.625rem] px-2 py-0.5 rounded font-mono pointer-events-none ${
                 activeTab === 'table' ? 'border border-on-accent/50 text-on-accent font-bold' : 'bg-slate-800 text-slate-400'
               }`}
             >
@@ -540,7 +540,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                     <Flame className="w-4 h-4" />
                     Beating Preseason Projection (44G Pace)
                   </h3>
-                  <span className="text-[11px] text-slate-400 font-mono">Delta = Pace - Proj</span>
+                  <span className="text-[0.6875rem] text-slate-400 font-mono">Delta = Pace - Proj</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {topOverperformers.map((t, idx) => (
@@ -549,17 +549,17 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                       className="bg-surface/70 border border-slate-800/90 rounded-xl p-3 flex flex-col justify-between hover:border-emerald-500/40 transition-colors shadow-sm"
                     >
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-[11px] font-mono font-bold text-slate-500 w-4">#{idx + 1}</span>
+                        <span className="text-[0.6875rem] font-mono font-bold text-slate-500 w-4">#{idx + 1}</span>
                         <TeamLink team={t.team}><TeamLogo team={t.team} size="sm" /></TeamLink>
                         <div className="min-w-0">
                           <span className="font-bold text-xs text-white block truncate"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
-                          <span className="text-[11px] font-mono text-slate-400">
+                          <span className="text-[0.6875rem] font-mono text-slate-400">
                             {t.actual.wins}-{t.actual.losses} ({(t.actual_win_pct * 100).toFixed(0)}%)
                           </span>
                         </div>
                       </div>
                       <div className="pt-1.5 border-t border-slate-800/80 flex items-center justify-between font-mono text-xs">
-                        <span className="text-[11px] text-slate-400">Pace: {t.current_pace.toFixed(1)}W</span>
+                        <span className="text-[0.6875rem] text-slate-400">Pace: {t.current_pace.toFixed(1)}W</span>
                         <span className="font-bold text-emerald-400 flex items-center gap-0.5">
                           <TrendingUp className="w-3 h-3" />+{t.performance_delta.toFixed(1)}
                         </span>
@@ -575,7 +575,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                     <Snowflake className="w-4 h-4" />
                     Falling Short of Projection (44G Pace)
                   </h3>
-                  <span className="text-[11px] text-slate-400 font-mono">Delta = Pace - Proj</span>
+                  <span className="text-[0.6875rem] text-slate-400 font-mono">Delta = Pace - Proj</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {topUnderperformers.map((t, idx) => (
@@ -584,17 +584,17 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                       className="bg-surface/70 border border-slate-800/90 rounded-xl p-3 flex flex-col justify-between hover:border-rose-500/40 transition-colors shadow-sm"
                     >
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-[11px] font-mono font-bold text-slate-500 w-4">#{idx + 1}</span>
+                        <span className="text-[0.6875rem] font-mono font-bold text-slate-500 w-4">#{idx + 1}</span>
                         <TeamLink team={t.team}><TeamLogo team={t.team} size="sm" /></TeamLink>
                         <div className="min-w-0">
                           <span className="font-bold text-xs text-white block truncate"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
-                          <span className="text-[11px] font-mono text-slate-400">
+                          <span className="text-[0.6875rem] font-mono text-slate-400">
                             {t.actual.wins}-{t.actual.losses} ({(t.actual_win_pct * 100).toFixed(0)}%)
                           </span>
                         </div>
                       </div>
                       <div className="pt-1.5 border-t border-slate-800/80 flex items-center justify-between font-mono text-xs">
-                        <span className="text-[11px] text-slate-400">Pace: {t.current_pace.toFixed(1)}W</span>
+                        <span className="text-[0.6875rem] text-slate-400">Pace: {t.current_pace.toFixed(1)}W</span>
                         <span className="font-bold text-rose-400 flex items-center gap-0.5">
                           <TrendingDown className="w-3 h-3" />
                           {t.performance_delta.toFixed(1)}
@@ -857,7 +857,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                         </th>
                         <th
                           {...sortableTh(sortBy === 'percentile_range', sortOrder === 'asc', () => handleSort('percentile_range'))}
-                          className="py-3.5 px-4 min-w-[200px] cursor-pointer hover:text-white transition-colors group hidden sm:table-cell"
+                          className="py-3.5 px-4 min-w-[12.5rem] cursor-pointer hover:text-white transition-colors group hidden sm:table-cell"
                           title="Click to sort by distribution width (p90 - p10 variance)"
                         >
                           <div className="flex items-center gap-1.5">
@@ -927,7 +927,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                             <div>
                               <div className="font-semibold text-white group-hover:text-indigo-400 transition-colors flex items-center gap-2">
                                 <span><TeamLink team={team.team}>{team.team_name}</TeamLink><FollowedTeamMark team={team.team} /></span>
-                                <span className="text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800/80 text-amber-400 border border-slate-700/60 font-semibold">
+                                <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono px-1.5 py-0.2 rounded bg-slate-800/80 text-amber-400 border border-slate-700/60 font-semibold">
                                   {team.team}
                                 </span>
                               </div>
@@ -1012,7 +1012,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                             </td>
                             <td className="py-3 px-4 hidden sm:table-cell">
                               <div className="space-y-1">
-                                <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                                <div className="flex items-center justify-between text-[0.6875rem] text-slate-400 font-mono">
                                   <span>p10: {team.ensemble_p10.toFixed(0)}</span>
                                   <span className="text-slate-300 font-semibold">{team.ensemble_mean_wins.toFixed(1)}</span>
                                   <span>p90: {team.ensemble_p90.toFixed(0)}</span>

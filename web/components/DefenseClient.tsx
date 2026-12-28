@@ -129,7 +129,7 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles }) => {
             </div>
 
             {/* Sort Key Selector */}
-            <div className="flex items-center justify-between text-xs text-slate-400 pt-1 border-t border-slate-800/80">
+            <div className="flex flex-wrap items-center justify-between gap-y-1 text-xs text-slate-400 pt-1 border-t border-slate-800/80">
               <span>Sort leaderboard by:</span>
               <select
                 aria-label="Sort leaderboard by"
@@ -139,7 +139,7 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles }) => {
                     e.target.value as 'versatilityScore' | 'rimDfgDelta' | 'dRapm'
                   )
                 }
-                className="bg-surface border border-slate-800 rounded px-2 py-0.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                className="max-w-full bg-surface border border-slate-800 rounded px-2 py-0.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
               >
                 <option value="versatilityScore">Versatility Score (H_v)</option>
                 <option value="rimDfgDelta">Rim DFG% Delta (Low is Best)</option>
@@ -149,7 +149,7 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles }) => {
           </div>
 
           {/* Defenders List */}
-          <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1" tabIndex={0} role="region" aria-label="Defender leaderboard">
+          <div className="space-y-2 max-h-[40rem] overflow-y-auto pr-1" tabIndex={0} role="region" aria-label="Defender leaderboard">
             {filteredProfiles.map((p) => {
               const isSelected = p.playerId === activeId;
               return (
@@ -167,11 +167,11 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles }) => {
                     <div>
                       <div className="flex items-center gap-1.5">
                         <PlayerName id={p.playerId} name={p.playerName} className="text-sm font-bold text-slate-100" />
-                        <span className="text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">
+                        <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">
                           {p.position}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 truncate max-w-[180px]">
+                      <div className="text-[0.6875rem] text-slate-400 truncate max-w-[11.25rem]">
                         {p.defensiveRole}
                       </div>
                     </div>
@@ -179,7 +179,7 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles }) => {
 
                   <div className="flex items-center gap-2 text-right">
                     <div>
-                      <div className="text-[11px] sm:text-[10px] text-slate-400">
+                      <div className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400">
                         {sortKey === 'rimDfgDelta'
                           ? 'Rim Δ'
                           : sortKey === 'dRapm'

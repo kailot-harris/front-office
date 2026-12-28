@@ -77,7 +77,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="text-[11px] font-mono text-slate-400 bg-surface-raised px-2.5 py-1 rounded border border-slate-800">
+          <div className="text-[0.6875rem] font-mono text-slate-400 bg-surface-raised px-2.5 py-1 rounded border border-slate-800">
             Min. 5 Clutch FGA ({qualified.length} closers)
           </div>
           <button
@@ -106,7 +106,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
             y={padding.top}
             width={Math.max(0, width - padding.right - thresholdX)}
             height={Math.max(0, avgY - padding.top)}
-            fill="#10b981"
+            className="fill-emerald-500"
             fillOpacity={0.05}
           />
           <rect
@@ -122,7 +122,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
           <text
             x={width - padding.right - 12}
             y={padding.top + 20}
-            fill="#10b981"
+            className="fill-emerald-500"
             fillOpacity={0.5}
             fontSize={11}
             fontWeight={700}
@@ -247,7 +247,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
 
             let fillColor = '#60a5fa'; // default sky
             if ((p.clutchFgPct ?? 0) >= 55 && (p.clutchPoints ?? 0) >= 30) {
-              fillColor = '#10b981'; // cold-blooded emerald
+              fillColor = 'rgb(var(--c-emerald-500))'; // cold-blooded emerald
             } else if ((p.clutchFgPct ?? 0) >= 50) {
               fillColor = '#a855f7'; // hyper efficient purple
             } else if (p.clutchFga >= 20 && (p.clutchFgPct ?? 0) < 50) {
@@ -277,7 +277,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
                   cx={cx}
                   cy={cy}
                   r={isSelected || isHovered ? 7 : 4.5}
-                  fill={fillColor}
+                  style={{ fill: fillColor }}
                   fillOpacity={isSelected || isHovered ? 1 : 0.75}
                   stroke={isSelected ? '#ffffff' : '#0f172a'}
                   strokeWidth={1.5}
@@ -307,19 +307,19 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
           >
             <div className="font-bold text-white flex items-center justify-between gap-3">
               <span>{hoveredProfile.playerName}</span>
-              <span className="text-slate-400 font-mono text-[11px] sm:text-[10px]">
+              <span className="text-slate-400 font-mono text-[0.6875rem] sm:text-[0.625rem]">
                 {hoveredProfile.team} &middot; {hoveredProfile.position}
               </span>
             </div>
-            <div className="text-[11px] text-indigo-400 font-medium">
+            <div className="text-[0.6875rem] text-indigo-400 font-medium">
               {hoveredProfile.clutchArchetype}
             </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-slate-300 pt-1 font-mono text-[11px] sm:text-[10px]">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-slate-300 pt-1 font-mono text-[0.6875rem] sm:text-[0.625rem]">
               <div>Clutch FG%: <span className="text-emerald-400 font-bold">{hoveredProfile.clutchFgPct !== null ? `${hoveredProfile.clutchFgPct.toFixed(1)}%` : 'N/A'}</span></div>
               <div>Clutch PTS: <span className="text-amber-400 font-bold">{hoveredProfile.clutchPoints ?? 'N/A'}</span></div>
               <div>Clutch FGA: <span className="text-slate-100 font-bold">{hoveredProfile.clutchFga}</span></div>
               <div>Points / FGA: <span className="text-indigo-300 font-bold">{hoveredProfile.clutchPpp !== null ? hoveredProfile.clutchPpp.toFixed(2) : 'N/A'}</span></div>
-              <div className="col-span-2 text-[11px] sm:text-[9px] text-slate-400">Source: {hoveredProfile.provenance}</div>
+              <div className="col-span-2 text-[0.6875rem] sm:text-[0.5625rem] text-slate-400">Source: {hoveredProfile.provenance}</div>
             </div>
           </div>
         )}

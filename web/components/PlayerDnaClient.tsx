@@ -120,7 +120,7 @@ const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, tot
 
             <div role="status" aria-live="polite">
             {isLoadingFull && (
-              <div className="flex items-center gap-1.5 text-[11px] sm:text-[10px] text-slate-400 font-mono">
+              <div className="flex items-center gap-1.5 text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-mono">
                 <Loader2 className="w-3 h-3 animate-spin" />
                 <span>
                   Loading full roster ({initialProfiles.length} of {totalProfileCount} shown)...
@@ -148,7 +148,7 @@ const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, tot
           </div>
 
           {/* Player Cards List */}
-          <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1" tabIndex={0} role="region" aria-label="Player list">
+          <div className="space-y-2 max-h-[37.5rem] overflow-y-auto pr-1" tabIndex={0} role="region" aria-label="Player list">
             {filteredPlayers.map((player) => {
               const isSelected = player.playerId === activeId;
               return (
@@ -166,11 +166,11 @@ const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, tot
                     <div>
                       <div className="flex items-center gap-1.5">
                         <PlayerName id={player.playerId} name={player.playerName} className="text-sm font-bold text-slate-100" />
-                        <span className="text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">
+                        <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">
                           {player.position}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 truncate max-w-[180px]">
+                      <div className="text-[0.6875rem] text-slate-400 truncate max-w-[11.25rem]">
                         {player.archetype}
                       </div>
                     </div>
@@ -178,7 +178,7 @@ const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, tot
 
                   <div className="flex items-center gap-2 text-right">
                     <div>
-                      <div className="text-[11px] sm:text-[10px] text-slate-400">Overall</div>
+                      <div className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400">Overall</div>
                       <div className="text-xs font-mono font-bold text-indigo-400">
                         {player.overallRating}
                       </div>

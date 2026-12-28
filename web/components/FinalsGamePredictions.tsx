@@ -56,7 +56,7 @@ function PlayedChance({ p }: { p: number }) {
         />
       </div>
       <span
-        className={`font-mono text-[11px] w-14 text-right ${
+        className={`font-mono text-[0.6875rem] w-14 text-right ${
           certain ? 'text-slate-400' : 'text-violet-300 font-bold'
         }`}
       >
@@ -116,7 +116,7 @@ function GameRow({
           {gameId ? (
             <Link
               href={gamePanelHref(gameId)}
-              className="text-[11px] font-mono text-slate-300 underline underline-offset-2 hover:text-white"
+              className="text-[0.6875rem] font-mono text-slate-300 underline underline-offset-2 hover:text-white"
               data-testid="finals-game-link"
               data-game-id={gameId}
             >
@@ -124,9 +124,9 @@ function GameRow({
               <span className="sr-only"> game {g.game} details</span>
             </Link>
           ) : (
-            <span className="text-[11px] font-mono text-slate-400">{g.gameDate || 'date TBD'}</span>
+            <span className="text-[0.6875rem] font-mono text-slate-400">{g.gameDate || 'date TBD'}</span>
           )}
-          <span className="inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400">
+          <span className="inline-flex items-center gap-1 text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400">
             <Home className="w-3 h-3" />
             <TeamLink team={g.hostAbbr}><TeamLogo team={g.hostAbbr} size="sm" /></TeamLink>
             hosts
@@ -134,12 +134,12 @@ function GameRow({
         </div>
 
         {played ? (
-          <span className="inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-slate-800 text-slate-200 border-slate-600">
+          <span className="inline-flex items-center gap-1 text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-slate-800 text-slate-200 border-slate-600">
             <CheckCircle2 className="w-3 h-3" />
             Played
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-amber-500/10 text-amber-300 border-amber-500/30">
+          <span className="inline-flex items-center gap-1 text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-amber-500/10 text-amber-300 border-amber-500/30">
             <CalendarClock className="w-3 h-3" />
             {g.pGamePlayed >= 0.9999 ? 'Forecast only' : 'If necessary'}
           </span>
@@ -149,7 +149,7 @@ function GameRow({
       {/* ---- the two numbers every row carries ---- */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1">
-          <h5 className="text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">
+          <h5 className="text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-widest text-slate-400">
             {played ? 'Pre-game prediction' : 'Forecast'}
           </h5>
           <div className="flex items-center gap-2">
@@ -159,17 +159,17 @@ function GameRow({
               {pct(pHigh >= 0.5 ? pHigh : 1 - pHigh)}
             </span>
           </div>
-          <p className="text-[11px] sm:text-[10px] text-slate-400">
+          <p className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400">
             Conditional on the game being played.
           </p>
         </div>
 
         <div className="space-y-1">
-          <h5 className="text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">
+          <h5 className="text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-widest text-slate-400">
             Chance this game is played
           </h5>
           <PlayedChance p={g.pGamePlayed} />
-          <p className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
+          <p className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-mono">
             P(series reaches game {g.game}).
           </p>
         </div>
@@ -177,7 +177,7 @@ function GameRow({
 
       {/* ---- home court and rest, per game ---- */}
       <div className="border-t border-slate-800 pt-2 space-y-1">
-        <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 flex-wrap">
+        <div className="flex items-center gap-2 text-[0.6875rem] font-mono text-slate-400 flex-wrap">
           <Info className="w-3 h-3 text-slate-400" />
           <span>
             Home court {g.hostIsHighSeed ? 'favors' : 'works against'} {highAbbr} here
@@ -196,7 +196,7 @@ function GameRow({
         </div>
 
         {restApplied && g.restApplied ? (
-          <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 flex-wrap">
+          <div className="flex items-center gap-2 text-[0.6875rem] font-mono text-slate-400 flex-wrap">
             <Clock className="w-3 h-3" />
             <span>
               {highAbbr} {g.daysRestHigh ?? '?'}d rest{g.backToBackHigh ? ' (B2B)' : ''}
@@ -216,7 +216,7 @@ function GameRow({
             </span>
           </div>
         ) : (
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[0.6875rem] text-slate-400">
             Rest and travel not applied to this game — home-court advantage only.
           </p>
         )}
@@ -225,7 +225,7 @@ function GameRow({
       {/* ---- the result, only when there is one ---- */}
       {played ? (
         <div className="border-t border-slate-800 pt-2 space-y-1">
-          <h5 className="text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">
+          <h5 className="text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-widest text-slate-400">
             Actual result
           </h5>
           <div className="flex items-center gap-3 flex-wrap">
@@ -237,7 +237,7 @@ function GameRow({
               <TeamLink team={lowAbbr}><TeamLogo team={lowAbbr} size="sm" /></TeamLink>
             </div>
             <span
-              className={`inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
+              className={`inline-flex items-center gap-1 text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
                 g.resultStatus === 'correct'
                   ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                   : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
@@ -251,7 +251,7 @@ function GameRow({
               {g.resultStatus === 'correct' ? 'Favored side won' : 'Favored side lost'}
             </span>
             {hostWonIt !== null ? (
-              <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">
+              <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400">
                 {hostWonIt ? 'Host held serve.' : 'Road team stole it.'}
               </span>
             ) : null}
@@ -260,7 +260,7 @@ function GameRow({
       ) : g.scheduleCompleted ? (
         // The schedule says this game is final but no box score has landed yet.
         // Labeled, not hidden: the box-score cache lags a live series.
-        <p className="text-[11px] text-amber-300/80 border-t border-slate-800 pt-2">
+        <p className="text-[0.6875rem] text-amber-300/80 border-t border-slate-800 pt-2">
           The schedule marks this game final, but its box score has not reached the cache yet, so
           only the forecast is shown.
         </p>
@@ -340,7 +340,7 @@ export function FinalsGamePredictions({
         </div>
 
         {!finals.restApplied ? (
-          <p className="text-[11px] text-amber-300/90 border border-amber-500/30 bg-amber-500/5 rounded px-3 py-2">
+          <p className="text-[0.6875rem] text-amber-300/90 border border-amber-500/30 bg-amber-500/5 rounded px-3 py-2">
             Home-court advantage only — rest and travel are not applied to these games.{' '}
             {finals.restNote}
           </p>
@@ -361,7 +361,7 @@ export function FinalsGamePredictions({
       </div>
 
       {finals.sourceNote ? (
-        <p className="text-[11px] text-slate-400 leading-relaxed">{finals.sourceNote}</p>
+        <p className="text-[0.6875rem] text-slate-400 leading-relaxed">{finals.sourceNote}</p>
       ) : null}
     </section>
   );

@@ -62,7 +62,7 @@ export const CoachRadarProfile: React.FC<CoachRadarProfileProps> = ({
   return (
     <div ref={containerRef} className="flex flex-col items-center" title={`5D Tactical Profile: ${coachName}`}>
       <div className="w-full flex items-center justify-between mb-1">
-        <span className="text-[11px] sm:text-[10px] font-bold text-slate-300 uppercase tracking-wider">
+        <span className="text-[0.6875rem] sm:text-[0.625rem] font-bold text-slate-300 uppercase tracking-wider">
           {coachName} — 5D Radar Profile
         </span>
         <button
@@ -178,7 +178,7 @@ export const CoachRadarProfile: React.FC<CoachRadarProfileProps> = ({
                 x={labelPos.x}
                 y={labelPos.y + 4}
                 textAnchor={textAnchor}
-                className="fill-slate-300 text-[11px] font-semibold tracking-tight pointer-events-none select-none"
+                className="fill-slate-300 text-[0.6875rem] font-semibold tracking-tight pointer-events-none select-none"
               >
                 {axis.label}
               </text>
@@ -188,7 +188,7 @@ export const CoachRadarProfile: React.FC<CoachRadarProfileProps> = ({
       </div>
 
       {/* Axis Breakdown Badges */}
-      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mt-4 text-[11px] w-full max-w-[280px]">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mt-4 text-[0.6875rem] w-full max-w-[17.5rem]">
         {axes.map((axis) => (
           <div key={axis.key} className="flex justify-between items-center text-slate-400 bg-surface-raised/50 px-2 py-0.5 rounded border border-slate-800/80">
             <span className="truncate pr-1">{axis.label}</span>

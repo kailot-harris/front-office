@@ -95,19 +95,19 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
               <div className="text-xl font-bold text-indigo-400">
                 {topCirCoach?.metrics.coachImpactRating ?? COACHING_NO_DATA}
               </div>
-              <div className="text-[11px] text-slate-400 uppercase font-semibold">Top CIR</div>
+              <div className="text-[0.6875rem] text-slate-400 uppercase font-semibold">Top CIR</div>
             </div>
             <div className="text-center px-3 border-x border-slate-800">
               <div className="text-xl font-bold text-emerald-400">
                 +{topWinsAddedCoach?.metrics.coachingWinsAdded} W
               </div>
-              <div className="text-[11px] text-slate-400 uppercase font-semibold">Max Lift</div>
+              <div className="text-[0.6875rem] text-slate-400 uppercase font-semibold">Max Lift</div>
             </div>
             <div className="text-center px-3">
               <div className="text-xl font-bold text-amber-400">
                 {topAtoCoach?.metrics.atoOffensivePpp}
               </div>
-              <div className="text-[11px] text-slate-400 uppercase font-semibold">Best ATO</div>
+              <div className="text-[0.6875rem] text-slate-400 uppercase font-semibold">Best ATO</div>
             </div>
           </div>
         </div>
@@ -176,7 +176,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Coach List */}
-            <div className="lg:col-span-2 space-y-3">
+            <div className="lg:col-span-2 space-y-3 min-w-0">
               {filteredCoaches.map((c) => {
                 const isSelected = selectedCoach?.teamAbbr === c.teamAbbr;
                 return (
@@ -190,9 +190,9 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                     }`, isFollowed(c.teamAbbr))}
                   >
                     <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <TeamLink team={c.teamAbbr}><TeamLogo team={c.teamAbbr} size="md" /></TeamLink>
-                        <div>
+                        <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <h3 className="font-bold text-white text-base">{c.headCoach.name}</h3>
                             <span className="text-xs text-slate-400 font-mono font-bold">
@@ -211,13 +211,13 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
 
                       <div className="flex items-center gap-4 text-right">
                         <div>
-                          <div className="text-[11px] text-slate-400">CIR Score</div>
+                          <div className="text-[0.6875rem] text-slate-400">CIR Score</div>
                           <div className="text-base font-extrabold text-indigo-400">
                             {c.metrics.coachImpactRating ?? COACHING_NO_DATA}
                           </div>
                         </div>
                         <div className="border-l border-slate-800 pl-3">
-                          <div className="text-[11px] text-slate-400">Wins Lift</div>
+                          <div className="text-[0.6875rem] text-slate-400">Wins Lift</div>
                           <div
                             className={`text-sm font-bold ${
                               c.metrics.coachingWinsAdded >= 0
@@ -276,19 +276,19 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
 
                 {/* PBP Sample & Registry Provenance Box */}
                 <div className="p-3.5 bg-surface/60 rounded-lg border border-slate-800/80 space-y-2 text-xs">
-                  <span className="text-[11px] sm:text-[10px] uppercase font-bold text-slate-400 block">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] uppercase font-bold text-slate-400 block">
                     PBP Sample & Registry Provenance
                   </span>
                   <div className="grid grid-cols-2 gap-2 text-slate-300">
                     <div>
-                      <span className="text-slate-400 block text-[11px] sm:text-[10px]">ATO Off / Def Poss</span>
+                      <span className="text-slate-400 block text-[0.6875rem] sm:text-[0.625rem]">ATO Off / Def Poss</span>
                       <span className="font-semibold font-mono">
                         {selectedCoach.metrics.atoOffPossessions} /{' '}
                         {selectedCoach.metrics.atoDefPossessions}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[11px] sm:text-[10px]">Challenge Overturn</span>
+                      <span className="text-slate-400 block text-[0.6875rem] sm:text-[0.625rem]">Challenge Overturn</span>
                       <span className="font-semibold font-mono">
                         {selectedCoach.metrics.challengeSuccessRate == null
                           ? COACHING_NO_DATA
@@ -298,7 +298,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                       </span>
                     </div>
                   </div>
-                  <div className="pt-1 border-t border-slate-800/60 text-[11px] sm:text-[10px] text-slate-400">
+                  <div className="pt-1 border-t border-slate-800/60 text-[0.6875rem] sm:text-[0.625rem] text-slate-400">
                     <div>Source: {selectedCoach.headCoach.sourceCitation}</div>
                     <div>Verified: {selectedCoach.headCoach.sourceVerifiedDate}</div>
                   </div>
@@ -337,7 +337,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                 }`}
               >
                 <span>{c.teamAbbr}<FollowedTeamMark team={c.teamAbbr} /></span>
-                <span className="text-[11px] sm:text-[10px] opacity-75">({c.headCoach.name.split(' ')[1]})</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] opacity-75">({c.headCoach.name.split(' ')[1]})</span>
               </button>
             ))}
           </div>

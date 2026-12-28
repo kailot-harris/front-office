@@ -103,11 +103,11 @@ function Tile({
 }) {
   return (
     <div className="px-2.5 py-2 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-0">
-      <div className="text-[11px] text-slate-400 font-medium uppercase" title={title}>
+      <div className="text-[0.6875rem] text-slate-400 font-medium uppercase" title={title}>
         {label}
       </div>
       <div className={`text-base font-bold ${tone ?? 'text-slate-100'}`}>{value}</div>
-      {caption && <div className="text-[11px] text-slate-400 font-mono">{caption}</div>}
+      {caption && <div className="text-[0.6875rem] text-slate-400 font-mono">{caption}</div>}
     </div>
   );
 }
@@ -177,7 +177,7 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
       )}
       {proj && view !== 'raw' && (
         <table className="w-full text-xs text-slate-300" data-testid="player-projection-percentiles">
-          <caption className="text-left text-[11px] text-slate-400 pb-1">
+          <caption className="text-left text-[0.6875rem] text-slate-400 pb-1">
             {view === 'z'
               ? `${percentileHeaderLabel('players at the same position (G, F or C)', detail.projectionScores?.season, 'projection').replace('Projected percentile', 'Projected z-score')}. Open a figure for its percentile, league line and outlier note (|z| ≥ 2).`
               : `${positionHeaderLabel(detail.projectionScores?.season, 'projection')}. Open a figure for its z-score, league line and outlier note (|z| ≥ 2).`}
@@ -220,7 +220,7 @@ function DnaSection({ detail, onOpenPlayer }: { detail: PlayerDetail; onOpenPlay
         </span>
         <span
           data-testid="dna-source-badge"
-          className={`px-2 py-0.5 rounded text-[11px] font-mono font-semibold border ${
+          className={`px-2 py-0.5 rounded text-[0.6875rem] font-mono font-semibold border ${
             isObserved
               ? 'bg-emerald-950/60 text-emerald-400 border-emerald-800/60'
               : 'bg-amber-950/60 text-amber-400 border-amber-800/60'
@@ -250,16 +250,16 @@ function DnaSection({ detail, onOpenPlayer }: { detail: PlayerDetail; onOpenPlay
             <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
               <Users className="w-4 h-4 text-emerald-400" />
               <span>Nearest Active WNBA Stylistic Peers</span>
-              <GlossaryTerm termKey="cosineSimilarity" className="text-[11px] font-mono normal-case" />
+              <GlossaryTerm termKey="cosineSimilarity" className="text-[0.6875rem] font-mono normal-case" />
             </h4>
-            <span className="text-[11px] text-slate-400 font-mono">2026 Active Roster Pool</span>
+            <span className="text-[0.6875rem] text-slate-400 font-mono">2026 Active Roster Pool</span>
           </div>
           <ul className="space-y-2" data-testid="player-peers">
             {peers.map((peer) => {
               const name = (
                 <>
                   <span className="block text-xs font-bold text-slate-100">{peer.playerName}</span>
-                  <span className="block text-[11px] text-slate-400 font-mono">
+                  <span className="block text-[0.6875rem] text-slate-400 font-mono">
                     {peer.team} • {peer.position}
                   </span>
                 </>
@@ -310,9 +310,9 @@ function ClutchSection({ detail }: { detail: PlayerDetail }) {
           {p.clutchArchetype}
         </p>
         <div className="text-right">
-          <div className="text-[11px] uppercase font-bold text-slate-400">Clutch PTS</div>
+          <div className="text-[0.6875rem] uppercase font-bold text-slate-400">Clutch PTS</div>
           <div className="text-2xl font-black text-rose-400 font-mono">{p.clutchPoints !== null ? p.clutchPoints : '—'}</div>
-          <div className="text-[11px] text-slate-400">{p.clutchFga} FGA</div>
+          <div className="text-[0.6875rem] text-slate-400">{p.clutchFga} FGA</div>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -339,11 +339,11 @@ function ClutchSection({ detail }: { detail: PlayerDetail }) {
       <div className="p-3 bg-surface/80 rounded-xl border border-slate-800/80 space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="text-slate-400 font-medium">Data Provenance:</span>
-          <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">
+          <span className="font-mono text-[0.6875rem] px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">
             {p.provenance}
           </span>
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-slate-400">
+        <div className="flex items-center gap-2 text-[0.6875rem] text-slate-400">
           {qualified ? (
             <>
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
@@ -388,7 +388,7 @@ function DefenseSection({ detail }: { detail: PlayerDetail }) {
             <span>Rim Contest Sample</span>
           </div>
           <div className="text-base font-bold text-slate-100">{p.rimDefenseSample} FGA</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[0.6875rem] text-slate-400 mt-0.5">
             {p.rimDefenseSource === 'wehoop_shots_lineups' ? 'Real tracked shots' : 'Positional prior'}
           </div>
         </div>
@@ -398,7 +398,7 @@ function DefenseSection({ detail }: { detail: PlayerDetail }) {
             <span>Rim Deterrence</span>
           </div>
           <div className="text-base font-bold text-emerald-400">+{p.rimDeterrenceIndex}</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Attempts suppressed/100</div>
+          <div className="text-[0.6875rem] text-slate-400 mt-0.5">Attempts suppressed/100</div>
         </div>
         <div className="p-3 bg-surface/50 rounded-xl border border-slate-800" data-testid="player-drapm">
           <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
@@ -409,22 +409,22 @@ function DefenseSection({ detail }: { detail: PlayerDetail }) {
             {p.dRapm > 0 ? `+${p.dRapm.toFixed(2)}` : p.dRapm.toFixed(2)}
             {!meta.isReal && (
               <span
-                className="ml-1.5 text-[11px] font-semibold uppercase tracking-wide text-amber-400 cursor-help"
+                className="ml-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-amber-400 cursor-help"
                 title="Estimated from rebounds and assists; not comparable to fitted RAPM."
               >
                 est.
               </span>
             )}
             {p.dRapmAmbiguous && (
-              <span className="ml-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">shared surname</span>
+              <span className="ml-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-400">shared surname</span>
             )}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Pts saved / 100 poss · {meta.caption}</div>
+          <div className="text-[0.6875rem] text-slate-400 mt-0.5">Pts saved / 100 poss · {meta.caption}</div>
         </div>
         <div className="p-3 bg-surface/50 rounded-xl border border-slate-800">
           <div className="text-xs text-slate-400 mb-1">Projected MPG</div>
           <div className="text-base font-bold text-slate-100">{p.projMpg} MPG</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Rotation workload</div>
+          <div className="text-[0.6875rem] text-slate-400 mt-0.5">Rotation workload</div>
         </div>
       </div>
       {p.matchupDist && <MatchupHeatmap dist={p.matchupDist} playerName={p.playerName} />}

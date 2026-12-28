@@ -272,9 +272,9 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
 
       {/* Control Panel: Search, Filters, Stat Mode */}
       <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[280px]">
+        <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[17.5rem]">
           {/* Search Input */}
-          <div className="relative flex-1 min-w-[200px]">
+          <div className="relative flex-1 min-w-[12.5rem]">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -455,7 +455,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
                     <div className="flex items-center gap-1">
                       <span>
                         PRA/G
-                        <span className="block font-normal text-[11px]" aria-hidden="true">
+                        <span className="block font-normal text-[0.6875rem]" aria-hidden="true">
                           {view === 'z' ? 'projected z-score vs position' : 'projected percentile vs position'}
                         </span>
                         <span className="sr-only">: {praHeaderLabel}</span>
@@ -507,7 +507,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
                         <PlayerName id={player.player_id} name={player.player_name} />
                         {marker}
                       </div>
-                      <div className="text-[11px] text-slate-400 font-mono">
+                      <div className="text-[0.6875rem] text-slate-400 font-mono">
                         p10–p90 PTS: {player.pts_p10.toFixed(1)} – {player.pts_p90.toFixed(1)}
                       </div>
                     </td>

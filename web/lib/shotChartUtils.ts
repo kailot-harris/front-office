@@ -229,7 +229,7 @@ export function getThermalColor(deltaPct: number, status?: ZoneStatus): string {
     return 'rgba(100, 116, 139, 0.25)';
   }
   if (status === 'HOT') {
-    return deltaPct >= 0.10 ? 'rgba(239, 68, 68, 0.75)' : 'rgba(244, 63, 94, 0.65)';
+    return deltaPct >= 0.10 ? 'rgb(var(--c-red-500) / 0.75)' : 'rgb(var(--c-rose-500) / 0.65)';
   }
   if (status === 'COLD') {
     return deltaPct <= -0.10 ? 'rgba(6, 182, 212, 0.75)' : 'rgba(59, 130, 246, 0.65)';

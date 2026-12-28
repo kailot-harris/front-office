@@ -91,7 +91,7 @@ function LeaderScoreText({ data, view }: { data: StandardScoreData; view: Exclud
   const state = standardScoreDisplay(data);
   if (state === 'early_read') {
     return (
-      <span data-testid="leader-early-read" className="text-[11px] text-fo-muted">
+      <span data-testid="leader-early-read" className="text-[0.6875rem] text-fo-muted">
         early read
       </span>
     );
@@ -104,7 +104,7 @@ function LeaderScoreText({ data, view }: { data: StandardScoreData; view: Exclud
     if (!showsZ(data)) return null;
     return (
       <>
-        <span data-testid="leader-z" className="text-[11px] tabular-nums text-fo-muted">
+        <span data-testid="leader-z" className="text-[0.6875rem] tabular-nums text-fo-muted">
           {zText(data.z)}
         </span>
         {marker}
@@ -113,7 +113,7 @@ function LeaderScoreText({ data, view }: { data: StandardScoreData; view: Exclud
   }
   return (
     <>
-      <span data-testid="leader-percentile" className="text-[11px] tabular-nums text-fo-muted">
+      <span data-testid="leader-percentile" className="text-[0.6875rem] tabular-nums text-fo-muted">
         {percentileOrdinal(data.percentile)}
         <span className="sr-only"> percentile</span>
       </span>
@@ -197,16 +197,16 @@ function LeaderCardView({
         <h4 id={`leaders-${card.key}-title`} className="text-sm font-bold text-white">
           {card.label}
           {card.lower_is_better && (
-            <span className="ml-1 text-[11px] font-normal text-slate-400">(lowest leads)</span>
+            <span className="ml-1 text-[0.6875rem] font-normal text-slate-400">(lowest leads)</span>
           )}
         </h4>
-        <span data-testid="leader-through" className="shrink-0 text-[11px] text-slate-400">
+        <span data-testid="leader-through" className="shrink-0 text-[0.6875rem] text-slate-400">
           {card.through_date ? `Through ${card.through_date}` : 'Through date unavailable'}
         </span>
       </header>
 
       {card.noise_note && card.noise_note_text && (
-        <p data-testid="leader-noise-note" className="text-[11px] text-amber-300/90">
+        <p data-testid="leader-noise-note" className="text-[0.6875rem] text-amber-300/90">
           {card.noise_note_text}
         </p>
       )}
@@ -215,7 +215,7 @@ function LeaderCardView({
         <div data-testid="leader-empty" className="text-sm text-slate-300 py-2">
           <p className="font-semibold">Not enough games yet</p>
           {card.status !== 'ok' && card.null_reason && (
-            <p className="text-[11px] text-slate-400 mt-1">{card.null_reason}</p>
+            <p className="text-[0.6875rem] text-slate-400 mt-1">{card.null_reason}</p>
           )}
         </div>
       ) : (
@@ -231,7 +231,7 @@ function LeaderCardView({
                 <span className="w-6 text-right tabular-nums text-slate-400">{r.rank}</span>
                 <span className="flex-1 truncate text-slate-100">
                   <PlayerName id={resolveId(r)} name={r.player} />
-                  <span className="ml-1 text-[11px] text-slate-400">
+                  <span className="ml-1 text-[0.6875rem] text-slate-400">
                     {r.team}
                     {r.position ? ` · ${r.position}` : ''}
                   </span>
@@ -256,7 +256,7 @@ function LeaderCardView({
           )}
         </>
       )}
-      <p className="text-[11px] text-slate-400 mt-auto">
+      <p className="text-[0.6875rem] text-slate-400 mt-auto">
         Minimum: {card.minimum_full_season.toLocaleString('en-US')} {card.unit_label}
         {card.minimum_minutes_full_season
           ? ` and ${card.minimum_minutes_full_season.toLocaleString('en-US')} minutes`
@@ -319,9 +319,9 @@ export function LeagueLeadersPanel({
           ))}
         </div>
       </div>
-      <p className="text-[11px] text-slate-400">{m.position_note}</p>
+      <p className="text-[0.6875rem] text-slate-400">{m.position_note}</p>
       {block && view !== 'raw' && (
-        <p data-testid="leader-percentile-note" className="text-[11px] text-slate-400">
+        <p data-testid="leader-percentile-note" className="text-[0.6875rem] text-slate-400">
           The small figure beside a value is its{' '}
           {view === 'z'
             ? `z-score among players at the same position (G, F or C), ${block.season}`

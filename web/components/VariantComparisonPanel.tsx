@@ -276,7 +276,7 @@ function FamilyToggle({
       onClick={onToggle}
       aria-expanded={!collapsed}
       data-family-toggle={group.family || 'none'}
-      className={`inline-flex items-center gap-1 min-h-[24px] text-[11px] uppercase tracking-wide text-slate-400 hover:text-white ${className}`}
+      className={`inline-flex items-center gap-1 min-h-[24px] text-[0.6875rem] uppercase tracking-wide text-slate-400 hover:text-white ${className}`}
     >
       <Icon className="w-3.5 h-3.5" aria-hidden="true" />
       {group.label} ({group.rows.length})
@@ -288,7 +288,7 @@ function ProvenanceBadge({ provenance }: { provenance: VariantProvenance }) {
   const label = PROVENANCE_LABEL[provenance] ?? provenance;
   return (
     <span
-      className={`inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold uppercase tracking-wide ${PROVENANCE_CLASS[provenance] ?? 'bg-slate-800 text-slate-300 border-slate-700'}`}
+      className={`inline-block px-1.5 py-0.5 rounded border text-[0.625rem] font-semibold uppercase tracking-wide ${PROVENANCE_CLASS[provenance] ?? 'bg-slate-800 text-slate-300 border-slate-700'}`}
     >
       <GlossaryTerm term={label} label={label} />
     </span>
@@ -345,9 +345,9 @@ function PopulationTable({
       >
         <td className="py-2 pr-3">
           <div className="font-medium">{row.variant}</div>
-          <div className="text-[10px] font-mono text-slate-400">{row.id}</div>
+          <div className="text-[0.625rem] font-mono text-slate-400">{row.id}</div>
           {row.smallSample && (
-            <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[10px]">
+            <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[0.625rem]">
               small sample
             </span>
           )}
@@ -356,7 +356,7 @@ function PopulationTable({
         <td className="py-2 px-2 text-right font-mono">{row.games}</td>
         <td className="py-2 px-2 text-right font-mono">
           <div>{row.accuracy}</div>
-          <div className="text-[10px] text-slate-400">{row.interval}</div>
+          <div className="text-[0.625rem] text-slate-400">{row.interval}</div>
         </td>
         <td className="py-2 px-2 text-right font-mono">{row.gap}</td>
         {metricColumns.map((col) => (
@@ -380,27 +380,27 @@ function PopulationTable({
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="text-sm font-medium">{row.variant}</div>
-            <div className="text-[10px] font-mono text-slate-400">{row.id}</div>
+            <div className="text-[0.625rem] font-mono text-slate-400">{row.id}</div>
           </div>
           <ProvenanceBadge provenance={entry.provenance} />
         </div>
         <div className="grid grid-cols-3 gap-2 text-xs font-mono">
-          <div><div className="text-[10px] text-slate-400 font-sans">Games</div>{row.games}</div>
-          <div><div className="text-[10px] text-slate-400 font-sans">Accuracy</div>{row.accuracy}</div>
-          <div><div className="text-[10px] text-slate-400 font-sans">Gap (pp)</div>{row.gap}</div>
+          <div><div className="text-[0.625rem] text-slate-400 font-sans">Games</div>{row.games}</div>
+          <div><div className="text-[0.625rem] text-slate-400 font-sans">Accuracy</div>{row.accuracy}</div>
+          <div><div className="text-[0.625rem] text-slate-400 font-sans">Gap (pp)</div>{row.gap}</div>
         </div>
-        <div className="text-[10px] text-slate-400">95% interval: {row.interval}</div>
+        <div className="text-[0.625rem] text-slate-400">95% interval: {row.interval}</div>
         {showAll && (
-          <div className="grid grid-cols-3 gap-2 text-[11px] font-mono pt-1">
+          <div className="grid grid-cols-3 gap-2 text-[0.6875rem] font-mono pt-1">
             {ALL_METRIC_COLUMNS.map((col) => (
               <div key={col.key}>
-                <div className="text-[10px] text-slate-400 font-sans">{col.label}</div>
+                <div className="text-[0.625rem] text-slate-400 font-sans">{col.label}</div>
                 {String(row[col.key as keyof ComparisonRow])}
               </div>
             ))}
           </div>
         )}
-        {row.smallSample && <div className="text-[10px]">small sample</div>}
+        {row.smallSample && <div className="text-[0.625rem]">small sample</div>}
         <button
           type="button"
           onClick={() => onSelect(row.id)}
@@ -427,7 +427,7 @@ function PopulationTable({
               <th className="py-2 px-2 text-right">{sortHeader('games', 'Games', 'right')}</th>
               <th className="py-2 px-2 text-right">
                 {sortHeader('accuracy', 'Accuracy', 'right')}
-                <div className="text-[10px] font-normal">
+                <div className="text-[0.625rem] font-normal">
                   95% <GlossaryTerm term="Wilson interval" />
                 </div>
               </th>

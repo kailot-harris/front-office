@@ -452,7 +452,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
         <>
           {/* Marquee Quick-Select Bar */}
           <div className="space-y-2">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider block">
               Marquee Postseason Pairings
             </span>
             <div className="flex flex-wrap gap-2">
@@ -461,42 +461,42 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                 className="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-surface-raised border border-slate-800 hover:border-amber-500/60 text-slate-300 hover:text-amber-400 transition-all flex items-center gap-2"
               >
                 <span>NY vs MIN</span>
-                <span className="text-[11px] sm:text-[10px] text-amber-500 font-semibold">(2024/2026 Finals Rematch)</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] text-amber-500 font-semibold">(2024/2026 Finals Rematch)</span>
               </button>
               <button
                 onClick={() => handleQuickMatchup('LV', 'NY', 'LV', 'bo7')}
                 className="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-surface-raised border border-slate-800 hover:border-amber-500/60 text-slate-300 hover:text-amber-400 transition-all flex items-center gap-2"
               >
                 <span>LV vs NY</span>
-                <span className="text-[11px] sm:text-[10px] text-slate-400 font-semibold">(Heavyweight Clash)</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-semibold">(Heavyweight Clash)</span>
               </button>
               <button
                 onClick={() => handleQuickMatchup('MIN', 'LV', 'MIN', 'bo5')}
                 className="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-surface-raised border border-slate-800 hover:border-amber-500/60 text-slate-300 hover:text-amber-400 transition-all flex items-center gap-2"
               >
                 <span>MIN vs LV</span>
-                <span className="text-[11px] sm:text-[10px] text-slate-400 font-semibold">(West Finals Bo5)</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-semibold">(West Finals Bo5)</span>
               </button>
               <button
                 onClick={() => handleQuickMatchup('IND', 'CHI', 'IND', 'bo3')}
                 className="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-surface-raised border border-slate-800 hover:border-amber-500/60 text-slate-300 hover:text-amber-400 transition-all flex items-center gap-2"
               >
                 <span>IND vs CHI</span>
-                <span className="text-[11px] sm:text-[10px] text-slate-400 font-semibold">(Midwest Bo3)</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-semibold">(Midwest Bo3)</span>
               </button>
               <button
                 onClick={() => handleQuickMatchup('CON', 'IND', 'CON', 'bo5')}
                 className="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-surface-raised border border-slate-800 hover:border-amber-500/60 text-slate-300 hover:text-amber-400 transition-all flex items-center gap-2"
               >
                 <span>CON vs IND</span>
-                <span className="text-[11px] sm:text-[10px] text-slate-400 font-semibold">(East Semifinals)</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-semibold">(East Semifinals)</span>
               </button>
               <button
                 onClick={() => handleQuickMatchup('GS', 'LA', 'GS', 'bo3')}
                 className="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-surface-raised border border-slate-800 hover:border-amber-500/60 text-slate-300 hover:text-amber-400 transition-all flex items-center gap-2"
               >
                 <span>GS vs LA</span>
-                <span className="text-[11px] sm:text-[10px] text-slate-400 font-semibold">(California Clash)</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-semibold">(California Clash)</span>
               </button>
             </div>
           </div>
@@ -510,7 +510,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   <span className="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">
                     Team A
                   </span>
-                  <span className="text-[11px] sm:text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
                     {teamA?.conference}ern Conf
                   </span>
                 </div>
@@ -563,14 +563,14 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   </button>
                 </div>
                 {rerollNonce > 0 && (
-                  <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 -mt-2">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400 -mt-2">
                     Re-roll #{rerollNonce}
                   </span>
                 )}
 
                 {/* Series Format Selector */}
                 <div className="w-full space-y-1">
-                  <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 uppercase tracking-wider block text-center">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400 uppercase tracking-wider block text-center">
                     Postseason Round Format
                   </span>
                   <div className="grid grid-cols-3 gap-1 bg-surface p-1 rounded-lg border border-slate-800">
@@ -578,7 +578,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                       <button
                         key={fmt}
                         onClick={() => setFormat(fmt)}
-                        className={`py-1.5 text-[11px] font-mono font-bold rounded-md transition-all text-center ${
+                        className={`py-1.5 text-[0.6875rem] font-mono font-bold rounded-md transition-all text-center ${
                           format === fmt
                             ? 'bg-accent-600 text-white shadow-sm'
                             : 'text-slate-400 hover:text-white hover:bg-surface-raised'
@@ -588,14 +588,14 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                       </button>
                     ))}
                   </div>
-                  <span className="text-[11px] sm:text-[10px] text-slate-400 text-center block font-mono">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 text-center block font-mono">
                     {FORMAT_CONFIGS[format].label} — Win {FORMAT_CONFIGS[format].winThreshold} to advance
                   </span>
                 </div>
 
                 {/* Home Court Selector */}
                 <div className="w-full space-y-1">
-                  <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 uppercase tracking-wider block text-center">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400 uppercase tracking-wider block text-center">
                     Home-Court Advantage (+2.40 PTS)
                   </span>
                   <div className="grid grid-cols-2 gap-1 bg-surface p-1 rounded-lg border border-slate-800">
@@ -629,7 +629,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   <span className="text-xs font-mono uppercase tracking-wider text-sky-400 font-bold">
                     Team B
                   </span>
-                  <span className="text-[11px] sm:text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
                     {teamB?.conference}ern Conf
                   </span>
                 </div>
@@ -681,7 +681,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
               {/* Stat Highlights Bar */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-4 shadow">
-                  <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold">
                     Series Win Probability
                   </span>
                   <div className="flex items-center justify-between mt-1">
@@ -693,41 +693,41 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                       {(result.winProbB * 100).toFixed(1)}%
                     </span>
                   </div>
-                  <span className="text-[11px] sm:text-[10px] text-slate-400 mt-1 block">Model-projected series advance rate</span>
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 mt-1 block">Model-projected series advance rate</span>
                 </div>
 
                 <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-4 shadow">
-                  <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold">
                     Expected Series Length
                   </span>
                   <span className="font-mono text-2xl font-black text-white mt-1 block">
                     {result.avgGames} Games
                   </span>
-                  <span className="text-[11px] sm:text-[10px] text-slate-400 mt-0.5 block">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 mt-0.5 block">
                     {FORMAT_CONFIGS[format].roundName} ({format.toUpperCase()})
                   </span>
                 </div>
 
                 <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-4 shadow">
-                  <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold">
                     Series <GlossaryTerm termKey="sweepProb" />
                   </span>
                   <span className="font-mono text-2xl font-black text-indigo-400 mt-1 block">
                     {result.sweepProb}%
                   </span>
-                  <span className="text-[11px] sm:text-[10px] text-slate-400 mt-0.5 block">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 mt-0.5 block">
                     {FORMAT_CONFIGS[format].winThreshold}-0 outcome likelihood
                   </span>
                 </div>
 
                 <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-4 shadow">
-                  <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold">
                     <GlossaryTerm termKey="netRatingMargin" />
                   </span>
                   <span className="font-mono text-2xl font-black text-emerald-400 mt-1 block">
                     {result.netRatingMargin > 0 ? `+${result.netRatingMargin}` : result.netRatingMargin}
                   </span>
-                  <span className="text-[11px] sm:text-[10px] text-slate-400 mt-0.5 block">
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 mt-0.5 block">
                     Raw {result.ratingDiffRaw > 0 ? `+${result.ratingDiffRaw}` : result.ratingDiffRaw} / Mismatch {result.tacticalMismatchAdjustment > 0 ? `+${result.tacticalMismatchAdjustment}` : result.tacticalMismatchAdjustment}
                   </span>
                 </div>
@@ -759,17 +759,17 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   <div className="pt-4 border-t border-slate-800/80 space-y-2">
                     <div className="flex items-center justify-between text-xs font-bold text-slate-300">
                       <span>Exact Outcome Probabilities</span>
-                      <span className="font-mono text-[11px] sm:text-[10px] text-slate-400">10,000 Sims</span>
+                      <span className="font-mono text-[0.6875rem] sm:text-[0.625rem] text-slate-400">10,000 Sims</span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       {/* Team A Outcomes */}
                       <div className="space-y-1.5 bg-surface/60 p-2.5 rounded-lg border border-slate-800/80">
-                        <span className="font-bold text-amber-400 text-[11px] block">{result.teamA} Wins</span>
+                        <span className="font-bold text-amber-400 text-[0.6875rem] block">{result.teamA} Wins</span>
                         {result.gameDistributions
                           .filter((d) => d.winner === result.teamA)
                           .map((d) => (
-                            <div key={`a_${d.games}`} className="flex items-center justify-between font-mono text-[11px]">
+                            <div key={`a_${d.games}`} className="flex items-center justify-between font-mono text-[0.6875rem]">
                               <span className="text-slate-400">in {d.games} games</span>
                               <span className="font-bold text-slate-200">{d.probPct}%</span>
                             </div>
@@ -778,11 +778,11 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
 
                       {/* Team B Outcomes */}
                       <div className="space-y-1.5 bg-surface/60 p-2.5 rounded-lg border border-slate-800/80">
-                        <span className="font-bold text-sky-400 text-[11px] block">{result.teamB} Wins</span>
+                        <span className="font-bold text-sky-400 text-[0.6875rem] block">{result.teamB} Wins</span>
                         {result.gameDistributions
                           .filter((d) => d.winner === result.teamB)
                           .map((d) => (
-                            <div key={`b_${d.games}`} className="flex items-center justify-between font-mono text-[11px]">
+                            <div key={`b_${d.games}`} className="flex items-center justify-between font-mono text-[0.6875rem]">
                               <span className="text-slate-400">in {d.games} games</span>
                               <span className="font-bold text-slate-200">{d.probPct}%</span>
                             </div>
@@ -818,7 +818,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                       WNBA regulation 40-minute scaling: benches contract to an 8-woman rotation totaling exactly 200 player-minutes.
                     </p>
                   </div>
-                  <div className="text-[11px] font-mono text-slate-400">
+                  <div className="text-[0.6875rem] font-mono text-slate-400">
                     Talent Leverage: <strong className="text-amber-400">+{teamA?.top3TalentBump}</strong> ({teamACode}) vs <strong className="text-sky-400">+{teamB?.top3TalentBump}</strong> ({teamBCode})
                   </div>
                 </div>
@@ -860,7 +860,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                         <tbody className="divide-y divide-slate-800/60 bg-surface-raised/60">
                           {teamA?.rotation.map((p, idx) => (
                             <tr key={idx} className="hover:bg-slate-800/40">
-                              <td className="px-3 py-2 font-semibold text-slate-200 truncate max-w-[120px]">
+                              <td className="px-3 py-2 font-semibold text-slate-200 truncate max-w-[7.5rem]">
                                 <PlayerName id={p.playerId} name={p.playerName} />
                               </td>
                               <td className="px-2 py-2 text-slate-400">{p.position}</td>
@@ -871,7 +871,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                               <td className="px-2 py-2 text-right text-slate-300">{p.ast}</td>
                               <td className="px-2 py-2 text-center">
                                 <span
-                                  className={`text-[11px] sm:text-[9px] px-1.5 py-0.5 rounded font-sans font-bold ${
+                                  className={`text-[0.6875rem] sm:text-[0.5625rem] px-1.5 py-0.5 rounded font-sans font-bold ${
                                     p.role === 'Starter'
                                       ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                                       : p.role === 'Sixth Man'
@@ -925,7 +925,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                         <tbody className="divide-y divide-slate-800/60 bg-surface-raised/60">
                           {teamB?.rotation.map((p, idx) => (
                             <tr key={idx} className="hover:bg-slate-800/40">
-                              <td className="px-3 py-2 font-semibold text-slate-200 truncate max-w-[120px]">
+                              <td className="px-3 py-2 font-semibold text-slate-200 truncate max-w-[7.5rem]">
                                 <PlayerName id={p.playerId} name={p.playerName} />
                               </td>
                               <td className="px-2 py-2 text-slate-400">{p.position}</td>
@@ -936,7 +936,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                               <td className="px-2 py-2 text-right text-slate-300">{p.ast}</td>
                               <td className="px-2 py-2 text-center">
                                 <span
-                                  className={`text-[11px] sm:text-[9px] px-1.5 py-0.5 rounded font-sans font-bold ${
+                                  className={`text-[0.6875rem] sm:text-[0.5625rem] px-1.5 py-0.5 rounded font-sans font-bold ${
                                     p.role === 'Starter'
                                       ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
                                       : p.role === 'Sixth Man'
@@ -1005,7 +1005,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                     <span className="font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-400">
                       {series.round}
                     </span>
-                    <span className="text-slate-400 font-mono text-[11px]">
+                    <span className="text-slate-400 font-mono text-[0.6875rem]">
                       {series.gamesPlayed} of {series.seriesLength} Games
                     </span>
                   </div>
@@ -1017,7 +1017,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                       <TeamLink team={series.teamA}><TeamLogo team={series.teamA} size="md" /></TeamLink>
                       <div className="truncate">
                         <span className="text-sm font-bold block truncate"><TeamLink team={series.teamA}>{series.teamNameA}</TeamLink></span>
-                        <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">{series.teamA}</span>
+                        <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400">{series.teamA}</span>
                       </div>
                     </div>
 
@@ -1030,7 +1030,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                     <div className={`col-span-5 flex items-center gap-2 justify-end text-right ${!isWinnerA ? 'text-white' : 'text-slate-400'}`}>
                       <div className="truncate">
                         <span className="text-sm font-bold block truncate"><TeamLink team={series.teamB}>{series.teamNameB}</TeamLink></span>
-                        <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">{series.teamB}</span>
+                        <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400">{series.teamB}</span>
                       </div>
                       <TeamLink team={series.teamB}><TeamLogo team={series.teamB} size="md" /></TeamLink>
                     </div>
@@ -1062,7 +1062,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                             key={gIdx}
                             className="flex items-center justify-between bg-surface px-3 py-1.5 rounded-lg border border-slate-800/60 text-xs font-mono"
                           >
-                            <span className="text-slate-400 text-[11px] sm:text-[10px]">Game {gIdx + 1} ({g.gameDate})</span>
+                            <span className="text-slate-400 text-[0.6875rem] sm:text-[0.625rem]">Game {gIdx + 1} ({g.gameDate})</span>
                             <div className="flex items-center gap-3">
                               <span className={g.scoreA > g.scoreB ? 'text-amber-400 font-bold' : 'text-slate-400'}>
                                 {g.teamA} {g.scoreA}

@@ -26,7 +26,7 @@ export const HistoricalTwinCard: React.FC<HistoricalTwinCardProps> = ({ twin, ra
         <div>
           <div className="flex items-center gap-2">
             <span className="font-semibold text-sm text-slate-100">{twin.compName}</span>
-            <span className="text-[11px] sm:text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-medium">
+            <span className="text-[0.6875rem] sm:text-[0.625rem] uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-medium">
               {twin.position}
             </span>
           </div>
@@ -34,7 +34,7 @@ export const HistoricalTwinCard: React.FC<HistoricalTwinCardProps> = ({ twin, ra
             <Sparkles className="w-3 h-3 text-indigo-400" />
             <span>{twin.archetype}</span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[0.6875rem] text-slate-400 mt-0.5">
             {twin.keySharedTrait}
           </div>
         </div>

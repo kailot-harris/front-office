@@ -116,7 +116,7 @@ export function LiveResultStrip({ games, testId = 'live-result-strip', showSched
         })}
       </ul>
       {anyLive ? (
-        <p className="text-[11px] text-slate-400" data-testid="live-credit">
+        <p className="text-[0.6875rem] text-slate-400" data-testid="live-credit">
           {LIVE_CREDIT}
         </p>
       ) : null}

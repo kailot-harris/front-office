@@ -140,7 +140,7 @@ const ShotsExplorerContent: React.FC<ShotsExplorerClientProps> = ({
               >
                 <TeamLogo team={star.team} size="xs" />
                 <span>{star.player_name}</span>
-                <span className="text-[11px] sm:text-[10px] font-mono">({star.total_shots})</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono">({star.total_shots})</span>
               </button>
             );
           })}
@@ -217,7 +217,7 @@ const ShotsExplorerContent: React.FC<ShotsExplorerClientProps> = ({
 
           <div className="flex items-center gap-3 self-end sm:self-center">
             <div className="text-right">
-              <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold">
+              <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold">
                 Telemetry Baseline
               </span>
               <span className="text-xs font-mono font-bold text-emerald-400">

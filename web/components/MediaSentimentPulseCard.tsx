@@ -80,10 +80,10 @@ function ExtremeRow({
   return (
     <div className="p-3.5 rounded-xl bg-surface border border-slate-800/70 space-y-1.5">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <span className="text-[0.6875rem] sm:text-[0.625rem] font-bold uppercase tracking-wider text-slate-400">
           {label}
         </span>
-        <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-800 text-slate-200 border border-slate-700">
+        <span className="px-2 py-0.5 rounded text-[0.6875rem] font-mono font-bold bg-slate-800 text-slate-200 border border-slate-700">
           {formatSigned(item.score)}
         </span>
       </div>
@@ -101,7 +101,7 @@ function ExtremeRow({
         <span className="text-sm font-semibold text-slate-100 block">{item.headline}</span>
       )}
       {item.sourceId && (
-        <span className="font-mono text-[11px] text-slate-400 block">{item.sourceId}</span>
+        <span className="font-mono text-[0.6875rem] text-slate-400 block">{item.sourceId}</span>
       )}
     </div>
   );
@@ -122,7 +122,7 @@ function WordChips({
       : 'bg-rose-500/10 text-rose-300 border-rose-500/30';
   return (
     <div className="space-y-2">
-      <span className="text-[11px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <span className="text-[0.6875rem] sm:text-[0.625rem] font-bold uppercase tracking-wider text-slate-400">
         {title}
       </span>
       <div className="flex flex-wrap gap-1.5">
@@ -132,7 +132,7 @@ function WordChips({
           words.map((w) => (
             <span
               key={w.word}
-              className={`px-2 py-0.5 rounded text-[11px] font-medium border ${chip}`}
+              className={`px-2 py-0.5 rounded text-[0.6875rem] font-medium border ${chip}`}
             >
               {w.word} <span className="font-mono">{w.n}</span>
             </span>
@@ -222,7 +222,7 @@ export function MediaSentimentPulseCard({ pulse, trendSlot }: Props) {
       )}
 
       {/* Tier 3 — provenance / methodology. */}
-      <div className="pt-3 border-t border-slate-800/80 space-y-1 text-[11px] text-slate-400">
+      <div className="pt-3 border-t border-slate-800/80 space-y-1 text-[0.6875rem] text-slate-400">
         <p>
           {pulse.articleCount} article{pulse.articleCount === 1 ? '' : 's'} scored —{' '}
           {pulse.scrapedCount} full-text, {pulse.fallbackCount} from RSS summary.

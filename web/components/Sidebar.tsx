@@ -147,7 +147,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
                 </span>
               </div>
               <div className="w-full h-[2px] bg-gradient-to-r from-violet-400 via-violet-500/40 to-transparent rounded-full mt-1 mb-1" />
-              <p className="text-[11px] sm:text-[10px] text-slate-400 font-mono tracking-tight">2026-2027 Off-Season</p>
+              <p className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-mono tracking-tight">2026-2027 Off-Season</p>
             </div>
           </Link>
 
@@ -187,18 +187,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="bg-surface-raised/80 p-2 rounded-lg border border-slate-800/50">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">Schedule</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 block">Schedule</span>
                 <span className="font-mono font-bold text-slate-200">330 Games</span>
               </div>
               <div className="bg-surface-raised/80 p-2 rounded-lg border border-slate-800/50">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">Simulations</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 block">Simulations</span>
                 <span className="font-mono font-bold text-slate-200">1,000 Sims</span>
               </div>
 
               {/* Margin Sigma with ? Explainer Bubble & Compact Popover */}
               <div className="bg-surface-raised/80 p-2 rounded-lg border border-slate-800/50 relative">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] sm:text-[10px] text-slate-400 block">Margin σ</span>
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 block">Margin σ</span>
                   <button
                     type="button"
                     onClick={() => setShowSigmaExplainer(!showSigmaExplainer)}
@@ -232,15 +232,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
                         </button>
                       </div>
 
-                      <p className="text-[11px] text-slate-300 leading-relaxed">
+                      <p className="text-[0.6875rem] text-slate-300 leading-relaxed">
                         Standard deviation of single-game score differentials around expected margin. Converts point margins into game win probabilities:
                       </p>
 
-                      <div className="bg-surface p-2 rounded border border-slate-800 font-mono text-[10.5px] text-violet-400 font-semibold">
+                      <div className="bg-surface p-2 rounded border border-slate-800 font-mono text-[0.65625rem] text-violet-400 font-semibold">
                         P(Win) = Φ( Expected_Margin / 14 )
                       </div>
 
-                      <div className="space-y-1 font-mono text-[10.5px]">
+                      <div className="space-y-1 font-mono text-[0.65625rem]">
                         <div className="flex justify-between text-slate-300">
                           <span>Even matchup (0.0 pt):</span>
                           <span className="font-bold text-white">50.0%</span>
@@ -264,7 +264,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
               </div>
 
               <div className="bg-surface-raised/80 p-2 rounded-lg border border-slate-800/50">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">Variants</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 block">Variants</span>
                 <span className="font-mono font-bold text-accent-400" title="Bottom-Up, RAPM, Shot-Quality Fatigue, Style Embeddings (blended into the ensemble)">4 Blend</span>
               </div>
             </div>
@@ -274,7 +274,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
 
       <div className="pt-4 border-t border-slate-800/80 space-y-2">
         {generatedAt && (
-          <div className="flex items-center justify-between text-[11px] sm:text-[10px] text-slate-400 font-mono px-1">
+          <div className="flex items-center justify-between text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-mono px-1">
             <span>Updated</span>
             <time dateTime={generatedAt}>{generatedAt.slice(0, 10)}</time>
           </div>

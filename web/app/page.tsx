@@ -38,7 +38,7 @@ export default function HomePage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <span className="text-[0.6875rem] font-mono uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
                   {isSeriesDecided ? '2026 WNBA Champions' : '2026 WNBA Finals Game 7 Tonight'}
                 </span>
                 <span className="text-xs text-slate-400">October 31, 2026</span>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useRef } from 'react';
-import { PlayerShotData, ShotsMetadata, ZoneMetric, ShotRecord } from '@/lib/shotTypes';
+import { PlayerShotData, ShotsMetadata, ZoneMetric, ZoneStatus, ShotRecord } from '@/lib/shotTypes';
 import {
   filterPriorNShots,
   computeZoneMetrics,
@@ -29,6 +29,17 @@ interface PlayerShotChartProps {
   metadata: ShotsMetadata;
   initialN?: number | 'all';
 }
+
+// Cold zones get a dashed outline as well as their color, so hot and cold differ without color.
+const thermalProps = (deltaPct: number, status?: ZoneStatus) => {
+  const cold = status === 'COLD' || (status === undefined && deltaPct <= -0.05);
+  return {
+    style: {
+      fill: getThermalColor(deltaPct, status),
+      ...(cold ? { stroke: 'rgb(var(--c-slate-200))', strokeDasharray: '5 3', strokeWidth: 2 } : {}),
+    },
+  };
+};
 
 export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
   playerData,
@@ -95,7 +106,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Controls Bar */}
-      <div className="bg-surface-raised/90 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-surface-raised/90 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:[.fo-detail-body_&]:flex-wrap items-center justify-between gap-4">
         {/* Prior N Window Controls */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold uppercase tracking-wider mr-1">
@@ -168,7 +179,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
         <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-3 shadow-sm">
-          <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold">
+          <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold">
             Field Goals
           </span>
           <div className="flex items-baseline gap-1 mt-0.5">
@@ -181,7 +192,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
         </div>
 
         <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-3 shadow-sm">
-          <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold">
+          <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold">
             Effective FG%
           </span>
           <div className="mt-0.5">
@@ -189,11 +200,11 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
               {(overall.eFgPct * 100).toFixed(1)}%
             </span>
           </div>
-          <span className="text-[11px] sm:text-[10px] text-slate-400 block truncate">eFG (3PT adjusted)</span>
+          <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 block truncate">eFG (3PT adjusted)</span>
         </div>
 
         <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-3 shadow-sm">
-          <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold">
+          <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold">
             3-Point Rate
           </span>
           <div className="flex items-baseline gap-1 mt-0.5">
@@ -206,7 +217,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
         </div>
 
         <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-3 shadow-sm">
-          <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold">
+          <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold">
             Rim Frequency
           </span>
           <div className="mt-0.5">
@@ -214,11 +225,11 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
               {(overall.rimFreq * 100).toFixed(0)}%
             </span>
           </div>
-          <span className="text-[11px] sm:text-[10px] text-slate-400 block truncate">&lt; 4.0 ft Restricted</span>
+          <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 block truncate">&lt; 4.0 ft Restricted</span>
         </div>
 
         <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-3 shadow-sm">
-          <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold flex items-center gap-1">
+          <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold flex items-center gap-1">
             <Flame className="w-3 h-3 text-rose-400" />
             <span>Hot Zones</span>
           </span>
@@ -227,11 +238,11 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
               {overall.hotCount}
             </span>
           </div>
-          <span className="text-[11px] sm:text-[10px] text-slate-400 block truncate">z &gt;= +1.3 vs WNBA</span>
+          <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 block truncate">z &gt;= +1.3 vs WNBA</span>
         </div>
 
         <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-3 shadow-sm">
-          <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-bold flex items-center gap-1">
+          <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider text-slate-400 block font-bold flex items-center gap-1">
             <Snowflake className="w-3 h-3 text-cyan-400" />
             <span>Cold Zones</span>
           </span>
@@ -240,7 +251,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
               {overall.coldCount}
             </span>
           </div>
-          <span className="text-[11px] sm:text-[10px] text-slate-400 block truncate">z &lt;= -1.3 vs WNBA</span>
+          <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 block truncate">z &lt;= -1.3 vs WNBA</span>
         </div>
       </div>
 
@@ -289,10 +300,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   {/* Restricted Area */}
                   <path
                     d="M 210 417.5 A 40 40 0 0 1 290 417.5 Z"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Restricted Area')?.deltaPct || 0,
-                      zoneMetricsMap.get('Restricted Area')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Restricted Area')?.deltaPct || 0, zoneMetricsMap.get('Restricted Area')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -303,10 +311,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                     y="355"
                     width="160"
                     height="62.5"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Paint (Low / Floater)')?.deltaPct || 0,
-                      zoneMetricsMap.get('Paint (Low / Floater)')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Paint (Low / Floater)')?.deltaPct || 0, zoneMetricsMap.get('Paint (Low / Floater)')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -317,10 +322,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                     y="280"
                     width="160"
                     height="75"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Paint (High / FT)')?.deltaPct || 0,
-                      zoneMetricsMap.get('Paint (High / FT)')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Paint (High / FT)')?.deltaPct || 0, zoneMetricsMap.get('Paint (High / FT)')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -331,10 +333,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                     y="330"
                     width="40"
                     height="140"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Left Corner 3')?.deltaPct || 0,
-                      zoneMetricsMap.get('Left Corner 3')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Left Corner 3')?.deltaPct || 0, zoneMetricsMap.get('Left Corner 3')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -345,10 +344,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                     y="330"
                     width="40"
                     height="140"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Right Corner 3')?.deltaPct || 0,
-                      zoneMetricsMap.get('Right Corner 3')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Right Corner 3')?.deltaPct || 0, zoneMetricsMap.get('Right Corner 3')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -356,10 +352,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   {/* Left Baseline Mid */}
                   <path
                     d="M 40 470 L 40 330 L 170 330 L 170 470 Z"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Left Baseline Mid')?.deltaPct || 0,
-                      zoneMetricsMap.get('Left Baseline Mid')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Left Baseline Mid')?.deltaPct || 0, zoneMetricsMap.get('Left Baseline Mid')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -367,10 +360,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   {/* Right Baseline Mid */}
                   <path
                     d="M 330 470 L 330 330 L 460 330 L 460 470 Z"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Right Baseline Mid')?.deltaPct || 0,
-                      zoneMetricsMap.get('Right Baseline Mid')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Right Baseline Mid')?.deltaPct || 0, zoneMetricsMap.get('Right Baseline Mid')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -378,10 +368,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   {/* Left Wing Mid */}
                   <path
                     d="M 40 330 L 170 330 L 170 280 L 180 248.5 A 221.5 221.5 0 0 1 40 330 Z"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Left Wing Mid')?.deltaPct || 0,
-                      zoneMetricsMap.get('Left Wing Mid')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Left Wing Mid')?.deltaPct || 0, zoneMetricsMap.get('Left Wing Mid')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -389,10 +376,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   {/* Right Wing Mid */}
                   <path
                     d="M 460 330 L 330 330 L 330 280 L 320 248.5 A 221.5 221.5 0 0 0 460 330 Z"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Right Wing Mid')?.deltaPct || 0,
-                      zoneMetricsMap.get('Right Wing Mid')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Right Wing Mid')?.deltaPct || 0, zoneMetricsMap.get('Right Wing Mid')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -400,10 +384,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   {/* Center Mid */}
                   <path
                     d="M 170 280 L 330 280 A 80 80 0 0 0 170 280 Z"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Center Mid')?.deltaPct || 0,
-                      zoneMetricsMap.get('Center Mid')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Center Mid')?.deltaPct || 0, zoneMetricsMap.get('Center Mid')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -411,10 +392,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   {/* Left Wing 3 */}
                   <path
                     d="M 0 330 L 40 330 A 221.5 221.5 0 0 1 180 248.5 L 180 140 L 0 140 Z"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Left Wing 3')?.deltaPct || 0,
-                      zoneMetricsMap.get('Left Wing 3')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Left Wing 3')?.deltaPct || 0, zoneMetricsMap.get('Left Wing 3')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -422,10 +400,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   {/* Right Wing 3 */}
                   <path
                     d="M 500 330 L 460 330 A 221.5 221.5 0 0 0 320 248.5 L 320 140 L 500 140 Z"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Right Wing 3')?.deltaPct || 0,
-                      zoneMetricsMap.get('Right Wing 3')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Right Wing 3')?.deltaPct || 0, zoneMetricsMap.get('Right Wing 3')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -433,10 +408,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   {/* Center 3 */}
                   <path
                     d="M 180 248.5 A 221.5 221.5 0 0 1 320 248.5 L 320 140 L 180 140 Z"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Center 3')?.deltaPct || 0,
-                      zoneMetricsMap.get('Center 3')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Center 3')?.deltaPct || 0, zoneMetricsMap.get('Center 3')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -447,10 +419,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                     y="0"
                     width="500"
                     height="140"
-                    fill={getThermalColor(
-                      zoneMetricsMap.get('Deep / Logo 3')?.deltaPct || 0,
-                      zoneMetricsMap.get('Deep / Logo 3')?.status
-                    )}
+                    {...thermalProps(zoneMetricsMap.get('Deep / Logo 3')?.deltaPct || 0, zoneMetricsMap.get('Deep / Logo 3')?.status)}
                     stroke="#1e293b"
                     strokeWidth="1"
                   />
@@ -464,7 +433,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                     <polygon
                       key={bin.id}
                       points={bin.points}
-                      fill={getThermalColor(bin.deltaPct)}
+                      {...thermalProps(bin.deltaPct)}
                       stroke="#0f172a"
                       strokeWidth="1.2"
                       className="transition-all hover:stroke-white cursor-pointer"
@@ -515,19 +484,37 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                     const sy = toSvgY(shot.y);
                     const isMade = shot.made;
 
-                    return (
+                    const r = viewMode === 'scatter' ? 4 : 2.5;
+                    const mark = {
+                      opacity: viewMode === 'scatter' ? 0.85 : 0.45,
+                      onMouseEnter: () => setHoveredShot(shot),
+                      onMouseLeave: () => setHoveredShot(null),
+                      // fill-box keeps the hover zoom centered on the mark itself.
+                      style: { transformBox: 'fill-box', transformOrigin: 'center' } as const,
+                    };
+
+                    // A make is a dot and a miss is a cross, so they differ without color.
+                    return isMade ? (
                       <circle
                         key={idx}
+                        {...mark}
                         cx={sx}
                         cy={sy}
-                        r={viewMode === 'scatter' ? 4 : 2.5}
-                        fill={isMade ? '#22c55e' : '#ef4444'}
-                        opacity={viewMode === 'scatter' ? 0.85 : 0.45}
+                        r={r}
                         stroke="#0f172a"
                         strokeWidth="0.5"
-                        className="cursor-pointer hover:scale-150 transition-transform"
-                        onMouseEnter={() => setHoveredShot(shot)}
-                        onMouseLeave={() => setHoveredShot(null)}
+                        className="fill-emerald-500 cursor-pointer hover:scale-150 transition-transform"
+                      />
+                    ) : (
+                      <path
+                        key={idx}
+                        {...mark}
+                        d={`M ${sx - r} ${sy - r} l ${2 * r} ${2 * r} m 0 ${-2 * r} l ${-2 * r} ${2 * r}`}
+                        fill="none"
+                        strokeWidth={r / 2}
+                        strokeLinecap="round"
+                        pointerEvents="all"
+                        className="stroke-rose-500 cursor-pointer hover:scale-150 transition-transform"
                       />
                     );
                   })}
@@ -547,10 +534,10 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   <span>{hoveredShot.made ? 'MADE' : 'MISSED'} {hoveredShot.val}PT</span>
                 </div>
                 <div className="text-slate-300">{hoveredShot.type || 'Shot Attempt'}</div>
-                <div className="text-slate-400 text-[11px] mt-0.5">
+                <div className="text-slate-400 text-[0.6875rem] mt-0.5">
                   Dist: {hoveredShot.dist} ft • {hoveredShot.zone}
                 </div>
-                <div className="text-slate-400 text-[11px] sm:text-[10px]">
+                <div className="text-slate-400 text-[0.6875rem] sm:text-[0.625rem]">
                   Q{hoveredShot.period} {hoveredShot.clock}
                 </div>
               </div>
@@ -558,15 +545,15 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
           </div>
 
           {/* Legend Bar */}
-          <div className="w-full flex items-center justify-between mt-4 px-2 text-[11px] font-mono text-slate-400">
+          <div className="w-full flex items-center justify-between mt-4 px-2 text-[0.6875rem] font-mono text-slate-400">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
               <span>Made</span>
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500 ml-2" />
+              <span aria-hidden="true" className="ml-2 text-base leading-none font-bold text-rose-500">&times;</span>
               <span>Missed</span>
             </div>
-            <div className="flex items-center gap-1 text-[11px] sm:text-[10px]">
-              <span className="px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">
+            <div className="flex items-center gap-1 text-[0.6875rem] sm:text-[0.625rem]">
+              <span className="px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-dashed border-cyan-800">
                 Cold &lt;-5%
               </span>
               <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Avg</span>
@@ -583,7 +570,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
             <div>
               <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
                 <span>14 Spatial Zones Breakdown</span>
-                <span className="text-[11px] sm:text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
+                <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
                   Bayes Shrinkage
                 </span>
               </h3>
@@ -593,7 +580,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
             </div>
 
             {/* Filter Pill */}
-            <div className="flex items-center gap-1 bg-surface p-1 rounded-lg border border-slate-800 text-[11px] sm:text-[10px] font-bold">
+            <div className="flex items-center gap-1 bg-surface p-1 rounded-lg border border-slate-800 text-[0.6875rem] sm:text-[0.625rem] font-bold">
               {(['ALL', 'HOT', 'COLD'] as const).map((f) => (
                 <button
                   key={f}
@@ -610,7 +597,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
           </div>
 
           {/* Zones Table */}
-          <div className="overflow-y-auto max-h-[460px] space-y-2 pr-1" tabIndex={0} role="region" aria-label="Shot zone list">
+          <div className="overflow-y-auto max-h-[28.75rem] space-y-2 pr-1" tabIndex={0} role="region" aria-label="Shot zone list">
             {filteredZoneMetrics.map((zm) => {
               const display = getZoneDisplayName(zm.zone);
               const badge = getStatusBadge(zm.status);
@@ -624,33 +611,33 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                   <div className="flex items-center justify-between mb-1.5">
                     <div>
                       <span className="font-bold text-white block">{display.name}</span>
-                      <span className="text-[11px] sm:text-[10px] text-slate-400">{display.subtitle}</span>
+                      <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400">{display.subtitle}</span>
                     </div>
                     <span
-                      className={`text-[11px] sm:text-[9px] font-mono font-bold px-2 py-0.5 rounded border flex items-center gap-1 ${badge.bg}`}
+                      className={`text-[0.6875rem] sm:text-[0.5625rem] font-mono font-bold px-2 py-0.5 rounded border flex items-center gap-1 ${badge.bg}`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
                       <span>{badge.label}</span>
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800/60 font-mono text-[11px]">
+                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800/60 font-mono text-[0.6875rem]">
                     <div>
-                      <span className="text-[11px] sm:text-[9px] text-slate-400 uppercase block">FGA</span>
+                      <span className="text-[0.6875rem] sm:text-[0.5625rem] text-slate-400 uppercase block">FGA</span>
                       <span className="font-bold text-slate-200">
                         {zm.fgm}/{zm.fga}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[11px] sm:text-[9px] text-slate-400 uppercase block">FG%</span>
+                      <span className="text-[0.6875rem] sm:text-[0.5625rem] text-slate-400 uppercase block">FG%</span>
                       <span className="font-bold text-white">
                         {zm.fga > 0 ? `${(zm.fgPct * 100).toFixed(0)}%` : '—'}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[11px] sm:text-[9px] text-slate-400 uppercase block">vs WNBA</span>
+                      <span className="text-[0.6875rem] sm:text-[0.5625rem] text-slate-400 uppercase block">vs WNBA</span>
                       <span
                         className={`font-bold ${
                           zm.deltaPct > 0 ? 'text-rose-400' : zm.deltaPct < 0 ? 'text-cyan-400' : 'text-slate-400'
@@ -661,7 +648,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
                     </div>
 
                     <div>
-                      <span className="text-[11px] sm:text-[9px] text-slate-400 uppercase block">PPS</span>
+                      <span className="text-[0.6875rem] sm:text-[0.5625rem] text-slate-400 uppercase block">PPS</span>
                       <span className="font-bold text-amber-400">
                         {zm.fga > 0 ? zm.pps.toFixed(2) : '—'}
                       </span>
