@@ -6,7 +6,7 @@ import React, { createElement } from 'react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { LeagueLeadersPanel, LeaderCardView } from '../../components/LeagueLeadersPanel';
 import { LeaderSources } from '../../components/LeaderSources';
@@ -17,6 +17,7 @@ import { PLAYER_PAYLOADS, buildPlayerDetail, type PlayerPayloads } from '../../c
 import TeamPage from '../../app/teams/[team]/page';
 import { DATA_SOURCES, leaderCardSource, leaderSourceParts, uniqueSourceParts } from '../../lib/dataStamp';
 import { getTeamCodes, getTeamPageData } from '../../lib/teamPageData';
+import * as siteData from '../../lib/data';
 import type { LeaderCard, PlayerLeadersPayload } from '../../lib/playerLeadersTypes';
 import type { NflGameDetailPayload } from '../../lib/gameDetailTypes';
 import type { MatchupGame, VisualMediaItem } from '../../lib/types';
@@ -113,22 +114,53 @@ describe('a card with no source', () => {
 });
 
 describe('LeaderSources (team pages and the player panel)', () => {
-  it('lists each credit once', () => {
-    render(<LeaderSources sources={[cardOf('pressures').source, cardOf('sacks').source, cardOf('pressures').source]} />);
-    expect(screen.getByTestId('leader-sources').textContent).toBe(`Sources: ${PFR}; nflverse player stats`);
+  // Published `source` strings, written out so these cases do not depend on the day's data.
+  const STATS = 'nflreadr::load_player_stats(summary_level = "week")';
+  const PBP = 'nflreadr::load_pbp()';
+  /** The line's full text for these credits: "Source:" for one, "Sources:" for several. */
+  const creditLine = (parts: string[]) => `${parts.length === 1 ? 'Source' : 'Sources'}: ${parts.join('; ')}`;
+  /** The credit line on a rendered team page. */
+  const teamPageLine = (team: string) => {
+    const page = document.createElement('div');
+    page.innerHTML = renderToStaticMarkup(createElement(TeamPage, { params: { team } }));
+    return page.querySelector('[data-testid="leader-sources"]')?.textContent;
+  };
+  const SHAPES: [string, string[], string][] = [
+    ['one source', [STATS, STATS], 'Source: nflverse player stats'],
+    ['several sources', [STATS, PBP, STATS], 'Sources: nflverse player stats; nflverse play-by-play'],
+  ];
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each(SHAPES)('lists each credit once under a label that fits: %s', (_name, sources, line) => {
+    render(<LeaderSources sources={sources} />);
+    expect(screen.getByTestId('leader-sources').textContent).toBe(line);
   });
   it('renders nothing with no sources', () => {
     expect(render(<LeaderSources sources={[]} />).container.innerHTML).toBe('');
   });
-  it('a team page with league-leader rows credits their sources', () => {
+  it.each(SHAPES)('a team page credits the sources of its leader rows: %s', (_name, sources, line) => {
+    const team = getTeamCodes()[0];
+    const published = siteData.getPlayerLeaders()!;
+    const row = published.cards.flatMap((c) => c.leaders)[0];
+    const cards = sources.map((source, i): LeaderCard => ({
+      ...published.cards[0],
+      key: `fixed_${i}`,
+      label: `Fixed board ${i}`,
+      status: 'ok',
+      source,
+      leaders: [{ ...row, team }],
+    }));
+    vi.spyOn(siteData, 'getPlayerLeaders').mockReturnValue({ ...published, cards });
+    expect(teamPageLine(team)).toBe(line);
+  });
+  it('a team page with published league-leader rows credits their sources', () => {
     const team = getTeamCodes().find((t) => (getTeamPageData(t).data.roster?.leaders.length ?? 0) > 0)!;
     expect(team).toBeTruthy();
     const leaders = getTeamPageData(team).data.roster!.leaders;
     for (const l of leaders) expect(l.source.length).toBeGreaterThan(0);
-    const html = renderToStaticMarkup(createElement(TeamPage, { params: { team } }));
-    const expected = `Sources: ${uniqueSourceParts(leaders.map((l) => l.source)).join('; ')}`;
-    expect(html).toContain('data-testid="leader-sources"');
-    expect(html).toContain(expected);
+    expect(teamPageLine(team)).toBe(creditLine(uniqueSourceParts(leaders.map((l) => l.source))));
   });
   it('the player panel credits the sources of the leader boards a player is on', () => {
     const read = (file: string) => JSON.parse(readFileSync(path.join(WEB, 'public', 'data', file), 'utf8'));
