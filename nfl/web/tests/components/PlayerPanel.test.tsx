@@ -159,7 +159,15 @@ describe('buildPlayerDetail', () => {
   });
 
   it('treats an all-null profile as no data', () => {
-    const c = PAYLOADS.clutch!.find((p) => p.provenance === 'REAL_CURRENT_SEASON')!;
+    // A fixed qualified row: early in a season the file has none.
+    const c = {
+      ...PAYLOADS.clutch![0],
+      provenance: 'REAL_CURRENT_SEASON',
+      clutchAttempts: 40,
+      clutchEpa: 0.2,
+      baselineEpa: 0.1,
+      clutchEpaDelta: 0.1,
+    } as NonNullable<typeof PAYLOADS.clutch>[number];
     expect(clutchIsEmpty(c)).toBe(false);
     expect(
       clutchIsEmpty({
@@ -221,11 +229,28 @@ describe('PlayerPanelBody', () => {
 
   it('peer names open the panel for that peer', async () => {
     const onOpen = vi.fn();
-    const d = buildPlayerDetail(FULL_ID, PAYLOADS)!;
+    // Fixed peers: a published profile may have none.
+    const peer = (playerId: string, compName: string) => ({
+      playerId,
+      compName,
+      era: '2026',
+      archetype: null,
+      position: 'WR' as const,
+      similarityPct: 90,
+      keySharedTrait: 'fixed trait',
+    });
+    const dna = {
+      ...PAYLOADS.dna!,
+      profiles: PAYLOADS.dna!.profiles.map((p) =>
+        p.playerId === FULL_ID ? { ...p, peerComps: [peer('peer-a', 'Peer A'), peer('peer-b', 'Peer B')] } : p,
+      ),
+    };
+    const d = buildPlayerDetail(FULL_ID, { ...PAYLOADS, dna })!;
     render(<PlayerPanelBody detail={d} onOpenPlayer={onOpen} />);
     const peers = within(screen.getByTestId('player-peers')).getAllByRole('button');
-    await userEvent.click(peers[0]);
-    expect(onOpen).toHaveBeenCalledWith(d.dna!.profile.peerComps[0].playerId);
+    expect(peers).toHaveLength(2);
+    await userEvent.click(peers[1]);
+    expect(onOpen).toHaveBeenCalledWith('peer-b');
   });
 });
 

@@ -53,8 +53,23 @@ describe('WpaSeasonSection', () => {
 
   it('ranks players at or above a published minimum, by total, and filters by team', async () => {
     const min = 50;
-    const data: PlayerWpaFile = { ...DATA, reliability: { ...DATA.reliability, sample_minimum: min } };
-    const eligible = DATA.players.filter((p) => (p.sample_count ?? 0) >= min);
+    // Fixed players on both sides of the minimum: in week 1 nobody in the file has reached it.
+    const player = (name: string, team: string, sample: number, total: number) => ({
+      ...DATA.players[0],
+      player_id: name,
+      player_name: name,
+      team,
+      sample_count: sample,
+      wpa_total: total,
+    });
+    const players = [
+      player('Below Minimum', 'KC', min - 1, 9),
+      player('At Minimum', 'KC', min, 0.4),
+      player('Over Minimum', 'BUF', min + 30, 1.2),
+      player('Second Chief', 'KC', min + 5, 0.1),
+    ];
+    const data: PlayerWpaFile = { ...DATA, players, reliability: { ...DATA.reliability, sample_minimum: min } };
+    const eligible = players.filter((p) => (p.sample_count ?? 0) >= min);
     render(<WpaSeasonSection data={data} />);
     expect(screen.queryByTestId('wpa-withheld')).toBeNull();
     const rows = screen.getAllByTestId('wpa-row');

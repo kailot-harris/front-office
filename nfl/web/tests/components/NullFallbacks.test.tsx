@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { StandingsClient } from '@/components/StandingsClient';
 import { MatchupCard } from '@/components/MatchupCard';
 import { TeamsClient } from '@/components/TeamsClient';
@@ -105,7 +105,9 @@ describe('Bucket C null-with-reason UI rendering (#252 PR A)', () => {
       ),
     };
     const { unmount } = render(<DiagnosticsClient data={withEmptyBin} />);
-    expect(screen.getByText('not available')).toBeInTheDocument();
+    // Scoped to the calibration table: other live metrics may also be unavailable.
+    const bins = screen.getByRole('region', { name: 'Decile probability breakdown' });
+    expect(within(bins).getByText('not available')).toBeInTheDocument();
     unmount();
 
     const emptyCurve = {

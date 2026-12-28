@@ -171,7 +171,19 @@ describe('PassingExplorerClient SVG & keyboard accessibility (NFL#84)', () => {
 });
 
 describe('ClutchClient SVG scatter accessibility (NFL#84)', () => {
-  const profiles = clutch();
+  // Two fixed qualified QBs: early in a season the published file has none.
+  const profiles = clutch().map((p, i) =>
+    i < 2
+      ? {
+          ...p,
+          provenance: 'REAL_CURRENT_SEASON' as const,
+          clutchAttempts: p.minClutchAttempts + 20,
+          clutchEpa: 9 - i,
+          baselineEpa: 0,
+          clutchEpaDelta: 9 - i,
+        }
+      : p,
+  );
   const qualified = profiles
     .filter((p) => p.provenance === 'REAL_CURRENT_SEASON' && p.clutchEpaDelta !== null)
     .sort((a, b) => (b.clutchEpaDelta ?? -99) - (a.clutchEpaDelta ?? -99));

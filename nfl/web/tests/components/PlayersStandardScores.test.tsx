@@ -1,6 +1,8 @@
 /**
- * NFL Players hub percentiles and z-scores (front-office#386) against the published
- * player_leaders.json, player_qb_profiles.json and their blocks:
+ * NFL Players hub percentiles and z-scores (front-office#386). Card definitions, stat
+ * metadata and the QB table come from the published player_leaders.json,
+ * player_qb_profiles.json and their blocks. Each stat's status and the leader rows are
+ * fixed here, because both change with the season and the reliability study (#503):
  * - the raw view (default, and every view before the launch date) is the page as before:
  *   no figure, no "early read", no marker, same markup;
  * - percentile and z views show the published figures, "early read" on early-read cards,
@@ -34,10 +36,60 @@ import {
 import type { QbProfile } from '../../lib/types';
 import { loadRaw } from '../helpers/datasets';
 
-const DATA = loadRaw('player_leaders.json') as PlayerLeadersWithScores;
-const BLOCK = DATA.standard_scores as StandardScoresBlock;
+const PUBLISHED = loadRaw('player_leaders.json') as PlayerLeadersWithScores;
+const PUBLISHED_BLOCK = PUBLISHED.standard_scores as StandardScoresBlock;
 const QBS = loadRaw('player_qb_profiles.json') as QbProfile[];
-const QB_BLOCK = (loadRaw('player_qb_profiles.standard_scores.json') as { standard_scores: StandardScoresBlock }).standard_scores;
+const PUBLISHED_QB_BLOCK = (loadRaw('player_qb_profiles.standard_scores.json') as { standard_scores: StandardScoresBlock })
+  .standard_scores;
+
+// Stats not named here are 'hidden'.
+const FIXED_STATUS: Record<string, 'ranked' | 'early_read' | 'pending_335'> = {
+  pass_ypg: 'ranked',
+  rush_ypg: 'ranked',
+  rec_ypg: 'ranked',
+  pass_succ: 'early_read',
+  sack_rate: 'early_read',
+  catch_rate: 'early_read',
+  pass_td: 'pending_335',
+  off_epa_roll: 'pending_335',
+  off_cpoe_roll: 'pending_335',
+};
+const fixedBlock = (block: StandardScoresBlock): StandardScoresBlock => ({
+  ...block,
+  stats: Object.fromEntries(
+    Object.entries(block.stats).map(([key, meta]) => {
+      const status = FIXED_STATUS[key] ?? 'hidden';
+      return [key, { ...meta, status, sample_minimum: status === 'pending_335' ? null : meta.sample_minimum }];
+    }),
+  ),
+});
+
+// Three rows per card: an outlier, a row inside the threshold and a row with no figures.
+const fixedRow = (n: number, value: number, percentile: number | null, z: number | null): LeaderRowWithScores => ({
+  rank: n,
+  player_id: `fixed-${n}`,
+  player: `Fixed Player ${n}`,
+  team: 'GB',
+  position: 'QB',
+  position_group: 'QB',
+  value,
+  sample: 100,
+  required: 50,
+  team_games_played: 10,
+  percentile_position: percentile,
+  z_position: z,
+  percentile_league: percentile,
+  z_league: z,
+});
+const FIXED_ROWS = [fixedRow(1, 0.75, 99.4, 2.51), fixedRow(2, 0.6, 71.2, 0.55), fixedRow(3, 0.5, null, null)];
+
+const BLOCK = fixedBlock(PUBLISHED_BLOCK);
+const QB_BLOCK = fixedBlock(PUBLISHED_QB_BLOCK);
+const DATA: PlayerLeadersWithScores = {
+  ...PUBLISHED,
+  standard_scores: BLOCK,
+  cards: PUBLISHED.cards.map((c) => ({ ...c, status: 'ok', leaders: FIXED_ROWS })),
+};
 const statusOf = (k: string) => BLOCK.stats[k].status;
 const cardsWith = (s: string) => DATA.cards.filter((c) => statusOf(c.key) === s && c.leaders.length > 0);
 
@@ -59,7 +111,7 @@ describe('the data the views read', () => {
   it('has ranked, early-read and pending cards to show', () => {
     expect(cardsWith('ranked').map((c) => c.key)).toEqual(['pass_ypg', 'rush_ypg', 'rec_ypg']);
     expect(cardsWith('early_read').map((c) => c.key)).toEqual(['pass_succ', 'sack_rate', 'catch_rate']);
-    expect(cardsWith('pending_335').length).toBeGreaterThan(0);
+    expect(cardsWith('pending_335').map((c) => c.key)).toEqual(['pass_td']);
   });
 
   it('peer labels name the NFL position groups', () => {
@@ -84,8 +136,9 @@ describe('the data the views read', () => {
     expect(leaderScore(prow, pct, BLOCK).value).toBeCloseTo(prow.value * 100, 9);
   });
 
-  it('qbScore reads the QB table fields (pending today: status pending_335, no figure)', () => {
-    const d = qbScore(QBS[0], QB_BLOCK, 'off_epa_roll');
+  it('qbScore reads the QB table fields (a pending stat: status pending_335, no figure)', () => {
+    const row = { ...QBS[0], off_epa_roll_percentile_position: null, off_epa_roll_z_position: null };
+    const d = qbScore(row, QB_BLOCK, 'off_epa_roll');
     expect(d.status).toBe('pending_335');
     expect(d.percentile).toBeNull();
     expect(d.peerLabel).toBe('quarterbacks');

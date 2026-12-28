@@ -29,12 +29,14 @@ describe('Attribution & Explainability Export Suite (Issue #115 / 2-6)', () => {
   it('finds completed game detail files on disk matching the slate count', () => {
     expect(fs.existsSync(MATCHUPS_FILE), 'matchups_current_week.json must exist').toBe(true);
     const rawMatchups = JSON.parse(fs.readFileSync(MATCHUPS_FILE, 'utf8')) as {
-      matchups: { is_completed: boolean; has_game_detail?: boolean }[];
+      matchups: { game_id: string; is_completed: boolean; has_game_detail?: boolean }[];
     };
     const completedWithDetailCount = rawMatchups.matchups.filter(
       (m) => m.has_game_detail ?? m.is_completed
     ).length;
-    expect(gameFiles.length).toBe(completedWithDetailCount);
+    // Earlier seasons' files stay on disk, so count this slate's season only.
+    const season = rawMatchups.matchups[0].game_id.split('_')[0];
+    expect(gameFiles.filter((f) => f.startsWith(`${season}_`)).length).toBe(completedWithDetailCount);
   });
 
   it('finds at least 9 weekly attribution files for unplayed weeks (weeks 10-18)', () => {

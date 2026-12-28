@@ -375,7 +375,10 @@ describe('matchups — projection coherence', () => {
 
   it('completed games carry a winner consistent with their scores', () => {
     const played = d.matchups.filter((m) => m.is_completed);
-    expect(played.length, 'no completed games to check').toBeGreaterThan(0);
+    // Before week 1 there is nothing to check; after a game day there must be.
+    if (d.matchups.some((m) => m.gameday < d.generated_at.slice(0, 10))) {
+      expect(played.length, 'no completed games to check').toBeGreaterThan(0);
+    }
     for (const m of played) {
       const home = m.home_score!;
       const away = m.away_score!;
@@ -1060,7 +1063,10 @@ describe('clutch — leverage and EPA delta invariants', () => {
     const qualified = profiles.filter(
       (p) => p.clutchEpa !== null && p.baselineEpa !== null && p.clutchEpaDelta !== null
     );
-    expect(qualified.length).toBeGreaterThan(0);
+    // Nobody reaches the attempt floor in the first weeks of a season.
+    if (profiles.some((p) => p.clutchAttempts >= p.minClutchAttempts)) {
+      expect(qualified.length).toBeGreaterThan(0);
+    }
 
     for (const p of qualified) {
       const expectedDelta = (p.clutchEpa as number) - (p.baselineEpa as number);
