@@ -44,6 +44,7 @@ source("tools/accuracy_history_ties.R")
 # logging_utils.R only defines functions - it writes nothing until a log_*() call.
 if (!exists("log_warn", mode = "function")) source("logging_utils.R")
 if (!exists("build_game_details", mode = "function")) source("tools/game_details_builder.R")
+if (!exists("regular_season_games", mode = "function")) source("R/regular_season.R")
 
 # Team standard scores (front-office#479, NFL_analytics#436) are attached in
 # sections 2 and 4 below, so their functions must be loaded before the export
@@ -298,6 +299,12 @@ run_export_web_datasets <- function() {
   # Filter to current active 32 NFL franchises (exclude historical OAK, SD, STL)
   ratings_df <- ratings_df[ratings_df$team %in% names(NFL_TEAMS), ]
 
+  missing_total_cols <- setdiff(c("reg_games_played", "reg_points_for", "reg_points_against"), names(ratings_df))
+  if (length(missing_total_cols) > 0) {
+    stop(sprintf("CACHE_TEAM_RATINGS is missing %s - re-run run_team_ratings() before exporting.",
+                 paste(missing_total_cols, collapse = ", ")))
+  }
+
   # Compute true forward projected wins: current completed wins + remaining scheduled win probabilities
   sch_raw <- readRDS(CACHE_SCHEDULES)
   sch_current <- sch_raw[sch_raw$season == CURRENT_SEASON, ]
@@ -320,14 +327,22 @@ run_export_web_datasets <- function() {
   curr_wins_df[is.na(curr_wins_df)] <- 0
   curr_wins_df$current_wins <- curr_wins_df$w_h + curr_wins_df$w_a
 
-  matchups_raw <- readRDS(CACHE_PROJECTED_MATCHUPS)
-  rem_h <- aggregate(home_win_prob ~ home_team, data = matchups_raw, sum)
-  names(rem_h) <- c("team", "w_rem_h")
-  rem_a <- aggregate((1 - home_win_prob) ~ away_team, data = matchups_raw, sum)
-  names(rem_a) <- c("team", "w_rem_a")
-  rem_wins_df <- merge(rem_h, rem_a, by = "team", all = TRUE)
-  rem_wins_df[is.na(rem_wins_df)] <- 0
-  rem_wins_df$rem_expected_wins <- rem_wins_df$w_rem_h + rem_wins_df$w_rem_a
+  # The projections cache also holds unplayed postseason games (export_postseason.R
+  # reads them); a regular-season win total must not add them (NFL_analytics#506).
+  matchups_raw <- regular_season_rows(readRDS(CACHE_PROJECTED_MATCHUPS), sch_raw)
+  # Once the last regular-season game is played nothing remains to add, and
+  # aggregate() stops on an empty table.
+  if (nrow(matchups_raw) > 0) {
+    rem_h <- aggregate(home_win_prob ~ home_team, data = matchups_raw, sum)
+    names(rem_h) <- c("team", "w_rem_h")
+    rem_a <- aggregate((1 - home_win_prob) ~ away_team, data = matchups_raw, sum)
+    names(rem_a) <- c("team", "w_rem_a")
+    rem_wins_df <- merge(rem_h, rem_a, by = "team", all = TRUE)
+    rem_wins_df[is.na(rem_wins_df)] <- 0
+    rem_wins_df$rem_expected_wins <- rem_wins_df$w_rem_h + rem_wins_df$w_rem_a
+  } else {
+    rem_wins_df <- data.frame(team = character(), rem_expected_wins = numeric())
+  }
 
   forward_wins_df <- merge(curr_wins_df[, c("team", "current_wins")], rem_wins_df[, c("team", "rem_expected_wins")], by = "team", all = TRUE)
   forward_wins_df[is.na(forward_wins_df)] <- 0
@@ -450,16 +465,16 @@ run_export_web_datasets <- function() {
       conference          = conf,
       division            = div,
       rank                = row$rank,
-      games_played        = as.integer(row$games_played),
+      games_played        = as.integer(row$reg_games_played),
       schedule_games_completed = as.integer(sched_games_lookup[[tm]]),
       power_rating        = round(row$power_rating, 2),
       prior_season_rating = round(row$prior_season_rating, 2),
       off_epa_roll        = round(row$off_epa_per_play_roll, 3),
       def_epa_roll        = round(row$def_epa_per_play_allowed_roll, 3),
       net_epa_roll        = round(row$off_epa_per_play_roll - row$def_epa_per_play_allowed_roll, 3),
-      points_for          = as.integer(row$points_for),
-      points_against      = as.integer(row$points_against),
-      point_diff          = as.integer(row$points_for - row$points_against),
+      points_for          = as.integer(row$reg_points_for),
+      points_against      = as.integer(row$reg_points_against),
+      point_diff          = as.integer(row$reg_points_for - row$reg_points_against),
       projected_wins      = proj_wins,
       wins_p10            = p10_wins,
       wins_p25            = p25_wins,
@@ -525,8 +540,10 @@ run_export_web_datasets <- function() {
     }
   }
 
-  idx26 <- which(schedules_df$season == CURRENT_SEASON)
-  s26 <- schedules_df[idx26, ]
+  # Regular season only (NFL_analytics#506): active_week, available_weeks,
+  # total_games, the matchup rows and the game files all follow from s26.
+  s26 <- regular_season_games(schedules_df)
+  s26 <- s26[s26$season == CURRENT_SEASON, ]
 
   # ----------------------------------------------------------------------------
   # Determine the active (currently-in-progress / next-up) NFL week.
@@ -1126,7 +1143,7 @@ run_export_web_datasets <- function() {
   # Owner Decision D1: Strict separation between genuine pregame headline forecasts
   # (log_source == "LOGGED_PREGAME") and historical backtest records
   # (log_source == "BACKTEST_PREWEEK").
-  track_blocks <- build_prediction_track_record_blocks(pred_log_df)
+  track_blocks <- build_prediction_track_record_blocks(regular_season_rows(pred_log_df, schedules_df))
   genuine_block <- track_blocks$genuine_pregame
   backtest_block <- track_blocks$historical_backtest
 

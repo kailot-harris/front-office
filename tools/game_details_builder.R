@@ -858,6 +858,9 @@ build_game_details <- function(force = FALSE,
     }
     sched_df <- readRDS(CACHE_SCHEDULES) |> filter(season == CURRENT_SEASON)
   }
+  # Game files and weekly attribution are regular-season payloads (NFL_analytics#506).
+  if (!exists("regular_season_games", mode = "function")) source("R/regular_season.R")
+  sched_df <- regular_season_games(sched_df)
 
   ts_df <- if (!is.null(ts_df_override)) ts_df_override else if (file.exists(CACHE_TEAM_STATS)) readRDS(CACHE_TEAM_STATS) else NULL
   ps_df <- if (!is.null(ps_df_override)) ps_df_override else if (file.exists(CACHE_PLAYER_STATS)) readRDS(CACHE_PLAYER_STATS) else NULL
