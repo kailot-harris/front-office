@@ -64,6 +64,35 @@ describe('ChangeBoardClient', () => {
     expect(first).toContain('30.2 → 33.5');
   });
 
+  describe('opening view when Points over the last 18 games lists nobody', () => {
+    const riser = [row('9', 'Only Riser', {})];
+    const early = { status: 'early_read' as const, past_listings: { real: 28, chance: 7 } };
+    const opensOn = (windows: ChangeBoardPayload['windows']) => {
+      render(<ChangeBoardClient data={{ ...DATA, windows }} />);
+      const got = [(screen.getByLabelText('Games') as HTMLSelectElement).value, (screen.getByLabelText('Stat') as HTMLSelectElement).value];
+      cleanup();
+      return got;
+    };
+    const pts = board('pts', 'Points', 'per36');
+
+    it('opens on the longest window with a listed player, then menu order', () => {
+      expect(opensOn([
+        { n: 9, stats: [board('pts', 'Points', 'per36', { improved: riser })] },
+        { n: 18, stats: [board('usg', 'Usage rate', 'pct', { improved: riser }), board('ast', 'Assists', 'per36', { slumped: riser }), pts] },
+      ])).toEqual(['18', 'ast']);
+    });
+
+    it('prefers a shown view in a shorter window to an early read, and an early read to an empty view', () => {
+      const er = board('dreb', 'Defensive rebounds', 'per36', { ...early, improved: riser });
+      expect(opensOn([{ n: 5, stats: [board('ast', 'Assists', 'per36', { slumped: riser })] }, { n: 9, stats: [er] }, { n: 18, stats: [pts] }])).toEqual(['5', 'ast']);
+      expect(opensOn([{ n: 9, stats: [er] }, { n: 18, stats: [pts] }])).toEqual(['9', 'dreb']);
+    });
+
+    it('stays on Points over the last 18 games when no view lists anyone', () => {
+      expect(opensOn([{ n: 9, stats: [pts] }, { n: 18, stats: [board('ast', 'Assists', 'per36'), pts] }])).toEqual(['18', 'pts']);
+    });
+  });
+
   it('a pct board shows percent columns and says no "per minute" when its lists are empty', () => {
     render(<ChangeBoardClient data={DATA} />);
     pick('Stat', 'ft_pct');
@@ -135,14 +164,22 @@ describe('ChangeBoardClient', () => {
     render(<ChangeBoardClient data={er} />);
     expect(screen.queryByTestId('change-early-read')).toBeNull();
     expect(screen.queryAllByTestId('change-early-read-tag')).toHaveLength(0);
-    expect(screen.getByTestId('change-value')).not.toHaveClass('text-fo-muted');
+    expect(screen.getByTestId('change-value')).toHaveClass('font-semibold');
+    expect(screen.getByTestId('change-value')).not.toHaveClass('text-slate-500');
+    expect(screen.queryAllByTestId('change-early-read-row')).toHaveLength(0);
     pick('Stat', 'dreb');
     expect(screen.getByTestId('change-early-read').textContent).toBe(
       'Early read: in past seasons this view listed 17 players on real games against 4 when nothing was changing, close to the bar for showing it. ' +
-        'Its values are greyed: treat these changes as likely, not proven.',
+        'Its values are greyed and marked “early read”: treat these changes as likely, not proven.',
     );
     expect(screen.getAllByTestId('change-early-read-tag').map((t) => t.textContent)).toEqual(['early read', 'early read']);
-    expect(screen.getByTestId('change-value')).toHaveClass('text-fo-muted');
+    // All three values are the faint grey and none is bold (a bold grey reads as plain text), and the row says so in words.
+    const cells = within(screen.getByTestId('change-row')).getAllByRole('cell');
+    for (const c of cells.slice(1, 4)) {
+      expect(c).toHaveClass('text-slate-500');
+      expect(c).not.toHaveClass('font-semibold');
+    }
+    expect(within(screen.getByTestId('change-value')).getByTestId('change-early-read-row')).toHaveTextContent('early read');
     expect(screen.getByTestId('change-status').textContent).toBe('Defensive rebounds, last 9 games (early read): 1 player shown.');
     expect(names('Improved')).toEqual(['Glass Eater']);
   });

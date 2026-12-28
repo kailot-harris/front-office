@@ -6,7 +6,8 @@
  * games this season by more than chance explains (the file's rules.q false-alarm limit). Describes games
  * already played. The page offers only the stats and windows the file holds; a stat that exists but is not
  * shown for the chosen window gets a plain "not shown" state with one-click choices. An early-read view
- * (status early_read) is shown the site's early-read way: values greyed, the words "early read", and its counts.
+ * (status early_read) is shown the site's early-read way: values greyed and marked "early read", and its counts.
+ * The page opens on Points over the last 18 games, or on another view when that one lists nobody (changeOpeningView).
  *
  * Filters only hide rows; they never change who is listed.
  */
@@ -20,6 +21,7 @@ import {
   CHANGE_SCHEMA_VERSION,
   CHANGE_STAT_ORDER,
   changeListTitles,
+  changeOpeningView,
   type ChangeBoardPayload,
   type ChangeRow,
   type ChangeStatKey,
@@ -48,8 +50,9 @@ const COLUMNS: Record<ChangeUnit, { earlier: string; recent: string; change: str
 
 function List({ title, rows, total, empty, unit, earlyRead }: { title: string; rows: ChangeRow[]; total: number; empty: string; unit: ChangeUnit; earlyRead: boolean }) {
   const cols = COLUMNS[unit];
-  // Early read: values in the site's muted token, as early-read values are elsewhere on the site.
-  const value = earlyRead ? 'text-fo-muted' : '';
+  // Early read: the theme's faint text tone, never bold, with the words under the change. The muted token
+  // alone is too close to this table's body text (1.1 to 1.5 to 1 across the themes) to read as grey.
+  const value = earlyRead ? 'text-slate-500' : '';
   return (
     <section aria-label={title} className="min-w-0 space-y-2">
       <h2 className="text-lg font-bold text-white">
@@ -93,7 +96,12 @@ function List({ title, rows, total, empty, unit, earlyRead }: { title: string; r
                   </td>
                   <td className={`px-3 py-2 text-right tabular-nums ${value}`}>{p.earlier.toFixed(1)}</td>
                   <td className={`px-3 py-2 text-right tabular-nums ${value}`}>{p.recent.toFixed(1)}</td>
-                  <td data-testid="change-value" className={`px-3 py-2 text-right font-semibold tabular-nums ${value}`}>{signed(p.change)}</td>
+                  <td data-testid="change-value" className={`px-3 py-2 text-right tabular-nums ${earlyRead ? value : 'font-semibold'}`}>
+                    {signed(p.change)}
+                    {earlyRead ? (
+                      <span data-testid="change-early-read-row" className="block whitespace-nowrap text-xs">early read</span>
+                    ) : null}
+                  </td>
                   <td className="whitespace-nowrap px-3 py-2">
                     {p.since ? (
                       <>
@@ -135,8 +143,9 @@ export function ChangeBoardClient({ data: fileData }: { data: ChangeBoardPayload
     const b = data?.windows.flatMap((w) => w.stats).find((s) => s.key === k);
     return b ? [{ key: k, label: b.label }] : [];
   });
-  const [games, setGames] = useState(() => (windowsAvailable.includes(CHANGE_DEFAULT_WINDOW) ? CHANGE_DEFAULT_WINDOW : (windowsAvailable[windowsAvailable.length - 1] ?? CHANGE_DEFAULT_WINDOW)));
-  const [stat, setStat] = useState<ChangeStatKey>(() => (statOptions.some((s) => s.key === CHANGE_DEFAULT_STAT) ? CHANGE_DEFAULT_STAT : (statOptions[0]?.key ?? CHANGE_DEFAULT_STAT)));
+  const [opening] = useState(() => changeOpeningView(data?.windows ?? []));
+  const [games, setGames] = useState(() => opening?.n ?? (windowsAvailable.includes(CHANGE_DEFAULT_WINDOW) ? CHANGE_DEFAULT_WINDOW : (windowsAvailable[windowsAvailable.length - 1] ?? CHANGE_DEFAULT_WINDOW)));
+  const [stat, setStat] = useState<ChangeStatKey>(() => opening?.stat ?? (statOptions.some((s) => s.key === CHANGE_DEFAULT_STAT) ? CHANGE_DEFAULT_STAT : (statOptions[0]?.key ?? CHANGE_DEFAULT_STAT)));
   const [position, setPosition] = useState('all');
   const [conference, setConference] = useState('all');
   const [group, setGroup] = useState('all');
@@ -273,7 +282,7 @@ export function ChangeBoardClient({ data: fileData }: { data: ChangeBoardPayload
       {earlyRead && board?.past_listings ? (
         <p role="note" data-testid="change-early-read" className="text-sm text-fo-muted">
           {`Early read: in past seasons this view listed ${board.past_listings.real} players on real games against ${board.past_listings.chance} ` +
-            'when nothing was changing, close to the bar for showing it. Its values are greyed: treat these changes as likely, not proven.'}
+            'when nothing was changing, close to the bar for showing it. Its values are greyed and marked “early read”: treat these changes as likely, not proven.'}
         </p>
       ) : null}
       {rookiesUnknown ? <p role="note" className="text-sm text-slate-400">This season’s rookies are not listed yet.</p> : null}

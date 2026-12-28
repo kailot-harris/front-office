@@ -27,7 +27,7 @@ export function changeListTitles(stat: ChangeStatKey): [string, string] {
   return stat === 'usg' ? ['Up', 'Down'] : ['Improved', 'Slumped'];
 }
 
-/** The page opens on these (the file does not carry them). */
+/** The page opens on these when that view lists anyone; otherwise see changeOpeningView. */
 export const CHANGE_DEFAULT_WINDOW = 18;
 export const CHANGE_DEFAULT_STAT: ChangeStatKey = 'pts';
 
@@ -89,4 +89,24 @@ export interface ChangeBoardPayload {
     windows: number[];
   };
   windows: { n: number; stats: ChangeStatBoard[] }[];
+}
+
+/**
+ * The window and stat the page opens on: the default view when it lists anyone, otherwise the first view
+ * that does: shown views before early reads, then the longest window, then menu order.
+ * null when no view lists anyone.
+ */
+export function changeOpeningView(windows: ChangeBoardPayload['windows']): { n: number; stat: ChangeStatKey } | null {
+  const isDefault = (v: { n: number; s: ChangeStatBoard }) => v.n === CHANGE_DEFAULT_WINDOW && v.s.key === CHANGE_DEFAULT_STAT;
+  const [first] = windows
+    .flatMap((w) => w.stats.map((s) => ({ n: w.n, s })))
+    .filter(({ s }) => s.improved.length + s.slumped.length > 0)
+    .sort(
+      (a, b) =>
+        Number(isDefault(b)) - Number(isDefault(a)) ||
+        Number(a.s.status === 'early_read') - Number(b.s.status === 'early_read') ||
+        b.n - a.n ||
+        CHANGE_STAT_ORDER.indexOf(a.s.key) - CHANGE_STAT_ORDER.indexOf(b.s.key),
+    );
+  return first ? { n: first.n, stat: first.s.key } : null;
 }

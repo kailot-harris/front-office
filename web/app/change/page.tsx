@@ -45,8 +45,9 @@ export default function ChangePage() {
         rate: a big change in minutes can still put a player on the list. A player is listed only when the change is larger
         than chance usually explains. Some listed players may still be there by luck: in past seasons, with nothing
         changing, each view shown here listed well under one player a night by chance. Views marked &ldquo;early read&rdquo; held up only
-        just in past seasons: their values are greyed, with their past-season counts, and their changes are likely, not
-        proven. Usage rate is neither better nor worse up or down, so its lists are Up and Down. The start date is an estimate. Each
+        just in past seasons: their values are greyed and marked, with their past-season counts, and their changes are likely, not
+        proven. Usage rate is neither better nor worse up or down, so its lists are Up and Down. The page opens on points
+        over the last 18 games, or on another view when that one lists nobody. The start date is an estimate. Each
         season the board opens after {data?.rules.min_league_games ?? 150} league games. It describes games already played,
         not what comes next.
       </HowToReadDisclosure>
