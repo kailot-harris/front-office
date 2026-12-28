@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "sport": "nfl",
+  "season": 2026,
+  "generated_at": "2026-12-28T13:12:25Z",
+  "as_of": "2026-12-28T10:24:56Z",
+  "status": "projected",
+  "conferences": [
+    {
+      "conference": "AFC",
+      "seeds": [
+        {
+          "seed": 1,
+          "team": "BUF",
+          "name": "Buffalo Bills",
+          "role": "division_winner",
+          "record": "13-2",
+          "win_pct": 0.867,
+          "playoff_prob": 1
+        },
+        {
+          "seed": 2,
+          "team": "DEN",
+          "name": "Denver Broncos",
+          "role": "division_winner",
+          "record": "11-4",
+          "win_pct": 0.733,
+          "playoff_prob": 1
+        },
+        {
+          "seed": 3,
+          "team": "JAX",
+          "name": "Jacksonville Jaguars",
+          "role": "division_winner",
+          "record": "11-4",
+          "win_pct": 0.733,
+          "playoff_prob": 1
+        },
+        {
+          "seed": 4,
+          "team": "CIN",
+          "name": "Cincinnati Bengals",
+          "role": "division_winner",
+          "record": "10-5",
+          "win_pct": 0.667,
+          "playoff_prob": 0.997
+        },
+        {
+          "seed": 5,
+          "team": "KC",
+          "name": "Kansas City Chiefs",
+          "role": "wildcard",
+          "record": "10-5",
+          "win_pct": 0.667,
+          "playoff_prob": 0.998
+        },
+        {
+          "seed": 6,
+          "team": "PIT",
+          "name": "Pittsburgh Steelers",
+          "role": "wildcard",
+          "record": "8-6-1",
+          "win_pct": 0.567,
+          "playoff_prob": 0.78
+        },
+        {
+          "seed": 7,
+          "team": "NE",
+          "name": "New England Patriots",
+          "role": "wildcard",
+          "record": "8-7",
+          "win_pct": 0.533,
+          "playoff_prob": 0.779
+        }
+      ],
+      "wild_card": [
+        {
+          "home_seed": 2,
+          "away_seed": 7
+        },
+        {
+          "home_seed": 3,
+          "away_seed": 6
+        },
+        {
+          "home_seed": 4,
+          "away_seed": 5
+        }
+      ],
+      "next_out": [
+        {
+          "team": "CLE",
+          "name": "Cleveland Browns",
+          "playoff_prob": 0.446
+        }
+      ],
+      "level_on_record": [
+        {
+          "record": "11-4",
+          "in_field": [
+            "DEN",
+            "JAX"
+          ],
+          "out": []
+        },
+        {
+          "record": "8-7",
+          "in_field": [
+            "NE"
+          ],
+          "out": [
+            "CLE"
+          ]
+        }
+      ]
+    },
+    {
+      "conference": "NFC",
+      "seeds": [
+        {
+          "seed": 1,
+          "team": "SF",
+          "name": "San Francisco 49ers",
+          "role": "division_winner",
+          "record": "13-2",
+          "win_pct": 0.867,
+          "playoff_prob": 1
+        },
+        {
+          "seed": 2,
+          "team": "CHI",
+          "name": "Chicago Bears",
+          "role": "division_winner",
+          "record": "12-3",
+          "win_pct": 0.8,
+          "playoff_prob": 1
+        },
+        {
+          "seed": 3,
+          "team": "NYG",
+          "name": "New York Giants",
+          "role": "division_winner",
+          "record": "8-5-1",
+          "win_pct": 0.607,
+          "playoff_prob": 0.864
+        },
+        {
+          "seed": 4,
+          "team": "CAR",
+          "name": "Carolina Panthers",
+          "role": "division_winner",
+          "record": "9-6",
+          "win_pct": 0.6,
+          "playoff_prob": 1
+        },
+        {
+          "seed": 5,
+          "team": "DET",
+          "name": "Detroit Lions",
+          "role": "wildcard",
+          "record": "11-3",
+          "win_pct": 0.786,
+          "playoff_prob": 1
+        },
+        {
+          "seed": 6,
+          "team": "MIN",
+          "name": "Minnesota Vikings",
+          "role": "wildcard",
+          "record": "10-5",
+          "win_pct": 0.667,
+          "playoff_prob": 0.97
+        },
+        {
+          "seed": 7,
+          "team": "SEA",
+          "name": "Seattle Seahawks",
+          "role": "wildcard",
+          "record": "10-5",
+          "win_pct": 0.667,
+          "playoff_prob": 0.97
+        }
+      ],
+      "wild_card": [
+        {
+          "home_seed": 2,
+          "away_seed": 7
+        },
+        {
+          "home_seed": 3,
+          "away_seed": 6
+        },
+        {
+          "home_seed": 4,
+          "away_seed": 5
+        }
+      ],
+      "next_out": [
+        {
+          "team": "WAS",
+          "name": "Washington Commanders",
+          "playoff_prob": 0.136
+        },
+        {
+          "team": "GB",
+          "name": "Green Bay Packers",
+          "playoff_prob": 0.03
+        },
+        {
+          "team": "LA",
+          "name": "Los Angeles Rams",
+          "playoff_prob": 0.03
+        }
+      ],
+      "level_on_record": [
+        {
+          "record": "10-5",
+          "in_field": [
+            "MIN",
+            "SEA"
+          ],
+          "out": []
+        }
+      ]
+    }
+  ],
+  "byes": []
+}

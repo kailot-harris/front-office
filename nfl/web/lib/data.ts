@@ -29,7 +29,7 @@ import { parseLiveWpModel, type LiveWpModel } from '@/components/fo-shared/live/
 import { parseLiveQbRosters, type LiveQbRosters } from './live/qbChange';
 import type { AccountabilityGameInput } from './live/accountability';
 import { seasonLinesFromExport, type SeasonLine } from './live/hotCold';
-import type { PostseasonDataset } from './postseason/types';
+import type { PostseasonDataset, ProjectedField } from './postseason/types';
 import type { DefensePageData } from './defense/types';
 import { buildDefensePageData } from './defense/view';
 import type { OffseasonDataset } from './offseason/types';
@@ -147,6 +147,13 @@ export function getPostseason(): PostseasonDataset | null {
   const filePath = path.join(process.cwd(), 'public', 'data', 'postseason.json');
   if (!fs.existsSync(filePath)) return null;
   return readJsonFile<PostseasonDataset>('postseason.json');
+}
+
+/** The field if the season ended now (NFL_analytics#507); null until export_postseason.R has written it. */
+export function getPostseasonProjectedField(): ProjectedField | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'postseason_projected_field.json');
+  if (!fs.existsSync(filePath)) return null;
+  return readJsonFile<ProjectedField>('postseason_projected_field.json');
 }
 
 export function getCoachingProfiles(): CoachingDataset {

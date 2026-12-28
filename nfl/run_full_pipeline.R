@@ -428,6 +428,13 @@ run_stage("export_postseason.R", "Export Postseason Bracket (postseason.json)",
           call_fn = "run_export_postseason",
           output = WEB_JSON_POSTSEASON, strict_output = TRUE)
 
+# Stage 14.0f2: Projected playoff field (NFL_analytics#507). Must run after export_web_datasets.R:
+# the seeds, playoff probabilities and CACHE_SCHEDULES records have to come from the same run, and
+# the exporter withholds the field when they do not match.
+run_stage("export_postseason.R", "Export Projected Playoff Field (postseason_projected_field.json)",
+          call_fn = "run_export_projected_field",
+          output = WEB_JSON_POSTSEASON_PROJECTED, strict_output = TRUE)
+
 # Stage 14.0g: Offseason page (export_offseason.R, front-office#292). Must run after daily_ingest.R
 # (CACHE_SCHEDULES: season phase, draft order, Super Bowl date for the trades window). Fetches
 # nflreadr::load_contracts() and load_trades() itself; a failed fetch carries that section forward

@@ -24,7 +24,13 @@
 # schedule pairs seed s (home) with seed 9 - s in the same conference. Otherwise seeds are
 # left out (seeds_verified = false) and the bracket still shows the scheduled games.
 #
-# Sourcing defines functions only; run_full_pipeline.R calls run_export_postseason().
+# A second file, postseason_projected_field.json (WEB_JSON_POSTSEASON_PROJECTED, NFL_analytics#507),
+# holds the field as it would stand if the season ended now, for the bracket the page draws before
+# the league schedules games. It is written by its own function and has no game ids and no
+# forecasts, so nothing projected can be mistaken for a scheduled game or reach the grading above.
+#
+# Sourcing defines functions only; run_full_pipeline.R calls run_export_postseason() and
+# run_export_projected_field().
 # ==============================================================================
 
 if (!exists("WEB_JSON_POSTSEASON") || !exists("NFL_DIVISIONS")) source("config.R")
@@ -59,8 +65,9 @@ ps_conference <- function(team) {
 
 .ps_done <- function(s) !is.na(s$home_score) & !is.na(s$away_score)
 
-# Regular-season W-L-T string per team from completed REG games ("12-5" or "11-5-1").
-ps_records <- function(reg) {
+# Regular-season results per team from completed REG games: list(record = "12-5" or "11-5-1",
+# wins, losses, ties, games, win_pct). A tie counts as half a win, the NFL's own rule.
+ps_record_table <- function(reg) {
   reg <- reg[.ps_done(reg), , drop = FALSE]
   teams <- sort(unique(c(reg$home_team, reg$away_team)))
   out <- list()
@@ -69,10 +76,13 @@ ps_records <- function(reg) {
     pf <- ifelse(g$home_team == t, g$home_score, g$away_score)
     pa <- ifelse(g$home_team == t, g$away_score, g$home_score)
     w <- sum(pf > pa); l <- sum(pf < pa); ti <- sum(pf == pa)
-    out[[t]] <- if (ti > 0) sprintf("%d-%d-%d", w, l, ti) else sprintf("%d-%d", w, l)
+    out[[t]] <- list(record = if (ti > 0) sprintf("%d-%d-%d", w, l, ti) else sprintf("%d-%d", w, l),
+                     wins = w, losses = l, ties = ti, games = nrow(g), win_pct = (w + ti / 2) / nrow(g))
   }
   out
 }
+
+ps_records <- function(reg) lapply(ps_record_table(reg), `[[`, "record")
 
 # Seeds from playoff_picture.json, as list(AFC = list(team -> seed), NFC = ...), or NULL when the
 # regular season is not over or the Wild Card schedule disagrees with them.
@@ -223,5 +233,129 @@ run_export_postseason <- function(out_file = WEB_JSON_POSTSEASON,
   writeLines(ps_to_json(res), out_file, useBytes = TRUE)
   message(sprintf("  OK wrote %s (status %s, %d postseason game(s), %d final, %d graded)",
                   out_file, res$status, res$summary$games_scheduled, res$summary$games_final, res$summary$graded))
+  invisible(res)
+}
+
+# ------------------------------------------------------------------------------
+# Projected field (postseason_projected_field.json, NFL_analytics#507)
+# ------------------------------------------------------------------------------
+
+PROJECTED_FIELD_SCHEMA_VERSION <- 1L
+
+# Clubs level on win percentage, compared only where the tiebreakers decide a place: division
+# winners among themselves, and wild cards together with the clubs left out of the field.
+.pf_level <- function(rows, table, conf) {
+  pct <- function(t) round(table[[t]]$win_pct, 6)
+  winners <- Filter(function(r) identical(r$role, "division_winner"), rows)
+  cards <- Filter(function(r) !identical(r$role, "division_winner"), rows)
+  teams_of <- function(x) vapply(x, `[[`, "", "team")
+  outside <- setdiff(names(table)[ps_conference(names(table)) %in% conf], teams_of(rows))
+  groups <- list()
+  add <- function(in_teams, out_teams) {
+    for (p in unique(vapply(in_teams, pct, 0))) {
+      a <- in_teams[vapply(in_teams, pct, 0) == p]
+      b <- out_teams[vapply(out_teams, pct, 0) == p]
+      if (length(a) + length(b) < 2L) next
+      recs <- unique(vapply(c(a, b), function(t) table[[t]]$record, ""))
+      groups[[length(groups) + 1L]] <<- list(
+        record = if (length(recs) == 1L) recs else NA_character_,  # same percentage, different ties
+        in_field = as.list(a), out = as.list(b))
+    }
+  }
+  add(teams_of(winners), character(0))
+  add(teams_of(cards), outside)
+  groups
+}
+
+# The clubs seeded into a bye, from seeds already checked against the Wild Card schedule.
+.pf_byes <- function(seeds, standings, records) {
+  names_by_team <- ps_team_names(standings)
+  out <- list()
+  for (conf in names(seeds)) for (t in names(seeds[[conf]])) {
+    if (seeds[[conf]][[t]] > NFL_PLAYOFF_BYES_PER_CONF) next
+    out[[length(out) + 1L]] <- list(conference = conf, seed = seeds[[conf]][[t]], team = t,
+                                    name = names_by_team[[t]] %||% t, record = records[[t]] %||% NA_character_)
+  }
+  out
+}
+
+# The current seeds with records, or a status saying why there is no projected field:
+#   "no_games"      no regular-season game is final yet
+#   "bracket_set"   every Wild Card game is on the schedule, so postseason.json has the real field.
+#                   `byes` then names the two clubs without a Wild Card game, which no schedule row
+#                   does until the Divisional round; empty when the seeds fail ps_seeds()'s check
+#   "not_available" the seeds are missing or from another season, or the schedule's records do not
+#                   match the seeds' win percentage and games played (the two came from different
+#                   runs). Seeds are never shown beside records they were not computed from.
+# `picture` = parsed playoff_picture.json, `standings` = parsed standings_projections.json. `as_of`
+# is when the seeds were computed; `generated_at` is when this file was built.
+build_projected_field <- function(sched, picture, standings, season = CURRENT_SEASON, now = Sys.time()) {
+  s <- sched[sched$season == season & !is.na(sched$game_type), , drop = FALSE]
+  reg <- s[s$game_type == "REG", , drop = FALSE]
+  res <- function(status, as_of = NA_character_, conferences = list(), byes = list()) {
+    list(schema_version = PROJECTED_FIELD_SCHEMA_VERSION, sport = "nfl", season = as.integer(season),
+         generated_at = .ps_iso(now), as_of = as_of, status = status, conferences = conferences, byes = byes)
+  }
+  as_of <- as.character(picture$generated_at %||% NA_character_)
+  if (!nrow(reg) || !any(.ps_done(reg))) return(res("no_games", as_of))
+  wc_total <- 2L * (NFL_PLAYOFF_TEAMS_PER_CONF - NFL_PLAYOFF_BYES_PER_CONF) %/% 2L
+  wc <- s[s$game_type == "WC", , drop = FALSE]
+  if (nrow(wc) >= wc_total) {
+    same_season <- identical(as.integer(picture$season %||% NA), as.integer(season))
+    return(res("bracket_set", as_of, byes = .pf_byes(if (same_season) ps_seeds(picture, reg, wc), standings, ps_records(reg))))
+  }
+  withhold <- function(why) {
+    log_warn(sprintf("export_postseason: projected field withheld, %s", why))
+    res("not_available", as_of)
+  }
+  if (is.null(picture) || is.na(as_of)) return(withhold("playoff_picture.json is missing"))
+  if (!identical(as.integer(picture$season %||% NA), as.integer(season))) return(withhold("playoff_picture.json is from another season"))
+
+  table <- ps_record_table(reg)
+  standing <- list()
+  for (t in standings$teams %||% list()) standing[[as.character(t$team)]] <- t
+  pair_total <- NFL_PLAYOFF_TEAMS_PER_CONF + NFL_PLAYOFF_BYES_PER_CONF + 1L
+
+  conferences <- list()
+  for (conf in c("AFC", "NFC")) {
+    seeds <- picture[[paste0(tolower(conf), "_seeds")]] %||% list()
+    if (length(seeds) != NFL_PLAYOFF_TEAMS_PER_CONF) return(withhold(sprintf("%s does not have %d seeds", conf, NFL_PLAYOFF_TEAMS_PER_CONF)))
+    seeds <- seeds[order(vapply(seeds, function(r) as.integer(r$seed), 0L))]
+    rows <- list()
+    for (r in seeds) {
+      rec <- table[[r$team]]; st <- standing[[r$team]]
+      if (is.null(rec) || is.null(st) || abs(rec$win_pct - as.numeric(r$win_pct)) > 0.00051 ||
+          !identical(as.integer(st$games_played), as.integer(rec$games)))
+        return(withhold(sprintf("%s's record in the schedule does not match its seed", r$team)))
+      rows[[length(rows) + 1L]] <- list(
+        seed = as.integer(r$seed), team = r$team, name = as.character(st$team_name %||% r$team),
+        role = if (as.integer(r$seed) <= NFL_PLAYOFF_DIVISION_WINNERS_PER_CONF) "division_winner" else "wildcard",
+        record = rec$record, win_pct = round(rec$win_pct, 3),
+        playoff_prob = as.numeric(st$playoff_prob %||% NA_real_))
+    }
+    bubble <- Filter(function(b) isTRUE(as.numeric(b$playoff_prob %||% NA) > 0), picture[[paste0(tolower(conf), "_bubble")]] %||% list())
+    conferences[[length(conferences) + 1L]] <- list(
+      conference = conf,
+      seeds = rows,
+      wild_card = lapply(seq.int(NFL_PLAYOFF_BYES_PER_CONF + 1L, (pair_total - 1L) %/% 2L),
+                         function(h) list(home_seed = as.integer(h), away_seed = as.integer(pair_total - h))),
+      next_out = lapply(bubble, function(b) list(team = b$team, name = as.character(b$team_name %||% b$team),
+                                                 playoff_prob = as.numeric(b$playoff_prob))),
+      level_on_record = .pf_level(rows, table, conf))
+  }
+  res("projected", as_of, conferences)
+}
+
+run_export_projected_field <- function(out_file = WEB_JSON_POSTSEASON_PROJECTED,
+                                       schedule_file = CACHE_SCHEDULES,
+                                       picture_file = WEB_JSON_PLAYOFF_PICTURE,
+                                       standings_file = WEB_JSON_STANDINGS_PROJECTIONS,
+                                       season = CURRENT_SEASON, now = Sys.time()) {
+  if (!file.exists(schedule_file)) stop("export_postseason: missing ", schedule_file)
+  res <- build_projected_field(as.data.frame(readRDS(schedule_file)), .ps_read_json(picture_file),
+                               .ps_read_json(standings_file), season = season, now = now)
+  dir.create(dirname(out_file), recursive = TRUE, showWarnings = FALSE)
+  write_lines_atomic(ps_to_json(res), out_file, useBytes = TRUE)
+  message(sprintf("  OK wrote %s (status %s)", out_file, res$status))
   invisible(res)
 }
