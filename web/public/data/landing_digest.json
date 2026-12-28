@@ -1,14 +1,31 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-28T03:21:25Z",
-  "slate_date": "2026-12-27",
+  "generated_at": "2026-12-28T07:00:40Z",
+  "slate_date": "2026-12-28",
   "season_state": "regular",
   "next_milestone": {
     "label": "Final regular-season games",
     "date": "2027-01-10"
   },
   "today": [
+    {
+      "game_id": "2026_16_NYG_DET",
+      "start_time_utc": "2026-12-29T01:15:00Z",
+      "home": "DET",
+      "away": "NYG",
+      "status": "scheduled",
+      "home_win_prob": 0.738,
+      "away_win_prob": 0.262,
+      "prediction_status": "available",
+      "home_score": null,
+      "away_score": null,
+      "final": false,
+      "predicted_winner": "DET",
+      "hit": null
+    }
+  ],
+  "yesterday": [
     {
       "game_id": "2026_16_ARI_NO",
       "start_time_utc": "2026-12-27T18:00:00Z",
@@ -134,59 +151,27 @@
       "start_time_utc": "2026-12-28T01:20:00Z",
       "home": "DAL",
       "away": "JAX",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.308,
       "away_win_prob": 0.692,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 24,
+      "away_score": 30,
+      "final": true,
       "predicted_winner": "JAX",
-      "hit": null
-    }
-  ],
-  "yesterday": [
-    {
-      "game_id": "2026_16_CIN_IND",
-      "start_time_utc": "2026-12-26T21:30:00Z",
-      "home": "IND",
-      "away": "CIN",
-      "status": "final",
-      "home_win_prob": 0.388,
-      "away_win_prob": 0.612,
-      "prediction_status": "available",
-      "home_score": 23,
-      "away_score": 41,
-      "final": true,
-      "predicted_winner": "CIN",
       "hit": true
-    },
-    {
-      "game_id": "2026_16_WAS_MIN",
-      "start_time_utc": "2026-12-27T01:00:00Z",
-      "home": "MIN",
-      "away": "WAS",
-      "status": "final",
-      "home_win_prob": 0.67,
-      "away_win_prob": 0.33,
-      "prediction_status": "available",
-      "home_score": 10,
-      "away_score": 17,
-      "final": true,
-      "predicted_winner": "MIN",
-      "hit": false
     }
   ],
   "record": {
     "season": {
-      "hits": 143,
-      "games": 226,
+      "hits": 148,
+      "games": 235,
       "excluded": 4
     },
     "last_7": {
-      "hits": 11,
-      "games": 18,
-      "excluded": 1
+      "hits": 10,
+      "games": 16,
+      "excluded": 0
     }
   },
   "calibration": [
@@ -194,22 +179,22 @@
       "lo": 0.5,
       "hi": 0.6,
       "predicted_mean": 0.551,
-      "actual_rate": 0.533,
-      "games": 90
+      "actual_rate": 0.521,
+      "games": 96
     },
     {
       "lo": 0.6,
       "hi": 0.7,
-      "predicted_mean": 0.643,
-      "actual_rate": 0.57,
-      "games": 86
+      "predicted_mean": 0.644,
+      "actual_rate": 0.58,
+      "games": 88
     },
     {
       "lo": 0.7,
       "hi": 0.8,
-      "predicted_mean": 0.739,
-      "actual_rate": 0.897,
-      "games": 39
+      "predicted_mean": 0.74,
+      "actual_rate": 0.9,
+      "games": 40
     },
     {
       "lo": 0.8,
