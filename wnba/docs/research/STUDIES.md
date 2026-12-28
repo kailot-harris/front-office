@@ -1,0 +1,1 @@
+- `momentum_measures_study.md` (#262, 2026-12-25, stat-study v1.3): WNBA team momentum beyond Elo (2019-2025 LOSO fit, 2026 disclosed second look) — **cannot be told apart** (do not rank).

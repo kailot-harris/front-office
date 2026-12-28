@@ -1,0 +1,73 @@
+# Does WNBA Team Momentum Predict the Next 5 Games Beyond Elo? (kailot-harris/WNBA_analytics#{{issue|int}})
+
+Skill: {{skill_version|str}}. Source commit: `{{source_commit|str}}`. Rules commit: `{{rules_commit|str}}`. Script: `tools/momentum_measures_study.R`.
+Base: `main`.
+Rules: `docs/research/momentum_measures_rules.md` / `_rules.json`; Amendment 1 (disclosed second look on 2026 after C1/C3/C5 fixes; verdict rests on 2019, 2021-2025 LOSO; clean test waits for 2027).
+Research only: nothing here changes the pipeline or the site.
+
+## Answer
+In the fit seasons (2019, 2021-2025, {{fit_n_obs|int}} evaluated team-games; {{fit_n_dropped|int}} of {{fit_n_total|int}} rows are left out by the 10-game warmup and waiting for 10 teams with prior states, so this result covers **mid and late season only**), adding recent team momentum measures to pregame Elo and season-to-date net rating **{{fit_verdict|str}}** from the baseline: baseline RMSE was {{fit_rmse_base|f4}} points per game vs. {{fit_rmse_ridge|f4}} with the nested ridge momentum model (difference {{fit_rmse_diff|f4}}, 95% CI {{fit_ci_ts_low|f4}} to {{fit_ci_ts_high|f4}} across {{fit_ci_ts_blocks|int}} `team_season` blocks; {{fit_ci_tw_low|f4}} to {{fit_ci_tw_high|f4}} across {{fit_ci_tw_blocks|int}} `team_week` blocks; detectable size {{fit_detectable_size|f4}}). The fit interval tops out at {{fit_ci_ts_high|f4}} against the `0.50` smallest difference that matters, so a meaningful gain is ruled out for this model form, with {{fit_n_fdr_sig|int}} of 154 single features passing Benjamini-Hochberg FDR. Since 2026 had already been scored once in v1, the study's verdict rests on 2019, 2021-2025 LOSO (**do not rank** or wire momentum features into the forecast); as a disclosed second look after fixing cross-team z-scoring and inner CV, 2026 ({{ho_n_obs|int}} evaluated of {{ho_n_total|int}} rows, {{ho_n_dropped|int}} left out by warmup) also **{{ho_verdict|str}}** (v2 diff {{ho_rmse_diff|f4}}, 95% CI {{ho_ci_ts_low|f4}} to {{ho_ci_ts_high|f4}} across {{ho_ci_ts_blocks|int}} `team_season` blocks [optimistic, under 30]; {{ho_ci_tw_low|f4}} to {{ho_ci_tw_high|f4}} across {{ho_ci_tw_blocks|int}} `team_week` blocks; detectable size {{ho_detectable_size|f4}}), and the clean holdout test waits for 2027.
+
+## Question
+- Does a WNBA team's recent momentum predict how it plays over its next 5 games beyond team strength (Elo) alone?
+- Unit: team-game (after a team's 10th game of the season, with at least 10 teams active on or before that date).
+- Population: WNBA regular-season games (`season_type == 2`), fit seasons 2019, 2021-2025 (2020 Bradenton bubble dropped by default), holdout season 2026, excluding Commissioner's Cup finals.
+- Primary comparison: LOSO RMSE reduction on opponent-adjusted net margin over the next 5 games (`net5_beyond_elo`) beyond pregame Elo + season-to-date net rating.
+- Secondary comparisons: next-game opponent-adjusted margin beyond Elo (`net1_beyond_elo`) and next-game win (`next_game_win`, log-loss, Brier, ROC-AUC).
+- Smallest difference that matters: `0.50` points per game over the next 5 games (~3.5% of `WNBA_MARGIN_SIGMA`), and `0.002` log-loss for next-game win.
+- Block choices: `team_season` and `team_week` ({{n_boot|int}} resamples).
+- Checks: `with_2020` sensitivity, `leave_each_season_out`, `permutation_oos` ({{n_perm|int}} runs), and `selection_stability`.
+- Rehearsal: synthetic data in `tests/test_momentum_measures_lookahead.R`.
+
+## Data
+- Source: `data/box_scores_cache.rds` (size {{data_size|int}} bytes, MD5 `{{data_md5|str}}`), read-only, nothing downloaded.
+- Seasons: 2019-2025 fit (2020 Bradenton bubble dropped by default from Elo chain; sensitivity run with 2020 included: {{sens_2020_n_obs|int}} team-games), 2026 disclosed second look.
+- Expansion teams (e.g., Golden State Valkyries 2025, 2026 expansion teams) start at Elo 1500; returning franchises carry over 75% toward 1500.
+- Commissioner's Cup finals (2021-2026) excluded per `docs/research/home_advantage_study.md`.
+
+## Method
+- 14 stat series x 11 forward-only momentum measures (windows `short = 5`, `long = 10`, `min_games = 10`, `min_z_teams = 10`), computed strictly from games `1..k` and cross-team z-scored on date `d` using each team's latest state on or before `d`.
+- Single-feature LOSO screening with block-bootstrap Benjamini-Hochberg FDR, plus top-four ridge with inner LOSO CV over `MM_RIDGE_ALPHAS`.
+- Holdout stage: `momentum_measures_frozen.json` is the frozen v1 snapshot (kept unchanged per Recipe 3 non-overwrite rule; v2/v3 tuned `MM_RIDGE_ALPHAS`). Receipts in `docs/research/momentum_measures_holdout_receipt.log`: (1) `{{receipt_1|str}} | commit=b5cbef8... | stage=holdout | status=started`; (2) `{{receipt_2|str}} | commit=860ae67... | stage=holdout | second_look=TRUE | status=started`; (3) `{{receipt_3|str}} | commit=f3306ce... | stage=holdout | second_look=TRUE | status=started`; (4) `{{receipt_4|str}} | commit=7d88523... | stage=holdout | second_look=TRUE | status=started`. Run logged to `docs/research/momentum_measures_holdout_run.log`; scoring marker `docs/research/momentum_measures_holdout_scoring` committed before scoring 2026.
+
+## Verification
+- Second derivation: `tools/momentum_measures_rederive.R` recomputes `n_eval`, `rmse_base`, `rmse_ridge`, and `rmse_diff` directly from `docs/research/momentum_measures_events.csv` without calling any computing function from `R/momentum_measures.R`.
+- Hand-check record: `docs/research/momentum_measures_handcheck.csv` (30 fit + 30 holdout rows, labelled `automated_check`).
+- Look-ahead test: `tests/test_momentum_measures_lookahead.R` (all 14 series non-NA/varying, L1-L6 guards, negative control, holdout path) — `PASS`.
+- Render check: `Rscript tools/momentum_measures_render.R --check` passes.
+- Fabrication guard: CI `check_fabrication_idioms.mjs` scanned `64` R files across 4 sports (`0` violations), and none of this study's 4 R files (`R/momentum_measures.R`, `tools/momentum_measures_study.R`, `tools/momentum_measures_render.R`, `tests/test_momentum_measures_lookahead.R`) were scanned by it; `check_r_offline_imports.mjs` scanned `166` R files (`0` violations).
+- Independent review: `docs/research/momentum_measures_review.md`.
+
+## Data quality
+Per-season regular-season row counts from `data/box_scores_cache.rds` **before** the Commissioner's Cup finals were removed (0 duplicate `(game_id, team_id)`, 0 missing scores, 0 missing box-score fields):
+- 2019: {{dq_2019_reg|int}} regular-season rows (0 Cup finals dropped)
+- 2020: {{dq_2020_reg|int}} regular-season rows (0 Cup finals dropped; dropped from default fit)
+- 2021: {{dq_2021_reg|int}} regular-season rows (2 Cup finals rows dropped)
+- 2022: {{dq_2022_reg|int}} regular-season rows (2 Cup finals rows dropped)
+- 2023: {{dq_2023_reg|int}} regular-season rows (2 Cup finals rows dropped)
+- 2024: {{dq_2024_reg|int}} regular-season rows (2 Cup finals rows dropped)
+- 2025: {{dq_2025_reg|int}} regular-season rows (2 Cup finals rows dropped)
+- 2026: {{dq_2026_reg|int}} regular-season rows (2 Cup finals rows dropped)
+
+## Findings
+- **Primary (Fit, 2019, 2021-2025, n = {{fit_n_obs|int}}):** Baseline RMSE {{fit_rmse_base|f4}}, Ridge RMSE {{fit_rmse_ridge|f4}}, diff {{fit_rmse_diff|f4}} (95% CI {{fit_ci_ts_low|f4}} to {{fit_ci_ts_high|f4}}; {{fit_ci_ts_blocks|int}} `team_season` blocks; {{fit_ci_tw_low|f4}} to {{fit_ci_tw_high|f4}}; {{fit_ci_tw_blocks|int}} `team_week` blocks). Detectable size: {{fit_detectable_size|f4}}. Permutation p = {{fit_perm_p|f4}}. Verdict: **{{fit_verdict|str}}**.
+- **Sensitivity (with 2020, n = {{sens_2020_n_obs|int}}):** RMSE diff {{sens_2020_rmse_diff|f4}}.
+- **Disclosed Second Look (2026, v2 n = {{ho_n_obs|int}} vs. v1 n = {{ho_v1_n_obs|int}}):** v2 Baseline RMSE {{ho_rmse_base|f4}}, Ridge RMSE {{ho_rmse_ridge|f4}}, diff {{ho_rmse_diff|f4}} (95% CI {{ho_ci_ts_low|f4}} to {{ho_ci_ts_high|f4}}; {{ho_ci_ts_blocks|int}} `team_season` blocks [optimistic interval: {{ho_ci_ts_blocks|int}} blocks]; {{ho_ci_tw_low|f4}} to {{ho_ci_tw_high|f4}}; {{ho_ci_tw_blocks|int}} `team_week` blocks). Detectable size: {{ho_detectable_size|f4}}. Verdict: **{{ho_verdict|str}}**. (v1 prior to C1/C3/C5 fixes: Baseline {{ho_v1_rmse_base|f4}}, Ridge {{ho_v1_rmse_ridge|f4}}, diff {{ho_v1_rmse_diff|f4}}.)
+- **Secondary (Holdout, 2026):** `net1_beyond_elo` (n = {{sec_ho_net1_n|int}}) baseline RMSE {{sec_ho_net1_rmse|f4}}; `next_game_win` (n = {{sec_ho_win_n|int}}) baseline log-loss {{sec_ho_win_ll|f4}}, Brier {{sec_ho_win_brier|f4}}, AUC {{sec_ho_win_auc|f4}}.
+- Event list: `docs/research/momentum_measures_events.csv`.
+
+## What could be shown
+Nothing: momentum features do not improve on pregame Elo + season-to-date net rating, and the recommendation is **do not rank** or add momentum features to the forecast.
+
+## Limits
+- 2026 has 4 receipt lines / 3 marker commits (v1 and disclosed second look v2/v3); the clean holdout test waits for 2027.
+- 2026 has {{ho_ci_ts_blocks|int}} `team_season` blocks (< 30, so that interval is labelled optimistic; `team_week` has {{ho_ci_tw_blocks|int}} blocks).
+- The two teams in one game are mirror images and are resampled as separate blocks.
+- `data/box_scores_cache.rds` does not record neutral-site flags or intra-game injury/lineup changes.
+
+## Not checked
+- `momentum_measures_handcheck.csv` rows were checked via `automated_check` rather than manual box-score reading.
+- `momentum_measures_review.md` is an automated self-review.
+
+## Reproduce
+`Rscript tools/momentum_measures_study.R --stage=fit` (and `--stage=holdout --allow-second-look` for the disclosed second look); `MM_N_BOOT=100 MM_N_PERM=20` for a smoke run.
