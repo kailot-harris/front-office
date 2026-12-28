@@ -1,0 +1,184 @@
+{
+  "audit": {
+    "source_commit": "ece8c53d1e848f3efe95649afbcb794580e04bd0",
+    "data_md5": "82aa324563683e2494e4dfc32c15b305",
+    "data_size":           221650,
+    "n_boot":             2000,
+    "n_perm":              200
+  },
+  "data_quality": {
+    "2019": {
+      "season":             2019,
+      "total_rows":              440,
+      "reg_rows":              408,
+      "cup_finals_dropped":                0,
+      "duplicate_game_team":                0,
+      "missing_score":                0,
+      "missing_box":                0
+    },
+    "2020": {
+      "season":             2020,
+      "total_rows":              294,
+      "reg_rows":              264,
+      "cup_finals_dropped":                0,
+      "duplicate_game_team":                0,
+      "missing_score":                0,
+      "missing_box":                0
+    },
+    "2021": {
+      "season":             2021,
+      "total_rows":              420,
+      "reg_rows":              386,
+      "cup_finals_dropped":                2,
+      "duplicate_game_team":                0,
+      "missing_score":                0,
+      "missing_box":                0
+    },
+    "2022": {
+      "season":             2022,
+      "total_rows":              480,
+      "reg_rows":              434,
+      "cup_finals_dropped":                2,
+      "duplicate_game_team":                0,
+      "missing_score":                0,
+      "missing_box":                0
+    },
+    "2023": {
+      "season":             2023,
+      "total_rows":              522,
+      "reg_rows":              482,
+      "cup_finals_dropped":                2,
+      "duplicate_game_team":                0,
+      "missing_score":                0,
+      "missing_box":                0
+    },
+    "2024": {
+      "season":             2024,
+      "total_rows":              526,
+      "reg_rows":              482,
+      "cup_finals_dropped":                2,
+      "duplicate_game_team":                0,
+      "missing_score":                0,
+      "missing_box":                0
+    },
+    "2025": {
+      "season":             2025,
+      "total_rows":              622,
+      "reg_rows":              574,
+      "cup_finals_dropped":                2,
+      "duplicate_game_team":                0,
+      "missing_score":                0,
+      "missing_box":                0
+    },
+    "2026": {
+      "season":             2026,
+      "total_rows":              708,
+      "reg_rows":              662,
+      "cup_finals_dropped":                2,
+      "duplicate_game_team":                0,
+      "missing_score":                0,
+      "missing_box":                0
+    }
+  },
+  "primary_fit": {
+    "n_total":             2391,
+    "n_eval":             1655,
+    "n_dropped_na":              736,
+    "rmse_base": 5.96458919893877,
+    "rmse_ridge": 5.96063783409048,
+    "rmse_diff": 0.00395136484829717,
+    "mae_base": 4.79578174539203,
+    "mae_ridge":  4.7950208051343,
+    "r2_base": 0.0703482988199627,
+    "r2_ridge": 0.0715796246240761,
+    "ci_team_season": {
+      "mean": 0.00395136484829717,
+      "ci_low": -0.0618526596415142,
+      "ci_high": 0.0622626302069225,
+      "half_width": 0.0620576449242183,
+      "n_blocks":               73
+    },
+    "ci_team_week": {
+      "mean": 0.00395136484829717,
+      "ci_low": -0.0404270029174809,
+      "ci_high": 0.0477696160196745,
+      "half_width": 0.0440983094685777,
+      "n_blocks":              744
+    },
+    "detectable_size": 0.0620576449242183,
+    "perm_p": 0.0796019900497512,
+    "n_fdr_sig":                0,
+    "selection_stability": {
+      "elo__impulse":                1,
+      "elo__macd":                1,
+      "elo__zscore":                1,
+      "elo__rsi": 0.666666666666667,
+      "elo__growth": 0.166666666666667
+    },
+    "verdict": "cannot be told apart"
+  },
+  "sensitivity_with_2020": {
+    "n_eval":             1745,
+    "rmse_diff": 0.00610647227485028,
+    "ci_team_season": {
+      "mean": 0.00610647227485028,
+      "ci_low": -0.0477654675671689,
+      "ci_high": 0.0593104692018958,
+      "half_width": 0.0535379683845323,
+      "n_blocks":               85
+    },
+    "verdict": "cannot be told apart"
+  },
+  "leave_each_season_out": {
+    "2019": {
+      "dropped":             2019,
+      "n_eval":             1434,
+      "rmse_diff": -0.00863194339633822,
+      "ci_low": -0.0930894872640269,
+      "ci_high": 0.0741300829144642
+    },
+    "2021": {
+      "dropped":             2021,
+      "n_eval":             1451,
+      "rmse_diff": 0.00684060539977427,
+      "ci_low": -0.0443724710342714,
+      "ci_high": 0.0561425628659233
+    },
+    "2022": {
+      "dropped":             2022,
+      "n_eval":             1401,
+      "rmse_diff": 0.0342921105838032,
+      "ci_low": -0.0370041450027404,
+      "ci_high": 0.113292317524687
+    },
+    "2023": {
+      "dropped":             2023,
+      "n_eval":             1355,
+      "rmse_diff": 0.0076693769581464,
+      "ci_low": -0.0797246368268914,
+      "ci_high": 0.0909322651689814
+    },
+    "2024": {
+      "dropped":             2024,
+      "n_eval":             1358,
+      "rmse_diff": -0.0390465400443407,
+      "ci_low": -0.120109964948663,
+      "ci_high": 0.0226920978692052
+    },
+    "2025": {
+      "dropped":             2025,
+      "n_eval":             1276,
+      "rmse_diff": 0.00602328081601744,
+      "ci_low": -0.0740389291077826,
+      "ci_high": 0.0647503022093169
+    }
+  },
+  "secondary_fit": {
+    "net1_n":              559,
+    "net1_rmse_base":  13.751115309129,
+    "win_n":              559,
+    "win_logloss_base": 0.625022128838948,
+    "win_brier_base": 0.217085925532503,
+    "win_auc_base": 0.710970302099334
+  }
+}

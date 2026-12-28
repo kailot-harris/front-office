@@ -1,0 +1,12 @@
+# Research: WNBA Team Momentum Beyond Elo (kailot-harris/WNBA_analytics#{{issue|int}})
+
+Skill: {{skill_version|str}}. Source commit: `{{source_commit|str}}`.
+
+## Summary
+- **Fit (2019, 2021-2025, n = {{fit_n_obs|int}}, mid and late season only):** Adding recent team momentum measures to pregame Elo + season-to-date net rating **{{fit_verdict|str}}** (baseline RMSE {{fit_rmse_base|f4}} vs. ridge {{fit_rmse_ridge|f4}}, diff {{fit_rmse_diff|f4}}, 95% CI {{fit_ci_ts_low|f4}} to {{fit_ci_ts_high|f4}} across {{fit_ci_ts_blocks|int}} `team_season` blocks; the interval tops out at {{fit_ci_ts_high|f4}} against the `0.50` smallest difference that matters, ruling out a meaningful gain for this model form; {{fit_n_fdr_sig|int}} of 154 single features passing BH-FDR; detectable size {{fit_detectable_size|f4}}).
+- **Disclosed Second Look (2026, v2 n = {{ho_n_obs|int}} vs. v1 n = {{ho_v1_n_obs|int}}):** **{{ho_verdict|str}}** (v2 RMSE {{ho_rmse_base|f4}} vs. {{ho_rmse_ridge|f4}}, diff {{ho_rmse_diff|f4}}, 95% CI {{ho_ci_ts_low|f4}} to {{ho_ci_ts_high|f4}} across {{ho_ci_ts_blocks|int}} `team_season` blocks [optimistic]; {{ho_ci_tw_low|f4}} to {{ho_ci_tw_high|f4}} across {{ho_ci_tw_blocks|int}} `team_week` blocks; detectable size {{ho_detectable_size|f4}}; v1 diff was {{ho_v1_rmse_diff|f4}}). Since 2026 was scored once in v1, the verdict rests on 2019, 2021-2025 LOSO and the clean test waits for 2027.
+- **Recommendation:** Do not rank or wire momentum features into the forecast.
+
+## Verification
+- `Rscript tests/test_momentum_measures_lookahead.R`: `PASS`
+- `Rscript tools/momentum_measures_render.R --check`: `PASS`

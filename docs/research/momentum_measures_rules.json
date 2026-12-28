@@ -1,0 +1,43 @@
+{
+  "skill_version": "stat-study v1.3",
+  "issue": 262,
+  "seed": 262,
+  "base": "main",
+  "question": "Does a WNBA team's recent momentum predict how it plays over its next 5 games beyond team strength (Elo) alone?",
+  "unit": "team_game",
+  "population": "WNBA regular-season games (season_type == 2), 2019-2025 fit (2020 dropped by default), 2026 holdout, excluding Commissioner's Cup finals",
+  "primary": "net5_beyond_elo: LOSO RMSE reduction on opponent-adjusted net margin over next 5 games beyond pregame Elo + season-to-date net rating",
+  "secondary": [
+    "net1_beyond_elo: next-game opponent-adjusted margin beyond Elo",
+    "next_game_win: next-game win probability (log-loss, Brier, ROC-AUC)"
+  ],
+  "smallest_difference": {
+    "net5_beyond_elo": 0.50,
+    "net1_beyond_elo": 0.50,
+    "next_game_win_logloss": 0.002,
+    "why": "0.50 pts/game is ~3.5% of WNBA_MARGIN_SIGMA (14.0); 0.002 log-loss is standard forecast threshold"
+  },
+  "blocks": ["team_season", "team_week"],
+  "n_boot": 2000,
+  "n_perm": 200,
+  "windows": {
+    "short": 5,
+    "long": 10,
+    "min_games": 10,
+    "min_z_teams": 10
+  },
+  "checks": [
+    "with_2020",
+    "leave_each_season_out",
+    "permutation_oos",
+    "selection_stability"
+  ],
+  "known_scores": "nothing was seen",
+  "data_files": {
+    "data/box_scores_cache.rds": {
+      "size": 221650,
+      "md5": "82AA324563683E2494E4DFC32C15B305"
+    }
+  },
+  "rehearsal": "synthetic data in tests/test_momentum_measures_lookahead.R"
+}

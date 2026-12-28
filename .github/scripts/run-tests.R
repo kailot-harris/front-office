@@ -37,6 +37,7 @@ RUN <- c(
 #             publish, restore and 30-day pruning of rejected copies) and the
 #             vendored-copy manifest check. Both need node on PATH.
 RUN_TESTS_DIR <- c(
+  "tests/test_momentum_measures_lookahead.R",
   "tests/unit/test_offseason_lifecycle_gate.R",
   "tests/unit/test_season_lifecycle_freeze.R",
   "tests/unit/test_publish_push_rebase.R",
