@@ -118,7 +118,7 @@ describe('lib/shotChartUtils.ts spatial & Bayesian shot analytics', () => {
     expect(toSvgY(47)).toBe(0);
 
     expect(getThermalColor(0, 'LOW_SAMPLE')).toContain('rgba');
-    expect(getThermalColor(0.12, 'HOT')).toContain('239, 68, 68');
+    expect(getThermalColor(0.12, 'HOT')).toContain('--c-red-500');
     expect(getThermalColor(-0.12, 'COLD')).toContain('6, 182, 212');
     expect(getStatusBadge('HOT').label).toBe('HOT');
     expect(getStatusBadge('COLD').label).toBe('COLD');

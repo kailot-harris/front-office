@@ -111,7 +111,7 @@ const TeamLine: React.FC<{
       <span className={`truncate text-sm ${isWinner ? 'text-white font-semibold' : 'text-slate-300'}`}>
         <TeamLink team={abbr}>{name}</TeamLink>
       </span>
-      {isHome && <span className="text-[11px] text-slate-400 font-mono flex-shrink-0">HOME</span>}
+      {isHome && <span className="text-[0.6875rem] text-slate-400 font-mono flex-shrink-0">HOME</span>}
     </div>
     {score !== null && (
       <span className={`font-mono text-lg tabular-nums ${isWinner ? 'text-white font-bold' : 'text-slate-400'}`}>

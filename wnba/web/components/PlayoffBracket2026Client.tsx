@@ -71,7 +71,7 @@ function ProvenanceBadge({ series }: { series: BracketSeries }) {
   return (
     <span
       title={provenanceLabel}
-      className={`inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${style}`}
+      className={`inline-flex items-center gap-1 text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${style}`}
     >
       <Info className="w-3 h-3" />
       {short}
@@ -83,7 +83,7 @@ function ProvenanceBadge({ series }: { series: BracketSeries }) {
 function ResultStatusBadge({ status }: { status: BracketForecast['resultStatus'] }) {
   if (status === 'pending') {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-amber-500/10 text-amber-300 border-amber-500/30">
+      <span className="inline-flex items-center gap-1 text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-amber-500/10 text-amber-300 border-amber-500/30">
         <CalendarClock className="w-3 h-3" />
         Series in progress
       </span>
@@ -92,7 +92,7 @@ function ResultStatusBadge({ status }: { status: BracketForecast['resultStatus']
   const hit = status === 'correct';
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
+      className={`inline-flex items-center gap-1 text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
         hit
           ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
           : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
@@ -110,7 +110,7 @@ function ResultPanel({ series }: { series: BracketSeries }) {
 
   return (
     <div className="space-y-3">
-      <h4 className="text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">
+      <h4 className="text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-widest text-slate-400">
         Result
       </h4>
 
@@ -169,7 +169,7 @@ function PredictionPanel({ series }: { series: BracketSeries }) {
   if (!f) {
     return (
       <div className="space-y-3">
-        <h4 className="text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">
+        <h4 className="text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-widest text-slate-400">
           Prediction
         </h4>
         <p className="text-xs text-slate-400 leading-relaxed">
@@ -184,10 +184,10 @@ function PredictionPanel({ series }: { series: BracketSeries }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">
+        <h4 className="text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-widest text-slate-400">
           Prediction
         </h4>
-        <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">{f.formatLabel}</span>
+        <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400">{f.formatLabel}</span>
       </div>
 
       {[
@@ -216,7 +216,7 @@ function PredictionPanel({ series }: { series: BracketSeries }) {
             >
               <TeamLink team={t.abbr}>{t.name}</TeamLink>
               {t.seed !== null ? (
-                <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 ml-1">#{t.seed}</span>
+                <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400 ml-1">#{t.seed}</span>
               ) : null}
             </span>
             <span
@@ -236,7 +236,7 @@ function PredictionPanel({ series }: { series: BracketSeries }) {
         </div>
       ))}
 
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] pt-1">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[0.6875rem] pt-1">
         <dt className="text-slate-400">Expected length</dt>
         <dd className="text-right font-mono text-slate-300">{f.expectedGames.toFixed(2)} games</dd>
         <dt className="text-slate-400">Net rating edge</dt>
@@ -276,7 +276,7 @@ function SeriesCard({ series, gameIds }: { series: BracketSeries; gameIds?: Reco
 
       {/* The basis of the number, attached to the number. */}
       {f ? (
-        <p className="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800 pt-3">
+        <p className="text-[0.6875rem] text-slate-400 leading-relaxed border-t border-slate-800 pt-3">
           <span className="font-bold text-slate-400">{series.prediction.provenanceLabel}</span>{' '}
           {f.ratingBasis}
         </p>
@@ -284,7 +284,7 @@ function SeriesCard({ series, gameIds }: { series: BracketSeries; gameIds?: Reco
 
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-center gap-1 text-[11px] font-mono text-slate-400 hover:text-white transition-colors pt-1"
+        className="w-full flex items-center justify-center gap-1 text-[0.6875rem] font-mono text-slate-400 hover:text-white transition-colors pt-1"
       >
         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
         {open ? 'Hide detail' : 'Game scores & length distribution'}
@@ -293,14 +293,14 @@ function SeriesCard({ series, gameIds }: { series: BracketSeries; gameIds?: Reco
       {open ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
           <div className="space-y-1">
-            <h5 className="text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 mb-2">
+            <h5 className="text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-widest text-slate-400 mb-2">
               Games played
             </h5>
             {series.games.map((g, i) => {
               // Opens the game in the Matchups detail panel when the matchups payload has it.
               const id = gameIds?.[gameKey(g.gameDate, g.teamA, g.teamB)];
               return (
-              <div key={i} className="flex items-center justify-between text-[11px] font-mono">
+              <div key={i} className="flex items-center justify-between text-[0.6875rem] font-mono">
                 {id ? (
                   <Link
                     href={gamePanelHref(id)}
@@ -325,12 +325,12 @@ function SeriesCard({ series, gameIds }: { series: BracketSeries; gameIds?: Reco
           </div>
 
           <div className="space-y-1">
-            <h5 className="text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 mb-2">
+            <h5 className="text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold uppercase tracking-widest text-slate-400 mb-2">
               Predicted series length
             </h5>
             {f ? (
               f.lengthDistribution.map((d) => (
-                <div key={d.length} className="flex items-center gap-2 text-[11px] font-mono">
+                <div key={d.length} className="flex items-center gap-2 text-[0.6875rem] font-mono">
                   <span className="text-slate-400 w-16">{d.label}</span>
                   <div className="flex-1 h-1.5 rounded bg-slate-800 overflow-hidden">
                     <div
@@ -344,10 +344,10 @@ function SeriesCard({ series, gameIds }: { series: BracketSeries; gameIds?: Reco
                 </div>
               ))
             ) : (
-              <p className="text-[11px] text-slate-400">No predicted distribution for this round.</p>
+              <p className="text-[0.6875rem] text-slate-400">No predicted distribution for this round.</p>
             )}
             {f && series.seriesComplete ? (
-              <p className="text-[11px] sm:text-[10px] text-slate-400 pt-2">
+              <p className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 pt-2">
                 Highlighted bar is the length the series actually ran.
               </p>
             ) : null}
@@ -462,7 +462,7 @@ export function PlayoffBracket2026Client({
               <h2 className="text-lg font-bold text-white tracking-tight">{round}</h2>
               {/* Round-level provenance, stated once per round and repeated on
                   each card, so a reader landing mid-page cannot miss it. */}
-              <p className="text-[11px] text-slate-400 font-mono">
+              <p className="text-[0.6875rem] text-slate-400 font-mono">
                 {rows[0]?.prediction.provenanceLabel}
               </p>
             </div>
@@ -481,9 +481,9 @@ export function PlayoffBracket2026Client({
 
       {bracket.sourceNote ? (
         <footer className="border-t border-slate-800 pt-4">
-          <p className="text-[11px] text-slate-400 leading-relaxed">{bracket.sourceNote}</p>
+          <p className="text-[0.6875rem] text-slate-400 leading-relaxed">{bracket.sourceNote}</p>
           {bracket.generatedAt ? (
-            <p className="text-[11px] sm:text-[10px] text-slate-400 mt-1">
+            <p className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 mt-1">
               Artifact generated {formatUpdatedStamp(bracket.generatedAt) ?? bracket.generatedAt}
             </p>
           ) : null}

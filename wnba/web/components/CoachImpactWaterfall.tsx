@@ -115,7 +115,7 @@ export const CoachImpactWaterfall: React.FC<CoachImpactWaterfallProps> = ({ coac
                 <span className="text-xs font-bold text-slate-200">{step.label}</span>
                 {step.delta && (
                   <span
-                    className={`text-[11px] font-mono font-bold px-1.5 py-0.2 rounded ${
+                    className={`text-[0.6875rem] font-mono font-bold px-1.5 py-0.2 rounded ${
                       step.type === 'positive'
                         ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                         : step.type === 'negative'
@@ -129,7 +129,7 @@ export const CoachImpactWaterfall: React.FC<CoachImpactWaterfallProps> = ({ coac
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-400">{step.subtext}</p>
+              <p className="text-[0.6875rem] text-slate-400">{step.subtext}</p>
             </div>
 
             <div className="flex items-center gap-3 self-end sm:self-auto">

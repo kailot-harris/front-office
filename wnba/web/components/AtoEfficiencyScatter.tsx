@@ -112,7 +112,7 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
             y={padding.top}
             width={innerWidth - midX}
             height={midY}
-            fill="#10b981"
+            className="fill-emerald-500"
             fillOpacity="0.04"
           />
           {/* Top-Left: Offensive Specialists (Blue) */}
@@ -139,7 +139,7 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
             y={padding.top + midY}
             width={midX}
             height={innerHeight - midY}
-            fill="#ef4444"
+            className="fill-red-500"
             fillOpacity="0.03"
           />
 
@@ -148,7 +148,7 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
             x={padding.left + innerWidth - 10}
             y={padding.top + 20}
             textAnchor="end"
-            className="fill-emerald-400/60 text-[11px] sm:text-[10px] font-bold uppercase tracking-wider"
+            className="fill-emerald-400/60 text-[0.6875rem] sm:text-[0.625rem] font-bold uppercase tracking-wider"
           >
             Dual Master (Top Offense & Lockdown Defense)
           </text>
@@ -156,7 +156,7 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
             x={padding.left + 10}
             y={padding.top + 20}
             textAnchor="start"
-            className="fill-indigo-400/60 text-[11px] sm:text-[10px] font-bold uppercase tracking-wider"
+            className="fill-indigo-400/60 text-[0.6875rem] sm:text-[0.625rem] font-bold uppercase tracking-wider"
           >
             Offensive Wizardry (High Shootout Risk)
           </text>
@@ -164,7 +164,7 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
             x={padding.left + innerWidth - 10}
             y={padding.top + innerHeight - 12}
             textAnchor="end"
-            className="fill-amber-400/60 text-[11px] sm:text-[10px] font-bold uppercase tracking-wider"
+            className="fill-amber-400/60 text-[0.6875rem] sm:text-[0.625rem] font-bold uppercase tracking-wider"
           >
             Grind-It-Out Lockdown (Stagnant Sets)
           </text>
@@ -269,7 +269,7 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
                   x={cx}
                   y={cy + 3.5}
                   textAnchor="middle"
-                  className={`text-[11px] sm:text-[9px] font-mono font-bold select-none pointer-events-none ${
+                  className={`text-[0.6875rem] sm:text-[0.5625rem] font-mono font-bold select-none pointer-events-none ${
                     isSelected ? 'fill-white' : 'fill-slate-200'
                   }`}
                 >
@@ -293,7 +293,7 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
                       x={cx}
                       y={cy - 20}
                       textAnchor="middle"
-                      className="fill-white text-[11px] sm:text-[10px] font-bold select-none"
+                      className="fill-white text-[0.6875rem] sm:text-[0.625rem] font-bold select-none"
                     >
                       {c.headCoach.name} ({c.metrics.atoOffensivePpp} / {c.metrics.atoDefensivePppAllowed})
                     </text>

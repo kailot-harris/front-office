@@ -120,7 +120,7 @@ export const GalleryClient: React.FC<GalleryClientProps> = ({ mediaItems }) => {
                   {isUnrendered ? (
                     <div className="w-full h-full flex flex-col items-center justify-center gap-2 px-4 text-center bg-gradient-to-br from-surface-raised to-surface">
                       <Film className="w-8 h-8 text-amber-400/60" />
-                      <span className="text-[11px] sm:text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                      <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
                         PENDING UPSTREAM PBP
                       </span>
                       <span className="text-xs text-slate-400">
@@ -151,12 +151,12 @@ export const GalleryClient: React.FC<GalleryClientProps> = ({ mediaItems }) => {
                   {/* Badge Overlay */}
                   <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                     {isUnrendered ? (
-                      <span className="bg-amber-950/80 backdrop-blur border border-amber-500/30 text-[11px] sm:text-[10px] font-mono px-2 py-0.5 rounded text-amber-300 flex items-center gap-1">
+                      <span className="bg-amber-950/80 backdrop-blur border border-amber-500/30 text-[0.6875rem] sm:text-[0.625rem] font-mono px-2 py-0.5 rounded text-amber-300 flex items-center gap-1">
                         <Film className="w-3 h-3 text-amber-400" />
                         PENDING DATA
                       </span>
                     ) : (
-                      <span className="bg-surface/80 backdrop-blur border border-slate-800 text-[11px] sm:text-[10px] font-mono px-2 py-0.5 rounded text-white flex items-center gap-1">
+                      <span className="bg-surface/80 backdrop-blur border border-slate-800 text-[0.6875rem] sm:text-[0.625rem] font-mono px-2 py-0.5 rounded text-white flex items-center gap-1">
                         {isGif ? <Film className="w-3 h-3 text-cyan-400" /> : <ImageIcon className="w-3 h-3 text-emerald-400" />}
                         {isGif ? 'ANIMATION' : 'STATIC PLOT'}
                       </span>
@@ -178,7 +178,7 @@ export const GalleryClient: React.FC<GalleryClientProps> = ({ mediaItems }) => {
               </div>
 
               {/* Card Footer */}
-              <div className="px-4 py-2.5 bg-surface/60 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <div className="px-4 py-2.5 bg-surface/60 border-t border-slate-800/80 flex items-center justify-between text-[0.6875rem] font-mono text-slate-400">
                 <span className="capitalize">{item.category}</span>
                 {item.sizeBytes && (
                   <span className="text-slate-400">{(item.sizeBytes / 1024).toFixed(0)} KB</span>

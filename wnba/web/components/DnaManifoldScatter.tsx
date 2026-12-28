@@ -46,12 +46,12 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
           <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
             2D Stylistic Manifold Projection (t-SNE / PCA)
           </h4>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[0.6875rem] text-slate-400">
             X: style axis 1 (shot creation vs. spot-up) · Y: style axis 2 (paint vs. perimeter)
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] sm:text-[10px] font-mono bg-surface-raised border border-slate-800 text-indigo-400 px-2 py-0.5 rounded">
+          <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono bg-surface-raised border border-slate-800 text-indigo-400 px-2 py-0.5 rounded">
             N = {players.length} Players
           </span>
           <button
@@ -86,7 +86,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
 
             let dotColor = '#64748b';
             if (p.position === 'G') dotColor = '#818cf8';
-            else if (p.position === 'F') dotColor = '#34d399';
+            else if (p.position === 'F') dotColor = 'rgb(var(--c-emerald-400))';
             else if (p.position === 'C') dotColor = '#fbbf24';
 
             return (
@@ -111,6 +111,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
                   cy={cy}
                   r={isSelected ? 6 : 4}
                   fill={isSelected ? '#ffffff' : dotColor}
+                  style={isSelected ? undefined : { fill: dotColor }}
                   stroke={isSelected ? '#4f46e5' : '#0f172a'}
                   strokeWidth={1.5}
                   opacity={isSelected ? 1 : 0.8}
@@ -121,7 +122,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
         </svg>
       </div>
 
-      <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
+      <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-800/80 text-[0.6875rem] text-slate-400">
         {selectedPlayer ? (
           <>
             <span>Selected: <strong className="text-white">{selectedPlayer.playerName}</strong> ({selectedPlayer.team})</span>

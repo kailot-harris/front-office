@@ -90,15 +90,15 @@ function InfoSetRow({
     <tr className="border-t border-slate-800 align-top">
       <td className="py-3 pr-3">
         <div className="font-semibold text-slate-200">{s.label}</div>
-        <div className="font-mono text-[11px] text-slate-400">
+        <div className="font-mono text-[0.6875rem] text-slate-400">
           data through {s.cutoffDate}
         </div>
-        <div className="mt-1 font-mono text-[11px] text-slate-400">
+        <div className="mt-1 font-mono text-[0.6875rem] text-slate-400">
           {highAbbr} {s.stateHigh}&ndash;{s.stateLow} {lowAbbr}
         </div>
       </td>
 
-      <td className="py-3 pr-3 font-mono text-[11px] text-slate-400">
+      <td className="py-3 pr-3 font-mono text-[0.6875rem] text-slate-400">
         <div>
           {highAbbr} {s.netAdjHigh >= 0 ? '+' : ''}
           {s.netAdjHigh.toFixed(2)}
@@ -112,19 +112,19 @@ function InfoSetRow({
         </div>
       </td>
 
-      <td className="py-3 pr-3 min-w-[160px]">
+      <td className="py-3 pr-3 min-w-[10rem]">
         <ProbBar p={s.pHighSeries} />
         <div className="mt-1 flex items-baseline justify-between gap-2">
           <span className="font-mono text-sm font-bold text-violet-300">
             {pct(s.pHighSeries)}
           </span>
-          <span className="font-mono text-[11px] text-slate-400">
+          <span className="font-mono text-[0.6875rem] text-slate-400">
             {lowAbbr} {pct(s.pLowSeries)}
           </span>
         </div>
         {move !== null && (
           <div
-            className={`mt-0.5 font-mono text-[11px] ${
+            className={`mt-0.5 font-mono text-[0.6875rem] ${
               move >= 0 ? 'text-emerald-400' : 'text-rose-400'
             }`}
           >
@@ -133,7 +133,7 @@ function InfoSetRow({
         )}
       </td>
 
-      <td className="py-3 pr-3 font-mono text-[11px] text-slate-400">
+      <td className="py-3 pr-3 font-mono text-[0.6875rem] text-slate-400">
         {fromZero === null ? (
           <span className="text-slate-400">&mdash;</span>
         ) : (
@@ -144,7 +144,7 @@ function InfoSetRow({
         )}
       </td>
 
-      <td className="py-3 font-mono text-[11px] text-slate-400">
+      <td className="py-3 font-mono text-[0.6875rem] text-slate-400">
         <div className="text-slate-300">{s.expectedLength.toFixed(2)} games</div>
         <div className="mt-1 flex flex-wrap gap-x-2">
           {s.lengthDistribution.map((d) => (
@@ -217,7 +217,7 @@ export function FinalsSeriesBacktest({ data }: { data: FinalsSeriesBacktestSet }
       {/* The disclaimer is deliberately the first thing under the heading. */}
       <div className="mt-3 flex gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-        <p className="text-[13px] leading-relaxed text-amber-200/90">
+        <p className="text-[0.8125rem] leading-relaxed text-amber-200/90">
           <span className="font-semibold text-amber-300">
             Reconstruction, not an archived forecast.{' '}
           </span>
@@ -261,7 +261,7 @@ export function FinalsSeriesBacktest({ data }: { data: FinalsSeriesBacktestSet }
       <div className="mt-4 overflow-x-auto rounded-lg border border-slate-800 bg-slate-900/60 p-4">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="text-[11px] uppercase tracking-wide text-slate-400">
+            <tr className="text-[0.6875rem] uppercase tracking-wide text-slate-400">
               <th className="pb-2 pr-3 font-medium">Forecast point</th>
               <th className="pb-2 pr-3 font-medium">Net rating</th>
               <th className="pb-2 pr-3 font-medium">
@@ -285,7 +285,7 @@ export function FinalsSeriesBacktest({ data }: { data: FinalsSeriesBacktestSet }
         </table>
       </div>
 
-      <div className="mt-4 flex items-center gap-2 font-mono text-[12px] text-slate-400">
+      <div className="mt-4 flex items-center gap-2 font-mono text-[0.75rem] text-slate-400">
         <span>{pct(first.pHighSeries)}</span>
         <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
         <span className="font-bold text-violet-300">{pct(last.pHighSeries)}</span>
@@ -305,7 +305,7 @@ export function FinalsSeriesBacktest({ data }: { data: FinalsSeriesBacktestSet }
         <h3 className="text-sm font-semibold text-slate-200">
           Why the prediction changed midway through the series
         </h3>
-        <p className="mt-2 text-[13px] leading-relaxed text-slate-400">
+        <p className="mt-2 text-[0.8125rem] leading-relaxed text-slate-400">
           The model re-rates both teams after every game, so a Finals result is not
           only scoreboard news &mdash; it is fresh evidence about how good each side
           actually is. Golden State opened at a +8.63 adjusted net rating against

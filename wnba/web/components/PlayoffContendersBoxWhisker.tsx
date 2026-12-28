@@ -50,7 +50,7 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
               <h3 className="text-sm font-bold text-white tracking-tight">
                 Playoff Contenders Snapshot (Playoff Equity ≥ 40%)
               </h3>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
+              <span className="text-[0.6875rem] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
                 {contenders.length} Franchises
               </span>
             </div>
@@ -94,7 +94,7 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
         <div className="p-4 sm:p-5 space-y-4">
           {/* Plot Legend & Axis Ruler */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-400 gap-2 border-b border-slate-800/80 pb-3">
-            <div className="flex flex-wrap items-center gap-4 text-[11px]">
+            <div className="flex flex-wrap items-center gap-4 text-[0.6875rem]">
               <div className="flex items-center gap-1.5">
                 <div className="w-3.5 h-1 bg-slate-400 rounded"></div>
                 <span>Whiskers (10th - 90th Pct)</span>
@@ -109,14 +109,14 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
               </div>
             </div>
 
-            <div className="text-[11px] text-slate-400 flex items-center gap-1.5 font-mono">
+            <div className="text-[0.6875rem] text-slate-400 flex items-center gap-1.5 font-mono">
               <Info className="w-3 h-3 text-indigo-400" />
               <span>Dashed line at 22 wins (.500 mark)</span>
             </div>
           </div>
 
           {/* Scale Axis Labels */}
-          <div className="relative h-6 text-[11px] sm:text-[10px] font-mono text-slate-400 select-none pl-36 sm:pl-48 pr-28 sm:pr-36">
+          <div className="relative h-6 text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400 select-none pl-36 sm:pl-48 pr-28 sm:pr-36">
             <div className="relative w-full h-full">
               {winTicks.map((tick) => {
                 const pos = toPct(tick);
@@ -168,7 +168,7 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
                         <TeamLink team={team.team}>{team.team_name}</TeamLink>
                         <FollowedTeamMark team={team.team} />
                       </div>
-                      <div className="text-[11px] sm:text-[10px] font-mono text-slate-400 flex items-center gap-1.5">
+                      <div className="text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400 flex items-center gap-1.5">
                         <span className="text-amber-400 font-bold">{team.team}</span>
                         <span>•</span>
                         <span className={team.conference === 'East' ? 'text-blue-400' : 'text-red-400'}>
@@ -235,7 +235,7 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
                       {team.ensemble_mean_wins.toFixed(1)}W
                     </span>
                     <span
-                      className={`text-[11px] sm:text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                      className={`text-[0.6875rem] sm:text-[0.625rem] px-1.5 py-0.5 rounded font-bold ${
                         isPlayoffLock
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                           : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'

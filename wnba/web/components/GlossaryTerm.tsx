@@ -197,7 +197,7 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
           role="tooltip"
           className="absolute left-0 top-full mt-1.5 z-50 w-64 max-w-[85vw] bg-surface-raised border border-slate-700 rounded-lg p-3 shadow-2xl text-left"
         >
-          <p className="text-[11px] sm:text-[10px] font-bold text-indigo-400 uppercase tracking-wider mb-1">
+          <p className="text-[0.6875rem] sm:text-[0.625rem] font-bold text-indigo-400 uppercase tracking-wider mb-1">
             {displayLabel}
           </p>
           <p className="text-xs text-slate-300 leading-relaxed">{entry.definition}</p>

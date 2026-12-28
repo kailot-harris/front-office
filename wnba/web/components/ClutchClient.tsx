@@ -130,20 +130,20 @@ const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles }) => {
           </div>
 
           <div className="flex flex-wrap md:flex-nowrap gap-3">
-            <div className="px-4 py-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[110px]">
-              <div className="text-[11px] text-slate-400 uppercase font-semibold">Tracked Roster</div>
+            <div className="px-4 py-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[6.875rem]">
+              <div className="text-[0.6875rem] text-slate-400 uppercase font-semibold">Tracked Roster</div>
               <div className="text-xl font-black text-rose-400">{initialProfiles.length}</div>
             </div>
-            <div className="px-4 py-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[110px]">
-              <div className="text-[11px] text-slate-400 uppercase font-semibold">Active Closers</div>
+            <div className="px-4 py-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[6.875rem]">
+              <div className="text-[0.6875rem] text-slate-400 uppercase font-semibold">Active Closers</div>
               <div className="text-xl font-black text-emerald-400">{qualifiedClosersCount}</div>
             </div>
-            <div className="px-4 py-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[110px]">
-              <div className="text-[11px] text-slate-400 uppercase font-semibold">Leverage Margin</div>
+            <div className="px-4 py-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[6.875rem]">
+              <div className="text-[0.6875rem] text-slate-400 uppercase font-semibold">Leverage Margin</div>
               <div className="text-xl font-black text-amber-400">&le; 5 Pts</div>
             </div>
-            <div className="px-4 py-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[110px]">
-              <div className="text-[11px] text-slate-400 uppercase font-semibold">Time Window</div>
+            <div className="px-4 py-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[6.875rem]">
+              <div className="text-[0.6875rem] text-slate-400 uppercase font-semibold">Time Window</div>
               <div className="text-xl font-black text-indigo-400">Final 5:00</div>
             </div>
           </div>
@@ -315,7 +315,7 @@ const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles }) => {
                     </td>
                     <td className="py-2.5 px-3 text-slate-400">{p.team}</td>
                     <td className="py-2.5 px-3 text-slate-400">{p.position}</td>
-                    <td className="py-2.5 px-3 font-sans text-[11px] text-indigo-400">
+                    <td className="py-2.5 px-3 font-sans text-[0.6875rem] text-indigo-400">
                       {p.clutchArchetype}
                     </td>
                     <td className="py-2.5 px-3 text-right font-black text-white">
@@ -333,7 +333,7 @@ const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles }) => {
                     <td className="py-2.5 px-3 text-right text-slate-300">
                       {p.clutchScoringPlays !== null ? p.clutchScoringPlays : '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-right text-[11px] sm:text-[10px] text-slate-400">
+                    <td className="py-2.5 px-3 text-right text-[0.6875rem] sm:text-[0.625rem] text-slate-400">
                       {p.provenance}
                     </td>
                   </tr>

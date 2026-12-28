@@ -47,12 +47,12 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
           <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
             Versatility vs. Rim Deterrence Residual
           </h4>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[0.6875rem] text-slate-400">
             X: switch range (positions guarded) · Y: rim protection (opponent FG% change)
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] sm:text-[10px] font-mono bg-surface-raised border border-slate-800 text-indigo-400 px-2 py-0.5 rounded">
+          <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono bg-surface-raised border border-slate-800 text-indigo-400 px-2 py-0.5 rounded">
             N = {profiles.length} Defenders
           </span>
           <button
@@ -98,7 +98,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
             x={width - padding - 8}
             y={padding + 16}
             textAnchor="end"
-            className="fill-indigo-400 text-[11px] sm:text-[10px] font-bold tracking-tight opacity-70"
+            className="fill-indigo-400 text-[0.6875rem] sm:text-[0.625rem] font-bold tracking-tight opacity-70"
           >
             Universal Disruptors (High Switch + Rim)
           </text>
@@ -106,7 +106,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
             x={padding + 8}
             y={padding + 16}
             textAnchor="start"
-            className="fill-emerald-400 text-[11px] sm:text-[10px] font-bold tracking-tight opacity-70"
+            className="fill-emerald-400 text-[0.6875rem] sm:text-[0.625rem] font-bold tracking-tight opacity-70"
           >
             Traditional Anchors (Elite Paint Wall)
           </text>
@@ -114,7 +114,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
             x={width - padding - 8}
             y={height - padding - 8}
             textAnchor="end"
-            className="fill-amber-400 text-[11px] sm:text-[10px] font-bold tracking-tight opacity-70"
+            className="fill-amber-400 text-[0.6875rem] sm:text-[0.625rem] font-bold tracking-tight opacity-70"
           >
             Switchable Perimeter Guards
           </text>
@@ -130,7 +130,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
             const isSelected = p.playerId === selectedProfile?.playerId;
 
             let dotColor = '#64748b';
-            if (p.defensiveRole.includes('Anchor') || p.defensiveRole.includes('Fortress')) dotColor = '#10b981';
+            if (p.defensiveRole.includes('Anchor') || p.defensiveRole.includes('Fortress')) dotColor = 'rgb(var(--c-emerald-500))';
             else if (p.defensiveRole.includes('Eraser') || p.defensiveRole.includes('Switch')) dotColor = '#6366f1';
             else if (p.defensiveRole.includes('Stopper')) dotColor = '#f59e0b';
 
@@ -156,6 +156,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
                   cy={cy}
                   r={isSelected ? 6 : 4}
                   fill={isSelected ? '#ffffff' : dotColor}
+                  style={isSelected ? undefined : { fill: dotColor }}
                   stroke={isSelected ? '#4f46e5' : '#0f172a'}
                   strokeWidth={1.5}
                   opacity={isSelected ? 1 : 0.85}
@@ -166,7 +167,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
         </svg>
       </div>
 
-      <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
+      <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-800/80 text-[0.6875rem] text-slate-400">
         {selectedProfile ? (
           <>
             <span>Selected: <strong className="text-white">{selectedProfile.playerName}</strong> ({selectedProfile.team})</span>

@@ -36,7 +36,7 @@ const ClassificationStrip: React.FC<{
       data-testid={testId}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-mono uppercase text-[11px] font-semibold text-slate-300">
+        <span className="font-mono uppercase text-[0.6875rem] font-semibold text-slate-300">
           {heading}
         </span>
         <span className="font-mono text-slate-400">
@@ -44,7 +44,7 @@ const ClassificationStrip: React.FC<{
           {report.excluded > 0 ? ` · ${report.excluded} excluded` : ''}
         </span>
         {report.games < 20 && (
-          <span className="px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[10px]">
+          <span className="px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[0.625rem]">
             small sample
           </span>
         )}
@@ -214,7 +214,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ data, dataStamp,
                 }`}
               >
                 <span className="font-mono">{w}</span>
-                <span className="block text-[11px] sm:text-[10px] leading-tight mt-0.5">
+                <span className="block text-[0.6875rem] sm:text-[0.625rem] leading-tight mt-0.5">
                   {nonePlayed ? (
                     <span className="text-sky-400">Upcoming</span>
                   ) : allPlayed ? (

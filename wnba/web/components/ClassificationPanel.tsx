@@ -51,7 +51,7 @@ function BreakdownTable({
                   <td className="py-2 pr-3 font-medium">
                     <span>{row.label}</span>
                     {row.smallSample && (
-                      <span className="ml-2 inline-block px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[10px] font-normal">
+                      <span className="ml-2 inline-block px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[0.625rem] font-normal">
                         small sample
                       </span>
                     )}
@@ -182,11 +182,11 @@ export const ClassificationPanel: React.FC<ClassificationPanelProps> = ({
                   </th>
                   <td className="py-3 px-3 font-mono text-emerald-300 bg-emerald-500/5">
                     <span className="block text-base font-bold">{matrix.tp}</span>
-                    <span className="text-[10px] text-slate-400">True positive</span>
+                    <span className="text-[0.625rem] text-slate-400">True positive</span>
                   </td>
                   <td className="py-3 px-3 font-mono text-slate-200">
                     <span className="block text-base font-bold">{matrix.fp}</span>
-                    <span className="text-[10px] text-slate-400">False positive</span>
+                    <span className="text-[0.625rem] text-slate-400">False positive</span>
                   </td>
                 </tr>
                 <tr>
@@ -195,11 +195,11 @@ export const ClassificationPanel: React.FC<ClassificationPanelProps> = ({
                   </th>
                   <td className="py-3 px-3 font-mono text-slate-200">
                     <span className="block text-base font-bold">{matrix.fn}</span>
-                    <span className="text-[10px] text-slate-400">False negative</span>
+                    <span className="text-[0.625rem] text-slate-400">False negative</span>
                   </td>
                   <td className="py-3 px-3 font-mono text-emerald-300 bg-emerald-500/5">
                     <span className="block text-base font-bold">{matrix.tn}</span>
-                    <span className="text-[10px] text-slate-400">True negative</span>
+                    <span className="text-[0.625rem] text-slate-400">True negative</span>
                   </td>
                 </tr>
               </tbody>
@@ -217,12 +217,12 @@ export const ClassificationPanel: React.FC<ClassificationPanelProps> = ({
                 <span className="font-medium text-slate-300">
                   {m.term ? <GlossaryTerm term={m.term} label={m.label} /> : m.label}
                 </span>
-                <span className="font-mono text-[11px]">{m.gamesCount} games</span>
+                <span className="font-mono text-[0.6875rem]">{m.gamesCount} games</span>
               </div>
               <div className="text-xl font-bold font-mono text-white">
                 {formatRate(m.value)}
               </div>
-              <p className="text-[11px] text-slate-400 leading-snug">{m.meaning}</p>
+              <p className="text-[0.6875rem] text-slate-400 leading-snug">{m.meaning}</p>
             </div>
           ))}
         </div>

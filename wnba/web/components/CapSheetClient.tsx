@@ -98,25 +98,25 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className="px-3 py-2.5 rounded-xl bg-surface/80 border border-slate-800 text-center">
-              <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-semibold">Hard Cap</div>
+              <div className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 uppercase font-semibold">Hard Cap</div>
               <div className="text-base font-black text-white font-mono">
                 ${(initialData.hardSalaryCap * 1_000_000).toLocaleString()}
               </div>
             </div>
             <div className="px-3 py-2.5 rounded-xl bg-surface/80 border border-slate-800 text-center">
-              <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-semibold">Salary Floor (90%)</div>
+              <div className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 uppercase font-semibold">Salary Floor (90%)</div>
               <div className="text-base font-black text-amber-400 font-mono">
                 ${(initialData.capFloor * 1_000_000).toLocaleString()}
               </div>
             </div>
             <div className="px-3 py-2.5 rounded-xl bg-surface/80 border border-slate-800 text-center">
-              <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-semibold">Supermax</div>
+              <div className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 uppercase font-semibold">Supermax</div>
               <div className="text-base font-black text-rose-400 font-mono">
                 ${(initialData.supermaxSalary * 1_000_000).toLocaleString()}
               </div>
             </div>
             <div className="px-3 py-2.5 rounded-xl bg-surface/80 border border-slate-800 text-center">
-              <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-semibold">Rookie Min</div>
+              <div className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 uppercase font-semibold">Rookie Min</div>
               <div className="text-base font-black text-sky-400 font-mono">
                 ${(initialData.rookieMinSalary * 1_000_000).toLocaleString()}
               </div>
@@ -169,7 +169,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
             </select>
           </div>
 
-          <div className="text-[11px] text-slate-400 font-mono flex justify-between items-center px-1">
+          <div className="text-[0.6875rem] text-slate-400 font-mono flex justify-between items-center px-1">
             <span>Showing {filteredTeams.length} of {initialData.teams.length} Franchises</span>
           </div>
         </div>
@@ -189,11 +189,11 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
                     <div className="text-sm font-bold text-white flex items-center gap-2">
                       <TeamLink team={t.teamAbbr}>{t.teamName}</TeamLink>
                       <FollowedTeamMark team={t.teamAbbr} />
-                      <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 font-normal">
+                      <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono text-slate-400 font-normal">
                         ({t.conference})
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[0.6875rem] text-slate-400">
                       Core: <strong className="text-amber-400">{t.corePlayer}</strong>
                     </div>
                   </div>

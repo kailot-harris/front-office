@@ -32,7 +32,7 @@ export const TacticalMismatchRadar: React.FC<TacticalMismatchRadarProps> = ({
         <div>
           <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
             <span>Tactical Profile Comparison</span>
-            <span className="text-[11px] sm:text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+            <span className="text-[0.6875rem] sm:text-[0.625rem] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
               0-100 Ratings
             </span>
           </h3>
@@ -99,7 +99,7 @@ export const TacticalMismatchRadar: React.FC<TacticalMismatchRadarProps> = ({
       {/* Detected Tactical Mismatch Edges */}
       {tacticalEdges && tacticalEdges.length > 0 && (
         <div className="pt-3 border-t border-slate-800/80 space-y-2">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider block">
             Detected Matchup Edges ({tacticalEdges.length})
           </span>
           <div className="grid grid-cols-1 gap-2">
@@ -117,7 +117,7 @@ export const TacticalMismatchRadar: React.FC<TacticalMismatchRadarProps> = ({
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`text-[11px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded font-black ${
+                        className={`text-[0.6875rem] sm:text-[0.625rem] font-mono px-1.5 py-0.5 rounded font-black ${
                           isA ? 'bg-amber-500 text-slate-950' : 'bg-sky-500 text-slate-950'
                         }`}
                       >
@@ -125,11 +125,11 @@ export const TacticalMismatchRadar: React.FC<TacticalMismatchRadarProps> = ({
                       </span>
                       <span className="font-bold">{edge.title}</span>
                     </div>
-                    <p className="text-[11px] text-slate-400 leading-relaxed">
+                    <p className="text-[0.6875rem] text-slate-400 leading-relaxed">
                       {edge.description}
                     </p>
                   </div>
-                  <span className="font-mono font-bold text-[11px] px-2 py-0.5 rounded bg-surface-raised border border-slate-800 text-slate-300">
+                  <span className="font-mono font-bold text-[0.6875rem] px-2 py-0.5 rounded bg-surface-raised border border-slate-800 text-slate-300">
                     Adv: {edge.advantageTeam}
                   </span>
                 </div>

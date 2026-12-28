@@ -289,7 +289,7 @@ const MilestoneRow: React.FC<{ m: UpcomingMilestone; passed?: boolean }> = ({ m,
       passed ? 'border-dashed' : ''
     }`}
   >
-    <div className="space-y-1">
+    <div className="space-y-1 min-w-0 break-words">
       <span className={`font-mono font-bold block text-xs ${passed ? 'text-slate-400' : 'text-violet-400'}`}>
         {m.date || 'Date TBD'}
       </span>
@@ -297,7 +297,7 @@ const MilestoneRow: React.FC<{ m: UpcomingMilestone; passed?: boolean }> = ({ m,
     </div>
     <span
       data-testid="milestone-status"
-      className={`px-2.5 py-0.5 rounded text-[11px] sm:text-[10px] font-semibold flex-shrink-0 ${
+      className={`px-2.5 py-0.5 rounded text-[0.6875rem] sm:text-[0.625rem] font-semibold flex-shrink-0 ${
         MILESTONE_STATUS_BADGE[m.status] ?? MILESTONE_STATUS_BADGE.Tentative
       }`}
     >
@@ -616,7 +616,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                   >
                     Week {ed.weekNumber}
                     {ed.isQuietWeek && (
-                      <span className="ml-1 text-[11px] sm:text-[10px]">
+                      <span className="ml-1 text-[0.6875rem] sm:text-[0.625rem]">
                         (Quiet)
                       </span>
                     )}
@@ -669,7 +669,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
           <div className="text-2xl font-extrabold text-white">
             {currentEdition.confirmedChanges.length}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Tier 1 baseline mutations</div>
+          <div className="text-[0.6875rem] text-slate-400 mt-1">Tier 1 baseline mutations</div>
         </div>
 
         <div className="bg-surface-raised border border-slate-800/80 rounded-xl p-4">
@@ -680,7 +680,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
           <div className="text-2xl font-extrabold text-white">
             {currentEdition.reportedClaims.length}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Active rumors (28-day TTL)</div>
+          <div className="text-[0.6875rem] text-slate-400 mt-1">Active rumors (28-day TTL)</div>
         </div>
 
         <div className="bg-surface-raised border border-slate-800/80 rounded-xl p-4">
@@ -691,7 +691,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
           <div className="text-2xl font-extrabold text-white">
             {currentEdition.expiredClaims.length}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Aged out &gt; 28 days unverified</div>
+          <div className="text-[0.6875rem] text-slate-400 mt-1">Aged out &gt; 28 days unverified</div>
         </div>
 
         <div className="bg-surface-raised border border-slate-800/80 rounded-xl p-4">
@@ -702,7 +702,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
           <div className="text-xs font-bold text-amber-300 truncate" title={initialDataset.currentStateSummary.cbaLaborStatus}>
             $1.000M Hard Cap
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">11-vs-12 player roster crunch</div>
+          <div className="text-[0.6875rem] text-slate-400 mt-1">11-vs-12 player roster crunch</div>
         </div>
       </div>
 
@@ -732,11 +732,11 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
         >
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>Confirmed Transactions</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[11px] sm:text-[10px] bg-slate-800 text-slate-300 font-mono">
+          <span className="px-1.5 py-0.5 rounded-full text-[0.6875rem] sm:text-[0.625rem] bg-slate-800 text-slate-300 font-mono">
             {currentEdition.confirmedChanges.length}
           </span>
           {unclassifiedCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[11px] sm:text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold font-mono">
+            <span className="px-1.5 py-0.5 rounded-full text-[0.6875rem] sm:text-[0.625rem] bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold font-mono">
               Unclassified: {unclassifiedCount}
             </span>
           )}
@@ -752,7 +752,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
         >
           <Radio className="w-4 h-4 text-violet-400" />
           <span>Reported & Pending Radar</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[11px] sm:text-[10px] bg-slate-800 text-slate-300 font-mono">
+          <span className="px-1.5 py-0.5 rounded-full text-[0.6875rem] sm:text-[0.625rem] bg-slate-800 text-slate-300 font-mono">
             {currentEdition.reportedClaims.length}
           </span>
         </button>
@@ -767,7 +767,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
         >
           <Archive className="w-4 h-4 text-slate-400" />
           <span>Expired Claims Graveyard</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[11px] sm:text-[10px] bg-slate-800 text-slate-300 font-mono">
+          <span className="px-1.5 py-0.5 rounded-full text-[0.6875rem] sm:text-[0.625rem] bg-slate-800 text-slate-300 font-mono">
             {currentEdition.expiredClaims.length}
           </span>
         </button>
@@ -797,7 +797,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-violet-500/20 text-violet-300 border border-violet-500/30 flex items-center gap-1.5">
+                  <span className="px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold uppercase tracking-wider bg-violet-500/20 text-violet-300 border border-violet-500/30 flex items-center gap-1.5">
                     <FileText className="w-3.5 h-3.5 text-violet-400" />
                     Analytical Brief
                   </span>
@@ -810,12 +810,12 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                   </span>
                   <span className="text-slate-400">•</span>
                   {currentEdition.isQuietWeek ? (
-                    <span className="px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded text-[0.6875rem] sm:text-[0.625rem] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30 flex items-center gap-1">
                       <Clock className="w-3 h-3 text-amber-400" />
                       Quiet Week
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded text-[0.6875rem] sm:text-[0.625rem] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                       {currentEdition.confirmedChanges.length} Active Transitions
                     </span>
@@ -884,28 +884,28 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
               {/* Executive Mini Metric Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-800/80">
                 <div className="space-y-0.5">
-                  <span className="text-[11px] sm:text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Confirmed Diffs</span>
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] uppercase tracking-wider text-slate-400 font-semibold block">Confirmed Diffs</span>
                   <div className="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                     <span>{currentEdition.confirmedChanges.length} Filed</span>
                   </div>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[11px] sm:text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Radar Volume</span>
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] uppercase tracking-wider text-slate-400 font-semibold block">Radar Volume</span>
                   <div className="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
                     <Radio className="w-3.5 h-3.5 text-violet-400" />
                     <span>{currentEdition.reportedClaims.length} Tracked</span>
                   </div>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[11px] sm:text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Cap Pressure</span>
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] uppercase tracking-wider text-slate-400 font-semibold block">Cap Pressure</span>
                   <div className="text-sm sm:text-base font-extrabold text-amber-300 flex items-center gap-1.5">
                     <Coins className="w-3.5 h-3.5 text-amber-400" />
                     <span>$1.000M Hard Cap</span>
                   </div>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[11px] sm:text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Bayesian Priors</span>
+                  <span className="text-[0.6875rem] sm:text-[0.625rem] uppercase tracking-wider text-slate-400 font-semibold block">Bayesian Priors</span>
                   <div className="text-sm sm:text-base font-extrabold text-slate-200 flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-indigo-400" />
                     <span>0.0 Δ Net Rating</span>
@@ -924,7 +924,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                   </div>
                   <button
                     onClick={handleCopyMemo}
-                    className="text-violet-400 hover:text-violet-300 flex items-center gap-1 text-[11px]"
+                    className="text-violet-400 hover:text-violet-300 flex items-center gap-1 text-[0.6875rem]"
                   >
                     <Copy className="w-3 h-3" />
                     Copy
@@ -981,7 +981,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                     <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
                       Zero official contract signings, waivers, releases, or trades were filed with the league office during this interval. All 15 franchise rosters, coaching staffs, and player contracts remain identical to Baseline S0 (2026-11-07).
                     </p>
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] font-mono text-slate-400">
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[0.6875rem] font-mono text-slate-400">
                       <span className="px-2 py-0.5 rounded bg-surface-raised border border-slate-800">0 Signings</span>
                       <span className="px-2 py-0.5 rounded bg-surface-raised border border-slate-800">0 Trades</span>
                       <span className="px-2 py-0.5 rounded bg-surface-raised border border-slate-800">0 Waivers</span>
@@ -1001,7 +1001,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="bg-surface border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[11px] sm:text-[10px]">
+                    <tr className="bg-surface border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[0.6875rem] sm:text-[0.625rem]">
                       <th className="py-2.5 px-3">Date</th>
                       <th className="py-2.5 px-3">Entity</th>
                       <th className="py-2.5 px-3">Type</th>
@@ -1019,7 +1019,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                           <td className="py-2.5 px-3 font-mono text-slate-400 whitespace-nowrap">{item.date || '—'}</td>
                           <td className="py-2.5 px-3 font-bold text-white whitespace-nowrap">{entityLabel(item.entityName, item.entityId)}</td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
-                            <span className={`px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-mono font-semibold border ${getChangeTypeBadge(ct)}`}>
+                            <span className={`px-2 py-0.5 rounded text-[0.6875rem] sm:text-[0.625rem] font-mono font-semibold border ${getChangeTypeBadge(ct)}`}>
                               {ct}
                             </span>
                           </td>
@@ -1028,7 +1028,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                           <td className="py-2.5 px-3 font-mono text-emerald-400 font-semibold">{item.newValue}</td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
                             {item.sourceUrl ? (
-                              <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-violet-400 hover:text-violet-300 flex items-center gap-1 font-mono text-[11px]">
+                              <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-violet-400 hover:text-violet-300 flex items-center gap-1 font-mono text-[0.6875rem]">
                                 <span>Wire</span>
                                 <ExternalLink className="w-3 h-3" />
                               </a>
@@ -1077,19 +1077,19 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
             {/* Radar Distribution Strip */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="text-slate-400 font-semibold mr-1">Distribution:</span>
-              <span className="px-2.5 py-1 rounded-lg bg-surface border border-slate-800 text-slate-300 font-mono text-[11px] flex items-center gap-1.5">
+              <span className="px-2.5 py-1 rounded-lg bg-surface border border-slate-800 text-slate-300 font-mono text-[0.6875rem] flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-violet-400" />
                 Team Beat Wire: {currentEdition.reportedClaims.filter(c => c.sourceCategory === 'Team Beat Wire').length}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-surface border border-slate-800 text-slate-300 font-mono text-[11px] flex items-center gap-1.5">
+              <span className="px-2.5 py-1 rounded-lg bg-surface border border-slate-800 text-slate-300 font-mono text-[0.6875rem] flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400" />
                 National Beat: {currentEdition.reportedClaims.filter(c => c.sourceCategory === 'National Beat').length}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-surface border border-slate-800 text-slate-300 font-mono text-[11px] flex items-center gap-1.5">
+              <span className="px-2.5 py-1 rounded-lg bg-surface border border-slate-800 text-slate-300 font-mono text-[0.6875rem] flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-amber-400" />
                 Trade Speculation: {currentEdition.reportedClaims.filter(c => c.sourceCategory === 'Trade Speculation').length}
               </span>
-              <span className="text-slate-400 text-[11px] ml-auto hidden md:inline">
+              <span className="text-slate-400 text-[0.6875rem] ml-auto hidden md:inline">
                 28-day TTL lifecycle • Unconfirmed claims automatically retire
               </span>
             </div>
@@ -1104,10 +1104,10 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                     className="p-4 rounded-xl bg-surface border border-slate-800/80 hover:border-slate-700/80 transition-all space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-semibold border ${getSourceCategoryBadge(claim.sourceCategory)}`}>
+                      <span className={`px-2 py-0.5 rounded text-[0.6875rem] sm:text-[0.625rem] font-semibold border ${getSourceCategoryBadge(claim.sourceCategory)}`}>
                         {claim.sourceCategory}
                       </span>
-                      <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+                      <div className="flex items-center gap-1.5 text-[0.6875rem] font-mono text-slate-400">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                         <span>Pending (Day {claim.daysPending})</span>
                       </div>
@@ -1122,7 +1122,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-1 border-t border-slate-800/60">
+                    <div className="flex items-center justify-between text-[0.6875rem] font-mono text-slate-400 pt-1 border-t border-slate-800/60">
                       <span>Reported: {claim.firstReportedDate}</span>
                       <span>{daysRemaining}d left in TTL window</span>
                     </div>
@@ -1194,7 +1194,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                       <span className="font-bold text-white mr-2">{entityLabel(item.entityName)}</span>
                       <span className="text-slate-400">{formatClaimText(item.claim)}</span>
                     </div>
-                    <span className="text-slate-400 font-mono text-[11px]">Expired: {item.expiredDate}</span>
+                    <span className="text-slate-400 font-mono text-[0.6875rem]">Expired: {item.expiredDate}</span>
                   </div>
                 ))}
               </div>
@@ -1204,7 +1204,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
           {/* ----------------------------------------------------------- */}
           {/* TWO COLUMN GRID: BLOCK 4 (CALENDAR) & BLOCK 5 (MODEL)       */}
           {/* ----------------------------------------------------------- */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
             {/* BLOCK 4: NEXT 30 DAYS MILESTONES */}
             <div className="bg-surface-raised border border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
               <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800/80">
@@ -1260,7 +1260,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
           {/* ----------------------------------------------------------- */}
           {/* TWO COLUMN GRID: BLOCK 6 (WINTER LEAGUE) & BLOCK 7 (SOURCES) */}
           {/* ----------------------------------------------------------- */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
             {/* BLOCK 6: WINTER LEAGUE & ALTERNATIVE PLAY */}
             <div className="bg-surface-raised border border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
               <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800/80">
@@ -1288,7 +1288,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                             <PlayerName id={resolvePlayer(note.playerName)} name={note.playerName} />
                           </span>
                           {note.wnbaTeam && (
-                            <span className="px-1.5 py-0.5 rounded text-[11px] sm:text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                            <span className="px-1.5 py-0.5 rounded text-[0.6875rem] sm:text-[0.625rem] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
                               {note.wnbaTeam}
                             </span>
                           )}
@@ -1298,7 +1298,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                           <span>{note.healthStatus}</span>
                         </div>
                       </div>
-                      <span className="px-2.5 py-0.5 rounded text-[11px] sm:text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30 flex-shrink-0">
+                      <span className="px-2.5 py-0.5 rounded text-[0.6875rem] sm:text-[0.625rem] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30 flex-shrink-0">
                         {note.league}
                       </span>
                     </div>
@@ -1336,19 +1336,19 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                           <span className="font-semibold text-slate-200 group-hover:text-white transition-colors block">
                             {meta.title}
                           </span>
-                          <span className="font-mono text-[11px] text-slate-400 block">
+                          <span className="font-mono text-[0.6875rem] text-slate-400 block">
                             {meta.host}
                           </span>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded text-[0.6875rem] sm:text-[0.625rem] font-mono font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                         Verified
                       </span>
                     </a>
                   );
                 })}
 
-                <div className="p-3 rounded-xl bg-surface/50 border border-slate-800/60 text-[11px] text-slate-400 flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-surface/50 border border-slate-800/60 text-[0.6875rem] text-slate-400 flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
                   <span>
                     100% Deterministic State-Diff Protocol • Cryptographically snapshot-verified against Baseline S0.
@@ -1506,7 +1506,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
               {confirmedGroupBy === 'none' && totalConfirmed > 0 && (
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-slate-400 text-[11px]">Rows:</span>
+                    <span className="text-slate-400 text-[0.6875rem]">Rows:</span>
                     <select
                       value={confirmedPageSize}
                       onChange={(e) => {
@@ -1553,7 +1553,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="bg-surface border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[11px] sm:text-[10px]">
+                    <tr className="bg-surface border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[0.6875rem] sm:text-[0.625rem]">
                       <th className="py-3 px-4">Date</th>
                       <th className="py-3 px-4">Entity</th>
                       <th className="py-3 px-4">Type</th>
@@ -1583,7 +1583,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                               {entityLabel(item.entityName, item.entityId)}
                             </td>
                             <td className="py-3 px-4 whitespace-nowrap">
-                              <span className={`px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-mono font-semibold ${
+                              <span className={`px-2 py-0.5 rounded text-[0.6875rem] sm:text-[0.625rem] font-mono font-semibold ${
                                 ct === 'UNCLASSIFIED'
                                   ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                                   : 'bg-violet-500/10 text-violet-300 border border-violet-500/20'
@@ -1656,11 +1656,11 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                           <div key={idx} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                             <div className="space-y-0.5">
                               <span className="font-bold text-white mr-2">{entityLabel(item.entityName, item.entityId)}</span>
-                              <span className="text-violet-400 font-mono text-[11px] mr-2">({item.field})</span>
+                              <span className="text-violet-400 font-mono text-[0.6875rem] mr-2">({item.field})</span>
                               <span className="text-slate-400">{item.priorValue} → </span>
                               <span className="text-emerald-400 font-semibold">{item.newValue}</span>
                             </div>
-                            <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 flex-shrink-0">
+                            <div className="flex items-center gap-2 text-[0.6875rem] font-mono text-slate-400 flex-shrink-0">
                               <span>{item.date}</span>
                               {item.sourceUrl && (
                                 <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-violet-400 hover:text-violet-300">
@@ -1726,7 +1726,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
             {totalReported > 0 && (
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-slate-400 text-[11px]">Rows:</span>
+                  <span className="text-slate-400 text-[0.6875rem]">Rows:</span>
                   <select
                     value={reportedPageSize}
                     onChange={(e) => {
@@ -1785,12 +1785,12 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <span className="px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                        <span className="px-2 py-0.5 rounded text-[0.6875rem] sm:text-[0.625rem] font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/30">
                           {claim.sourceCategory}
                         </span>
                         <h4 className="text-base font-bold text-white mt-1.5">{entityLabel(claim.entityName, claim.id)}</h4>
                       </div>
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-[0.6875rem] font-mono text-slate-400">
                         First reported: {claim.firstReportedDate}
                       </span>
                     </div>
@@ -1801,7 +1801,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
 
                     {/* 28-day TTL progress bar */}
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[11px] text-slate-400">
+                      <div className="flex items-center justify-between text-[0.6875rem] text-slate-400">
                         <span>Aging Window (28-day TTL)</span>
                         <span className="font-mono text-amber-400">
                           Day {claim.daysPending} / 28 ({daysRemaining}d left)
@@ -1870,7 +1870,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                       <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
                         {category}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-[0.6875rem] font-mono text-slate-400">
                         Showing {displayedExpiredItems.length} of {items.length} claims
                       </span>
                     </div>
@@ -1882,7 +1882,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                             <span className="font-bold text-white mr-2">{entityLabel(item.entityName)}:</span>
                             <span className="text-slate-300">&ldquo;{formatClaimText(item.claim)}&rdquo;</span>
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 flex-shrink-0">
+                          <div className="flex items-center gap-2 text-[0.6875rem] font-mono text-slate-400 flex-shrink-0">
                             <span>Reported: {item.firstReportedDate}</span>
                             <span>→</span>
                             <span className="text-rose-400">Expired: {item.expiredDate}</span>
@@ -1915,7 +1915,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
         <div className="bg-surface-raised border border-slate-800/80 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
             <div>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
                 2027 CBA Salary Cap Matrix
               </span>
               <h3 className="text-2xl font-bold text-white mt-1">11-vs-12 Player Roster Crunch</h3>
@@ -1936,17 +1936,17 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
             <div className="bg-surface p-4 rounded-xl border border-slate-800 space-y-1">
               <span className="text-xs text-slate-400">2027 Salary Cap Ceiling</span>
               <div className="text-xl font-bold text-white">$1,520,000</div>
-              <div className="text-[11px] text-slate-400">Rigid hard cap ceiling (no luxury tax exceptions)</div>
+              <div className="text-[0.6875rem] text-slate-400">Rigid hard cap ceiling (no luxury tax exceptions)</div>
             </div>
             <div className="bg-surface p-4 rounded-xl border border-slate-800 space-y-1">
               <span className="text-xs text-slate-400">Supermax Veteran Level</span>
               <div className="text-xl font-bold text-amber-300">~$242,000</div>
-              <div className="text-[11px] text-slate-400">Max allowable salary for cored / veteran franchise players</div>
+              <div className="text-[0.6875rem] text-slate-400">Max allowable salary for cored / veteran franchise players</div>
             </div>
             <div className="bg-surface p-4 rounded-xl border border-slate-800 space-y-1">
               <span className="text-xs text-slate-400">Rookie Minimum Scale</span>
               <div className="text-xl font-bold text-emerald-400">~$68,000</div>
-              <div className="text-[11px] text-slate-400">Mandated minimum cap charge for rookie picks 1-12</div>
+              <div className="text-[0.6875rem] text-slate-400">Mandated minimum cap charge for rookie picks 1-12</div>
             </div>
           </div>
         </div>

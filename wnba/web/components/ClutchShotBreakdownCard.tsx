@@ -45,7 +45,7 @@ export const ClutchShotBreakdownCard: React.FC<ClutchShotBreakdownCardProps> = (
           <Target className="w-3.5 h-3.5 text-rose-400" />
           Clutch Shot Generation Breakdown (High-Leverage &le; 5 pts)
         </h4>
-        <span className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
+        <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-mono">
           N = {breakdown.totalClutchFga} FGA (Season)
         </span>
       </div>
@@ -53,10 +53,10 @@ export const ClutchShotBreakdownCard: React.FC<ClutchShotBreakdownCardProps> = (
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {zones.map((z) => (
           <div key={z.name} className="p-3 rounded-lg bg-surface-raised/60 border border-slate-800/90 space-y-1.5">
-            <div className="text-[11px] text-slate-400 font-medium truncate">{z.name}</div>
+            <div className="text-[0.6875rem] text-slate-400 font-medium truncate">{z.name}</div>
             <div className="flex items-baseline justify-between">
               <span className="text-xl font-extrabold text-slate-100">{z.pct.toFixed(1)}%</span>
-              <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${z.badge}`}>
+              <span className={`text-[0.6875rem] font-mono px-1.5 py-0.5 rounded border ${z.badge}`}>
                 {z.fgm}/{z.fga} FGM
               </span>
             </div>

@@ -210,7 +210,7 @@ const TeamRow: React.FC<TeamRowProps> = ({
         <TeamLink team={abbr} className="relative z-20 inline-block max-w-full truncate align-bottom leading-6">{name}</TeamLink>
       </span>
       {isHome && (
-        <span className="text-[11px] sm:text-[10px] text-slate-400 font-mono flex-shrink-0" title="Home team">
+        <span className="text-[0.6875rem] sm:text-[0.625rem] text-slate-400 font-mono flex-shrink-0" title="Home team">
           HOME
         </span>
       )}
