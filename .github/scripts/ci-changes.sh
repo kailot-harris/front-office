@@ -23,11 +23,20 @@
 # unrelated, which only makes the job run when it didn't need to.
 #
 # An empty list (the diff could not be computed) runs both.
+#
+# CI_EVENT (optional env): the GitHub event name. On `push` (to main), the web
+# job runs only when the push holds web code (web/**, web/public/** included)
+# or a .github file that is not an R script. R sources and everything else
+# select the R job at most (front-office#532): an R-only merge would otherwise
+# start the web tier for any file web tests read, and for those the nightly run
+# is the web check on main. Any other event keeps the rule above, so pull
+# requests are unchanged.
 set -euo pipefail
 
 web=false
 r=false
 seen=false
+web_code=false   # a changed path that may start the web job on a push
 
 # web/public/data is included because some web tests take the files they read
 # from published JSON (a methodology file lists its source scripts).
@@ -49,11 +58,12 @@ while IFS= read -r path || [ -n "$path" ]; do
   base="${path##*/}"
   case "$path" in
     .github/*)
-      web=true; r=true ;;
+      web=true; r=true
+      [[ "$path" == *.R ]] || web_code=true ;;
     web/public/*)
-      web=true; r=true ;;
+      web=true; r=true; web_code=true ;;
     web/*)
-      web=true ;;
+      web=true; web_code=true ;;
     docs/*)
       # Some tests read files under docs/ (a study's JSON results, a study
       # write-up). Only the test folders are searched: tools and scripts
@@ -80,6 +90,8 @@ done
 
 if [ "$seen" = false ]; then
   web=true; r=true
+elif [ "${CI_EVENT:-}" = "push" ] && [ "$web_code" = false ]; then
+  web=false
 fi
 
 echo "web=$web"
