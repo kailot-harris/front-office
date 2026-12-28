@@ -27,9 +27,8 @@ export function changeListTitles(stat: ChangeStatKey): [string, string] {
   return stat === 'usg' ? ['Up', 'Down'] : ['Improved', 'Slumped'];
 }
 
-/** The page opens on these when that view lists anyone; otherwise see changeOpeningView. */
+/** The page opens on All stats over this window when it lists anyone; otherwise see changeOpeningWindow. */
 export const CHANGE_DEFAULT_WINDOW = 18;
-export const CHANGE_DEFAULT_STAT: ChangeStatKey = 'pts';
 
 export interface ChangeRow {
   id: string;
@@ -91,22 +90,25 @@ export interface ChangeBoardPayload {
   windows: { n: number; stats: ChangeStatBoard[] }[];
 }
 
+/** True when the view lists anyone. */
+export const changeHasMovers = (s: ChangeStatBoard) => s.improved.length + s.slumped.length > 0;
+
+/** Sort order inside a window: shown views before early reads, then menu order. */
+export const byChangeStat = (a: ChangeStatBoard, b: ChangeStatBoard) =>
+  Number(a.status === 'early_read') - Number(b.status === 'early_read') ||
+  CHANGE_STAT_ORDER.indexOf(a.key) - CHANGE_STAT_ORDER.indexOf(b.key);
+
 /**
- * The window and stat the page opens on: the default view when it lists anyone, otherwise the first view
- * that does: shown views before early reads, then the longest window, then menu order.
- * null when no view lists anyone.
+ * The window the page opens on (always with All stats): the default window when any of its stats lists
+ * anyone; otherwise a window where a shown view does, before one where only an early read does, then the
+ * longest. When no window lists anyone, the default window, or the longest the file holds.
  */
-export function changeOpeningView(windows: ChangeBoardPayload['windows']): { n: number; stat: ChangeStatKey } | null {
-  const isDefault = (v: { n: number; s: ChangeStatBoard }) => v.n === CHANGE_DEFAULT_WINDOW && v.s.key === CHANGE_DEFAULT_STAT;
-  const [first] = windows
-    .flatMap((w) => w.stats.map((s) => ({ n: w.n, s })))
-    .filter(({ s }) => s.improved.length + s.slumped.length > 0)
-    .sort(
-      (a, b) =>
-        Number(isDefault(b)) - Number(isDefault(a)) ||
-        Number(a.s.status === 'early_read') - Number(b.s.status === 'early_read') ||
-        b.n - a.n ||
-        CHANGE_STAT_ORDER.indexOf(a.s.key) - CHANGE_STAT_ORDER.indexOf(b.s.key),
-    );
-  return first ? { n: first.n, stat: first.s.key } : null;
+export function changeOpeningWindow(windows: ChangeBoardPayload['windows']): number {
+  // 2: a shown view lists someone. 1: only an early read does. 0: nobody is listed.
+  const rank = (w: ChangeBoardPayload['windows'][number]) =>
+    w.stats.some((s) => changeHasMovers(s) && s.status !== 'early_read') ? 2 : w.stats.some(changeHasMovers) ? 1 : 0;
+  const preferred = windows.find((w) => w.n === CHANGE_DEFAULT_WINDOW);
+  if (preferred && (rank(preferred) > 0 || windows.every((w) => rank(w) === 0))) return preferred.n;
+  const [first] = [...windows].sort((a, b) => rank(b) - rank(a) || b.n - a.n);
+  return first?.n ?? CHANGE_DEFAULT_WINDOW;
 }

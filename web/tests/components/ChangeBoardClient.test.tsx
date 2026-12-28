@@ -45,12 +45,16 @@ const DATA: ChangeBoardPayload = {
 };
 const names = (list: string) => within(screen.getByRole('region', { name: `${list} table` })).getAllByTestId('change-row').map((r) => within(r).getByRole('rowheader').querySelector('a')?.textContent);
 const pick = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+// The page opens on All stats; the single-stat tests choose their stat first.
+const renderStat = (data: ChangeBoardPayload, stat: ChangeStatKey = 'pts') => {
+  const view = render(<ChangeBoardClient data={data} />);
+  pick('Stat', stat);
+  return view;
+};
 
 describe('ChangeBoardClient', () => {
-  it('opens on 18 games and Points, with two lists and the columns', () => {
-    render(<ChangeBoardClient data={DATA} />);
-    expect(screen.getByLabelText('Games')).toHaveValue('18');
-    expect(screen.getByLabelText('Stat')).toHaveValue('pts');
+  it('one stat: two lists and the columns', () => {
+    renderStat(DATA);
     expect(names('Improved')).toEqual(['Big Riser', 'West Forward', 'Young Rookie']);
     expect(names('Slumped')).toEqual(['Cold Guard']);
     const table = screen.getByRole('region', { name: 'Improved table' });
@@ -64,37 +68,124 @@ describe('ChangeBoardClient', () => {
     expect(first).toContain('30.2 → 33.5');
   });
 
-  describe('opening view when Points over the last 18 games lists nobody', () => {
-    const riser = [row('9', 'Only Riser', {})];
+  describe('All stats', () => {
     const early = { status: 'early_read' as const, past_listings: { real: 28, chance: 7 } };
+    const NINE: ChangeBoardPayload = {
+      ...DATA,
+      windows: [
+        { n: 5, stats: [board('ast', 'Assists', 'per36')] },
+        {
+          n: 9,
+          stats: [
+            board('pts', 'Points', 'per36'),
+            board('reb', 'Rebounds', 'per36'),
+            board('dreb', 'Defensive rebounds', 'per36', { ...early, tested: 190, improved: [row('6', 'Glass Eater', { change: 2.9 })] }),
+            board('ast', 'Assists', 'per36', { tested: 195, improved: [row('7', 'Ball Mover', { change: 2.1 })], slumped: [row('4', 'Cold Guard', { change: -2.4 })] }),
+            board('usg', 'Usage rate', 'pct', { tested: 200, improved: [row('7', 'Ball Mover', { change: 5.5, conference: 'West' })] }),
+          ],
+        },
+        { n: 18, stats: [board('pts', 'Points', 'per36'), board('ast', 'Assists', 'per36')] },
+      ],
+    };
+    const sections = () => screen.getAllByTestId('change-stat-section').map((x) => within(x).getByRole('heading', { level: 2 }).textContent);
     const opensOn = (windows: ChangeBoardPayload['windows']) => {
       render(<ChangeBoardClient data={{ ...DATA, windows }} />);
       const got = [(screen.getByLabelText('Games') as HTMLSelectElement).value, (screen.getByLabelText('Stat') as HTMLSelectElement).value];
       cleanup();
       return got;
     };
-    const pts = board('pts', 'Points', 'per36');
 
-    it('opens on the longest window with a listed player, then menu order', () => {
-      expect(opensOn([
-        { n: 9, stats: [board('pts', 'Points', 'per36', { improved: riser })] },
-        { n: 18, stats: [board('usg', 'Usage rate', 'pct', { improved: riser }), board('ast', 'Assists', 'per36', { slumped: riser }), pts] },
-      ])).toEqual(['18', 'ast']);
+    it('is the first stat choice and the page opens on it, over the last 18 games', () => {
+      expect(opensOn(DATA.windows)).toEqual(['18', 'all']);
+      render(<ChangeBoardClient data={DATA} />);
+      expect(within(screen.getByLabelText('Stat')).getAllByRole('option')[0]).toHaveTextContent('All stats');
+      expect(names('Points: Improved')).toEqual(['Big Riser', 'West Forward', 'Young Rookie']);
+      expect(names('Points: Slumped')).toEqual(['Cold Guard']);
+      expect(names('Free-throw %: Improved')).toEqual(['Line Shooter']);
     });
 
-    it('prefers a shown view in a shorter window to an early read, and an early read to an empty view', () => {
-      const er = board('dreb', 'Defensive rebounds', 'per36', { ...early, improved: riser });
-      expect(opensOn([{ n: 5, stats: [board('ast', 'Assists', 'per36', { slumped: riser })] }, { n: 9, stats: [er] }, { n: 18, stats: [pts] }])).toEqual(['5', 'ast']);
-      expect(opensOn([{ n: 9, stats: [er] }, { n: 18, stats: [pts] }])).toEqual(['9', 'dreb']);
+    it('opens on another window when the last 18 games list nobody: shown views before early reads, then the longest', () => {
+      const riser = [row('9', 'Only Riser', {})];
+      const none = { n: 18, stats: [board('pts', 'Points', 'per36')] };
+      const er = { n: 9, stats: [board('dreb', 'Defensive rebounds', 'per36', { ...early, improved: riser })] };
+      const five = { n: 5, stats: [board('ast', 'Assists', 'per36', { slumped: riser })] };
+      expect(opensOn(NINE.windows)).toEqual(['9', 'all']);
+      expect(opensOn([five, er, none])).toEqual(['5', 'all']);
+      expect(opensOn([er, none])).toEqual(['9', 'all']);
+      // On purpose: 18 games wins even when only an early read lists someone there and a shorter window has shown movers.
+      expect(opensOn([five, { n: 18, stats: er.stats }])).toEqual(['18', 'all']);
+      expect(opensOn([{ n: 9, stats: none.stats }, none])).toEqual(['18', 'all']);
     });
 
-    it('stays on Points over the last 18 games when no view lists anyone', () => {
-      expect(opensOn([{ n: 9, stats: [pts] }, { n: 18, stats: [board('ast', 'Assists', 'per36'), pts] }])).toEqual(['18', 'pts']);
+    it('gives each stat with movers its own section, early reads last, with its own titles, columns and marks', () => {
+      render(<ChangeBoardClient data={NINE} />);
+      expect(sections()).toEqual(['Assists', 'Usage rate', 'Defensive rebounds early read']);
+      expect(names('Assists: Improved')).toEqual(['Ball Mover']);
+      expect(names('Assists: Slumped')).toEqual(['Cold Guard']);
+      expect(names('Usage rate: Up')).toEqual(['Ball Mover']);
+      expect(within(screen.getByRole('region', { name: 'Usage rate: Up table' })).getByRole('columnheader', { name: 'Change (pp)' })).toBeInTheDocument();
+      expect(within(screen.getByRole('region', { name: 'Assists: Improved table' })).getByRole('columnheader', { name: 'Change /36' })).toBeInTheDocument();
+      // An empty side is left out here (the single-stat view explains it).
+      expect(screen.queryByRole('heading', { name: /^Down/ })).toBeNull();
+      const glass = within(screen.getByRole('region', { name: 'Defensive rebounds: Improved table' }));
+      expect(glass.getByTestId('change-value')).toHaveClass('text-slate-500');
+      expect(glass.getByTestId('change-early-read-row')).toHaveTextContent('early read');
+      expect(screen.getByTestId('change-early-read').textContent).toContain('listed 28 players on real games against 7');
+    });
+
+    it('names the stats with no movers, and apart from them the stats not shown for the window', () => {
+      render(<ChangeBoardClient data={NINE} />);
+      expect(screen.getByTestId('change-quiet').textContent).toBe('No changes larger than chance explains over the last 9 games: Points and Rebounds.');
+      expect(screen.queryByTestId('change-all-not-shown')).toBeNull();
+      pick('Games', '5');
+      expect(screen.queryAllByTestId('change-stat-section')).toHaveLength(0);
+      expect(screen.getByTestId('change-quiet').textContent).toBe('No changes larger than chance explains over the last 5 games: Assists.');
+      expect(screen.getByTestId('change-all-not-shown').textContent).toBe(
+        'Not shown over the last 5 games: Points, Rebounds, Defensive rebounds and Usage rate. In past seasons these views could not tell real changes from chance well enough.',
+      );
+    });
+
+    it('marks an early read with no movers in the quiet line, and never calls a stat nobody was checked for unchanged', () => {
+      const stats = [board('pts', 'Points', 'per36'), board('oreb', 'Offensive rebounds', 'per36', early), board('ast', 'Assists', 'per36', { tested: 0 })];
+      render(<ChangeBoardClient data={{ ...DATA, windows: [{ n: 9, stats }] }} />);
+      expect(screen.getByTestId('change-quiet').textContent).toBe('No changes larger than chance explains over the last 9 games: Points and Offensive rebounds (early read).');
+      expect(screen.getByTestId('change-unchecked').textContent).toBe('No players could be checked over the last 9 games: Assists.');
+      cleanup();
+      render(<ChangeBoardClient data={{ ...DATA, windows: [{ n: 9, stats: [stats[2]] }] }} />);
+      expect(screen.queryByTestId('change-quiet')).toBeNull();
+    });
+
+    it('counts a player listed in two stats once, and says how many were checked for each stat', () => {
+      render(<ChangeBoardClient data={NINE} />);
+      expect(screen.getByTestId('change-status').textContent).toBe('All stats, last 9 games: 3 players shown.');
+      const summary = screen.getByTestId('change-summary').textContent!;
+      expect(summary).toContain('3 players shown.');
+      expect(summary).toContain('at least 19 games');
+      expect(screen.getAllByTestId('change-checked').map((x) => x.textContent)).toEqual(['195 players checked.', '200 players checked.', '190 players checked.']);
+      cleanup();
+      render(<ChangeBoardClient data={DATA} />);
+      expect(screen.getAllByTestId('change-checked')[1].textContent).toBe('40 players checked, each of whom attempted at least 20 free throws in each stretch.');
+    });
+
+    it('a filter that hides every row of a stat says so and never calls that stat unchanged', () => {
+      render(<ChangeBoardClient data={NINE} />);
+      pick('Conference', 'West');
+      expect(names('Usage rate: Up')).toEqual(['Ball Mover']);
+      expect(within(screen.getAllByTestId('change-stat-section')[0]).getAllByText('No players match these filters.')).toHaveLength(1);
+      expect(screen.getByTestId('change-quiet').textContent).not.toContain('Assists');
+      expect(screen.getByTestId('change-status').textContent).toBe('All stats, last 9 games: 1 player shown.');
+    });
+
+    it('uses no betting terms', () => {
+      const { container } = render(<ChangeBoardClient data={NINE} />);
+      expect(container.textContent).not.toMatch(BANNED_RE);
+      pick('Games', '5');
+      expect(container.textContent).not.toMatch(BANNED_RE);
     });
   });
 
   it('a pct board shows percent columns and says no "per minute" when its lists are empty', () => {
-    render(<ChangeBoardClient data={DATA} />);
+    renderStat(DATA);
     pick('Stat', 'ft_pct');
     const table = screen.getByRole('region', { name: 'Improved table' });
     for (const h of ['Earlier %', 'Recent %', 'Change (pp)']) expect(within(table).getByRole('columnheader', { name: h })).toBeInTheDocument();
@@ -112,14 +203,14 @@ describe('ChangeBoardClient', () => {
 
   it('a true-shooting board states its minimum in true-shooting attempts, not free throws', () => {
     const ts: ChangeBoardPayload = { ...DATA, windows: [{ n: 18, stats: [board('ts_pct', 'True shooting %', 'pct', { min_den: 40, tested: 30 })] }] };
-    render(<ChangeBoardClient data={ts} />);
+    renderStat(ts, 'ts_pct');
     const summary = screen.getByTestId('change-summary').textContent!;
     expect(summary).toContain('had at least 20 true-shooting attempts (field-goal attempts plus 0.44 of free-throw attempts) in each stretch');
     expect(summary).not.toContain('free throws in each stretch');
   });
 
   it('a stat the file holds but not for the chosen window says so, names the shown windows and offers them', () => {
-    render(<ChangeBoardClient data={DATA} />);
+    renderStat(DATA);
     pick('Games', '5');
     // Points exists in the file, but not for the last 5 games.
     const note = screen.getByTestId('change-not-shown');
@@ -138,9 +229,9 @@ describe('ChangeBoardClient', () => {
   });
 
   it('offers only the stats the file holds, once each, and the 5-game window', () => {
-    render(<ChangeBoardClient data={DATA} />);
+    renderStat(DATA);
     const stats = within(screen.getByLabelText('Stat')).getAllByRole('option').map((o) => o.textContent);
-    expect(stats).toEqual(['Points', 'Assists', 'Free-throw %']);
+    expect(stats).toEqual(['All stats', 'Points', 'Assists', 'Free-throw %']);
     expect(within(screen.getByLabelText('Games')).getAllByRole('option').map((o) => o.textContent)).toEqual(['Last 5', 'Last 9', 'Last 18']);
   });
 
@@ -161,7 +252,7 @@ describe('ChangeBoardClient', () => {
         },
       ],
     };
-    render(<ChangeBoardClient data={er} />);
+    renderStat(er);
     expect(screen.queryByTestId('change-early-read')).toBeNull();
     expect(screen.queryAllByTestId('change-early-read-tag')).toHaveLength(0);
     expect(screen.getByTestId('change-value')).toHaveClass('font-semibold');
@@ -200,7 +291,7 @@ describe('ChangeBoardClient', () => {
         },
       ],
     };
-    render(<ChangeBoardClient data={u} />);
+    renderStat(u);
     expect(screen.getByRole('heading', { name: /^Improved/ })).toBeInTheDocument();
     pick('Stat', 'usg');
     expect(names('Up')).toEqual(['Ball Mover']);
@@ -218,12 +309,12 @@ describe('ChangeBoardClient', () => {
   });
 
   it('falls back to the longest shown window when 18 is not in the file', () => {
-    render(<ChangeBoardClient data={{ ...DATA, rules: { ...DATA.rules, windows: [5, 9] }, windows: DATA.windows.slice(0, 2) }} />);
+    renderStat({ ...DATA, rules: { ...DATA.rules, windows: [5, 9] }, windows: DATA.windows.slice(0, 2) });
     expect(screen.getByLabelText('Games')).toHaveValue('9');
   });
 
   it('shows the estimated start date only, with games since, and a dash when none', () => {
-    render(<ChangeBoardClient data={DATA} />);
+    renderStat(DATA);
     const rows = within(screen.getByRole('region', { name: 'Improved table' })).getAllByTestId('change-row');
     expect(rows[0].textContent).toContain('Dec 2');
     expect(rows[0].textContent).toContain('12 games');
@@ -234,7 +325,7 @@ describe('ChangeBoardClient', () => {
   });
 
   it('says plainly when both lists are empty (the spec sentence)', () => {
-    render(<ChangeBoardClient data={DATA} />);
+    renderStat(DATA);
     pick('Stat', 'ast');
     const notes = screen.getAllByRole('note').map((n) => n.textContent);
     expect(notes).toEqual(Array(2).fill("No player's assists per minute changed by more than chance explains over the last 18 games."));
@@ -248,17 +339,17 @@ describe('ChangeBoardClient', () => {
       windows: [DATA.windows[0], DATA.windows[1], { n: 18, stats: [{ ...DATA.windows[2].stats[0], improved, slumped }, ...DATA.windows[2].stats.slice(1)] }],
     });
     const notes = () => screen.getAllByRole('note').map((n) => n.textContent);
-    render(<ChangeBoardClient data={only(DATA.windows[2].stats[0].improved, [])} />);
+    renderStat(only(DATA.windows[2].stats[0].improved, []));
     expect(notes()).toEqual(["No player's points per minute fell by more than chance explains over the last 18 games."]);
     expect(names('Improved')).toHaveLength(3);
     cleanup();
-    render(<ChangeBoardClient data={only([], DATA.windows[2].stats[0].slumped)} />);
+    renderStat(only([], DATA.windows[2].stats[0].slumped));
     expect(notes()).toEqual(["No player's points per minute rose by more than chance explains over the last 18 games."]);
     expect(notes().join(' ')).not.toContain('changed');
   });
 
   it('says who was checked, with the games rule and the minutes rule for both stretches', () => {
-    render(<ChangeBoardClient data={DATA} />);
+    renderStat(DATA);
     const summary = screen.getByTestId('change-summary').textContent!;
     expect(summary).toContain('80 players were checked');
     expect(summary).toContain('at least 28 games');
@@ -270,12 +361,12 @@ describe('ChangeBoardClient', () => {
   });
 
   it('filters hide rows; a filtered-out list says so rather than claiming no change', () => {
-    render(<ChangeBoardClient data={DATA} />);
+    renderStat(DATA);
     pick('Position', 'F');
     expect(names('Improved')).toEqual(['West Forward']);
     expect(screen.getByText('No players match these filters.')).toBeInTheDocument();
     cleanup();
-    render(<ChangeBoardClient data={DATA} />);
+    renderStat(DATA);
     pick('Conference', 'East');
     expect(names('Improved')).toEqual(['Big Riser', 'Young Rookie']);
     pick('Players', 'rookies');
@@ -284,7 +375,7 @@ describe('ChangeBoardClient', () => {
   });
 
   it('stacks the lists on phones and puts them side by side on wide screens', () => {
-    const { container } = render(<ChangeBoardClient data={DATA} />);
+    const { container } = renderStat(DATA);
     const grid = container.querySelector('[class~="grid-cols-1"][class~="2xl:grid-cols-2"]');
     expect(grid).not.toBeNull();
     expect(grid!.querySelectorAll('section')).toHaveLength(2);
@@ -303,7 +394,7 @@ describe('ChangeBoardClient', () => {
   });
 
   it('uses no betting terms in the page text', () => {
-    const { container } = render(<ChangeBoardClient data={DATA} />);
+    const { container } = renderStat(DATA);
     expect(container.textContent).not.toMatch(BANNED_RE);
     // The not-shown state and the pct columns carry their own text.
     pick('Games', '5');
