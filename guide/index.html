@@ -13,21 +13,8 @@
   <link rel="stylesheet" href="../assets/design-tokens.css" />
   <link rel="stylesheet" href="../assets/fo-themes.css" />
   <link rel="stylesheet" href="../assets/fo-site.css" />
-  <script>
-    /* Front Office themes: apply the visitor's saved choices before first paint so the
-       default theme never flashes. assets/fo-switcher.js keeps them in step afterwards. */
-    (function () {
-      var r = document.documentElement;
-      try {
-        var t = localStorage.getItem('fo-theme'), m = localStorage.getItem('fo-mode'),
-            i = localStorage.getItem('fo-icons'), v = localStorage.getItem('fo-motion');
-        if (t) r.dataset.theme = t;
-        if (m) r.dataset.mode = m;
-        if (i) r.dataset.icons = i;
-        if (v === 'off') r.dataset.motion = 'off';
-      } catch (e) {}
-    })();
-  </script>
+  <!-- The visitor's saved settings, applied before first paint so the defaults never flash. -->
+  <script src="../assets/fo-settings.js"></script>
   <link rel="stylesheet" href="../assets/site-header.css" />
   <style>
     body { margin: 0; background: var(--fo-surface); color: var(--fo-text); font-family: var(--fo-font-sans); line-height: var(--fo-leading); }
