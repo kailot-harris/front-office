@@ -114,6 +114,7 @@ test.describe('player detail panel', () => {
 
   test('a deep link ?player=<id> opens the panel on load, with every section and the team page link', async ({ page }) => {
     await page.goto(`/players/?player=${fullPlayer.player_id}`, { waitUntil: 'networkidle' });
+    await waitForPlayerPanel(page, fullPlayer.player_id);
     await expect(panel(page)).toBeVisible();
     await expect(panel(page)).toHaveAttribute('data-detail-id', fullPlayer.player_id);
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText(fullPlayer.player_name);
