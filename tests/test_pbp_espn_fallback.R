@@ -11,6 +11,8 @@
 #   (d) merge_release_over_fallback(): the release replaces fallback games once
 #       it has them, with no duplicate games.
 #   (e) load_pbp_season_cached(fallback = ...) end to end, without the network.
+#   (f) a game whose feed has no play with three players still lands
+#       (NBA_analytics#663), and a fetch that returns nothing is logged.
 #
 # Usage: Rscript tests/test_pbp_espn_fallback.R
 # ==============================================================================
@@ -169,6 +171,81 @@ Sys.setenv(NBA_ESPN_FALLBACK = "0")
 check(is.null(espn_fallback_config("pbp")), "NBA_ESPN_FALLBACK=0 turns the fallback off")
 Sys.unsetenv("NBA_ESPN_FALLBACK")
 unlink(dir, recursive = TRUE)
+
+cat("== (f) a game whose feed has no three-player play (NBA_analytics#663) ==\n")
+# Fixture: tests/fixtures/espn_summary_pbp_two_participants.json, the first 40 plays
+# of game 401910210's summary feed captured 2026-12-29 (header trimmed to the fields
+# the parser reads, play sentences blanked). No play in that game lists three players.
+two_txt <- paste(readLines(fxp("espn_summary_pbp_two_participants.json"), warn = FALSE, encoding = "UTF-8"),
+                 collapse = "\n")
+n_part <- function(txt) vapply(jsonlite::fromJSON(txt, simplifyVector = FALSE)$plays,
+                               function(p) length(p$participants), 0L)
+check(max(n_part(two_txt)) == 2L, "fixture: no play lists three players")
+# hoopR 3.1.0's parser names four columns (play id + three athlete ids) whatever the
+# feed holds, so it stops on such a game. This stand-in stops the same way.
+strict_parse <- function(resp) {
+  j <- jsonlite::fromJSON(resp, simplifyVector = FALSE)
+  widest <- max(vapply(j$plays, function(p) length(p$participants), 0L))
+  if (widest != 3L) stop(sprintf("'names' attribute [4] must be the same length as the vector [%d]", widest + 1L))
+  ath <- function(p, k) if (length(p$participants) >= k && !is.null(p$participants[[k]]$athlete$id))
+    as.character(p$participants[[k]]$athlete$id) else NA_character_
+  data.frame(id = vapply(j$plays, function(p) as.character(p$id), ""), game_id = as.integer(j$header$id),
+             athlete_id_1 = vapply(j$plays, ath, "", k = 1L), athlete_id_2 = vapply(j$plays, ath, "", k = 2L),
+             athlete_id_3 = vapply(j$plays, ath, "", k = 3L), stringsAsFactors = FALSE)
+}
+check(inherits(tryCatch(strict_parse(two_txt), error = function(e) e), "error"),
+      "the feed as served stops a parser that expects three athlete columns")
+pad <- espn_pad_participants(two_txt)
+check(isTRUE(pad$padded) && max(n_part(pad$text)) == 3L && sum(n_part(pad$text) == 3L) == 1L,
+      "padding gives exactly one play a third, empty player slot")
+before <- jsonlite::fromJSON(two_txt, simplifyVector = FALSE)
+after <- jsonlite::fromJSON(pad$text, simplifyVector = FALSE)
+hit <- which(n_part(pad$text) == 3L)
+check(is.null(after$plays[[hit]]$participants[[3]]$athlete$id), "the added slot holds no athlete id")
+after$plays[[hit]]$participants <- after$plays[[hit]]$participants[1:2]
+check(identical(before, after), "nothing else in the feed changes")
+three_txt <- pad$text
+again <- espn_pad_participants(three_txt)
+check(!isTRUE(again$padded) && identical(again$text, three_txt), "a feed that already has a three-player play is left as served")
+
+text_calls <- character(0)
+fake_text <- function(g) { text_calls <<- c(text_calls, g); two_txt }
+msgs <- character(0)
+got <- withCallingHandlers(
+  espn_nba_pbp_resilient("401910210", pbp_fn = function(g) NULL, text_fn = fake_text, parse_fn = strict_parse),
+  message = function(m) { msgs <<- c(msgs, conditionMessage(m)); invokeRestart("muffleMessage") })
+check(is.data.frame(got) && nrow(got) == 40L, "the game the parser returned nothing for is parsed: all 40 plays")
+check(all(is.na(got$athlete_id_3)) && sum(!is.na(got$athlete_id_2)) == 9L,
+      "athlete_id_3 is empty on every play; the two-player plays keep both ids")
+check(any(grepl("^>>> \\[FALLBACK\\].*401910210", msgs)), "the repair is logged with the game id")
+text_calls <- character(0)
+ok_frame <- data.frame(id = "1", game_id = 9L, stringsAsFactors = FALSE)
+direct <- quiet(espn_nba_pbp_resilient("9", pbp_fn = function(g) ok_frame, text_fn = fake_text, parse_fn = strict_parse))
+check(identical(direct, ok_frame) && length(text_calls) == 0L, "a game the parser handles is returned as is, with no second request")
+none <- quiet(espn_nba_pbp_resilient("9", pbp_fn = function(g) NULL, text_fn = function(g) three_txt,
+                                     parse_fn = function(resp) stop("parser must not be called")))
+check(is.null(none), "a failure with another cause is not repaired: the game stays missing")
+
+msgs <- character(0)
+silent <- withCallingHandlers(
+  espn_topup(base, c("1", "4"), kind = "pbp", pbp_fn = function(g) NULL, box_fn = fake_box, tag = "T"),
+  message = function(m) { msgs <<- c(msgs, conditionMessage(m)); invokeRestart("muffleMessage") })
+check(identical(sort(unique(as.character(silent$game_id))), "1") && any(grepl("\\[WARN\\] \\[T\\].*game 4", msgs)),
+      "a fetch that returns nothing is logged as a warning, not skipped in silence")
+
+# espn_fallback_config() names hoopR's fetchers, so these two need hoopR installed
+# (the pipeline machine has it; CI does not).
+if (requireNamespace("hoopR", quietly = TRUE)) {
+  check(identical(espn_fallback_config("pbp")$pbp_fn, espn_nba_pbp_resilient),
+        "the scheduled run's play-by-play top-up uses the resilient fetch")
+  real <- quiet(espn_nba_pbp_resilient("401910210", pbp_fn = function(g) NULL, text_fn = fake_text))
+  check(is.data.frame(real) && nrow(real) == 40L && all(is.na(real$athlete_id_3)) &&
+          all(c("shooting_play", "coordinate_x_raw", "team_id", "home_team_id", "away_team_id") %in% names(real)),
+        sprintf("hoopR %s's own parser reads the padded feed: 40 plays with the columns the boards read",
+                as.character(utils::packageVersion("hoopR"))))
+} else {
+  cat("  SKIP: hoopR is not installed, so the config and hoopR's own parser are not exercised here\n")
+}
 
 cat(sprintf("\n%d passed, %d failed\n", n_pass, n_fail))
 if (n_fail > 0) quit(status = 1)

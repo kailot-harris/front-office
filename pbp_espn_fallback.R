@@ -27,6 +27,16 @@
 # (attribute "espn_fallback_game_ids"). When the release later contains those
 # games, the release rows replace the fallback rows (see
 # load_pbp_season_cached() in pbp_cache_utils.R).
+#
+# A GAME WITH NO THREE-PLAYER PLAY (NBA_analytics#663): hoopR 3.1.0's per-game
+# parser names four columns (play id and three athlete ids) whatever the feed
+# holds. When no play in a game lists three players (game 401910210, 2026-12-28,
+# was the first seen) it stops, hoopR reports that and returns NULL, and the game
+# never reached the cache, so every play-by-play board for both teams went blank.
+# espn_nba_pbp_resilient() asks hoopR first; when hoopR returns nothing and the
+# feed is of that shape, it gives one play a third, empty player slot and hands
+# the feed to hoopR's own parser. No play, player or value is added: the slot has
+# no athlete id, so athlete_id_3 is NA on every row, as the feed says.
 # ==============================================================================
 
 suppressPackageStartupMessages(library(dplyr))
@@ -119,6 +129,48 @@ derive_release_columns <- function(pbp, box = NULL) {
   pbp
 }
 
+# The summary feed hoopR::espn_nba_pbp() reads, as text.
+ESPN_SUMMARY_URL <- "http://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=%s"
+.espn_summary_text <- function(game_id) {
+  res <- httr::RETRY("GET", sprintf(ESPN_SUMMARY_URL, game_id), times = 3, quiet = TRUE)
+  httr::stop_for_status(res)
+  httr::content(res, as = "text", encoding = "UTF-8")
+}
+
+# hoopR's own parser for that feed (internal to hoopR, so looked up at call time).
+.hoopr_pbp_parser <- function() utils::getFromNamespace("helper_espn_nba_pbp", "hoopR")
+
+# When the feed has plays with players but none with three, give the play with the
+# most players empty slots up to three. Returns list(text, padded); a feed that
+# needs nothing comes back exactly as served.
+espn_pad_participants <- function(txt) {
+  j <- jsonlite::fromJSON(txt, simplifyVector = FALSE)
+  n <- vapply(j$plays, function(p) length(p$participants), 0L)
+  if (length(n) == 0 || max(n) == 0L || max(n) >= 3L) return(list(text = txt, padded = FALSE))
+  i <- which.max(n)
+  while (length(j$plays[[i]]$participants) < 3L) {
+    j$plays[[i]]$participants <- c(j$plays[[i]]$participants, list(list(athlete = list(id = NULL))))
+  }
+  list(text = as.character(jsonlite::toJSON(j, auto_unbox = TRUE, null = "null", na = "null", digits = NA)),
+       padded = TRUE)
+}
+
+# One game's play-by-play from the per-game feed. hoopR first; if it returns
+# nothing, the three-player repair above. Any other failure leaves the game
+# missing (NULL), which espn_topup() logs.
+espn_nba_pbp_resilient <- function(game_id, pbp_fn = hoopR::espn_nba_pbp, text_fn = .espn_summary_text,
+                                   parse_fn = .hoopr_pbp_parser()) {
+  got <- pbp_fn(game_id)
+  if (is.data.frame(got) && nrow(got) > 0) return(got)
+  pad <- espn_pad_participants(text_fn(game_id))
+  if (!isTRUE(pad$padded)) return(NULL)
+  out <- parse_fn(pad$text)
+  if (!is.data.frame(out) || nrow(out) == 0) return(NULL)
+  message(sprintf(">>> [FALLBACK] Game %s: no play lists three players, which hoopR's parser cannot read; parsed %d plays with an empty third player slot.",
+                  game_id, nrow(out)))
+  out
+}
+
 # Align `new` to `base`'s columns and types: drop columns `base` lacks, coerce
 # shared columns to `base`'s class. Missing columns become NA in bind_rows.
 .align_to <- function(new, base) {
@@ -142,7 +194,7 @@ derive_release_columns <- function(pbp, box = NULL) {
 # NBA_ESPN_FALLBACK is "0".
 espn_fallback_config <- function(kind = c("pbp", "player_box", "team_box"),
                                  scoreboard_fn = hoopR::espn_nba_scoreboard,
-                                 pbp_fn = hoopR::espn_nba_pbp,
+                                 pbp_fn = espn_nba_pbp_resilient,
                                  box_fn = hoopR::espn_nba_player_box,
                                  team_box_fn = hoopR::espn_nba_team_box) {
   if (identical(Sys.getenv("NBA_ESPN_FALLBACK"), "0")) return(NULL)
@@ -172,7 +224,7 @@ espn_completed_game_ids <- function(from, to, scoreboard_fn = hoopR::espn_nba_sc
 # The per-game team box has every release team-box column except the sc_*
 # (second-chance) ones, which are left NA.
 espn_topup <- function(base, game_ids, kind = c("pbp", "player_box", "team_box"),
-                       pbp_fn = hoopR::espn_nba_pbp, box_fn = hoopR::espn_nba_player_box,
+                       pbp_fn = espn_nba_pbp_resilient, box_fn = hoopR::espn_nba_player_box,
                        tag = "PBP", team_box_fn = hoopR::espn_nba_team_box) {
   kind <- match.arg(kind)
   prior <- espn_fallback_ids(base)
@@ -184,6 +236,7 @@ espn_topup <- function(base, game_ids, kind = c("pbp", "player_box", "team_box")
     return(base)
   }
   frames <- list()
+  failed <- list()
   for (g in missing) {
     got <- tryCatch({
       if (kind == "pbp") {
@@ -197,9 +250,15 @@ espn_topup <- function(base, game_ids, kind = c("pbp", "player_box", "team_box")
       }
     }, error = function(e) {
       message(sprintf(">>> [WARN] [%s] ESPN per-game %s fetch failed for game %s: %s", tag, kind, g, conditionMessage(e)))
+      failed[[g]] <<- TRUE
       NULL
     })
-    if (!is.null(got) && nrow(got) > 0) frames[[g]] <- .align_to(got, base)
+    if (!is.null(got) && nrow(got) > 0) {
+      frames[[g]] <- .align_to(got, base)
+    } else if (is.null(failed[[g]])) {
+      # hoopR reports its own errors and returns NULL, so nothing was raised here.
+      message(sprintf(">>> [WARN] [%s] ESPN per-game %s fetch returned no rows for game %s; the game stays missing.", tag, kind, g))
+    }
   }
   if (length(frames) == 0) {
     attr(base, ESPN_FALLBACK_ATTR) <- prior
