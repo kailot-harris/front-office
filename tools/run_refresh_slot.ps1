@@ -230,11 +230,15 @@ $RUN_DISCOVERY_DELAY_S  = 3
 #   nfl: schedule_daily.bat runs the DAG; publishing is a separate wrapper.
 #   nba: schedule_daily.bat runs the DAG and then its own publish gate.
 #
+# Log is the file those wrappers append to. It is read after each step because
+# NBA's exits 0 when only its publish gate blocked.
+#
 # MLB and WNBA are not listed: both are out of season and their daily wrappers
 # skip or do offseason work. Add a sport here when its season starts.
 $MODEL_REFRESH = [ordered]@{
     nfl = @{
         Dir   = 'NFL Analytics'
+        Log   = 'logs\pipeline_execution.log'
         Steps = @(
             , @('schedule_daily.bat')
             , @('schedule_publish.bat', 'publish')
@@ -242,6 +246,7 @@ $MODEL_REFRESH = [ordered]@{
     }
     nba = @{
         Dir   = 'NBA Analytics'
+        Log   = 'pipeline_execution.log'
         Steps = @(
             , @('schedule_daily.bat')
         )
@@ -727,11 +732,91 @@ function Get-RemoteHead {
     return ([string] $sha).Trim()
 }
 
+function Get-LogLength {
+    param([string] $Path)
+    if (Test-Path -LiteralPath $Path) { return (Get-Item -LiteralPath $Path).Length }
+    return [long] 0
+}
+
+function Read-LogSince {
+    <#
+        Text appended to $Path since it was $Offset bytes long. If the file is
+        now shorter (the script rotated it to .old), the whole new file is
+        read: the run's lines are in it.
+    #>
+    param([string] $Path, [long] $Offset)
+    if (-not (Test-Path -LiteralPath $Path)) { return '' }
+    $len = (Get-Item -LiteralPath $Path).Length
+    if ($len -lt $Offset) { $Offset = 0 }
+    if ($len -eq $Offset) { return '' }
+    $fs = [System.IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite')
+    try {
+        [void] $fs.Seek($Offset, 'Begin')
+        $buf = New-Object byte[] ($len - $Offset)
+        $read = 0
+        while ($read -lt $buf.Length) {
+            $n = $fs.Read($buf, $read, $buf.Length - $read)
+            if ($n -le 0) { break }
+            $read += $n
+        }
+        return [System.Text.Encoding]::UTF8.GetString($buf, 0, $read)
+    }
+    finally { $fs.Dispose() }
+}
+
+function Get-PublishGateFailures {
+    <#
+        What a sport's publish gate says it refused, from the log text one run
+        appended. Empty when the gate passed or did not run. Shared by slot A
+        (run_slot_a.ps1) and slots B/C (Invoke-ModelRefresh). Needed because
+        NBA's schedule_daily.bat exits with the pipeline's code, so a blocked
+        publish exits 0. Pure: no I/O.
+    #>
+    param(
+        [string] $Sport,
+        [AllowEmptyString()] [string] $LogText
+    )
+    $out = New-Object System.Collections.Generic.List[string]
+    $lines = @($LogText -split "`r?`n")
+
+    # publish_web.R's assertion table, the same format in all four sports:
+    #   "  [FAIL] G. web dataset contracts & components (vitest ...) - payload FAILS ... - 531/532 passed"
+    # Stage [FAIL] lines from the pipeline have no "<letter>. " id and are not
+    # gate assertions, so they are not matched.
+    $assertions = @()
+    foreach ($l in $lines) {
+        if ($l -match '^\s*\[FAIL\]\s+([A-Z])\.\s+(.+?)\s*$') {
+            $id = $Matches[1]
+            $rest = $Matches[2]
+            $name = ($rest -split '\s+-\s+', 2)[0].Trim()
+            if ($name.Length -gt 90) { $name = $name.Substring(0, 87) + '...' }
+            $key = "$id|$name"
+            if ($assertions -notcontains $key) { $assertions += $key }
+        }
+    }
+    foreach ($a in $assertions) {
+        $id, $name = $a -split '\|', 2
+        $out.Add("$Sport publish gate assertion $id failed ($name)")
+    }
+
+    $blocked = $false
+    foreach ($l in $lines) {
+        if ($l -match 'WEB PUBLISH GATE BLOCKED' -or
+            $l -match 'Publish gate FAILED with exit code' -or
+            $l -match 'publish_web\.R failed with exit code') { $blocked = $true; break }
+    }
+    if ($blocked -and $assertions.Count -eq 0) {
+        $out.Add("$Sport publish gate blocked (no [FAIL] assertion line; the commit or push step failed)")
+    }
+    return $out.ToArray()
+}
+
 function Invoke-ModelRefresh {
     <#
         Runs one sport's local pipeline wrappers so standings, ratings and
         playoff probabilities reflect the results the refresh just committed. Returns
-        $true only if every step exited 0.
+        $true only if every step exited 0 and no publish gate blocked. When a
+        gate blocked, $script:PublishBlocked is set too, so the caller can say so.
 
         This runs in the sport's PRIMARY checkout, which pipeline runs often
         leave dirty with regenerated output. It used to be brought up to date
@@ -755,8 +840,10 @@ function Invoke-ModelRefresh {
         [switch] $WhatIfOnly
     )
 
+    $script:PublishBlocked = $false
     $cfg = $MODEL_REFRESH[$Sport]
     $dir = Join-Path $WORKSPACE_ROOT $cfg.Dir
+    $sportLog = Join-Path $dir $cfg.Log
 
     # Unique per sport and run, so a stash left behind can be traced to the
     # slot run that made it ('git stash list' shows the message).
@@ -827,6 +914,7 @@ function Invoke-ModelRefresh {
             $stepArgs = @($step[1..($step.Count - 1)])
         }
         Write-Step "  $Sport model refresh: $($step -join ' ')"
+        $logOffset = Get-LogLength $sportLog
         Push-Location $dir
         $slotBefore = $env:FRONT_OFFICE_SLOT
         $env:FRONT_OFFICE_SLOT = $SlotName
@@ -841,6 +929,13 @@ function Invoke-ModelRefresh {
         finally {
             $env:FRONT_OFFICE_SLOT = $slotBefore
             Pop-Location
+        }
+        $gate = @(Get-PublishGateFailures -Sport $Sport -LogText (Read-LogSince $sportLog $logOffset))
+        if ($gate.Count -gt 0) {
+            $script:PublishBlocked = $true
+            foreach ($g in $gate) { Write-Step "  FAILED: $g" }
+            Write-Step "  $Sport publish BLOCKED: $($step[0]) exited $rc, but its new numbers were not published (see $sportLog)"
+            return $false
         }
         if ($rc -ne 0) {
             Write-Step "  $Sport model refresh FAILED: $($step[0]) exited $rc (see that sport's logs)"
@@ -948,7 +1043,9 @@ function Invoke-RefreshSlot {
         if ($committed) {
             Write-Step "  $sport has new results; refreshing standings and playoff probabilities"
             $modelOk = Invoke-ModelRefresh -Sport $sport -SlotName $Slot
-            if (-not $modelOk) { $failed += "$sport-model-refresh" }
+            if (-not $modelOk) {
+                $failed += if ($script:PublishBlocked) { "$sport-publish-blocked" } else { "$sport-model-refresh" }
+            }
 
             # The model refresh rebuilds the matchups JSON from scratch and
             # drops the finals patched in above (see MODEL REFRESH ON NEW
