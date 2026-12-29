@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
   "game_id": "401910686",
-  "generated_at": "2026-12-28T14:18:04Z",
+  "generated_at": "2026-12-29T14:12:55Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 13.87,
-    "predicted_home_win_prob": 0.879,
+    "predicted_margin": 13.86,
+    "predicted_home_win_prob": 0.8788,
     "sigma_game": 11.8548,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": 4.04,
-        "detail": "35% BPM blend (OKC +8.98 vs DAL -2.56)"
+        "detail": "35% BPM blend (OKC +8.97 vs DAL -2.57)"
       },
       {
         "key": "rapm",
@@ -24,13 +24,13 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 2.45,
-        "detail": "20% Shot/Fatigue blend (OKC +8.55 vs DAL -3.70)"
+        "detail": "20% Shot/Fatigue blend (OKC +8.56 vs DAL -3.68)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 2.29,
-        "detail": "20% Embeddings blend (OKC +8.91 vs DAL -2.55)"
+        "detail": "20% Embeddings blend (OKC +8.90 vs DAL -2.57)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": -1.09,
         "detail": "DAL fatigue 0.08 minus OKC fatigue 1.17"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

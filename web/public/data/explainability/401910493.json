@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
   "game_id": "401910493",
-  "generated_at": "2026-12-28T14:18:04Z",
+  "generated_at": "2026-12-29T14:12:55Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -12.02,
-    "predicted_home_win_prob": 0.1571,
+    "predicted_margin": -12.01,
+    "predicted_home_win_prob": 0.1573,
     "sigma_game": 11.9451,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": -5.35,
-        "detail": "35% BPM blend (CHI -6.32 vs OKC +8.98)"
+        "detail": "35% BPM blend (CHI -6.33 vs OKC +8.97)"
       },
       {
         "key": "rapm",
@@ -24,13 +24,13 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -3.14,
-        "detail": "20% Shot/Fatigue blend (CHI -7.14 vs OKC +8.55)"
+        "detail": "20% Shot/Fatigue blend (CHI -7.13 vs OKC +8.56)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": -3.04,
-        "detail": "20% Embeddings blend (CHI -6.28 vs OKC +8.91)"
+        "detail": "20% Embeddings blend (CHI -6.29 vs OKC +8.90)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 0.47,
         "detail": "OKC fatigue 0.72 minus CHI fatigue 0.25"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
