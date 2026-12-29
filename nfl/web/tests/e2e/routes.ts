@@ -389,6 +389,8 @@ export const PR_TIER_SPECS: string[] = [
   'standard-scores-axe.spec.ts',
   // The freshness line on the core pages, with axe on its stale state.
   'data-freshness.spec.ts',
+  // The settings store runs on every page, before first paint (NFL_analytics#511).
+  'settings-store.spec.ts',
 ];
 
 /**
