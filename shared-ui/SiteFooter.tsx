@@ -50,18 +50,19 @@ function hubsFrom(table: unknown): Partial<Record<Sport, HubLink[]>> {
 const CSS = `
 .fo-ft { border-top: 1px solid var(--fo-border); padding: 1.25rem 1rem 1.5rem; display: flex; flex-direction: column;
   align-items: center; gap: 0.6rem; text-align: center; color: var(--fo-text-muted); font-size: 0.875rem; line-height: 1.5; }
-.fo-ft p, .fo-ft ul { margin: 0; padding: 0; }
-.fo-ft ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.15rem 1.1rem; }
+.fo-ft-line, .fo-ft-keys, .fo-ft-links, .fo-ft-hubs { margin: 0; padding: 0; }
+.fo-ft-links, .fo-ft-hubs { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.15rem 1.1rem; }
+.fo-ft-hubs[hidden] { display: none; }
 .fo-ft-line { max-width: 34rem; color: var(--fo-text); }
-.fo-ft a { display: inline-block; min-height: 24px; color: var(--fo-accent-text, var(--fo-text)); text-underline-offset: 2px; }
-.fo-ft a:hover { text-decoration: underline; }
+.fo-ft-links a, .fo-ft-hubs a { display: inline-block; min-height: 24px; color: var(--fo-accent-text, var(--fo-text)); text-underline-offset: 2px; }
+.fo-ft-links a:hover, .fo-ft-hubs a:hover { text-decoration: underline; }
 .fo-ft-map { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
 .fo-ft-sports { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
-.fo-ft button { min-height: 32px; min-width: 4rem; padding: 0.25rem 0.75rem; border: 1px solid var(--fo-border);
+.fo-ft-sports button { min-height: 32px; min-width: 4rem; padding: 0.25rem 0.75rem; border: 1px solid var(--fo-border);
   border-radius: 0.5rem; background: var(--fo-surface-raised); color: var(--fo-text); font: inherit; font-weight: 600; cursor: pointer; }
-.fo-ft button[aria-expanded="true"] { background: var(--fo-accent); border-color: var(--fo-accent); color: var(--fo-on-accent); }
-.fo-ft a:focus-visible, .fo-ft button:focus-visible { outline: 2px solid var(--fo-focus, var(--fo-accent)); outline-offset: 2px; }
-.fo-ft [hidden] { display: none; }
+.fo-ft-sports button[aria-expanded="true"] { background: var(--fo-accent); border-color: var(--fo-accent); color: var(--fo-on-accent); }
+.fo-ft-links a:focus-visible, .fo-ft-hubs a:focus-visible, .fo-ft-sports button:focus-visible {
+  outline: 2px solid var(--fo-focus, var(--fo-accent)); outline-offset: 2px; }
 .fo-ft-keys { display: none; font-size: 0.8125rem; }
 .fo-ft-keys kbd { font-family: inherit; border: 1px solid var(--fo-border); border-radius: 0.25rem; padding: 0 0.35rem; color: var(--fo-text); }
 @media (min-width: 768px) and (hover: hover) { .fo-ft-keys { display: flex; gap: 1.25rem; } }
@@ -107,7 +108,7 @@ export function SiteFooter({ config, siteBase, children }: SiteFooterProps) {
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <p className="fo-ft-line">{FOOTER_SENTENCE}</p>
       <nav aria-label="About this site">
-        <ul>
+        <ul className="fo-ft-links">
           {FOOTER_LINKS.map((l) => (
             <li key={l.label}>
               {l.url ? (
@@ -138,7 +139,7 @@ export function SiteFooter({ config, siteBase, children }: SiteFooterProps) {
           ))}
         </div>
         {SPORTS.map((s) => (
-          <ul key={s.slug} id={`${id}-${s.slug}`} hidden={open !== s.slug}>
+          <ul key={s.slug} className="fo-ft-hubs" id={`${id}-${s.slug}`} hidden={open !== s.slug}>
             <li>
               <a href={href(s.slug, '/')}>{s.label} home</a>
             </li>

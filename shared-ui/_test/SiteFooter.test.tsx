@@ -156,4 +156,35 @@ describe('SiteFooter', () => {
     expect(footer.textContent).toContain('Close panel');
     expect(footer.contains(screen.getByTestId('strip'))).toBe(true);
   });
+
+  it('styles none of what it is given (the theme strip has its own buttons)', async () => {
+    await draw(
+      '',
+      <div data-testid="strip">
+        <div>
+          <button type="button" aria-expanded="true">
+            theme
+          </button>
+          <a href="#x">x</a>
+          <ul>
+            <li>one</li>
+          </ul>
+          <p>words</p>
+          <span hidden>gone</span>
+        </div>
+      </div>,
+    );
+    const strip = screen.getByTestId('strip');
+    const inside = [strip, ...strip.querySelectorAll('*')];
+    const css = screen.getByRole('contentinfo').querySelector('style')!.textContent!;
+    const selectors = css
+      .replace(/@media[^{]*\{/g, '')
+      .split('}')
+      .map((rule) => rule.split('{')[0].trim())
+      .filter(Boolean)
+      .flatMap((list) => list.split(','))
+      .map((sel) => sel.replace(/:(hover|focus-visible)/g, '').trim());
+    expect(selectors.length).toBeGreaterThan(10);
+    expect(selectors.filter((sel) => inside.some((el) => el.matches(sel)))).toEqual([]);
+  });
 });
