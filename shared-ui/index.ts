@@ -39,3 +39,4 @@ export * from './ModelReasons';
 // Browser settings (NBA_analytics#643): the key list and the hook over window.foSettings.
 export * from './settingsKeys';
 export * from './useFoSetting';
+export * from './SettingsPanel';
