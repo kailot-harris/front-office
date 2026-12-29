@@ -16,7 +16,8 @@ describe('Front Office theme files', () => {
   const entries = Object.entries(manifest as Record<string, { from: string; sha256: string }>);
   it('lists the theme files', () => {
     expect(entries.map(([to]) => to)).toEqual(expect.arrayContaining([
-      'app/fo-themes.css', 'app/fo-site.css', 'lib/fo-ramps.json', 'public/fo/fo-switcher.js',
+      'app/fo-themes.css', 'app/fo-site.css', 'lib/fo-ramps.json', 'public/fo/fo-settings.js',
+      'public/fo/fo-switcher.js',
     ]));
   });
   for (const [to, { from, sha256 }] of entries) {
