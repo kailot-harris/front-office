@@ -40,6 +40,7 @@ if (file.exists(file.path(.THIS_DIR, "classification_metrics.R"))) {
   source(file.path(.THIS_DIR, "classification_metrics.R"), local = TRUE)
 }
 source(file.path(.THIS_DIR, "tools", "accuracy_history_ties.R"), local = TRUE)  # -> tied_game_keys()
+source(file.path(.THIS_DIR, "R", "regular_season.R"), local = TRUE)        # -> regular_season_rows()
 
 if (!exists(".LOG_SCRIPT", inherits = FALSE)) {
   .LOG_SCRIPT <- "accuracy_governance.R"
@@ -217,6 +218,11 @@ run_nfl_accuracy_governance <- function(log_df = NULL) {
     if (file.exists(pred_log_path)) {
       pred_log_df <- tryCatch(readRDS(pred_log_path), error = function(e) NULL)
     }
+  }
+  # Regular season only (NFL_analytics#518).
+  if (!is.null(pred_log_df)) {
+    sch_all <- if (exists("CACHE_SCHEDULES") && file.exists(CACHE_SCHEDULES)) readRDS(CACHE_SCHEDULES) else data.frame()
+    pred_log_df <- regular_season_rows(pred_log_df, sch_all)
   }
   gov$classification <- compute_genuine_classification(pred_log_df)
 

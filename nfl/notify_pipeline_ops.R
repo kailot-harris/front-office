@@ -39,6 +39,7 @@ if (file.exists(file.path(.THIS_DIR, "config.R"))) {
 if (file.exists(file.path(.THIS_DIR, "classification_metrics.R"))) {
   source(file.path(.THIS_DIR, "classification_metrics.R"), local = TRUE)
 }
+source(file.path(.THIS_DIR, "R", "regular_season.R"), local = TRUE)  # -> regular_season_rows()
 
 if (!exists(".LOG_SCRIPT", inherits = FALSE)) {
   .LOG_SCRIPT <- "notify_pipeline_ops.R"
@@ -122,6 +123,8 @@ run_notify_pipeline_ops <- function(sport = "NFL") {
   gov_file <- file.path(CACHE_DIR, "accuracy_governance.rds")
   gov <- if (file.exists(gov_file)) readRDS(gov_file) else NULL
 
+  # Why the classification line could not be built, else NULL.
+  cls_problem <- NULL
   genuine_cls <- if (!is.null(gov) && !is.null(gov$classification)) {
     gov$classification
   } else {
@@ -132,6 +135,17 @@ run_notify_pipeline_ops <- function(sport = "NFL") {
     }
     if (file.exists(pred_log_file)) {
       pred_log <- tryCatch(readRDS(pred_log_file), error = function(e) NULL)
+      # Regular season only (NFL_analytics#518). The rule stops on a game it cannot place; this
+      # is the job that tells the owner about trouble, so it reports that and still sends.
+      if (!is.null(pred_log)) {
+        pred_log <- tryCatch({
+          sch_all <- if (exists("CACHE_SCHEDULES") && file.exists(CACHE_SCHEDULES)) readRDS(CACHE_SCHEDULES) else data.frame()
+          regular_season_rows(pred_log, sch_all)
+        }, error = function(e) {
+          cls_problem <<- conditionMessage(e)
+          NULL
+        })
+      }
       .genuine_classification_from_log(pred_log)
     } else {
       NULL
@@ -139,6 +153,9 @@ run_notify_pipeline_ops <- function(sport = "NFL") {
   }
 
   health_desc <- build_health_description(gov, genuine_classification = genuine_cls)
+  if (!is.null(cls_problem)) {
+    health_desc <- sub("Zero detected", "see the warning below", health_desc, fixed = TRUE)
+  }
 
   embeds[[length(embeds) + 1]] <- list(
     title       = sprintf(":satellite: %s Pipeline Health & Telemetry", sport),
@@ -146,6 +163,15 @@ run_notify_pipeline_ops <- function(sport = "NFL") {
     color       = 3066993, # Emerald green
     timestamp   = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
   )
+
+  if (!is.null(cls_problem)) {
+    embeds[[length(embeds) + 1]] <- list(
+      title       = sprintf(":warning: %s regular-season games cannot be told apart", sport),
+      # Cut short: a long list of ids would pass Discord's size limit and lose the whole alert.
+      description = paste0("Classification line left out. ", substr(cls_problem, 1L, 1500L)),
+      color       = 15105570 # Amber/Orange
+    )
+  }
 
   # 2. Daily Slate Briefing
   sch_file <- if (exists("CACHE_SCHEDULES")) CACHE_SCHEDULES else file.path(CACHE_DIR, "schedules.rds")

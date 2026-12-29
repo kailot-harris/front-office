@@ -44,6 +44,8 @@ if (file.exists(file.path(.THIS_DIR, "tools/forecast_engine.R"))) {
   source(file.path(.THIS_DIR, "tools/forecast_engine.R"), local = FALSE)
 }
 
+source(file.path(.THIS_DIR, "R", "regular_season.R"), local = FALSE)  # -> regular_season_rows()
+
 .LOG_SCRIPT <- "xgboost_shap_engine.R"
 
 XGB_SHAP_MODEL_ID    <- "xgboost_feature_fusion_v1"
@@ -300,8 +302,8 @@ run_xgboost_shap_engine <- function(target_season = if (exists("CURRENT_SEASON")
   }
 
   # 3. Calculate out-of-sample track record
-  # Evaluated over completed games
-  graded_games <- pred_log |>
+  # Evaluated over completed regular-season games (NFL_analytics#518)
+  graded_games <- regular_season_rows(pred_log, schedules) |>
     filter(!is.na(home_score), !is.na(away_score))
 
   x_graded <- build_xgboost_feature_matrix(graded_games, epa_df, fatigue_df)
