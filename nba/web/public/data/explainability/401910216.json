@@ -1,52 +1,57 @@
 {
   "schema_version": "1.0",
   "game_id": "401910216",
-  "generated_at": "2026-12-28T14:18:04Z",
+  "generated_at": "2026-12-29T14:12:55Z",
   "data": {
-    "projection_basis": "primary_ensemble",
+    "projection_basis": "logged_model_margin",
     "predicted_margin": 17.01,
     "predicted_home_win_prob": 0.9247,
-    "sigma_game": 11.8327,
+    "sigma_game": 11.8333,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": 4.95,
-        "detail": "35% BPM blend (OKC +8.98 vs MIL -5.17)"
+        "detail": "Logged pregame 35% BPM blend differential"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
         "points": 3.85,
-        "detail": "25% RAPM blend (OKC +10.69 vs MIL -4.71)"
+        "detail": "Logged pregame 25% RAPM blend differential"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 2.58,
-        "detail": "20% Shot/Fatigue blend (OKC +8.55 vs MIL -4.36)"
+        "detail": "Logged pregame 20% Shot/Fatigue blend differential"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 2.83,
-        "detail": "20% Embeddings blend (OKC +8.91 vs MIL -5.23)"
+        "detail": "Logged pregame 20% Embeddings blend differential"
       },
       {
         "key": "home_court",
         "label": "Home court advantage",
         "points": 2.4,
-        "detail": "OKC home-court constant (+2.40 pts)"
+        "detail": "Logged pregame home-court constant"
       },
       {
         "key": "schedule",
         "label": "Schedule & travel",
         "points": 0.4,
-        "detail": "MIL fatigue 0.57 minus OKC fatigue 0.17"
+        "detail": "Logged pregame schedule & travel drag differential"
       }
     ],
     "schedule_context_available": true,
-    "logged_forecast": null,
+    "logged_forecast": {
+      "prediction_timestamp": "2026-12-29T07:24:08Z",
+      "log_source": "LOGGED_PREGAME",
+      "brier_component": null,
+      "log_loss_component": null
+    },
     "entering_baselines": null,
     "xgboost_shap": {
       "model_id": "xgboost_feature_fusion_v1",
