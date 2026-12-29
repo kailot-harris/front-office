@@ -227,14 +227,16 @@ jobs:
         with:
           node-version: 22
 
-      # The guard lists every scanned file before its result; show only the result.
+      # The guard lists every scanned and excluded file before its result, and
+      # from front-office#491 part 1 every file it skips too (hundreds of
+      # [SKIPPED] lines that would bury a real failure); show only the rest.
       - name: Fabrication guard (front-office)
         if: ${{ !cancelled() }}
         timeout-minutes: 5
         working-directory: ${{ github.workspace }}
         run: |
           set -o pipefail
-          node _front-office/tools/check_fabrication_idioms.mjs --root . 2>&1 | grep -vE '^\s*\[(SCAN|EXCLUDED)\]'
+          node _front-office/tools/check_fabrication_idioms.mjs --root . 2>&1 | grep -vE '^\s*\[(SCAN|EXCLUDED|SKIPPED)\]'
 
       # The aggregator's deploy runs front-office's forecast-ledger check (gate 5)
       # and Win Probability Added check (gate 6) over every sport, and a failure
