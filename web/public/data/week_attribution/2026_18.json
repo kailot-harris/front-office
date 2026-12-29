@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-29T07:04:58Z",
+  "generated_at": "2026-12-29T09:28:00Z",
   "season": 2026,
   "week": 18,
   "games": [
@@ -3393,11 +3393,11 @@
       "season": 2026,
       "week": 18,
       "projection_basis": "logged_pregame",
-      "predicted_margin": 10.04,
-      "predicted_home_win_prob": 0.787,
+      "predicted_margin": 11.64,
+      "predicted_home_win_prob": 0.822,
       "waterfall": {
-        "projected_margin": 10.04,
-        "home_win_prob": 0.787,
+        "projected_margin": 11.64,
+        "home_win_prob": 0.822,
         "steps": [
           {
             "key": "step_current_epa",
@@ -3426,7 +3426,7 @@
           {
             "key": "step_qb_adjustment",
             "label": "Starting Quarterback",
-            "points": 0,
+            "points": 1.6,
             "description": "Quarterback availability and injury adjustment"
           },
           {
@@ -3492,13 +3492,13 @@
           {
             "feature": "qb_diff",
             "label": "Quarterback Status Differential",
-            "value": 0,
+            "value": 1,
             "shap_value": 0
           },
           {
             "feature": "ridge_margin",
             "label": "Primary Ridge Model Projection",
-            "value": 10.037,
+            "value": 11.637,
             "shap_value": 0
           },
           {
@@ -3659,7 +3659,7 @@
         {
           "key": "step_qb_adjustment",
           "label": "Starting Quarterback",
-          "points": 0,
+          "points": 1.6,
           "description": "Quarterback availability and injury adjustment"
         },
         {
