@@ -1,0 +1,130 @@
+# Playoff games in the power ratings (kailot-harris/NFL_analytics#517)
+
+Skill: {{ r$settings$skill }}. Source commit: `{{ r$audit$source_commit }}`. Rules commit: `{{ substr(r$audit$rules_commit, 1, 8) }}`. Script: `tools/postseason_ratings_study.R`.
+Base: `main` at `{{ r$settings$base }}`.
+Rules: `docs/research/postseason_ratings_rules.md` and `.json`. No amendments before the run; one correction after it, dated {{ ru$corrections$date }}, on the quarterback adjustment for playoff games. It changes no score or verdict.
+Research only: nothing here changes the pipeline, `config.R` or the site.
+
+## Answer
+**Cannot tell.** Over {{ n(r$comparisons$all_brier$n_games) }} games, 2003 to 2025, leaving playoff games out of the ratings {{ r$comparisons$all_brier$verdict }} from today's rule, which counts them like any other game.
+
+- Average Brier score (squared miss of the win chance; lower is better): {{ n(r$comparisons$all_brier$from, 5) }} with playoff games, {{ n(r$comparisons$all_brier$to, 5) }} without. The difference is {{ iv("all_brier") }}.
+- The detectable size is about {{ n(r$comparisons$all_brier$detectable, 5) }}: how far the widest range reaches on either side. A true difference of that size would still often be missed. The smallest that matters was set at {{ n(ru$smallest_difference$brier$all, 4) }}, so this is also too few to judge: a difference that matters, either way, is not ruled out.
+- The same verdict holds for regular-season games, playoff games and weeks 1 to 4 of the next season, on both scores.
+- By the rules, today's rule stays as the no-change default and the owner's stated choice. That is not a finding for it.
+
+This is a backtest on seasons already seen, with the constants tuned under today's rule.
+
+## Question
+{{ ru$question }}
+
+- Unit: one game. Population: {{ ru$population }}
+- Primary comparison: {{ ru$primary$what }}. Below zero means {{ ru$primary$negative_means }}.
+- Secondary: {{ paste(ru$secondary, collapse = "; ") }}.
+- Smallest difference that matters: Brier {{ n(ru$smallest_difference$brier$all, 4) }} for all games and the regular season, {{ n(ru$smallest_difference$brier$postseason, 3) }} for the postseason and weeks 1 to 4; log loss {{ n(ru$smallest_difference$logloss$all, 4) }} and {{ n(ru$smallest_difference$logloss$postseason, 3) }}. {{ ru$smallest_difference$why }}
+- Blocks: the home club's season, the season, and the carry-over year (week 5 of one season to week 4 of the next). Checks: {{ paste(ru$checks, collapse = "; ") }}.
+- Rehearsal: {{ ru$rehearsal }}.
+
+| Name | Playoff games are |
+|---|---|
+{{ lines_of(sprintf("| %s | %s |", names(ru$variants), unlist(ru$variants))) }}
+
+## Data
+- Schedules, team efficiency per game and depth charts from nflverse, read from existing local copies: the {{ n(nrow(ru$data_files)) }} files listed with size and md5 in the rules JSON. The script stops if one is missing or different. Nothing was downloaded, and no Pro Football Reference data was used.
+- {{ n(r$audit$counts$rated) }} completed games could be rated, 2003 to 2025. {{ n(r$audit$counts$ties) }} were ties, which update ratings but are not scored, as in production grading. That leaves {{ n(r$audit$counts$scored) }}: {{ n(r$audit$counts$regular) }} regular season ({{ n(r$audit$counts$weeks_1_4) }} in weeks 1 to 4) and {{ n(r$audit$counts$postseason) }} postseason. These are the counts written in the rules beforehand.
+- The ratings start with 2002, so {{ n(r$audit$playoff_games_in_ratings) }} playoff games of 2002 to 2025 are at stake.
+- 2026 is neither fitted nor scored. Its games reach the study only through the average number of plays per game, one scale for every variant.
+- Clubs that moved are followed under today's code (OAK as LV, SD as LAC, STL as LA) in the efficiency ratings. Elo starts such a club afresh under its new code, as production does.
+
+## Method
+- The forecast is the production blend: half ridge model, half Elo, with the backup-quarterback adjustment. The ridge half is trained on earlier seasons only; Elo and the efficiency ratings use earlier games only.
+- A weight for playoff games multiplies the Elo change after the game, blends the four-game efficiency window with a regular-season-only window, counts in games played, and weights the game's row in the ridge fit. Regular season only is weight 0; today's rule is weight 1.
+- No constant was re-tuned: every one is the one in use, for every variant. The ridge coefficients and penalty are refitted for each season and variant, as in production.
+- For 2003, the first scored season, there are no earlier seasons to train the ridge half on, so production's simpler formula stands in for it. Two in-between weights and three single routes were tried; none was picked by its score.
+- Ranges are from {{ n(r$settings$n_boot) }} resamples of whole blocks, seed {{ r$settings$seed }}: 95% for the primary and secondary comparisons, 99% for the exploratory ones. A range end that rounds to zero at {{ n(r$settings$digits_for_zero) }} decimals counts as touching zero. Under thirty blocks a range is labelled optimistic.
+- No holdout stage: the production constants were set on seasons through 2025 with playoff games in the ratings, so no season is untouched, and today's rule was tuned on the games it is scored on here.
+
+## Verification
+- **Baseline check, before any score.** The study's own code at weight 1 gives production's forecasts from the unmodified functions, game by game (largest gap in the win chance {{ format(r$audit$baseline$production_max_gap_p) }}, {{ n(r$audit$baseline$games) }} games). It also matches the published forecasts of kailot-harris/NFL_analytics#498 for all {{ n(r$audit$baseline$published_games_to_2024) }} games of 2003 to 2024 to the six decimals of that file. For 2025 they differ by up to {{ n(100 * r$audit$baseline$published_max_gap_p_2025, 1) }} percentage points, as expected: that study had no quarterback record for 2025.
+- **Second derivation.** `tools/postseason_ratings_check.py` rebuilds the regular-season-only ratings from scores and per-game efficiency, refits the ridge half in closed form, and works out the scores, differences, ranges, verdicts and decision again. It shares no function with the R code except the file reader. It takes three things from the study: the ridge penalty for each season, the quarterback shift, and today's-rule forecasts (which the baseline check covers). Result: every figure agrees. The rebuilt ratings match to rounding, the ridge margins within 0.024 points and the win chances within 0.036 percentage points; both range tolerances were set before the run. A planted wrong result makes the script fail.
+- **Look-ahead test.** `tests/test_postseason_ratings.R` calls the study's own functions on made-up seasons, changes every result of the last one, and requires every variant's earlier forecasts to stay the same. It also changes playoff results: the regular-season-only forecasts must not move and all others must.
+- **Regular season only against production.** The same test runs production's own code on a made-up league with its playoff games deleted, and gets the same forecasts as weight 0.
+- **Hand-check.** None. There is no event list to read; the checks above are automated.
+- **Rendering.** Every figure here comes from the results JSON, the per-game file or the short list of typed literals, each with its reason; `Rscript tools/postseason_ratings_render.R --check` compares.
+- **Independent review.** `docs/research/postseason_ratings_review.md`.
+- **Fabrication guard.** Run on a copy of this repo's R files: no violations. It scanned 72 files and none of this study's, so the study's files are **not scanned**. They are out of its scope: they write only under `docs/research/`, through the `write_*_atomic` helpers, and name no published path.
+
+## Data quality
+- Duplicate game ids: {{ n(r$audit$duplicate_game_ids) }}. Missing game type: {{ n(r$audit$missing_game_type) }}. Missing date: {{ n(r$audit$missing_gameday) }}.
+- Team efficiency rows: {{ n(r$audit$epa_rows) }}; duplicates {{ n(r$audit$epa_duplicate_rows) }}, missing values {{ n(r$audit$epa_missing_per_play) }}, completed games without exactly two rows {{ n(r$audit$completed_games_without_two_epa_rows) }}.
+- A starting quarterback was on record for {{ pc(r$audit$qb$regular_home_recorded, r$audit$qb$regular_games) }} home sides and {{ pc(r$audit$qb$regular_away_recorded, r$audit$qb$regular_games) }} away sides in the regular season. The adjustment changed {{ n(r$audit$qb$regular_games_adjusted) }} regular-season forecasts.
+- **The rules were wrong on one point.** They say no playoff game gets a backup-quarterback adjustment. In fact {{ n(shifted$games) }} of {{ n(r$audit$qb$playoff_games) }} did, all in the wild-card round. In most seasons the depth charts carry one extra week, labelled regular season, whose number is the wild-card round's. The adjustment is the same in every variant and is also in the issue 498 forecasts, so the comparison stays like for like and nothing was run again; the rules now carry a dated correction. With it taken out of those games, the postseason Brier difference is {{ n(shifted$postseason, 5) }} instead of {{ n(r$comparisons$postseason_brier$estimate, 5) }}; the all-games one is {{ n(shifted$all, 5) }} either way (exploratory, worked out after the result was seen). The adjustment follows who the depth chart lists first, which is not always who played.
+
+## Findings
+Each difference is regular season only minus today's rule; below zero, regular season only scores better.
+
+| Comparison | Games | Today's rule | Regular season only | Difference, home-club season blocks | Difference, season blocks | Difference, carry-over year blocks | Detectable | Verdict |
+|---|---|---|---|---|---|---|---|---|
+{{ lines_of(vapply(names(r$comparisons), function(k) { x <- r$comparisons[[k]]; sprintf("| %s%s | %s | %s | %s | %s | %s | %s | %s | %s%s |", k, if (k == ru$primary$name) " (primary)" else "", n(x$n_games), n(x$from, 5), n(x$to, 5), iv(k), iv(k, block = "season"), iv(k, block = "carry_year"), n(x$detectable, 5), x$verdict, if (x$too_few_to_judge) "; too few to judge" else "") }, "")) }}
+
+For the postseason and weeks 1 to 4 the season and carry-over year blocks are the same blocks. Names ending in `_brier` and `_logloss` are the two scores: squared miss and log loss.
+
+"Too few to judge" marks a group whose detectable size is above the smallest difference that matters.
+
+Every range of every comparison contains or touches zero: all games, without 2020, and with each season left out in turn, for all three block choices. Across those checks the all-games Brier difference runs from {{ n(est_range("all_brier")$lo, 5) }} ({{ est_range("all_brier")$lo_at }}) to {{ n(est_range("all_brier")$hi, 5) }} ({{ est_range("all_brier")$hi_at }}). Its sign is not stable: leaving out any one of {{ n(length(turns_positive("all_brier"))) }} seasons ({{ paste(turns_positive("all_brier"), collapse = ", ") }}) turns it positive. Its range ends reach {{ n(ends("all_brier")[1], 5) }} and {{ n(ends("all_brier")[2], 5) }}, beyond the smallest difference that matters, so the study does not show that the two rules score within {{ n(ru$smallest_difference$brier$all, 4) }} of each other.
+
+The largest single move is {{ big$game_id }}, from {{ n(100 * big$p_A, 1) }}% to {{ n(100 * big$p_B, 1) }}% for the home side. In 2003 the simpler formula stands in for the ridge half, and in week 1 it rests on the last four games of the season before. For Tampa Bay three of those were playoff wins, and for Philadelphia two were playoff games. The Elo half moved the same way.
+
+### Calibration and correct picks (no verdict)
+A slope of 1 and an intercept of 0 are perfect.
+
+| Games | Today's rule: slope, intercept | Regular season only: slope, intercept | Today's rule: correct picks | Regular season only: correct picks | Mean move in the win chance, points | Largest move, points | Picks that change side |
+|---|---|---|---|---|---|---|---|
+{{ lines_of(vapply(names(r$levels), function(k) { cal <- r$calibration[[k]]; l <- r$levels[[k]]; mv <- r$moved[[k]]; sprintf("| %s | %s, %s | %s, %s | %s | %s | %s | %s | %s |", k, n(cal$A$slope, 3), n(cal$A$intercept, 3), n(cal$B$slope, 3), n(cal$B$intercept, 3), pc(l$A$correct, l$A$games), pc(l$B$correct, l$B$games), n(100 * mv$mean, 2), n(100 * mv$max, 1), n(mv$pick_changed)) }, "")) }}
+
+Ten equal groups by forecast, all games: mean forecast home win chance against how often the home side won.
+
+| Group | Games | Today's rule: forecast | Home side won | Regular season only: forecast | Home side won |
+|---|---|---|---|---|---|
+{{ lines_of({ a <- r$calibration$all$A$groups; b <- r$calibration$all$B$groups; vapply(seq_len(nrow(a)), function(i) sprintf("| %s | %s | %s%% | %s (%s%%) | %s%% | %s (%s%%) |", n(i), n(a$games[i]), n(100 * a$forecast[i], 1), n(a$home_won[i]), n(100 * a$home_won[i] / a$games[i], 1), n(100 * b$forecast[i], 1), n(b$home_won[i]), n(100 * b$home_won[i] / b$games[i], 1)), "") }) }}
+
+### Exploratory
+None of the figures in this section is a finding. The rules allow them to prompt a new study at most.
+
+Difference from today's rule, 99% ranges, home-club season blocks:
+
+| Variant | Playoff games are | All games, Brier | Regular season, Brier | Postseason, Brier | Weeks 1 to 4, Brier | All games, log loss | Verdict |
+|---|---|---|---|---|---|---|---|
+{{ lines_of(vapply(names(r$exploratory), function(v) { x <- r$exploratory[[v]]; one <- function(k) { t <- x[[k]]$intervals; t <- t[t$block == "home_team_season", ]; sprintf("%s (%s to %s)", n(t$estimate, 5), n(t$lo, 5), n(t$hi, 5)) }; sprintf("| %s | %s | %s | %s | %s | %s | %s | %s |", v, sub(".* at ", "at ", sub("playoff games ", "", ru$variants[[v]])), one("all_brier"), one("regular_brier"), one("postseason_brier"), one("weeks_1_4_brier"), one("all_logloss"), x$all_brier$verdict) }, "")) }}
+
+Season and carry-over year blocks, and the remaining log loss rows, are in the results JSON.
+
+Fold seeds. The ridge fit splits its training rows at random, and dropping rows changes the split. With seeds 518 to 522 for both rules the all-games Brier difference is {{ paste(vapply(r$fold_seeds, function(x) n(x$brier, 5), ""), collapse = ", ") }}, against {{ n(r$comparisons$all_brier$estimate, 5) }} with production's seed.
+
+## What could be shown
+Nothing. This is a choice about how ratings are built, not a figure for the site.
+
+## Limits
+- **Most playoff forecasts have no backup-quarterback adjustment.** {{ n(r$audit$qb$playoff_games - shifted$games) }} of the {{ n(r$audit$qb$playoff_games) }} playoff games get none, in any variant, while the live model can apply one. In {{ n(r$audit$qb$playoff_games_team_ended_season_on_backup) }} of the {{ n(r$audit$qb$playoff_games) }} at least one club's last depth chart on record listed a backup as starter, and {{ n(r$audit$qb$playoff_games_team_ended_season_on_backup - shifted$games) }} of those had no adjustment: a rough count from depth-chart listings, which can name the backup of a rested starter. It is not a count of games a backup started.
+- Today's rule was tuned with playoff games in the ratings and the other variants were not given their own constants. That may favour today's rule; the size and direction cannot be measured here.
+- Every season had been seen before, so this is a backtest. The first untouched games are the 2026 postseason and the 2027 season.
+- {{ n(r$audit$counts$postseason) }} playoff games are few: the detectable postseason Brier difference is {{ n(r$comparisons$postseason_brier$detectable, 4) }}, against {{ n(ru$smallest_difference$brier$postseason, 3) }} that would matter.
+- "Detectable" is half the width of the widest range, not a power calculation.
+- One way of weighting a playoff game was tested. Weights above 1, or a different window, were not.
+
+## Recommendation to the owner
+1. Keep today's rule: playoff games count in the ratings. This is the no-change default, not a finding for it. The range of weights that fits the data is all four tried: 0, 1/3, 2/3 and 1.
+2. Do not run more weights on these seasons. They have been seen, and {{ n(r$audit$counts$postseason) }} playoff games cannot separate the choices.
+3. If the question still matters, write rules now for scoring both ways on games not yet played, starting with the 2026 postseason. One season adds 13 playoff games, against {{ n(r$audit$counts$postseason) }} here, which were too few, so we expect an answer to take many years.
+
+## Not checked
+- The ridge penalty, chosen by random splits, was taken from the study in the second derivation, not chosen again.
+- The quarterback starter table was not rebuilt on a second path, and whether production should ignore the extra depth-chart week was not looked into.
+- No game was read by hand (automated check).
+- Who actually started the playoff games with an adjustment was not checked; some listings look out of date.
+- The changes made to this write-up after the independent review were not reviewed again by that reviewer.
+- The live pipeline was not run, and the full R and site test suites were not run.
+- `tools/model_backtest_harness.R` was not run: it rewrites published files.
+
+## Reproduce
+`Rscript tools/postseason_ratings_study.R` from the repo root on a clean tree, with `PSR_DATA_DIR` naming the folder that holds the files listed in the rules JSON and, for the second derivation, `PSR_EXPORT_DIR` naming a scratch folder. Then `python tools/postseason_ratings_check.py <scratch folder>` and `Rscript tools/postseason_ratings_render.R`.
