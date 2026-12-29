@@ -9,29 +9,48 @@ regular_season_games <- function(sch) {
   sch[!is.na(sch$game_type) & sch$game_type == "REG", , drop = FALSE]
 }
 
+# Is a game regular season, judged from its nflverse id alone (YYYY_WW_AWAY_HOME)?
+# NA when the id does not say. Regular-season weeks are 1..17 for 1999-2020 and
+# 1..18 from 2021; the postseason follows (four weeks). These are past seasons'
+# lengths, so they are written here and not read from NFL_SEASON_GAMES, which is
+# the current season's. Verified on nflverse schedules, 1999-2026 (NFL_analytics#509).
+# A later, longer season would lose its extra weeks here, never gain a postseason game.
+regular_season_by_id <- function(game_id) {
+  id <- as.character(game_id)
+  ok <- grepl("^[0-9]{4}_[0-9]{2}_[A-Z]{2,3}_[A-Z]{2,3}$", id)
+  season <- week <- rep(NA_integer_, length(id))
+  season[ok] <- as.integer(substr(id[ok], 1, 4))
+  week[ok] <- as.integer(substr(id[ok], 6, 7))
+  ok <- ok & !is.na(season) & season >= 1999L & week >= 1L
+  ifelse(ok, week <= ifelse(season >= 2021L, 18L, 17L), NA)
+}
+
 # Keep the rows of any game_id-keyed table (projections, prediction log) that are
 # regular-season games. Rows the schedule marks otherwise are removed. A row the
 # schedule does not know is never removed silently: if its season is on the
-# schedule it stops the stage; if the whole season is absent (an earlier season in
-# the prediction log, once the schedule has moved on) it is kept, as published
-# history, and logged.
+# schedule it stops the stage. Rule when the whole season is absent (an earlier
+# season in the prediction log, once the schedule has moved on): the row counts
+# only if regular_season_by_id() says it is regular season; a row it cannot
+# classify is not counted, and is logged.
 regular_season_rows <- function(rows, sch) {
   if (is.null(rows) || nrow(rows) == 0) return(rows)
   reg_ids <- regular_season_games(sch)$game_id
   known <- rows$game_id %in% sch$game_id
   season <- suppressWarnings(as.integer(substr(as.character(rows$game_id), 1, 4)))
-  earlier <- !known & !is.na(season) & !season %in% sch$season
-  bad <- !known & !earlier
+  uncovered <- !known & !is.na(season) & !season %in% sch$season
+  bad <- !known & !uncovered
   if (any(bad)) {
     stop("Game ids not on the schedule, cannot tell whether they are regular-season: ",
          paste(rows$game_id[bad], collapse = ", "))
   }
-  if (any(earlier)) {
-    msg <- sprintf("%d row(s) from a season the schedule does not cover were kept unchecked: %s",
-                   sum(earlier), paste(rows$game_id[earlier], collapse = ", "))
+  by_id <- regular_season_by_id(rows$game_id)
+  unclassified <- uncovered & is.na(by_id)
+  if (any(unclassified)) {
+    msg <- sprintf("%d row(s) from a season the schedule does not cover could not be classified and are not counted: %s",
+                   sum(unclassified), paste(rows$game_id[unclassified], collapse = ", "))
     if (exists("log_warn", mode = "function")) log_warn(msg, call = "regular_season_rows()") else warning(msg)
   }
-  rows[rows$game_id %in% reg_ids | earlier, , drop = FALSE]
+  rows[rows$game_id %in% reg_ids | (uncovered & by_id %in% TRUE), , drop = FALSE]
 }
 
 # Games played and points per team, regular season only. Points are NA for a team

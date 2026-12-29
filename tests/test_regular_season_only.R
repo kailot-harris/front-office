@@ -6,7 +6,8 @@
 #   2. team totals written by run_team_ratings()
 #   3. walk-forward grading (accuracy records and model diagnostics)
 #   4. game-detail and weekly attribution files
-#   5. the publish gate's week, and game ids the schedule does not know
+#   5. the publish gate's week, game ids the schedule does not know, and seasons
+#      it does not cover (NFL_analytics#509)
 # Run: Rscript tests/test_regular_season_only.R
 # ==============================================================================
 failures <- 0L
@@ -167,10 +168,30 @@ unknown_now <- tryCatch({ regular_season_rows(data.frame(game_id = c(one_reg$gam
                         error = conditionMessage)
 ok("an unknown game_id in a season on the schedule stops, naming it",
    grepl("2026_05_XXX_YYY", unknown_now, fixed = TRUE), unknown_now)
-kept <- regular_season_rows(data.frame(game_id = c("2025_19_AAA_BBB", one_reg$game_id, post$game_id[1])), sch)
-ok("rows from a season the schedule does not cover are kept, postseason rows are not",
-   identical(kept$game_id, c("2025_19_AAA_BBB", one_reg$game_id)), paste(kept$game_id, collapse = " "))
-ok("and they are logged with their ids", any(grepl("2025_19_AAA_BBB", warned, fixed = TRUE)))
+# A season the schedule does not cover is classified from the game id
+# (NFL_analytics#509). 2021 on: regular season is weeks 1..18; 1999-2020: 1..17.
+uncovered <- function(ids) regular_season_rows(data.frame(game_id = ids), sch)$game_id
+# Every season in the ids below is before the fixture schedule's, so none is covered.
+stopifnot(all(sch$season == CURRENT_SEASON), CURRENT_SEASON > 2025L)
+reg_2025 <- c("2025_01_AAA_BBB", "2025_18_AAA_BBB")
+post_2025 <- sprintf("2025_%d_AAA_BBB", 19:22)
+got <- uncovered(c(reg_2025, post_2025, one_reg$game_id, post$game_id[1]))
+ok("18-week season: prior regular-season rows count, prior postseason rows do not",
+   identical(got, c(reg_2025, one_reg$game_id)), paste(got, collapse = " "))
+reg_2020 <- c("2020_01_AAA_BBB", "2020_17_AAA_BBB")
+got <- uncovered(c(reg_2020, sprintf("2020_%d_AAA_BBB", 18:21)))
+ok("17-week season: week 18 on is not counted", identical(got, reg_2020), paste(got, collapse = " "))
+got <- uncovered(c("2021_18_AAA_BBB", "1999_17_AAA_BBB", "1999_18_AAA_BBB"))
+ok("the season length changes at 2021", identical(got, c("2021_18_AAA_BBB", "1999_17_AAA_BBB")),
+   paste(got, collapse = " "))
+unclassifiable <- c("1998_01_AAA_BBB", "2025_00_AAA_BBB", "2025_XX_AAA_BBB", "2025_05", "2025_005_AAA_BBB")
+warned <- character()
+got <- uncovered(c(unclassifiable, reg_2025[1]))
+ok("a row that cannot be classified is not counted", identical(got, reg_2025[1]), paste(got, collapse = " "))
+ok("and is logged with its id",
+   length(warned) == 1L && grepl("could not be classified", warned) &&
+     all(vapply(unclassifiable, grepl, logical(1), x = warned, fixed = TRUE)),
+   paste(warned, collapse = " | "))
 
 cat("--- team ratings stage ---\n")
 # The real stage on a fixture, so a broken team-totals join fails here and not at 04:15.
