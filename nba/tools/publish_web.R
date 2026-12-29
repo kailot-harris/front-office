@@ -1889,14 +1889,23 @@ PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
 # Deploy observability notification (ported from NFL_analytics#40 / #41).
 #
 # Posts the publish gate outcome to NBA_DISCORD_WEBHOOK (with fallback to
-# DISCORD_WEBHOOK_URL, read via Sys.getenv, never hardcoded):
+# DISCORD_WEBHOOK_URL, read via Sys.getenv, never hardcoded). A BLOCKED live
+# publish also falls back to DISCORD_WEBHOOK, the name set on the pipeline host,
+# except in slot A, whose wrapper (front-office run_slot_a.ps1) posts the block
+# itself. `poster(url, body)` is replaceable so tests never reach Discord.
 #   * On success or dry-run pass: active_slate, total_games, and any stage
 #     [WARN]/[FAIL] lines surfaced during the run window.
 #   * On blocked gate: the specific assertion(s) that failed plus any stage
 #     [WARN]/[FAIL] lines.
 # ------------------------------------------------------------------------------
-.pw_notify_discord <- function(result) {
+.pw_discord_post <- function(url, body) httr::POST(url, body = body, encode = "json", httr::timeout(6))
+
+.pw_notify_discord <- function(result, poster = .pw_discord_post) {
   webhook_url <- Sys.getenv("NBA_DISCORD_WEBHOOK", Sys.getenv("DISCORD_WEBHOOK_URL", ""))
+  if (!nzchar(webhook_url) && isTRUE(result$blocked) && !isTRUE(result$dry_run) &&
+      !identical(Sys.getenv("FRONT_OFFICE_SLOT"), "A")) {
+    webhook_url <- Sys.getenv("DISCORD_WEBHOOK", "")
+  }
   slate <- if (!is.null(result$slate_published)) result$slate_published$active_slate else NA
   tot_games <- if (!is.null(result$slate_published)) result$slate_published$total_games else NA
   warns <- result$stage_warnings
@@ -1950,7 +1959,7 @@ PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
   )
 
   if (!nzchar(webhook_url)) {
-    message(sprintf(">>> publish_web: NBA_DISCORD_WEBHOOK / DISCORD_WEBHOOK_URL not set; skipping Discord notification (status=%s, slate=%s, total_games=%s, warnings=%d).",
+    message(sprintf(">>> publish_web: no Discord webhook set for this outcome; skipping Discord notification (status=%s, slate=%s, total_games=%s, warnings=%d).",
                     status_label, ifelse(is.na(slate), "NA", slate), ifelse(is.na(tot_games), "NA", tot_games), length(warns)))
     return(invisible(FALSE))
   }
@@ -1961,12 +1970,12 @@ PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
   }
 
   res <- tryCatch(
-    httr::POST(webhook_url, body = payload, encode = "json", httr::timeout(6)),
+    poster(webhook_url, payload),
     error = function(e) list(status_code = 500L, message = conditionMessage(e))
   )
   ok <- !is.null(res$status_code) && res$status_code %in% c(200L, 204L)
   if (ok) {
-    message(sprintf(">>> publish_web: posted deploy outcome to NBA_DISCORD_WEBHOOK (status_code=%s).", res$status_code))
+    message(sprintf(">>> publish_web: posted deploy outcome to Discord (status_code=%s).", res$status_code))
   } else {
     message(sprintf(">>> [WARN] publish_web: Discord webhook POST did not return 200/204 (status_code=%s).", res$status_code))
   }

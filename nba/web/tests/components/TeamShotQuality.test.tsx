@@ -20,6 +20,7 @@ import {
   sortShotQualityRows,
 } from '@/components/TeamShotQuality';
 import type { MomentumPayload, TeamShotQualityBlock, TeamShotQualityEnd } from '@/lib/momentumTypes';
+import { MISSING_PLAY_BY_PLAY, isBlankShotQualityRow } from '../helpers/shotQualityBlanks';
 
 const DATA: MomentumPayload = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'momentum_board.json'), 'utf8'),
@@ -81,6 +82,7 @@ describe('TeamShotQualityView', () => {
     expect(screen.getByRole('button', { name: SQ.by_window[SQ.default_window].label })).toHaveAttribute('aria-pressed', 'true');
     expect(document.querySelectorAll('tbody tr[data-team]')).toHaveLength(30);
     for (const r of SQ.by_window[SQ.default_window].rows) {
+      if (isBlankShotQualityRow(r)) continue;
       const tr = rowEl(r.team);
       expect(within(tr).getAllByTestId('sq-interval-bar'), r.team).toHaveLength(2);
       expect(within(tr).getAllByTestId('sq-xefg')).toHaveLength(2);
@@ -94,6 +96,7 @@ describe('TeamShotQualityView', () => {
     for (const k of SQ.windows) {
       await user.click(screen.getByRole('button', { name: SQ.by_window[k].label }));
       for (const r of SQ.by_window[k].rows) {
+        if (isBlankShotQualityRow(r)) continue;
         for (const e of ['offence', 'defence'] as const) {
           const cell = within(rowEl(r.team)).getByTestId(`sq-gap-${e}`);
           const zero = r[e].gap_low! <= 0 && r[e].gap_high! >= 0;
@@ -109,6 +112,28 @@ describe('TeamShotQualityView', () => {
         }
       }
     }
+  });
+
+  it('shows the reason and draws nothing for a team whose row is blank, and lists it last', () => {
+    const block: TeamShotQualityBlock = structuredClone(SQ);
+    const k = block.default_window;
+    const row = block.by_window[k].rows.find((r) => !isBlankShotQualityRow(r))!;
+    const blank = end({
+      attempts: null, xefg: null, xefg_raw: null, xefg_rank: null, actual_efg: null, gap: null, gap_raw: null,
+      gap_low: null, gap_high: null, gap_se: null, gap_interval_includes_zero: null, gap_reading: null,
+      null_reasons: { row: MISSING_PLAY_BY_PLAY },
+    });
+    Object.assign(row, { complete: false, offence: blank, defence: blank });
+    // Only this team blank, whatever the published file holds.
+    block.by_window[k].rows = block.by_window[k].rows.filter((r) => r === row || !isBlankShotQualityRow(r));
+    render(<TeamShotQualityView block={block} methods={METHODS} />);
+    const tr = rowEl(row.team);
+    expect(within(tr).queryByTestId('sq-interval-bar')).toBeNull();
+    expect(within(tr).queryByTestId('sq-gap-rank')).toBeNull();
+    expect(tr.outerHTML).toContain(MISSING_PLAY_BY_PLAY);
+    expect(tr.textContent).not.toMatch(/NaN|null|undefined/);
+    const order = Array.from(document.querySelectorAll<HTMLElement>('tbody tr[data-team]')).map((r) => r.dataset.team);
+    expect(order[order.length - 1]).toBe(row.team);
   });
 
   it('states the three shrinkage rules on the 5- and 10-game windows only', async () => {
