@@ -146,9 +146,16 @@ message("  [PASS] Replay snapshot reports status 'DEGRADED' and http_code 0L, ne
 message("Test 9: Baseline-derived start_date resolution...")
 derived_start <- derive_default_start_date()
 baseline <- jsonlite::fromJSON(file.path(PROJECT_DIR, "cache", "league_state_baseline.json"), simplifyVector = FALSE)
-expected_date <- substr(baseline$asOf, 1, 10)
+# MLB-Analytics#326: local calendar date of asOf, never later than yesterday;
+# seven days back if asOf does not parse.
+baseline_as_of <- as.POSIXct(baseline$asOf, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+expected_date <- if (is.na(baseline_as_of)) {
+  format(Sys.Date() - 7L, "%Y-%m-%d")
+} else {
+  format(min(as.Date(format(baseline_as_of, "%Y-%m-%d", tz = "")), Sys.Date() - 1L), "%Y-%m-%d")
+}
 stopifnot(identical(derived_start, expected_date))
-message(sprintf("  [PASS] Default start_date correctly resolved to %s from baseline asOf (%s).",
+message(sprintf("  [PASS] Default start_date resolved to %s (local date of baseline asOf %s, capped at yesterday; 7-day fallback if unparseable).",
                 derived_start, baseline$asOf))
 
 message("=====================================================================")

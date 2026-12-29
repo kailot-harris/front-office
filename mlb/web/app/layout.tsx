@@ -8,7 +8,7 @@ import './fo-site.css';
 import { BASE_PATH } from '@/lib/basePath';
 import { Sidebar } from '@/components/Sidebar';
 import { SwitchArrivalNote } from '@/components/SportSwitcher';
-import { FoThemeSwitcher, FO_HEAD_SCRIPT } from '@/components/FoThemeSwitcher';
+import { FoThemeSwitcher } from '@/components/FoThemeSwitcher';
 import { getMetadata } from '@/lib/data';
 import { HubTabBar } from '@/components/fo-shared/HubTabs';
 import { SiteSearchHeader } from '@/components/fo-shared/SiteSearch';
@@ -62,11 +62,14 @@ export default function RootLayout({
 }) {
   const { generated_at } = getMetadata();
   return (
-    // data-theme, data-mode, data-icons and data-motion are set before first paint by
-    // FO_HEAD_SCRIPT, so React must not warn that <html> differs from the server HTML.
+    // The visitor's stored settings are put on <html> before first paint by fo-settings.js
+    // below, so React must not warn that <html> differs from the server HTML.
     <html lang="en" data-site="mlb" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: FO_HEAD_SCRIPT }} />
+        {/* The settings store (window.foSettings). It must block: async, defer or next/script would
+            let the defaults flash. The export puts the theme CSS, whose colors it reads, before it. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src={`${BASE_PATH}/fo/fo-settings.js`} />
         {/* Self-hosted theme fonts; a file downloads only when the visitor's theme uses it. */}
         <link rel="stylesheet" href={`${BASE_PATH}/fo/fonts/fonts.css`} />
         <link rel="stylesheet" href={`${BASE_PATH}/fo/fonts/themes/themes.css`} />

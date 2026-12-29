@@ -67,23 +67,34 @@ suppressPackageStartupMessages({
 source(file.path(PROJECT_DIR, "tools", "offseason", "wire_items_schema.R"))
 source(file.path(PROJECT_DIR, "tools", "offseason", "extract_regex.R"))
 
-# Derives the default start date dynamically from baseline asOf state
+# Derives the default start date from the baseline asOf state
 # (cache/league_state_baseline.json -> asOf, e.g. "2026-10-31T18:29:51Z").
-# Re-fetch overlap: truncating the timestamp to its calendar date (2026-10-31)
-# provides an intraday overlap of ~18.5 hours of transactions prior to baseline
-# reconciliation to capture any back-dated wire items, while downstream reconcilers dedup.
+# The window starts on the LOCAL calendar date of asOf (the same clock as the
+# end date, Sys.Date()), and never later than yesterday, so the window always
+# spans at least two days. An evening promote such as "2026-12-23T00:23:02Z"
+# (19:23 Eastern on Dec 22) gives Dec 22, not the next UTC day
+# (MLB-Analytics#326). Re-fetched items are deduped downstream. If the baseline
+# or asOf is missing, or asOf does not parse as "%Y-%m-%dT%H:%M:%SZ"
+# (e.g. fractional seconds), the start falls back to seven days before today.
+# `today` exists for tests; callers leave it at Sys.Date().
 derive_default_start_date <- function(baseline_path = file.path(PROJECT_DIR, "cache", "league_state_baseline.json"),
-                                      overlap_days = 0L) {
+                                      overlap_days = 0L,
+                                      today = Sys.Date()) {
+  today <- as.Date(today)
   if (file.exists(baseline_path)) {
-    tryCatch({
+    res <- tryCatch({
       baseline <- jsonlite::fromJSON(baseline_path, simplifyVector = FALSE)
       if (!is.null(baseline$asOf) && nzchar(baseline$asOf)) {
-        base_date <- as.Date(substr(baseline$asOf, 1, 10))
-        return(format(base_date - as.integer(overlap_days), "%Y-%m-%d"))
+        as_of <- as.POSIXct(baseline$asOf, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+        if (!is.na(as_of)) {
+          base_date <- min(as.Date(format(as_of, "%Y-%m-%d", tz = "")), today - 1L)
+          format(base_date - as.integer(overlap_days), "%Y-%m-%d")
+        }
       }
     }, error = function(e) NULL)
+    if (!is.null(res)) return(res)
   }
-  format(Sys.Date() - 7L, "%Y-%m-%d")
+  format(today - 7L, "%Y-%m-%d")
 }
 
 # Zero-betting policy guard check
