@@ -60,7 +60,7 @@ const CSS = `
 .fo-ft-sports { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
 .fo-ft-sports button { min-height: 32px; min-width: 4rem; padding: 0.25rem 0.75rem; border: 1px solid var(--fo-border);
   border-radius: 0.5rem; background: var(--fo-surface-raised); color: var(--fo-text); font: inherit; font-weight: 600; cursor: pointer; }
-.fo-ft-sports button[aria-expanded="true"] { background: var(--fo-accent); border-color: var(--fo-accent); color: var(--fo-on-accent); }
+.fo-ft-sports button[aria-expanded="true"] { border-color: var(--fo-accent); box-shadow: inset 0 -3px 0 var(--fo-accent); }
 .fo-ft-links a:focus-visible, .fo-ft-hubs a:focus-visible, .fo-ft-sports button:focus-visible {
   outline: 2px solid var(--fo-focus, var(--fo-accent)); outline-offset: 2px; }
 .fo-ft-keys { display: none; font-size: 0.8125rem; }
