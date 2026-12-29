@@ -210,3 +210,23 @@ Never edit a copy in a sport repo; change the source and re-run the sync.
   2026-12-12 "show and contextualize both"; NFL `web/lib/modelReasons.ts` from the waterfall steps in
   `week_attribution/<season>_<week>.json` or `games/<id>.json`), including the plain labels for raw
   feature names. Component test: `_test/ModelReasons.test.tsx` (jsdom).
+
+## Browser settings (NBA_analytics#643)
+
+- `settingsKeys.js` (no React, no imports; types in `settingsKeys.d.ts`): every browser-storage key the
+  shared code uses, with its default, allowed values, `<html>` attribute and whether a reset clears it.
+  Add a key here first, then run `node tools/build_fo_settings.mjs`.
+- `assets/fo-settings.js` is the store, `window.foSettings`: `get(key)`, `set(key, value)`, `reset()`, and the
+  `fo-settings-change` event on `window` (`detail` is `{ key, value }`; `key` is null when any setting may have
+  changed). It is a plain blocking `<script>` in `<head>`, after the theme CSS, and puts the stored choices on
+  `<html>` before first paint. Its key list is a generated copy of `settingsKeys.js`.
+- "Not set" reads as `''`, except the theme (`marquee`), the color temperature (`6500`) and the score view
+  (`raw`). Setting a key to its default, `''` or null removes it from storage.
+- `useFoSetting.ts`: `const density = useFoSetting('fo-density')`. Change a setting with
+  `window.foSettings?.set(key, value)`.
+- `assets/fo-switcher.js` only wires the footer controls to the store.
+- `ScoreViewContext`, `DetailPanel` and each sport's sidebar read their key once, when they mount, so a reset
+  reaches them on the next page load.
+- Tests: `node --test tools/test_fo_settings.mjs` (store, key list, and a scan that fails on an unlisted key),
+  `node --test tools/test_fo_settings_browser.mjs` (needs playwright), and `_test/useFoSetting.test.tsx`, synced
+  to `web/tests/components/`.
