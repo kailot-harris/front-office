@@ -407,6 +407,7 @@ jobs:
       # a REGRESSION and fails. The baseline is currently empty on purpose --
       # measured green on main at 8a98d89, 2026-10-26.
       - name: Run the web test suite
+        id: suite
         timeout-minutes: 30
         run: npm test
 
@@ -431,14 +432,20 @@ jobs:
 
       - name: Upload test results
         timeout-minutes: 10
-        if: always()
+        # Only when the tests failed or were cut off (step timeout or cancelled
+        # run): uploading every run used up the Actions storage quota.
+        if: ${{ always() && (steps.suite.outcome == 'failure' || steps.suite.outcome == 'cancelled') }}
         # Debug files only: a failed upload (e.g. the account's Actions storage
         # budget is used up) must not turn a passing test run red.
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: web-test-results
-          path: web/test-results
+          # The fixture site export (tests/e2e/fixture-server.mjs) is build output,
+          # over 1,200 files, rebuilt from the commit: not part of the report.
+          path: |
+            web/test-results
+            !web/test-results/e2e-fixture-export/**
           retention-days: 3
           if-no-files-found: warn
 
