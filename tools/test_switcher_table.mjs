@@ -8,9 +8,14 @@
 //   target label must be a page in that target sport.
 // - A related entry is pointless (and an error) when the target sport
 //   already has the source label as an exact match.
-import { readFileSync } from 'node:fs';
+// - The 'hubs' block (the shared footer's site map, NBA_analytics#645) must list,
+//   for every sport, the shared hubs in order, each with the shared hub name and
+//   the path of that hub's first tab in web/lib/foSportConfig.ts, and each path
+//   must have a page in the sport's web/app mirror.
+import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HUB_ORDER, extractConfigHubs } from './check_sport_nav_sync.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const table = JSON.parse(readFileSync(join(root, 'nav', 'switcher.json'), 'utf8'));
@@ -61,6 +66,23 @@ for (const [src, targets] of Object.entries(table.related ?? {})) {
     if (!SPORTS.includes(t)) { errors.push(`related.${src}: unknown sport '${t}'`); continue; }
     if (!labelsOf(t).has(label)) errors.push(`related.${src}.${t}: '${label}' is not a ${t} page`);
     if (labelsOf(t).has(src)) errors.push(`related.${src}.${t}: ${t} has an exact '${src}' page; entry is unreachable`);
+  }
+}
+
+for (const s of SPORTS) {
+  const got = table.hubs?.[s];
+  if (!Array.isArray(got)) { errors.push(`${s}: missing from hubs`); continue; }
+  let src = '';
+  try { src = readFileSync(join(root, s, 'web', 'lib', 'foSportConfig.ts'), 'utf8'); } catch { /* reported below */ }
+  const firstHrefs = Object.fromEntries(extractConfigHubs(src).map((h) => [h.id, h.firstHref]));
+  const want = HUB_ORDER.map(({ id, label }) => ({ id, label, path: firstHrefs[id] ?? null }));
+  if (JSON.stringify(got) !== JSON.stringify(want)) {
+    errors.push(`${s}: hubs differ from the first tabs in ${s}/web/lib/foSportConfig.ts\n  config: ${JSON.stringify(want)}\n  table:  ${JSON.stringify(got)}`);
+  }
+  for (const h of want) {
+    if (h.path && !existsSync(join(root, s, 'web', 'app', ...h.path.split('/').filter(Boolean), 'page.tsx'))) {
+      errors.push(`${s}: hub ${h.id} path '${h.path}' has no page.tsx under ${s}/web/app`);
+    }
   }
 }
 
