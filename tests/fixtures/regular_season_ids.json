@@ -1,0 +1,28 @@
+{
+  "note": "Shared by R (regular_season_by_id, tests/test_regular_season_only.R) and TypeScript (regularSeasonById, web/tests/unit/regularSeasonById.test.ts). regular: true = regular season, false = after it, null = the id does not say.",
+  "cases": [
+    { "id": "2026_01_NE_SEA", "regular": true },
+    { "id": "2026_18_SF_LA", "regular": true },
+    { "id": "2026_19_SF_LA", "regular": false },
+    { "id": "2026_22_KC_PHI", "regular": false },
+    { "id": "2021_18_AAA_BBB", "regular": true },
+    { "id": "2021_19_AAA_BBB", "regular": false },
+    { "id": "2020_17_AAA_BBB", "regular": true },
+    { "id": "2020_18_AAA_BBB", "regular": false },
+    { "id": "1999_01_AAA_BBB", "regular": true },
+    { "id": "1999_17_AAA_BBB", "regular": true },
+    { "id": "1999_18_AAA_BBB", "regular": false },
+    { "id": "2026_99_AAA_BBB", "regular": false },
+    { "id": "1998_01_AAA_BBB", "regular": null },
+    { "id": "2025_00_AAA_BBB", "regular": null },
+    { "id": "2025_XX_AAA_BBB", "regular": null },
+    { "id": "2025_1_AAA_BBB", "regular": null },
+    { "id": "2025_005_AAA_BBB", "regular": null },
+    { "id": "2025_05", "regular": null },
+    { "id": "2025_05_aaa_bbb", "regular": null },
+    { "id": "2025_05_AAAA_BBB", "regular": null },
+    { "id": "2025_05_AAA_BBB_2", "regular": null },
+    { "id": " 2025_05_AAA_BBB", "regular": null },
+    { "id": "", "regular": null }
+  ]
+}
