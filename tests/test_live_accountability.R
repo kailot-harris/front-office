@@ -83,7 +83,10 @@ ok("LA-14 an empty log yields a valid, empty payload rather than an error",
 tmp <- file.path(tempdir(), "live_accountability_test.json")
 ok("LA-15 run_export_live_accountability() writes readable JSON from a log file",
    { f <- file.path(tempdir(), "lac_log.rds"); saveRDS(fake_log, f)
-     run_export_live_accountability(out_file = tmp, log_file = f, since = SINCE)
+     s <- file.path(tempdir(), "lac_sched.rds")
+     saveRDS(data.frame(game_id = fake_log$game_id, season = as.integer(substr(fake_log$game_id, 1, 4)),
+                        game_type = "REG"), s)
+     run_export_live_accountability(out_file = tmp, log_file = f, since = SINCE, schedule_file = s)
      j <- jsonlite::fromJSON(tmp, simplifyVector = FALSE)
      j$game_count == 2L && length(j$games) == 2L })
 ok("LA-16 a missing log file stop()s instead of writing an empty file",
