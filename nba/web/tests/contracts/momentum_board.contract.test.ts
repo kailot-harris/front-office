@@ -16,6 +16,8 @@ import path from 'path';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { DATA_DIR, NBA_TEAMS } from '../helpers/datasets';
+import { shotQualityBlankProblems } from '../helpers/shotQualityBlanks';
+import type { TeamShotQualityBlock } from '@/lib/momentumTypes';
 
 const FILE = path.join(DATA_DIR, 'momentum_board.json');
 const RAW = fs.readFileSync(FILE, 'utf-8');
@@ -644,16 +646,21 @@ describe('momentum_board.json contract', () => {
       gap_rank: number | null; gap_reading: string | null;
       shrinkage: { xefg_target: number | null; gap_target: number | null; prior_weight_attempts: number } | null;
     };
-    type Row = { team: string; ranked: boolean; offence: End; defence: End };
-    const rowsOf = (k: string) => sq.by_window[k].rows as Row[];
+    type Row = { team: string; ranked: boolean; complete: boolean; offence: End; defence: End };
+    const allRowsOf = (k: string) => sq.by_window[k].rows as Row[];
+    // Rows with numbers. A row blank for a game with no play-by-play is checked by shotQualityBlankProblems().
+    const rowsOf = (k: string) => allRowsOf(k).filter((r) => r.complete);
 
-    it('has every team in all four windows with xefg, actual_efg and the gap with an interval on both ends', () => {
+    it('leaves a row blank only for a game with no play-by-play, with the reason, for a few teams at most', () => {
+      expect(shotQualityBlankProblems(sq as unknown as TeamShotQualityBlock)).toEqual([]);
+    });
+
+    it('has every team in all four windows, each complete row with xefg, actual_efg and the gap with an interval on both ends', () => {
       expect(sq.windows).toEqual([...TC_WINDOWS]);
       for (const k of TC_WINDOWS) {
-        const rows = rowsOf(k);
-        expect(rows).toHaveLength(30);
-        expect(new Set(rows.map((r) => r.team)).size).toBe(30);
-        for (const r of rows) {
+        expect(allRowsOf(k)).toHaveLength(30);
+        expect(new Set(allRowsOf(k).map((r) => r.team)).size).toBe(30);
+        for (const r of rowsOf(k)) {
           for (const e of ENDS) {
             for (const f of ['xefg', 'actual_efg', 'gap', 'gap_low', 'gap_high'] as const) {
               expect(typeof r[e][f], `${k} ${r.team} ${e} ${f}`).toBe('number');
