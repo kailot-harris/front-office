@@ -36,3 +36,6 @@ export * from './DataFreshness';
 // "Why the model said this" block for the game detail panel (front-office#320, WM-1).
 export * from './reasonShape';
 export * from './ModelReasons';
+// Browser settings (NBA_analytics#643): the key list and the hook over window.foSettings.
+export * from './settingsKeys';
+export * from './useFoSetting';

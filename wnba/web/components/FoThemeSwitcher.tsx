@@ -1,11 +1,8 @@
 // Front Office theme switcher: the same footer controls as the landing page
-// (front-office index.html). public/fo/fo-switcher.js binds them after load; this
-// component only renders the markup, so it stays a server component.
+// (front-office index.html). public/fo/fo-switcher.js binds them after load and
+// public/fo/fo-settings.js holds the choices; this component only renders the markup,
+// so it stays a server component.
 import { THEMES } from '@/lib/themePalette';
-
-// Applies the visitor's saved choices before first paint so the default theme
-// never flashes. Same keys as the landing page's head script.
-export const FO_HEAD_SCRIPT = `(function(){var r=document.documentElement;try{var t=localStorage.getItem('fo-theme'),m=localStorage.getItem('fo-mode'),i=localStorage.getItem('fo-icons'),v=localStorage.getItem('fo-motion');if(t)r.dataset.theme=t;if(m)r.dataset.mode=m;if(i)r.dataset.icons=i;if(v==='off')r.dataset.motion='off';}catch(e){}})();`;
 
 export function FoThemeSwitcher() {
   return (
