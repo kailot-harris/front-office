@@ -175,6 +175,9 @@ Never edit a copy in a sport repo; change the source and re-run the sync.
     with a cursor, click or drag to jump, arrow keys to step.
   - `GameFlowReplay.tsx`: score, win probability, play text, play/pause, step and 1x/2x over
     the chart; `renderStats(index)` adds the sport's own figures for the current play.
+  - `stopStreaks.js`: consecutive possessions in which one defense keeps the other side from
+    scoring, read from the `nba` / `wnba` play block (other sports give none). With `runLabels`
+    on, a basketball replay adds them to its list of runs.
   - `useFlowArchive.ts`: fetches `<basePath>/data/flow/<gameId>.json` when the tab opens and
     checks it with `archive.js parseArchive`, or the sport's own `parse` (module-level, so stable)
     when it narrows the format. Callers pass their basePath (no `@/` imports here).
