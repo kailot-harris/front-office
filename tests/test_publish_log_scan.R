@@ -112,6 +112,119 @@ check(grepl("League Leaders game windows skipped (never fatal)", lw_strict$summa
       "D names the skipped windows in its summary and lists the line in its detail")
 lw_old <- .assert_log_scan(c(lw_log[2], log_lines[3]), FALSE, tempfile(), 2027L, t0)
 check(!grepl("game windows skipped", lw_old$summary, fixed = TRUE), "a skipped-windows line from an earlier run is not reported")
+cat("\n[6] blank rolling shot quality rows: warned about, never fatal\n")
+# A stand-in momentum_board.json: team codes, the `complete` flag and the row's reason.
+# `why` gives a blank team's reason on each end (NULL: no reason recorded).
+WHY <- "stand-in reason A"
+tsq_dir <- function(blank = character(0), windows = c("5", "10", "18", "season"), why = function(team, end) WHY) {
+  d <- tempfile("tsq"); dir.create(d)
+  row <- function(t, k) {
+    done <- !(t %in% blank) || (k == "5" && t == "CCC")
+    end <- function(e) { w <- if (!done) why(t, e); if (is.null(w)) list(xefg = NULL) else list(xefg = NULL, null_reasons = list(row = w)) }
+    list(team = t, complete = done, offence = end("offence"), defence = end("defence"))
+  }
+  jsonlite::write_json(list(team_shot_quality = list(windows = as.list(windows),
+    by_window = stats::setNames(lapply(windows, function(k) list(rows = lapply(c("AAA", "BBB", "CCC"), row, k = k))), windows))),
+    file.path(d, "momentum_board.json"), auto_unbox = TRUE, null = "null")
+  d
+}
+none <- .pw_shot_quality_blanks(tsq_dir())
+check(length(none) == 0L && length(.pw_shot_quality_blank_line(none)) == 0L, "a board with every row complete gives no warning")
+check(length(.pw_shot_quality_blanks(tempfile())) == 0L, "a missing momentum_board.json gives no warning")
+bad_dir <- tempfile("tsq"); dir.create(bad_dir); writeLines("{not json", file.path(bad_dir, "momentum_board.json"))
+check(length(.pw_shot_quality_blanks(bad_dir)) == 0L, "an unreadable momentum_board.json gives no warning (G judges the file)")
+two <- tsq_dir(c("CCC", "AAA"))
+bl <- .pw_shot_quality_blanks(two)
+check(identical(names(bl), c("5", "10", "18", "season")) && identical(bl[["5"]], "AAA") && identical(bl[["season"]], c("AAA", "CCC")),
+      "blank teams are listed by window, sorted")
+cap <- .pw_shot_quality_cap()
+helper_src <- readLines(file.path(REPO_ROOT, "web", "tests", "helpers", "shotQualityBlanks.ts"), warn = FALSE)
+check(is.integer(cap) && !is.na(cap) && cap > 0L && any(grepl(sprintf("MAX_BLANK_TEAMS = %d;", cap), helper_src, fixed = TRUE)),
+      "the cap is read from the test helper gate G uses")
+check(is.na(.pw_shot_quality_cap(tempfile())), "an unreadable helper gives no cap")
+line <- .pw_shot_quality_blank_line(bl)
+check(length(line) == 1L && grepl(sprintf(">>> [WARN] publish_web: rolling shot quality is blank for 2 of at most %d team(s) (AAA, CCC) in window(s) 5, 10, 18, season;", cap), line, fixed = TRUE),
+      "the warning names the count against the cap, the teams and the windows")
+check(grepl("blank for 2 team(s) (AAA, CCC)", .pw_shot_quality_blank_line(bl, NA_integer_), fixed = TRUE), "without a cap the warning still gives the count")
+check(grepl("season; the recorded reason is \"stand-in reason A\".", line, fixed = TRUE) && !grepl("\n", line, fixed = TRUE),
+      "the warning quotes the reason the rows record, on one line")
+line_of <- function(why) .pw_shot_quality_blank_line(.pw_shot_quality_blanks(tsq_dir(c("CCC", "AAA"), why = why)))
+check(grepl("season; the rows record no reason (AAA, CCC).", line_of(function(team, end) NULL), fixed = TRUE),
+      "blank rows with no reason are reported as having none")
+check(grepl("the rows do not record one shared reason: \"stand-in reason A\" (AAA); \"stand-in reason B\" (CCC).",
+            line_of(function(team, end) if (team == "AAA") WHY else "stand-in reason B"), fixed = TRUE),
+      "differing reasons are each quoted with their teams")
+check(grepl("the rows do not record one shared reason: \"stand-in reason A\" (AAA, CCC); no reason recorded (CCC).",
+            line_of(function(team, end) if (team == "CCC" && end == "defence") NULL else WHY), fixed = TRUE),
+      "a reason missing on one end is said plainly")
+check(length(line_of(function(team, end) "a\nb")) == 1L && grepl("\"a b\"", line_of(function(team, end) "a\nb"), fixed = TRUE),
+      "a reason with a line break stays on one line")
+bd <- .assert_log_scan(log_lines[3:4], fail_on_warnings = TRUE, two, 2027L, t0)
+check(isTRUE(bd$pass) && length(bd$warnings) == 0L && identical(bd$shot_quality_blanks, line),
+      "blank rows never fail D, even with fail_on_warnings, and are not counted as stage warnings")
+check(grepl("rolling shot quality rows blank (never fatal)", bd$summary, fixed = TRUE) && any(grepl(line, bd$detail, fixed = TRUE)),
+      "D names the blank rows in its summary and lists the line in its detail")
+clean <- .assert_log_scan(log_lines[3:4], FALSE, tsq_dir(), 2027L, t0)
+check(!grepl("shot quality", clean$summary, fixed = TRUE) && length(clean$shot_quality_blanks) == 0L, "D says nothing when no row is blank")
+again <- .assert_log_scan(c(log_lines[3:4], line), fail_on_warnings = TRUE, two, 2027L, t0)
+check(isTRUE(again$pass) && length(again$warnings) == 0L, "the gate's own line in the log is not a stage warning on a second gate run")
+pw_src <- deparse(body(publish_web))
+check(any(grepl("for (l in checks[[5]]$shot_quality_blanks) message(l)", pw_src, fixed = TRUE)) &&
+      any(grepl("shot_quality_blanks = checks[[5]]$shot_quality_blanks", pw_src, fixed = TRUE)),
+      "publish_web() writes the line to the log and passes it to the notifier")
+discord <- function(result) {
+  sent <- NULL
+  old_hook <- Sys.getenv("NBA_DISCORD_WEBHOOK", NA)
+  Sys.setenv(NBA_DISCORD_WEBHOOK = "stand-in")
+  on.exit(if (is.na(old_hook)) Sys.unsetenv("NBA_DISCORD_WEBHOOK") else Sys.setenv(NBA_DISCORD_WEBHOOK = old_hook))
+  invisible(.pw_notify_discord(result, poster = function(url, body) { sent <<- body; list(status_code = 204L) }))
+  sent$embeds[[1]]$fields
+}
+ok_run <- list(dry_run = FALSE, blocked = FALSE, published = TRUE, run_start = t0, checks = list(bd), stage_warnings = bd$warnings)
+f_blank <- discord(c(ok_run, list(shot_quality_blanks = bd$shot_quality_blanks)))
+f_none <- discord(ok_run)
+blank_field <- Filter(function(f) identical(f$name, "Blank Shot Quality Rows"), f_blank)
+check(length(blank_field) == 1L && grepl(sprintf("^2 of at most %d team\\(s\\) \\(AAA, CCC\\) in window\\(s\\) 5, 10, 18, season", cap), blank_field[[1]]$value),
+      "a successful publish tells Discord the count against the cap, the teams and the windows")
+check(length(f_none) == length(f_blank) - 1L && !any(vapply(f_none, function(f) identical(f$name, "Blank Shot Quality Rows"), logical(1))),
+      "the Discord message has no blank-rows field when no row is blank")
+
+cat("\n[7] a malformed shot quality block never stops the gate\n")
+# Stand-in files again: each holds only the malformed part.
+raw_dir <- function(tsq) {
+  d <- tempfile("tsq"); dir.create(d)
+  jsonlite::write_json(list(team_shot_quality = tsq), file.path(d, "momentum_board.json"), auto_unbox = TRUE, null = "null")
+  d
+}
+end_a <- list(xefg = NULL, null_reasons = list(row = WHY))
+one_window <- function(rows) list(windows = list("5"), by_window = list(`5` = list(rows = rows)))
+quiet <- function(expr) tryCatch(expr, error = function(e) structure(conditionMessage(e), class = "stopped"))
+stopped <- function(x) inherits(x, "stopped")
+no_team <- raw_dir(one_window(list(list(complete = FALSE, offence = end_a, defence = end_a),
+                                   list(team = "BBB", complete = FALSE, offence = end_a, defence = end_a))))
+nt <- quiet(.pw_shot_quality_blank_report(no_team))
+check(!stopped(nt) && length(nt) == 1L && grepl("(BBB, unknown team) in window(s) 5; the recorded reason is \"stand-in reason A\".", nt, fixed = TRUE),
+      "a blank row with no team is named as an unknown team, and the other blank row is still listed")
+not_rows <- raw_dir(one_window(list("x", 5, list(team = "CCC", complete = FALSE, offence = end_a, defence = end_a))))
+nr <- quiet(.pw_shot_quality_blank_report(not_rows))
+check(!stopped(nr) && length(nr) == 1L && grepl("(CCC) in window(s) 5;", nr, fixed = TRUE),
+      "entries of `rows` that are not objects are skipped, and a blank row beside them is still listed")
+check(identical(quiet(.pw_shot_quality_blank_report(raw_dir(one_window("x")))), character(0)),
+      "`rows` that is a bare string gives no line and no error")
+broken <- raw_dir(list(windows = list("5"), by_window = "x"))
+br <- quiet(.pw_shot_quality_blank_report(broken))
+check(!stopped(br) && length(br) == 1L && !grepl("\n", br, fixed = TRUE) &&
+      grepl("^>>> \\[WARN\\] publish_web: rolling shot quality blank-row check could not be read: .+", br),
+      "a block the reader cannot walk gives one [WARN] line with the error, not an R error")
+for (d in list(no_team, not_rows, broken)) {
+  a <- quiet(.assert_log_scan(log_lines, fail_on_warnings = FALSE, d, 2027L, t0))
+  check(!stopped(a) && identical(a$id, "D") && isTRUE(a$pass) && length(a$warnings) == 3L && length(a$shot_quality_blanks) == 1L,
+        "assertion D still reports the stage warnings and passes on a malformed block")
+}
+bs <- quiet(.assert_log_scan(log_lines[3:4], fail_on_warnings = TRUE, broken, 2027L, t0))
+check(!stopped(bs) && isTRUE(bs$pass) && grepl("blank-row check of rolling shot quality could not be read (never fatal)", bs$summary, fixed = TRUE) &&
+      !stopped(br) && isTRUE(quiet(.assert_log_scan(c(log_lines[3:4], br), TRUE, broken, 2027L, t0))$pass),
+      "the could-not-be-read line is never fatal, also when a second gate run reads it back from the log")
 later <- Sys.time() + 3600
 setwd(REPO_ROOT)
 for (a in list(.assert_mtime_freshness, .assert_payload_provenance)) {
