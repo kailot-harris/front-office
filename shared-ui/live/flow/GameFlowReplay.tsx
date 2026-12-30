@@ -17,6 +17,7 @@ import React, { useCallback, useEffect, useMemo, useState, type ReactNode } from
 import type { FlowArchive } from './archive.js';
 import { REPLAY_SPEEDS, REPLAY_TICK_MS, burstAt, clampIndex, scoreAt, stepBack, stepForward, type FlowPoint, type ReplaySpeed } from './replay.js';
 import { computeComebackPace, DEFAULT_MIN_RUN_POINTS, detectUnansweredRuns, formatRunWpSummary, formatSignedPp } from './runLabels.js';
+import { DEFAULT_MIN_STOPS, detectStopStreaks, formatStopBreakdown, runAndStopEntries, type RunOrStopEntry } from './stopStreaks.js';
 import { FlowChart, type FlowPeriodMark } from './FlowChart';
 
 export interface RunLabelsConfig {
@@ -82,6 +83,14 @@ export const REPLAY_CSS = `
 .fo-flow-dot-home{background:var(--fo-accent)}
 .fo-flow-dot-away{background:var(--fo-warning)}
 .fo-flow-chip-pos{color:var(--fo-text-muted)}
+`;
+
+/** Added for basketball only, where the list also holds stop streaks. */
+const STOPS_CSS = `
+.fo-flow-run-chip-stops{flex-wrap:wrap;max-width:100%;text-align:left}
+.fo-flow-dot-stops{border-radius:0;transform:rotate(45deg)}
+.fo-flow-chip-kind{color:var(--fo-text-muted);font-weight:var(--fo-weight-semibold,600)}
+.fo-flow-chip-stops{flex:none;width:0;min-width:100%;color:var(--fo-text-muted)}
 `;
 
 const Icon = ({ d }: { d: string }) => (
@@ -151,6 +160,13 @@ export function GameFlowReplay<A extends FlowArchive = FlowArchive>({ archive, e
     [runLabelsEnabled, archive.plays, minRunPoints, index, points],
   );
 
+  // Stop streaks need the basketball blocks; every other sport keeps the plain list of runs.
+  const withStops = runLabelsEnabled && (archive.sport === 'nba' || archive.sport === 'wnba');
+  const entries = useMemo<RunOrStopEntry[]>(
+    () => runAndStopEntries(causalRuns ?? [], withStops ? detectStopStreaks(archive.plays, { upToIndex: index }) : []),
+    [causalRuns, withStops, archive.plays, index],
+  );
+
   const comebackPace = useMemo(
     () =>
       runLabelsEnabled && showComebackPace
@@ -170,7 +186,7 @@ export function GameFlowReplay<A extends FlowArchive = FlowArchive>({ archive, e
 
   return (
     <div className="fo-flow-replay" data-testid="game-flow-replay">
-      <style dangerouslySetInnerHTML={{ __html: REPLAY_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: withStops ? REPLAY_CSS + STOPS_CSS : REPLAY_CSS }} />
       <div className="fo-flow-head">
         <p className="fo-flow-score" data-testid="flow-score" aria-live="polite">
           {`${archive.away.abbr} ${score.away} - ${score.home} ${archive.home.abbr}`}
@@ -255,33 +271,47 @@ export function GameFlowReplay<A extends FlowArchive = FlowArchive>({ archive, e
       {runLabelsEnabled && causalRuns && (
         <div className="fo-flow-runs" data-testid="flow-run-chips">
           <div className="fo-flow-runs-head">
-            <span className="fo-flow-runs-title">{`Unanswered Runs (${minRunPoints}-0+ · ${causalRuns.length})`}</span>
-            {causalRuns.length > 0 && <span>Click any run to jump to its peak</span>}
+            <span className="fo-flow-runs-title">
+              {withStops
+                ? `Runs (${minRunPoints}-0+) and stop streaks (${DEFAULT_MIN_STOPS}+) · ${entries.length}`
+                : `Unanswered Runs (${minRunPoints}-0+ · ${causalRuns.length})`}
+            </span>
+            {entries.length > 0 && <span>{withStops ? 'Click any entry to jump to its last play' : 'Click any run to jump to its peak'}</span>}
           </div>
-          {causalRuns.length > 0 && (
+          {entries.length > 0 && (
             <div className="fo-flow-runs-list">
-              {causalRuns.map((r, ri) => {
-                const abbr = r.team === 'home' ? archive.home.abbr : archive.away.abbr;
-                const isCurrent = index >= r.startIdx && index <= r.endIdx;
+              {entries.map((entry, i) => {
+                const isRun = entry.kind === 'run';
+                const span = isRun ? entry.run : entry.streak;
+                const stops = isRun ? entry.stops : entry.streak;
+                const abbr = span.team === 'home' ? archive.home.abbr : archive.away.abbr;
+                const breakdown = stops && formatStopBreakdown(stops);
                 return (
                   <button
-                    key={`${r.team}-${r.startIdx}-${ri}`}
+                    key={`${entry.kind}-${span.team}-${span.startIdx}-${i}`}
                     type="button"
-                    className="fo-flow-run-chip"
-                    data-testid="flow-run-chip"
-                    aria-pressed={isCurrent}
-                    onClick={() => seek(r.endIdx)}
+                    className={`fo-flow-run-chip${withStops ? ' fo-flow-run-chip-stops' : ''}`}
+                    data-testid={isRun ? 'flow-run-chip' : 'flow-stop-chip'}
+                    aria-pressed={index >= span.startIdx && index <= span.endIdx}
+                    onClick={() => seek(span.endIdx)}
                   >
-                    <span className={`fo-flow-dot ${r.team === 'home' ? 'fo-flow-dot-home' : 'fo-flow-dot-away'}`} aria-hidden="true" />
-                    <strong>{`${abbr} ${r.points}-0`}</strong>
-                    <span className="fo-flow-chip-pos">{playLabel(archive.plays[r.startIdx])}</span>
-                    {r.startTeamWp != null && r.endTeamWp != null && (
-                      <span>{`WP ${Math.round(r.startTeamWp)}%→${Math.round(r.endTeamWp)}%`}</span>
+                    <span
+                      className={`fo-flow-dot${isRun ? '' : ' fo-flow-dot-stops'} ${span.team === 'home' ? 'fo-flow-dot-home' : 'fo-flow-dot-away'}`}
+                      aria-hidden="true"
+                    />
+                    {withStops && <span className="fo-flow-chip-kind">{isRun ? 'Run' : 'Stops'}</span>}
+                    <strong>{isRun ? `${abbr} ${entry.run.points}-0` : `${abbr} ${entry.streak.stops} straight stops`}</strong>
+                    <span className="fo-flow-chip-pos">{playLabel(archive.plays[span.startIdx])}</span>
+                    {span.startTeamWp != null && span.endTeamWp != null && (
+                      <span>{`WP ${Math.round(span.startTeamWp)}%→${Math.round(span.endTeamWp)}%`}</span>
                     )}
-                    {r.deltaWp != null && (
-                      <span className={`fo-flow-wp-delta${r.isBigSwing ? ' fo-flow-wp-delta-big' : ''}`}>
-                        {formatSignedPp(r.deltaWp)}
+                    {span.deltaWp != null && (
+                      <span className={`fo-flow-wp-delta${isRun && entry.run.isBigSwing ? ' fo-flow-wp-delta-big' : ''}`}>
+                        {formatSignedPp(span.deltaWp)}
                       </span>
+                    )}
+                    {stops && (
+                      <span className="fo-flow-chip-stops">{isRun ? `${stops.stops} straight stops: ${breakdown}` : breakdown}</span>
                     )}
                   </button>
                 );

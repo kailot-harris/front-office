@@ -59,7 +59,7 @@ export function formatRunWpSummary(run) {
  * Compute causal win-probability delta for a run spanning plays[startIdx..endIdx],
  * excluding closing plays where archives pin `homeWp` to 0 or 1.
  */
-function computeRunWpDelta(plays, team, startIdx, endIdx) {
+export function computeRunWpDelta(plays, team, startIdx, endIdx) {
   const preIdx = Math.max(0, startIdx - 1);
   const startRawHome = plays[preIdx]?.homeWp;
   if (!isUsableWp(startRawHome)) {
