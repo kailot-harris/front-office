@@ -1,0 +1,179 @@
+# Lopsided late plays in the team ratings (kailot-harris/NFL_analytics#528)
+
+Skill: {{ ru$skill }}. Source commit: `{{ r$audit$source_commit }}`. Rules commit: `{{ r$audit$rules_commit }}`. Script: `tools/garbage_time_study.R`.
+Base: `main` at `{{ ru$base }}`.
+Rules: `docs/research/garbage_time_rules.md` and `.json`, with one amendment, made before any score (it corrected a count of plays), and one correction to the text after the results, which changes nothing in the test.
+Research only: nothing here changes the pipeline, `config.R` or the site.
+
+## Answer
+**Cannot tell, and nothing here supports a change.** With lopsided late plays left out of the team ratings, forecasts of later games cannot be told apart from today's (checks disagree; too few games to judge).
+
+- "Lopsided late" means the fourth quarter or overtime with the teams more than {{ n(late_limit("A")) }} points apart. That is {{ pc(r$removed$late[1], r$removed$plays[1]) }} plays that feed the ratings.
+- Average Brier score (squared miss of the win chance; lower is better) over {{ n(cmp$drop_A_brier$games) }} regular-season games, {{ min(gm$season) }} to {{ max(gm$season) }}: {{ n(cmp$drop_A_brier$old, 5) }} today, {{ n(cmp$drop_A_brier$new, 5) }} without those plays. The difference is {{ iv("drop_A_brier", d = 5) }}; above zero means worse without them.
+- The detectable size is {{ n(cmp$drop_A_brier$detectable, 5) }}, above the {{ n(cmp$drop_A_brier$smallest_difference, 4) }} set beforehand as the smallest difference that matters. So this does not show the two are equal.
+- One season carries much of that difference. Without {{ min(gm$season) }}, the one season forecast by a simpler formula, it is {{ iv("drop_A_brier", "without season 2003", d = 5) }}.
+- Three other definitions, half weight, offence alone and defence alone were tried too. All {{ n(sum(names(cmp) != "drop_A_brier")) }} other comparisons also ended "cannot be told apart", some with the checks disagreeing. Of the {{ n(sum(sapply(cmp[names(cmp) != "off_against_def_brier"], function(x) nrow(x$intervals)))) }} ranges against production, across every check, none excluded zero on the better side.
+- Offence against defence: leaving the plays out of one cannot be told apart from leaving them out of the other.
+
+This is a backtest on seasons already seen when the model's constants were set.
+
+### What the site can say
+| May say | May not say |
+|---|---|
+| Our team ratings count lopsided late plays like any other play | That garbage time makes our ratings worse, or that leaving it out would improve them |
+| That we tested leaving those plays out, on past games, and could not tell the forecasts apart | That it makes no difference: the test could not see a difference as small as the one that matters |
+
+## Question
+{{ ru$question }}
+
+- Unit: a game for the forecasts, a team-season for the plays left out. Population: completed games with a winner, {{ min(gm$season) }} to {{ max(gm$season) }}, regular season; playoff games apart.
+- Primary comparison: mean Brier score on regular-season games, definition A left out minus production. Below zero would mean better without those plays.
+- Secondary: {{ n(length(cmp) - 1) }} more, all in the tables below. All {{ n(length(cmp)) }} are tested at 95% with no correction; the answer rests on the primary one.
+- Smallest difference that matters: {{ n(ru$smallest_difference$regular$brier, 4) }} Brier and {{ n(ru$smallest_difference$regular$logloss, 4) }} log loss (a score that punishes confident misses harder) in the regular season; {{ n(ru$smallest_difference$postseason$brier, 3) }} and {{ n(ru$smallest_difference$postseason$logloss, 3) }} in the playoffs. Issue 517 used the same four.
+- Blocks: the home club's season, and the season. Checks: all games; without 2020; without neutral-site games; each season left out in turn.
+
+| Definition | Quarter | Points apart, before the snap |
+|---|---|---|
+| A, main | fourth or overtime | more than {{ n(late_limit("A")) }} |
+| B, stricter | fourth or overtime | more than {{ n(late_limit("B")) }} |
+| C, looser | fourth or overtime | more than {{ n(late_limit("C")) }} |
+| D, earlier | third or later | more than {{ n(late_limit("D")) }} |
+
+A is `GARBAGE_TIME_ABS_SCORE_DIFF` in `config.R`, which production uses for pass-rate figures and not for the ratings. All four were fixed before scoring. They read only the game a play belongs to, and a forecast uses earlier games only, so the forecast game's result is not involved.
+
+## Data
+- Play-by-play, schedules, team efficiency per game and depth charts from nflverse, from existing local copies: {{ n(nrow(ru$data_files)) }} files, with size and md5 in the rules JSON. The script stops if one is missing or different. Nothing was downloaded, and no Pro Football Reference figure is used.
+- Seasons 2002 to 2025 feed the ratings; {{ min(gm$season) }} to {{ max(gm$season) }} are scored. 2026 is neither fitted nor scored. One small exception to "earlier games only": the average number of plays a game, which turns the ratings half into points, is taken over the whole file, 2026 included, as production does. It is the same number in every version.
+- {{ n(r$audit$counts$rated) }} games rated, {{ n(r$audit$counts$ties) }} ties not scored, {{ n(r$audit$counts$scored) }} scored: {{ n(r$audit$counts$regular) }} regular season, {{ n(r$audit$counts$postseason) }} playoffs.
+- {{ n(r$audit$play_rows) }} play rows, of which {{ n(r$audit$rated_plays) }} feed the ratings.
+- Clubs that moved are handled as production handles them. The 2020 season stays in, with a check without it.
+- **Not tested: win probability and time left**, which the issue names as an example. The cached play-by-play has neither field, and nothing could be fetched.
+
+## Method
+- **What changes.** Production is half ratings (a ridge model on expected points per play over the last four games) and half Elo (scores only), plus the backup-quarterback adjustment. Only the expected-points averages change. The ridge half is trained again for each version, on earlier seasons only. {{ min(gm$season) }} has no earlier season, so production's simpler formula, with constants set for all plays, stands in.
+- **Half the forecast cannot move.** Elo never sees plays, so differences are small by construction. The ratings half alone is compared too.
+- **Versions.** Seven against production: A, B, C and D left out; A at half weight; A left out of the offence rating only; A left out of the defence rating only. All are reported and none was picked afterwards.
+- **Functions.** Production's own, unmodified, called through `R/neutral_home_term.R`; the plays are handled in `R/garbage_time.R`.
+- **Ranges.** 95%, from {{ n(ru$n_boot) }} resamples of whole blocks, seed {{ ru$seed }}. Under thirty blocks a range is labelled optimistic. Verdict words follow section 11 of the skill.
+- **No untouched season.** Issues 439 (2016 to 2025), 484, 498, 517 and 535 scored these games, and the constants were set on them. There is no holdout, and this is one more look at the same games.
+
+## Verification
+- **Same ratings and forecasts as production.** Averages rebuilt from the plays match production's table in all {{ n(r$audit$team_games) }} team-games. The production forecasts match the per-game file of kailot-harris/NFL_analytics#517, column `p_A`, in all {{ n(r$audit$counts$rated) }} games, to the six decimals of that file. The script stops before scoring if either fails.
+- **Second derivation.** `tools/garbage_time_check.py` starts again from the exported plays, in Python with its own random numbers, sharing no function with the R code but the file reader. It rebuilds the late flags, averages, trailing ratings, scores, differences, ranges, verdicts, calibration and counts: 3,183 figures, all agree. Range ends had a tolerance of 12% of the range's width, set before the run; the largest gap was 6.9%. With planted errors it fails. It takes the Elo margin and the quarterback shift from the study. It does not train the ridge model again: it tests that each season's ridge margins are the straight-line function of the rebuilt inputs that they should be.
+- **Hand-check.** {{ n(sum(hand$group == "late")) }} plays marked late under A and {{ n(sum(hand$group == "not late")) }} not, drawn at random from 2002 to 2025, were read against the plays around them and the final score by the agent that wrote the study: {{ n(sum(hand$verdict != "matches")) }} of {{ n(nrow(hand)) }} wrong (`garbage_time_handcheck.csv`; the code that drew them is not kept). They were drawn after the results were seen, and the plays not marked late are random ones, not near-misses.
+- **Look-ahead test.** `tests/test_garbage_time.R` (GTS-01 to GTS-17) runs the study's functions on made-up seasons, changes the last one, and requires every earlier forecast to stay the same.
+- **Rendering.** Every figure comes from the results, rules, per-game, team-season and hand-check files or the list of typed literals; `Rscript tools/garbage_time_render.R --check` compares.
+- **Independent review.** `docs/research/garbage_time_review.md`.
+- **Fabrication guard.** Run on a copy of this repo's R files: no violations. This study's files are **not scanned** by it: they write only under `docs/research/` and a scratch folder, through the `write_*_atomic` helpers.
+
+## Data quality
+- No play is listed twice. Every game of 2002 to 2025 is in the plays. No play that feeds the ratings lacks a quarter.
+- {{ n(r$audit$plays_without_score) }} rows that feed the ratings have no score, one a game, all in 2002 to 2018. Each is the row that opens the game. Production counts them, so they stay in every version and are never late.
+- {{ n(r$audit$plays_without_epa) }} rows have a team but no expected-points figure. Production's averages skip them, and so does every version here.
+- No team-game loses all its plays. The fewest left on offence is {{ n(min(r$removed$fewest_plays_left)) }}, under definition D.
+
+## Findings
+
+### How many plays each definition leaves out
+Shares are for {{ n(r$removed$team_seasons[1]) }} team-seasons, 2002 to 2025, playoff games included.
+
+| Definition | Plays | Games with any | Offence: median share (range) | Defence: median share (range) |
+|---|---|---|---|---|
+{{ removed_rows() }}
+
+### Regular-season games
+Differences are the version minus production, or offence minus defence in the last row. Above zero is worse. Log loss and Brier are different scales.
+
+| Comparison | Before | After | Difference, home-club season blocks | Season blocks | Detectable | Verdict |
+|---|---|---|---|---|---|---|
+{{ cmp_rows(regular_keys) }}
+
+In the last row, "before" is defence only and "after" is offence only.
+
+**Where the checks disagree.** Each comparison has {{ n(nrow(cmp$drop_A_brier$intervals)) }} ranges: every check with both block choices. For the primary one, {{ n(sum(!touching("drop_A_brier"))) }} exclude zero, all on the worse side and all with home-club season blocks. The main one starts at {{ n(pick(cmp$drop_A_brier$intervals, main_check, "home_team_season")$lo, 5) }} to five decimals, which counts as touching zero.
+
+**C and D have the fewest Brier ranges that touch zero.** The Brier range touches zero for C only in these checks: {{ touching_checks("drop_C_brier") }}. For D: {{ touching_checks("drop_D_brier") }}. By the pre-set rule, one check that disagrees is enough for "cannot be told apart".
+
+**The first season.** In every regular-season comparison with production, the difference is smallest without {{ min(gm$season) }}. That season's own difference under A is {{ n(r$by_season$difference[1], 5) }}, several times any other season's. Its simpler formula was set for ratings that count every play and is not trained again here, so it may treat the other versions unfairly. That is a possible reason, not a tested one.
+
+### Playoff games
+{{ n(r$audit$counts$postseason) }} games are too few to judge.
+
+| Comparison | Before | After | Difference, home-club season blocks | Season blocks | Detectable | Verdict |
+|---|---|---|---|---|---|---|
+{{ cmp_rows(playoff_keys) }}
+
+### Every version (no verdict)
+A calibration slope of one and an intercept of zero are perfect. "Moved" is the change in the win chance from production, in percentage points.
+
+Regular season:
+
+| Version | Brier | Log loss | Correct picks | Slope | Intercept | Average moved | Most moved | Favourite changed |
+|---|---|---|---|---|---|---|---|---|
+{{ level_rows("regular") }}
+
+Playoffs:
+
+| Version | Brier | Log loss | Correct picks | Slope | Intercept | Average moved | Most moved | Favourite changed |
+|---|---|---|---|---|---|---|---|---|
+{{ level_rows("postseason") }}
+
+Ten equal groups of regular-season games, by the home side's forecast:
+
+| Group | Games | Production forecast | Home side won | Games | A left out, forecast | Home side won |
+|---|---|---|---|---|---|---|
+{{ cal_rows() }}
+
+### Each season (no verdict)
+Brier score, regular season. One season says very little.
+
+| Season | Games | Production | A left out | Difference |
+|---|---|---|---|---|
+{{ season_rows() }}
+
+### Plays left out by club (definition A, not ranked)
+All seasons from 2002 to 2025 together, in alphabetical order.
+
+| Club | On offence | On defence |
+|---|---|---|
+{{ team_rows() }}
+
+### Plain and adjusted averages (definition A, not ranked)
+Expected points per play over {{ n(nrow(ts)) }} team-seasons, 2002 to 2025: median (range). "Adjusted" has the plays of A left out. Defence is what opponents gained.
+
+| Side | Plain | Adjusted | Adjusted minus plain |
+|---|---|---|---|
+| Offence | {{ n(median(ts$off_raw), 3) }} ({{ n(min(ts$off_raw), 3) }} to {{ n(max(ts$off_raw), 3) }}) | {{ n(median(ts$off_adjusted), 3) }} ({{ n(min(ts$off_adjusted), 3) }} to {{ n(max(ts$off_adjusted), 3) }}) | {{ n(median(ts$off_adjusted - ts$off_raw), 3) }} ({{ n(min(ts$off_adjusted - ts$off_raw), 3) }} to {{ n(max(ts$off_adjusted - ts$off_raw), 3) }}) |
+| Defence | {{ n(median(ts$def_raw), 3) }} ({{ n(min(ts$def_raw), 3) }} to {{ n(max(ts$def_raw), 3) }}) | {{ n(median(ts$def_adjusted), 3) }} ({{ n(min(ts$def_adjusted), 3) }} to {{ n(max(ts$def_adjusted), 3) }}) | {{ n(median(ts$def_adjusted - ts$def_raw), 3) }} ({{ n(min(ts$def_adjusted - ts$def_raw), 3) }} to {{ n(max(ts$def_adjusted - ts$def_raw), 3) }}) |
+
+Every team-season, both ways, is in `garbage_time_study_team_seasons.csv`.
+
+## What could be shown
+Nothing new. If the site explains its ratings, it can say they count lopsided late plays like any other, and that in a backtest forecasts without those plays could not be told apart from today's. Adjusted ratings should not be shown as an improvement.
+
+## Limits
+- "Detectable" is half the width of the wider main range, not a power calculation.
+- The ranges depend a little on the random seed. The reviewer tried 40 seeds: no "cannot be told apart" changed, but the primary range's lower end fell on either side of zero, and some "checks disagree" and "too few to judge" labels came and went.
+- Season blocks are only {{ n(r$audit$counts$blocks_season) }}, so those ranges are optimistic.
+- The answer is for this forecast, which looks back four games and is half Elo. Ratings built another way could answer differently.
+- Quarter and score are a rough stand-in for a decided game: ten points behind with a minute left counts as close under A.
+- "Without 2020" and "without season 2020" are the same check, listed twice in the rules, so the counts of ranges include it twice.
+- A backtest may flatter production: its constants were set on these seasons with every play counted.
+
+## Recommendation to the owner
+Keep counting these plays. That is the no-change default, not a finding that it is right. A definition by win probability and time left would need play-by-play with those fields, and the owner's word to fetch it.
+
+## Overlaps with other studies
+- kailot-harris/NFL_analytics#527 (turnover luck) also changes the ratings half and would score the same games. Its result and this one would be two looks at the same data, not independent evidence.
+- kailot-harris/NFL_analytics#535 scores the same production forecasts on the same games. Its question is playoffs against regular season, so the answers do not conflict.
+
+## Not checked
+- The ridge model, the Elo margins and the quarterback shifts were not built a second time.
+- The hand-check read the same nflverse plays the study uses, not a second source.
+- Whether nflverse's own expected-points model was fitted on seasons later than the plays it scores. If so, every version shares that.
+- Why {{ min(gm$season) }} stands out was not tested.
+- The live pipeline, the full R suite, the production web build and the site's browser tests were not run.
+- Changes made after the independent review were not reviewed again by that reviewer.
+
+## Reproduce
+`Rscript tools/garbage_time_study.R` from the repo root on a clean tree, with `GTS_DATA_DIR` naming the folder that holds the files listed in the rules JSON and `GTS_EXPORT_DIR` naming a scratch folder (`GTS_N_BOOT` shrinks the resamples for a smoke run). Then `python tools/garbage_time_check.py <scratch folder>` and `Rscript tools/garbage_time_render.R`.
