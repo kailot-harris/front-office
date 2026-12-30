@@ -1,36 +1,36 @@
 {
   "schema_version": "1.0",
   "game_id": "401910593",
-  "generated_at": "2026-12-29T14:12:55Z",
+  "generated_at": "2026-12-30T15:14:22Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 14.96,
-    "predicted_home_win_prob": 0.888,
-    "sigma_game": 12.3046,
+    "predicted_margin": 15.47,
+    "predicted_home_win_prob": 0.8931,
+    "sigma_game": 12.444,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
-        "points": 5.05,
-        "detail": "35% BPM blend (GSW +6.45 vs NOP -7.97)"
+        "points": 5.36,
+        "detail": "35% BPM blend (GSW +7.24 vs NOP -8.08)"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": 1.1,
-        "detail": "25% RAPM blend (GSW +0.78 vs NOP -3.61)"
+        "points": 0.93,
+        "detail": "25% RAPM blend (GSW +0.11 vs NOP -3.63)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 1.44,
-        "detail": "20% Shot/Fatigue blend (GSW +5.11 vs NOP -2.09)"
+        "points": 1.62,
+        "detail": "20% Shot/Fatigue blend (GSW +5.91 vs NOP -2.19)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
-        "points": 2.91,
-        "detail": "20% Embeddings blend (GSW +6.66 vs NOP -7.88)"
+        "points": 3.09,
+        "detail": "20% Embeddings blend (GSW +7.46 vs NOP -7.99)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 2.06,
         "detail": "NOP fatigue 2.06 minus GSW fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

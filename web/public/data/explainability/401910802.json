@@ -1,36 +1,36 @@
 {
   "schema_version": "1.0",
   "game_id": "401910802",
-  "generated_at": "2026-12-29T14:12:55Z",
+  "generated_at": "2026-12-30T15:14:22Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -8.6,
-    "predicted_home_win_prob": 0.2341,
-    "sigma_game": 11.8555,
+    "predicted_margin": -6.59,
+    "predicted_home_win_prob": 0.2889,
+    "sigma_game": 11.8379,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
-        "points": -3.98,
-        "detail": "35% BPM blend (WAS -8.02 vs DEN +3.36)"
+        "points": -3.18,
+        "detail": "35% BPM blend (WAS -5.85 vs DEN +3.25)"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": -2.38,
-        "detail": "25% RAPM blend (WAS -6.81 vs DEN +2.73)"
+        "points": -2.08,
+        "detail": "25% RAPM blend (WAS -5.62 vs DEN +2.71)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -2.13,
-        "detail": "20% Shot/Fatigue blend (WAS -9.31 vs DEN +1.32)"
+        "points": -1.67,
+        "detail": "20% Shot/Fatigue blend (WAS -7.13 vs DEN +1.22)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
-        "points": -2.28,
-        "detail": "20% Embeddings blend (WAS -8.08 vs DEN +3.31)"
+        "points": -1.82,
+        "detail": "20% Embeddings blend (WAS -5.91 vs DEN +3.21)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": -0.23,
         "detail": "DEN fatigue 0.37 minus WAS fatigue 0.60"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
