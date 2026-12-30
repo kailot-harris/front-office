@@ -12,14 +12,15 @@
 # before, e.g. adding conference record and removing the pure coin-toss-first order):
 #
 # Two clubs, SAME DIVISION (in order):
-#   1. Head-to-head        2. Division record        3. Common games (min. 4)
+#   1. Head-to-head        2. Division record        3. Common games
 #   4. Conference record   5. Strength of victory     6. Strength of schedule
 #   7. Combined rank, points scored/allowed, CONFERENCE teams
 #   8. Combined rank, points scored/allowed, ALL teams
 #   9. Net points, common games   10. Net points, all games
 #   11. Net touchdowns, all games   12. Coin toss
 #
-# Three+ clubs, SAME DIVISION: identical list, step 1 becomes "head-to-head sweep."
+# Three+ clubs, SAME DIVISION: identical list; step 1 is the best win percentage in games among
+# the tied clubs, NOT a sweep (re-read on nfl.com 2026-12-29, NFL_analytics#540).
 #
 # Two clubs, WILD CARD (different divisions):
 #   1. Head-to-head (if applicable)   2. Conference record   3. Common games (min. 4)
@@ -30,19 +31,18 @@
 #
 # Three+ clubs, WILD CARD: first reduce to one candidate per division (apply the division
 # tiebreaker among any same-division clubs in the group, keep only the top finisher active),
-# then apply the two-club wild-card list above (step 1 becomes "head-to-head sweep").
+# then apply the two-club wild-card list above, except that step 1 becomes a head-to-head sweep:
+# it counts only if one club beat every other tied club or lost to every other tied club, and is
+# skipped otherwise (re-read on nfl.com 2026-12-29, NFL_analytics#540).
 #
-# CASCADE RULE (verified via ESPN's tiebreaker explainer): whenever a criterion splits a tied
-# group into a strictly-better subgroup and a strictly-worse subgroup, each subgroup's
-# remaining tie (if still 2+ members) is broken by RESTARTING at step 1 for that subgroup, not
-# by continuing to the next criterion in the original list. Implemented recursively below.
+# ONE CLUB AT A TIME (re-read on nfl.com 2026-12-29, NFL_analytics#540): only one club advances per
+# tie-break. A step that separates the clubs drops all but the best; those still level go back to
+# step 1 of the list for their number of clubs, until one is left. That club takes the place, and
+# all the others, dropped ones included, start again at step 1 for the next place. For wild cards
+# a division's next club enters once the club ahead of it is placed; the order within a division is
+# worked out once and kept.
 #
 # DOCUMENTED SCOPE LIMITATIONS (an honest gap, not a silent omission):
-#   - "Head-to-head sweep" for 3+ clubs is approximated as "compare each club's win% in games
-#     played against other members of the tied group" rather than the official's narrower
-#     "applicable only if one club swept all the others" eligibility condition. This is the same
-#     practical approximation most public NFL tiebreaker calculators use. Flagged here because a
-#     future agent tightening this file should know it's an approximation, not verified-exact.
 #   - "Net touchdowns in all games" and "coin toss" (the final two of ~12 steps) are NOT
 #     implemented. Net touchdowns would require pulling full CACHE_PBP touchdown-play data
 #     (a separate, expensive data dependency) for a criterion that is exceedingly rarely the
@@ -52,10 +52,10 @@
 #     replaced by a single deterministic alphabetical fallback, matching the prior simplified
 #     script's own final tiebreak - this keeps pipeline output reproducible rather than
 #     introducing real randomness for a criterion this repo cannot verify happened.
-#   - The wild-card same-division-representative reduction places an eliminated division-mate
-#     immediately after its division's active representative in final order, rather than fully
-#     modeling the official rule's re-entry into a later tied comparison. This is a documented
-#     simplification of a genuinely intricate corner case, not the full official recursive rule.
+#   - Common games need at least four common OPPONENTS here, in both lists. The league's minimum is
+#     four games, and its division list has no minimum.
+#   - A step that one of the tied clubs has no figure for (no conference game played yet, say) is
+#     skipped. The league's text covers finished seasons only, where this does not come up.
 #
 # No top-level side effects beyond function definitions - safe to source() from any script.
 # ==============================================================================
@@ -132,6 +132,24 @@ build_tiebreak_data <- function(sch) {
   vals <- stats::setNames(.pct(rec$w, rec$l, rec$t), rec$team)
   if (length(unique(vals)) <= 1) return(NULL)
   vals[group]
+}
+
+# Step 1 for clubs from different divisions. League rule for three or more clubs (nfl.com
+# tie-breaking procedures, read 2026-12-29): head-to-head counts only when one club beat each of
+# the others (it goes first) or lost to each of the others (it goes last). Otherwise the step is
+# skipped, however good a club's partial record is: in 2014 Dallas had beaten Seattle but not met
+# Green Bay (NFL_analytics#540). Two clubs compare their record against each other.
+.crit_head_to_head_sweep <- function(game_log) function(group) {
+  if (length(group) == 2) return(.crit_head_to_head(game_log)(group))
+  sub <- game_log |> dplyr::filter(team %in% group, opponent %in% group)
+  n_others <- length(group) - 1L
+  vals <- vapply(group, function(tm) {
+    own <- sub[sub$team == tm, ]
+    if (length(unique(own$opponent)) < n_others) return(0)
+    if (all(own$win == 1L)) 1 else if (all(own$loss == 1L)) -1 else 0
+  }, numeric(1))
+  if (all(vals == 0)) return(NULL)
+  stats::setNames(vals, group)
 }
 
 .crit_division_record <- function(game_log) function(group) {
@@ -260,26 +278,25 @@ build_tiebreak_data <- function(sch) {
 }
 
 # ------------------------------------------------------------------------------------------
-# .cascade(): the recursive engine. `group` = tied team abbreviations (already equal win_pct).
-# `criteria` = ordered list of criterion functions to try, in the official order. Splits the
-# group at the first criterion that produces more than one distinct value, recurses into each
-# resulting tier RESTARTING at criteria[[1]] (the official cascade rule), and concatenates
-# best-tier-first. Falls back to alphabetical order if every criterion is exhausted with the
-# group still fully tied (standing in for net-touchdowns/coin-toss - see header).
+# .advance_one(): the one club of `group` (tied team abbreviations, already equal win_pct) that wins
+# the tie-break. `criteria` = criterion functions in the official order. The first one that separates
+# the clubs keeps only the best; if several are still level they start again at criteria[[1]]. Falls
+# back to the first club in alphabetical order if no criterion separates them (standing in for net
+# touchdowns/coin toss - see header).
 # ------------------------------------------------------------------------------------------
-.cascade <- function(group, criteria) {
-  if (length(group) <= 1) return(group)
-  for (crit in criteria) {
-    vals <- crit(group)
-    if (is.null(vals)) next
-    tier_values <- sort(unique(vals), decreasing = TRUE)
-    if (length(tier_values) <= 1) next  # criterion applicable but didn't actually split anyone
-    tiers <- lapply(tier_values, function(v) names(vals)[vals == v])
-    return(unlist(lapply(tiers, function(tier) {
-      if (length(tier) == 1) tier else .cascade(tier, criteria)
-    }), use.names = FALSE))
+.advance_one <- function(group, criteria) {
+  while (length(group) > 1) {
+    best <- group
+    for (crit in criteria) {
+      vals <- crit(group)
+      if (is.null(vals) || anyNA(vals)) next  # cannot compare all the clubs
+      best <- names(vals)[vals == max(vals)]
+      if (length(best) < length(group)) break
+    }
+    if (length(best) == length(group)) return(sort(group)[1])
+    group <- best
   }
-  sort(group)  # fully exhausted - alphabetical fallback (see header's documented scope limits)
+  group
 }
 
 # ------------------------------------------------------------------------------------------
@@ -300,32 +317,22 @@ resolve_division_ties <- function(group, game_log, records) {
     .crit_net_points_common(game_log),
     .crit_net_points_all(records)
   )
-  .cascade(group, criteria)
+  ordered <- character(0)
+  while (length(group) > 0) {
+    ordered <- c(ordered, .advance_one(group, criteria))
+    group <- setdiff(group, ordered)
+  }
+  ordered
 }
 
 resolve_wildcard_ties <- function(group, game_log, records) {
   if (length(group) <= 1) return(group)
 
-  # Step: reduce any same-division clusters within the group to their single top finisher
-  # (per the official "three+ clubs for wild card" rule) - see header's documented
-  # simplification of the eliminated division-mate's re-entry.
-  divs <- NFL_DIVISIONS[group]
-  by_div <- split(group, divs)
-  active <- character(0)
-  held_back <- list()
-  for (d in names(by_div)) {
-    members <- by_div[[d]]
-    if (length(members) == 1) {
-      active <- c(active, members)
-    } else {
-      ordered <- resolve_division_ties(members, game_log, records)
-      active <- c(active, ordered[1])
-      held_back[[ordered[1]]] <- ordered[-1]
-    }
-  }
+  # One queue per division, best club first. Only the front of each queue is compared.
+  queues <- lapply(split(group, NFL_DIVISIONS[group]), resolve_division_ties, game_log, records)
 
   criteria <- list(
-    .crit_head_to_head(game_log),
+    .crit_head_to_head_sweep(game_log),
     .crit_conference_record(game_log),
     .crit_common_games(game_log),
     .crit_strength_of_victory(game_log, records),
@@ -335,10 +342,14 @@ resolve_wildcard_ties <- function(group, game_log, records) {
     .crit_net_points_conference(game_log),
     .crit_net_points_all(records)
   )
-  active_order <- .cascade(active, criteria)
-
-  # Re-insert each held-back division-mate immediately after its division's representative.
-  unlist(lapply(active_order, function(tm) c(tm, held_back[[tm]])), use.names = FALSE)
+  ordered <- character(0)
+  while (length(queues) > 0) {
+    fronts <- vapply(queues, `[`, character(1), 1L, USE.NAMES = FALSE)
+    placed <- .advance_one(fronts, criteria)
+    ordered <- c(ordered, placed)
+    queues <- Filter(length, lapply(queues, setdiff, placed))
+  }
+  ordered
 }
 
 # ------------------------------------------------------------------------------------------
