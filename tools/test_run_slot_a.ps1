@@ -299,6 +299,40 @@ try {
                     $v = Get-Seen { Invoke-RefreshSlot -Slot $s -Sports nba -SkipSync }
                     Assert-That "marker: Invoke-RefreshSlot -Slot $s hands on $s" ($v -eq "[$s]") $v
                 }
+                # A blocked publish gate. NBA's schedule_daily.bat exits with the
+                # pipeline's code, so it still exits 0 (the 2026-12-29 slot C log
+                # said "completed cleanly" over a blocked publish).
+                $ErrorActionPreference = 'Continue'
+                & git -C $sportDir rm --quiet --cached pipeline_execution.log
+                & git -C $sportDir -c user.name=test -c user.email=test@example.invalid commit --quiet -m 'log untracked'
+                $ErrorActionPreference = 'Stop'
+                Add-Content -LiteralPath (Join-Path $sportDir '.git\info\exclude') -Value 'pipeline_execution.log' -Encoding ascii
+                function Get-SlotOutput { param([string[]] $BatLines)
+                    Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value $BatLines -Encoding ascii
+                    $ErrorActionPreference = 'Continue'
+                    & git -C $sportDir -c core.autocrlf=false add schedule_daily.bat 2>$null
+                    & git -C $sportDir -c user.name=test -c user.email=test@example.invalid commit --quiet --allow-empty -m bat
+                    $ErrorActionPreference = 'Stop'
+                    $script:SlotFailed = $false
+                    return (Invoke-RefreshSlot -Slot C -Sports nba -SkipSync 6>&1 | Out-String)
+                }
+                $log = '>> "%~dp0pipeline_execution.log"'
+                $gateFail = "echo   [FAIL] G. web dataset contracts - payload FAILS the contract - 1/2 passed$log"
+                $gateBlocked = "echo NBA WEB PUBLISH GATE BLOCKED: forced$log"
+
+                $out = Get-SlotOutput @('@echo off', $gateFail, $gateBlocked, 'exit /b 0')
+                Assert-That 'slot C, blocked publish with exit 0: not reported as clean' ($out -notmatch 'completed cleanly' -and $script:SlotFailed) $out
+                Assert-That 'slot C, blocked publish: the last line names the blocked publish' ($out -match 'slot C finished WITH FAILURES: nba-publish-blocked\s') $out
+                Assert-That 'slot C, blocked publish: the log names the failed assertion' ($out -match 'nba publish gate assertion G failed \(web dataset contracts\)') $out
+                Assert-That 'slot C, blocked publish: live results are still re-applied' ($out -match 're-applying live results') $out
+
+                # The earlier block is still in the log and must not count again.
+                $out = Get-SlotOutput @('@echo off', "echo NBA WEB PUBLISH GATE COMPLETED: ok$log", 'exit /b 0')
+                Assert-That 'slot C, next good run: completed cleanly' ($out -match 'slot C completed cleanly' -and -not $script:SlotFailed) $out
+
+                $out = Get-SlotOutput @('@echo off', "echo [ERROR] pipeline broke$log", 'exit /b 4')
+                Assert-That 'slot C, failed pipeline: still reported as the model refresh' ($out -match 'finished WITH FAILURES: nba-model-refresh\s') $out
+
                 # A slot that fails takes the real alert path and finds no webhook.
                 ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $false; Committed = $false } }
                 $out = (Invoke-RefreshSlot -Slot B -Sports nba -SkipSync 6>&1 | Out-String)
