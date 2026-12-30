@@ -1,0 +1,606 @@
+{
+ "study": "turnover_luck",
+ "issue": 527,
+ "seed": 527,
+ "skill": "stat-study v1.3",
+ "question": "How much of a team's turnover margin carries over, and which of this season's teams owe wins to takeaways that history says will not repeat?",
+ "unit": "team-half-season and team-season for reliability; game for the forecasts",
+ "population": "Regular season 1999 to 2025, all completed (reliability). Forecast comparison: the 2003 to 2025 games production can rate, decided games only, postseason apart. The 2026 season is shown, never fitted.",
+ "answer": "Rank, early read or do not rank for each measure; mostly chance, mostly lasting or cannot tell for each variance split; section 11 words for each forecast comparison. \"Do not rank\" and \"cannot be told apart\" are answers.",
+ "base": "e42ef3da1073ee6222e0518a65d98846197cba3d",
+ "n_boot_reliability": 1000,
+ "n_boot_forecast": 2000,
+ "interval_level": 0.95,
+ "expected_counts": {
+  "seasons": 27,
+  "games": 6964,
+  "team_seasons": 861,
+  "interceptions": 12772,
+  "fumble_plays": 18771,
+  "fumbles_lost": 8819,
+  "fumbles_forced": 12664,
+  "out_of_bounds": 1462,
+  "two_fumble_plays": 133,
+  "missing_games": [
+   "1999_01_BAL_STL",
+   "2000_03_SD_KC",
+   "2000_06_BUF_MIA"
+  ]
+ },
+ "forecast_counts": {
+  "rated": 6232,
+  "ties": 14,
+  "scored": 6218,
+  "regular": 5953,
+  "postseason": 265,
+  "blocks_home_team_season": 736,
+  "blocks_season": 23
+ },
+ "definitions": {
+  "interception": "interception = 1, charged to posteam, credited to defteam",
+  "fumble": "fumble = 1, charged to fumbled_1_team (never missing in these seasons). A play with two fumbles counts once, for the first team, as the momentum board does.",
+  "fumble_lost": "fumble_lost = 1, charged to fumbled_1_team and credited to the other team",
+  "forced": "fumble = 1 and fumble_forced = 1, credited to the other team",
+  "loose_ball": "fumble = 1 and fumble_out_of_bounds not 1: a ball someone recovered",
+  "recovery": "the fumbling team recovers when fumble_lost is not 1, else the other team does",
+  "turnover_margin": "interceptions caught + opponent fumbles lost - interceptions thrown - own fumbles lost, special teams included",
+  "classes": "fumbling team is posteam: pass, run, other (kicks, punts, spikes, no play or missing type); fumbling team is defteam: defence",
+  "turnover_luck": "a count minus what the league rate would give for the same games, loose balls, attempts or plays. It names a difference from average, not a cause."
+ },
+ "measures": {
+  "margin": "turnover margin per game",
+  "takeaways": "takeaways per game",
+  "giveaways": "giveaways per game",
+  "int_thrown": "interceptions thrown per game",
+  "int_caught": "interceptions caught per game",
+  "own_fumbles": "own fumbles per game",
+  "forced": "fumbles forced per game",
+  "fumbles_lost": "own fumbles lost per game",
+  "fumbles_taken": "opponent fumbles recovered per game",
+  "int_thrown_rate": "interceptions per 100 passes thrown",
+  "int_caught_rate": "interceptions per 100 passes faced",
+  "recovery_share": "share of all loose balls recovered",
+  "recovery_own": "share of own loose balls recovered",
+  "recovery_opp": "share of opponent loose balls recovered",
+  "point_diff": "point difference per game (yardstick, not a turnover measure)"
+ },
+ "adjustment": "Main figure: each value minus the league average of its season (recovery shares: minus the share expected from the season's league rate for each class of loose ball). Plain values are shown beside it.",
+ "reliability": {
+  "grid": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "method": "Each team-season's regular-season games in order of date and game id; odd games are half A, even games half B; at n per half the first 2n games are used. Pearson r over team-seasons. Shares pool the counts of a half; a team-season with an empty half is left out of that point and counted.",
+  "min_units": 30,
+  "bars": {
+   "rank": 0.7,
+   "early_read": 0.5
+  },
+  "bar_basis": "plain split-half r at n games a half; the minimum is n",
+  "spearman_brown": "shown, labelled",
+  "rest_of_season": "first 8 games against the rest",
+  "year_to_year": "r between a franchise's value one season and the next, blocks = franchise"
+ },
+ "variance_split": {
+  "per_game": "chance = mean over team-seasons of (variance between games / games) divided by the variance of team-season averages, both after the season average is removed",
+  "shares": "chance = mean binomial variance at the league rate, divided by the variance of the team-season figure",
+  "words": "mostly chance: the whole 95% interval of the chance share is above 50%; mostly lasting: all below; otherwise cannot tell",
+  "also": "2002 to 2013 alone, for turnover margin, the years of an outside figure this study does not cite"
+ },
+ "primary": {
+  "name": "margin_curve",
+  "what": "split-half curve of turnover margin per game, main figure, and the first n per half where it reaches 0.7 and 0.5"
+ },
+ "secondary_reliability": "the same curve, rest-of-season, year-to-year and variance split for the other measures",
+ "forecast": {
+  "rebuild": "nht_forecasts() in R/neutral_home_term.R with production's own functions; only the two trailing rating columns change",
+  "must_match": {
+   "file": "docs/research/postseason_ratings_study_games.csv",
+   "column": "p_A",
+   "tolerance": 1e-06,
+   "md5_committed_bytes": "40a0056e8e094c51d2e26a55788fc5c6"
+  },
+  "ratings_tolerance": 1e-09,
+  "versions": {
+   "recovery": "fumble recoveries set to the league rate",
+   "fumbles": "the offence's fumbles lost set to the league rate",
+   "interceptions": "interceptions set to the league rate",
+   "turnovers": "interceptions and the offence's fumbles lost set to the league rate"
+  },
+  "main": "recovery_brier",
+  "adjustment": "A team-game's expected points (offence, and the same plays as allowed by the defence) lose, for each event class, points per event x (events - events at the league rate). recovery: events are loose balls lost, by class, league rate per loose ball, points = mean EPA lost minus mean EPA kept. fumbles: fumbles lost by posteam, rate per play, points = mean EPA of those plays minus mean EPA of plays with no turnover. interceptions: rate per pass thrown (sacks not counted), points = mean EPA intercepted minus not. turnovers: the last two together.",
+  "constants": "For season S from seasons S-3 to S-1 only. Points use the pipeline cache's EPA, the scale the ratings use; 2002 has no earlier cached season, so it uses the fetched files' EPA for 1999 to 2001, and later seasons use the cached ones among the three before.",
+  "fitting": "the ridge half of season S is trained again for every version on seasons 2003 to S-1; no other constant is refitted"
+ },
+ "secondary": {
+  "recovery_brier": {
+   "new": "p_recovery",
+   "old": "p_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "fumble recoveries set to the league rate, minus production"
+  },
+  "recovery_logloss": {
+   "new": "p_recovery",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "fumble recoveries set to the league rate, minus production"
+  },
+  "post_recovery_brier": {
+   "new": "p_recovery",
+   "old": "p_production",
+   "score": "brier",
+   "games": "postseason",
+   "what": "fumble recoveries set to the league rate, minus production"
+  },
+  "post_recovery_logloss": {
+   "new": "p_recovery",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "postseason",
+   "what": "fumble recoveries set to the league rate, minus production"
+  },
+  "recovery_ratings_half_brier": {
+   "new": "half_recovery",
+   "old": "half_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "fumble recoveries set to the league rate; the ratings half of the forecast alone"
+  },
+  "fumbles_brier": {
+   "new": "p_fumbles",
+   "old": "p_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "the offence's fumbles lost set to the league rate, minus production"
+  },
+  "fumbles_logloss": {
+   "new": "p_fumbles",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "the offence's fumbles lost set to the league rate, minus production"
+  },
+  "post_fumbles_brier": {
+   "new": "p_fumbles",
+   "old": "p_production",
+   "score": "brier",
+   "games": "postseason",
+   "what": "the offence's fumbles lost set to the league rate, minus production"
+  },
+  "post_fumbles_logloss": {
+   "new": "p_fumbles",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "postseason",
+   "what": "the offence's fumbles lost set to the league rate, minus production"
+  },
+  "fumbles_ratings_half_brier": {
+   "new": "half_fumbles",
+   "old": "half_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "the offence's fumbles lost set to the league rate; the ratings half of the forecast alone"
+  },
+  "interceptions_brier": {
+   "new": "p_interceptions",
+   "old": "p_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "interceptions set to the league rate, minus production"
+  },
+  "interceptions_logloss": {
+   "new": "p_interceptions",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "interceptions set to the league rate, minus production"
+  },
+  "post_interceptions_brier": {
+   "new": "p_interceptions",
+   "old": "p_production",
+   "score": "brier",
+   "games": "postseason",
+   "what": "interceptions set to the league rate, minus production"
+  },
+  "post_interceptions_logloss": {
+   "new": "p_interceptions",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "postseason",
+   "what": "interceptions set to the league rate, minus production"
+  },
+  "interceptions_ratings_half_brier": {
+   "new": "half_interceptions",
+   "old": "half_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "interceptions set to the league rate; the ratings half of the forecast alone"
+  },
+  "turnovers_brier": {
+   "new": "p_turnovers",
+   "old": "p_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "interceptions and the offence's fumbles lost set to the league rate, minus production"
+  },
+  "turnovers_logloss": {
+   "new": "p_turnovers",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "interceptions and the offence's fumbles lost set to the league rate, minus production"
+  },
+  "post_turnovers_brier": {
+   "new": "p_turnovers",
+   "old": "p_production",
+   "score": "brier",
+   "games": "postseason",
+   "what": "interceptions and the offence's fumbles lost set to the league rate, minus production"
+  },
+  "post_turnovers_logloss": {
+   "new": "p_turnovers",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "postseason",
+   "what": "interceptions and the offence's fumbles lost set to the league rate, minus production"
+  },
+  "turnovers_ratings_half_brier": {
+   "new": "half_turnovers",
+   "old": "half_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "interceptions and the offence's fumbles lost set to the league rate; the ratings half of the forecast alone"
+  }
+ },
+ "smallest_difference": {
+  "reliability_games": 2,
+  "regular": {
+   "brier": 0.0005,
+   "logloss": 0.0012
+  },
+  "postseason": {
+   "brier": 0.002,
+   "logloss": 0.005
+  },
+  "why": "Two games of minimum is one step in a season shown to readers. The score sizes are those issues 498, 517, 528 and 535 used."
+ },
+ "blocks": {
+  "reliability": [
+   "team_season",
+   "season"
+  ],
+  "year_to_year": [
+   "franchise",
+   "season"
+  ],
+  "forecast": [
+   "home_team_season",
+   "season"
+  ]
+ },
+ "checks": {
+  "reliability": [
+   "all seasons",
+   "without 2020",
+   "2002 on",
+   "each season left out in turn (turnover margin at n = 8 only)"
+  ],
+  "forecast": [
+   "all games in the set",
+   "without 2020",
+   "without neutral-site games",
+   "each season left out in turn"
+  ]
+ },
+ "current_list": {
+  "season": 2026,
+  "order": "alphabetical, never ranked",
+  "columns": "games, wins, turnover margin; loose balls, recovered, expected at the league rate; wins tied to recoveries; wins tied to all low-repeat components",
+  "low_repeat_rule": "interceptions thrown, interceptions caught, own fumbles lost and opponent fumbles recovered each enter the second column only if the split-half r never reaches 0.5 and the variance split says mostly chance",
+  "conversion": "turnovers above the league rate x points per turnover (mean EPA differences, seasons 2023 to 2025, fetched files) / points per win (slope of wins above half on season point difference, team-seasons 1999 to 2025)"
+ },
+ "rehearsal": "made-up games in tests only",
+ "known_scores": [
+  "Production, this same forecast (issue 517): regular season Brier 0.22079, log loss 0.63193, 3,828 of 5,953 correct; postseason 0.22274, 0.63615, 174 of 265.",
+  "docs/research/rolling_window_study.md: fumble-recovery rate and turnover margin in rolling windows never reached 0.8 agreement and reached 0.5 at 15 games; full-season views agreed 49 to 58%.",
+  "docs/research/momentum_measures_study.md holds a turnover margin series; docs/research/team_reliability_study.md (issue 479, 2016 to 2025) tested no turnover measure and none of its measures reached 0.7.",
+  "Issues 439, 479, 484, 498, 517, 528 and 535 used seasons from 2002 on, and production's constants were set knowing seasons through 2025. No season is untouched.",
+  "The result of issue 528 (lopsided late plays) exists on its local branch; its comparisons were not read before these rules.",
+  "The issue text repeats an outside figure of about 55% chance for 2002 to 2013. It is not used."
+ ],
+ "data_files": [
+  {
+   "file": "pbp/play_by_play_1999.rds",
+   "bytes": 9554817,
+   "md5": "125f4f60fbb29d5178f6283320d48c14"
+  },
+  {
+   "file": "pbp/play_by_play_2000.rds",
+   "bytes": 9669125,
+   "md5": "6382e3eb496828b8aee499e3a727824c"
+  },
+  {
+   "file": "pbp/play_by_play_2001.rds",
+   "bytes": 12394373,
+   "md5": "4204040a9a0e0551bb480ea810440f95"
+  },
+  {
+   "file": "pbp/play_by_play_2002.rds",
+   "bytes": 13040866,
+   "md5": "3cc17ddc4b24de90d323f970c802d302"
+  },
+  {
+   "file": "pbp/play_by_play_2003.rds",
+   "bytes": 12742390,
+   "md5": "00d4e3b523ec230adc49549ed448b6ff"
+  },
+  {
+   "file": "pbp/play_by_play_2004.rds",
+   "bytes": 12709534,
+   "md5": "190651a3faa674cf0fbe83132e70189f"
+  },
+  {
+   "file": "pbp/play_by_play_2005.rds",
+   "bytes": 12744550,
+   "md5": "bc9e0eb935c09fbf78506b564e4d8db1"
+  },
+  {
+   "file": "pbp/play_by_play_2006.rds",
+   "bytes": 15461680,
+   "md5": "a23f5d7a540340b026e26e3dc2600205"
+  },
+  {
+   "file": "pbp/play_by_play_2007.rds",
+   "bytes": 15596172,
+   "md5": "da0453cc06251de94a61fa7b36b8e553"
+  },
+  {
+   "file": "pbp/play_by_play_2008.rds",
+   "bytes": 15491232,
+   "md5": "a2c54ec7906ce01b202d01c3adb18cb9"
+  },
+  {
+   "file": "pbp/play_by_play_2009.rds",
+   "bytes": 15815563,
+   "md5": "5857c219f6695fb2930dbecf48dbd1be"
+  },
+  {
+   "file": "pbp/play_by_play_2010.rds",
+   "bytes": 15940876,
+   "md5": "38c7021fc61a289167663a65539b1f29"
+  },
+  {
+   "file": "pbp/play_by_play_2011.rds",
+   "bytes": 16033990,
+   "md5": "d73b1588efeac3e96a04b555bee90d57"
+  },
+  {
+   "file": "pbp/play_by_play_2012.rds",
+   "bytes": 16204700,
+   "md5": "97d651ec684d5734d169cadf18a9bfeb"
+  },
+  {
+   "file": "pbp/play_by_play_2013.rds",
+   "bytes": 16364419,
+   "md5": "e99ca7f6f00ecce8be41c8eadcf1deeb"
+  },
+  {
+   "file": "pbp/play_by_play_2014.rds",
+   "bytes": 16222539,
+   "md5": "f66580b7569162563e575021bb571bf9"
+  },
+  {
+   "file": "pbp/play_by_play_2015.rds",
+   "bytes": 16425329,
+   "md5": "5ca9e7fcf705e2a75b6d41e8450bacf1"
+  },
+  {
+   "file": "pbp/play_by_play_2016.rds",
+   "bytes": 16097572,
+   "md5": "a1c514951173b352d461713db9bacb0e"
+  },
+  {
+   "file": "pbp/play_by_play_2017.rds",
+   "bytes": 15872893,
+   "md5": "98d0faedfa1f53b4f28054fef2de6518"
+  },
+  {
+   "file": "pbp/play_by_play_2018.rds",
+   "bytes": 15865172,
+   "md5": "a31a1f9a574068f23a62500dfd820b6f"
+  },
+  {
+   "file": "pbp/play_by_play_2019.rds",
+   "bytes": 15903207,
+   "md5": "f74ae1b23d5d2b26d3e941b50586d985"
+  },
+  {
+   "file": "pbp/play_by_play_2020.rds",
+   "bytes": 16052043,
+   "md5": "ebf1ab5ea1ac6e21b8cefdf49ad0c9fb"
+  },
+  {
+   "file": "pbp/play_by_play_2021.rds",
+   "bytes": 16841169,
+   "md5": "ea45363b395d126b2dc94cf672d2b75a"
+  },
+  {
+   "file": "pbp/play_by_play_2022.rds",
+   "bytes": 16922681,
+   "md5": "6a85cfe6c44021e87a2e44862586bcd1"
+  },
+  {
+   "file": "pbp/play_by_play_2023.rds",
+   "bytes": 16972149,
+   "md5": "2675eddcca95976047a5b5af169bd0c0"
+  },
+  {
+   "file": "pbp/play_by_play_2024.rds",
+   "bytes": 16872262,
+   "md5": "e218aba6ee559b4ff528d29df1cddf5c"
+  },
+  {
+   "file": "pbp/play_by_play_2025.rds",
+   "bytes": 16874351,
+   "md5": "0c2306f6af385777edb6ef14c3c4b3db"
+  },
+  {
+   "file": "nfl_pbp_2026.rds",
+   "bytes": 14479652,
+   "md5": "7e18272b69870800a96aa2471ec65633"
+  },
+  {
+   "file": "nfl_schedules_coaching_1999_2026.rds",
+   "bytes": 452421,
+   "md5": "41d8119647af1cc532142412e00fdf13"
+  },
+  {
+   "file": "prod/pbp_cache.rds",
+   "bytes": 22919045,
+   "md5": "d5f8f44553684e9703c213bcc3bf39f4"
+  },
+  {
+   "file": "prod/schedules_cache.rds",
+   "bytes": 397175,
+   "md5": "27cd2e8079740917a606eaed1fa4e1c3"
+  },
+  {
+   "file": "prod/team_epa_metrics.rds",
+   "bytes": 3012615,
+   "md5": "e48f718ef3e7f85a19da106172b1aecc"
+  },
+  {
+   "file": "prod/fatigue_metrics.rds",
+   "bytes": 200388,
+   "md5": "6d295ddea3b5d7e060f37cdd806d9f65"
+  },
+  {
+   "file": "prod/depth_charts_2002.rds",
+   "bytes": 225990,
+   "md5": "153938a08b392876b88b5cea3de96177"
+  },
+  {
+   "file": "prod/depth_charts_2003.rds",
+   "bytes": 216195,
+   "md5": "af395ae717146a24cfc99068fd075120"
+  },
+  {
+   "file": "prod/depth_charts_2004.rds",
+   "bytes": 163391,
+   "md5": "d10fe94bce680f99388a9fdfa6498c1e"
+  },
+  {
+   "file": "prod/depth_charts_2005.rds",
+   "bytes": 392588,
+   "md5": "24e84cc3b8087458b5c9b5bf3e507a65"
+  },
+  {
+   "file": "prod/depth_charts_2006.rds",
+   "bytes": 243742,
+   "md5": "69739b1fa33d9abd3d38334cba9de98f"
+  },
+  {
+   "file": "prod/depth_charts_2007.rds",
+   "bytes": 451668,
+   "md5": "3a3a1218d1348629901792dc4fe4a834"
+  },
+  {
+   "file": "prod/depth_charts_2008.rds",
+   "bytes": 391267,
+   "md5": "1655230553472c3ab367c1dc4181f6a3"
+  },
+  {
+   "file": "prod/depth_charts_2009.rds",
+   "bytes": 389315,
+   "md5": "29bc472781f26b483e58277abd37b3e7"
+  },
+  {
+   "file": "prod/depth_charts_2010.rds",
+   "bytes": 387800,
+   "md5": "e24f2e32d42d9c102b85c463803013f8"
+  },
+  {
+   "file": "prod/depth_charts_2011.rds",
+   "bytes": 381778,
+   "md5": "e007cd3f476d661ec1fc87537855b92e"
+  },
+  {
+   "file": "prod/depth_charts_2012.rds",
+   "bytes": 380049,
+   "md5": "4c4cb547c60ec8776708be07a3ae9f80"
+  },
+  {
+   "file": "prod/depth_charts_2013.rds",
+   "bytes": 376035,
+   "md5": "23686aa0805c43721d6cd590fc2cef0a"
+  },
+  {
+   "file": "prod/depth_charts_2014.rds",
+   "bytes": 389116,
+   "md5": "421ff9525c0277c7b0b876fe01e5288e"
+  },
+  {
+   "file": "prod/depth_charts_2015.rds",
+   "bytes": 396695,
+   "md5": "878c6326acd17fe495133046bba8ca0d"
+  },
+  {
+   "file": "prod/depth_charts_2016.rds",
+   "bytes": 359827,
+   "md5": "afac7c8b23628754a2bed86ee039771c"
+  },
+  {
+   "file": "prod/depth_charts_2017.rds",
+   "bytes": 594233,
+   "md5": "96c4198cdf9ce945b2fbb4495aece990"
+  },
+  {
+   "file": "prod/depth_charts_2018.rds",
+   "bytes": 595422,
+   "md5": "721a25bbffad444cadcd8d4f765610a4"
+  },
+  {
+   "file": "prod/depth_charts_2019.rds",
+   "bytes": 410327,
+   "md5": "562e19ee6ff43fb0906736781534dc4d"
+  },
+  {
+   "file": "prod/depth_charts_2020.rds",
+   "bytes": 408321,
+   "md5": "9e441da54aaf5c498a29c8f9f525204a"
+  },
+  {
+   "file": "prod/depth_charts_2021.rds",
+   "bytes": 433510,
+   "md5": "b22999b2905ae69340a4ef70c19200d8"
+  },
+  {
+   "file": "prod/depth_charts_2022.rds",
+   "bytes": 424934,
+   "md5": "e426721c2baa80bb4d0aa7717f46fc97"
+  },
+  {
+   "file": "prod/depth_charts_2023.rds",
+   "bytes": 411204,
+   "md5": "f8020cf203f6fad255ff9dc210fb07a4"
+  },
+  {
+   "file": "prod/depth_charts_2024.rds",
+   "bytes": 419410,
+   "md5": "052d6c5d4ceaf0b37cd71597f00eb40c"
+  },
+  {
+   "file": "prod/depth_charts_2025.rds",
+   "bytes": 7970199,
+   "md5": "2cc0bf5e5e59408b4b12f862fac29c41"
+  }
+ ]
+}

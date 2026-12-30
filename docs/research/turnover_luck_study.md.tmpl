@@ -1,0 +1,228 @@
+# Turnover luck (kailot-harris/NFL_analytics#527)
+
+Skill: {{ ru$skill }}. Source commit: `{{ r$audit$source_commit }}`. Rules commit: `{{ r$audit$rules_commit }}`. Script: `tools/turnover_luck_study.R`.
+Base: `main` at `{{ ru$base }}`.
+Rules: `docs/research/turnover_luck_rules.md` and `.json`, with Amendment 1, written after the results and the review. It adds one declared range the script had left out and logs the other later changes; no rule changed.
+Research only: nothing here changes the pipeline, `config.R` or the site.
+
+## Answer
+**Do not rank teams by turnover margin: very little of it carries over.** Split a team's season into odd and even games, {{ n(8) }} in each half, and the two halves' turnover margins agree at only {{ half("margin") }}. Showing it even as an early read needs {{ n(bars$early_read, 1) }}.
+
+- **No part does better.** All {{ n(length(turnover_measures)) }} turnover measures stay below {{ n(bars$early_read, 1) }} at every number of games tried. In this test the highest figure is {{ n(max(r$verdicts$highest_r[r$verdicts$measure %in% turnover_measures]), 2) }} against the league average, and {{ n(max(r$curve$plain_r[r$curve$measure %in% turnover_measures]), 2) }} for plain counts.
+- **Mostly chance.** Chance alone would give about {{ share("margin") }} of the differences between teams' full-season margins.
+- **Who recovers a loose ball does not repeat at all that we can see.** Halves agree at {{ half("recovery_share") }}, and chance alone gives about {{ share("recovery_share") }} of the differences.
+- **Point difference, for comparison,** agrees at {{ half("point_diff") }}: an early read from {{ n(point_first) }} games a half.
+- **Taking the luck out does not give better forecasts that we can tell.** With loose-ball recoveries set to the league rate, the average Brier score (squared miss of the win chance; lower is better) over {{ n(r$audit$forecast_counts$regular) }} regular-season games goes from {{ n(cmp$recovery_brier$old, 5) }} to {{ n(cmp$recovery_brier$new, 5) }}. The difference is {{ iv("recovery_brier") }}: {{ verdict("recovery_brier") }}. The detectable size is {{ n(cmp$recovery_brier$detectable, 5) }}. No season here is untouched: production's constants were set knowing results through 2025.
+- **One of the other comparisons came out worse.** With both kinds of turnover at the league rate, the ratings half alone is {{ cmp$turnovers_ratings_half_brier$verdict }}. The estimate, {{ iv("turnovers_ratings_half_brier") }}, is itself larger than the {{ n(ru$smallest_difference$regular$brier, 4) }} that matters; the phrase refers to the near end of the range.
+- **This season's teams.** The wins tied to turnovers above or below the league rate, through {{ now$through }}, run from {{ sg(min(teams$low_repeat_wins), 1) }} to {{ sg(max(teams$low_repeat_wins), 1) }} a team. The full list is under Findings, in alphabetical order. It is not a ranking.
+
+"Mostly chance" describes how often a figure repeats. It does not say that any one takeaway was lucky.
+
+### What the site can say
+| May say | May not say |
+|---|---|
+| Turnover margins as counts, beside a note that they have mostly not repeated from one half of a season to the other | A ranking, percentile or leader flag for any turnover measure |
+| Since {{ first_season }}, teams that recovered more loose balls in half their games did not recover more in the other half, as far as the data can tell | That a team is good at recovering fumbles, or that its luck will turn |
+| A team's turnovers set beside what the league rate would give | That a team "should have" a different record |
+| | That ratings without turnover luck forecast better |
+
+## Question
+How much of a team's turnover margin carries over, and which of this season's teams have wins tied to turnovers above the league rate, which history says will mostly not repeat? (The rules file keeps the wording of the issue. This one is descriptive: a count above the league rate does not show which games it decided.)
+
+- Units: team-half-seasons and team-seasons. Population: regular season, {{ first_season }} to {{ last_season }}: {{ n(r$audit$counts$games) }} games, {{ n(r$audit$counts$team_seasons) }} team-seasons. The forecasts cover {{ min(gm$season) }} to {{ max(gm$season) }}, playoffs apart.
+- Primary: the split-half curve of turnover margin per game, and where it reaches {{ n(bars$rank, 1) }} (rank) and {{ n(bars$early_read, 1) }} (early read). Smallest difference that matters: {{ n(ru$smallest_difference$reliability_games) }} games of minimum.
+- Main forecast comparison: recoveries at the league rate minus production, Brier, regular season. {{ n(length(cmp) - 1) }} more are listed below. All {{ n(length(cmp)) }} are tested at 95% with no correction for the number of looks.
+- Smallest forecast difference that matters: {{ n(ru$smallest_difference$regular$brier, 4) }} Brier and {{ n(ru$smallest_difference$regular$logloss, 4) }} log loss (a score that punishes confident misses harder); {{ n(ru$smallest_difference$postseason$brier, 3) }} and {{ n(ru$smallest_difference$postseason$logloss, 3) }} in the playoffs.
+- What would count as an answer: rank, early read or do not rank for each measure; one of the skill's phrases for each forecast comparison. "Cannot be told apart" counts.
+
+## Data
+- **Play-by-play, {{ first_season }} to {{ last_season }}:** nflverse, `nflverse-data` release, {{ n(r$audit$fetch$files) }} season files, {{ n(r$audit$fetch$bytes) }} bytes, fetched {{ r$audit$fetch$date }} with the owner's permission into the study's own ignored folder. None of it is committed. Credit: nflverse, licence CC BY 4.0; the counts and rates here are worked out from it.
+- The published SHA-256 matches for 26 of 27 files. The 1999 file has none published, so only its size was checked.
+- **The pipeline's local cache, read only:** plays from 2002 on, schedule, ratings, rest days, depth charts and the 2026 plays. No Pro Football Reference figure is used.
+- **The two sources agree on turnovers.** From 2002 to 2025, over {{ n(r$audit$cache_agreement$cached_plays) }} plays, {{ n(r$audit$cache_agreement$interception_differs) }} interceptions and {{ n(r$audit$cache_agreement$fumble_lost_differs) }} fumbles lost differ. {{ n(r$audit$cache_agreement$not_in_fetched) }} cached rows are not in the fetched files. Expected points differ, so the forecasts take those from the cache.
+- Fitted and scored seasons are complete ones. 2026 is shown only. The 2020 season stays in, with a check without it.
+- A club that moved keeps one history (32 franchises). Turnovers by stadium were not looked at.
+- Era: league interceptions and fumbles fell over these seasons, so the main figures are measured against each season's own league average. Part of the fall in fumbles in 2025 and 2026 is how the source marks muffed kicks (see Data quality).
+
+## Method
+- **Turnover.** An interception thrown, or a fumble lost, charged to the team that fumbled first. Special teams count.
+- **Loose ball.** A fumble that stayed in bounds, so somebody recovered it. The league rate is taken by kind of play and season.
+- **Turnover luck.** A count minus what the league rate would give for the same games or loose balls. It is a difference from average, not a cause.
+- **Agreement (r).** Odd against even games, one to eight a half, across team-seasons; one is perfect, zero is none. The bars use this plain split-half figure. Spearman-Brown estimates the agreement of all the games together and is shown, not used.
+- **Adjusted and plain.** The main figure is each value minus its season's league average. The plain one is beside it. Recovery shares are set against the league rate for the kinds of loose ball the team had. The league average includes the team itself, about one part in 32, which can push agreement down by a very small amount.
+- **Chance share.** The variation chance alone would give, over the variation seen between team-seasons. It can pass 100% through sampling error. "Mostly chance" needs the whole 95% range above half.
+- **Forecast versions.** Production is half ratings (a ridge model on expected points per play in the last four games) and half Elo (scores only), plus the backup-quarterback adjustment. Each version changes only the expected points: the offence's fumbles lost, its interceptions, or who recovered the loose balls, are replaced by the league rate of the three seasons before. The ridge half is trained again on earlier seasons only. All four versions are reported and none was picked afterwards.
+- **Half the forecast cannot move.** Elo never sees turnovers, so differences are small by construction. The ratings half alone is compared too.
+- **"Too few to judge"** is added to "cannot be told apart" when the detectable size is larger than the smallest difference that matters. The script did this before any score, but the rules only say so since Amendment 1.
+- **Ranges.** 95%, seed {{ ru$seed }}, whole blocks drawn again: {{ n(r$settings$n_boot_reliability) }} times for agreement and {{ n(r$settings$n_boot_forecast) }} for forecasts. Under thirty blocks a range is labelled optimistic.
+- **No untouched season.** Seven earlier studies used seasons from 2002 on, and production's constants were set knowing results through 2025. There is no holdout. Production is not blind to these seasons, which may flatter it.
+
+## Verification
+- **Same forecasts as production.** Rebuilt with production's own functions, they match the per-game file of kailot-harris/NFL_analytics#517 in all {{ n(r$audit$forecast_counts$rated) }} games to six decimals. The script stops before scoring if they do not.
+- **Second derivation.** `tools/turnover_luck_check.py` starts again from the exported plays, in Python with its own random numbers: counts, halves, agreement, chance shares, league rates, ratings, scores, ranges, verdicts and this season's list. The study's paths are `tl_team_games()`, `tl_halves()`, `tl_cor()`, `tl_chance()`, `tl_take_off()` and `tl_tables()`; the check calls none of them. They share the R file reader and the export. 7,231 figures were compared and all agree. Range ends had a tolerance of 12% of the range's width, set before the run; the largest gap was 9.3%. With planted errors it fails, on 967 figures.
+- **What its first run found.** 13 figures disagreed. The check had read blank team names in 1999 to 2001 as a team. The check was corrected; the study was not changed.
+- **What it takes on trust.** The Elo half, the quarterback adjustment, the ridge weights and the average number of plays a game come from the study. The check only tests that each season's ridge margins are a straight-line function of the rebuilt inputs.
+- **Hand-check, wrong calls.** {{ n(sum(hand$sample == "detected" & hand$seasons == "1999-2025")) }} fumble or interception plays from 1999 to 2025 and {{ n(sum(hand$sample == "detected" & hand$seasons == "2026")) }} from 2026, drawn at random, were read against the play text by the agent that wrote the study. {{ n(sum(hand$sample == "detected" & hand$verdict != "correct")) }} of {{ n(sum(hand$sample == "detected")) }} wrong, which still allows a true rate of up to about {{ n(100 * wilson_top(sum(hand$sample == "detected" & hand$verdict != "correct"), sum(hand$sample == "detected"))) }}% (Wilson 95%).
+- **Hand-check, missed calls.** The same number again were drawn from plays whose text mentions an interception, a fumble or a muff but whose fields say neither. {{ n(sum(hand$sample == "near miss" & hand$verdict != "correct")) }} of {{ n(sum(hand$sample == "near miss")) }} hid a turnover: they were penalties, reversed rulings, and kickoffs the receiving team muffed and kept. The draw comes from {{ n(near$plays[1]) }} such plays from 1999 to 2025 and {{ n(near$plays[2]) }} from 2026. Of the first group, all but {{ n(near$rest[1]) }} are called no play or reversed in the text, or are muffed kicks; those {{ n(near$rest[1]) }} were read too, and a penalty wiped out the fumble or placed the ball where it was before it. This part was added after the results (`tools/turnover_luck_near_miss.R`) and changes no figure. All {{ n(nrow(hand)) }} are in `turnover_luck_handcheck.csv`, without play text.
+- **Look-ahead test.** `tests/test_turnover_luck.R` (TLS-01 to TLS-28) runs the study's functions on made-up seasons, changes the last one, and requires every earlier forecast and league rate to stay the same.
+- **Same answer again.** A second run from the same inputs gave the same results; only the recorded commit differs. A third, after Amendment 1, added the season-block columns and changed no other figure.
+- **Rendering.** Every figure comes from the committed results, rules and check files, or from the list of typed literals. `Rscript tools/turnover_luck_render.R --check` compares, and it was shown to fail on a planted figure and a planted typed number.
+- **Independent review.** `docs/research/turnover_luck_review.md`.
+- **Fabrication guard.** Run on a copy of this repo's R files: no violations. This study's files are **not scanned** by it: they write only under `docs/research/` and a scratch folder.
+
+## Data quality
+- No play is listed twice. {{ n(length(r$audit$missing_games)) }} finished games of 1999 and 2000 are not in the source, so six team-seasons have {{ n(15) }} games.
+- "No flag" rows have no interception or fumble field. They are timeouts, period markers and similar rows; they are counted, not filled in.
+- {{ n(r$audit$counts$out_of_bounds) }} of {{ n(r$audit$counts$fumble_plays) }} fumble plays went out of bounds and are not loose balls. {{ n(r$audit$counts$two_fumble_plays) }} plays have two fumbles; only the first is charged.
+- **Muffed kicks are counted unevenly by the source.** Of {{ n(old_muffs[["muffs"]]) }} muffed kicks that stood from 1999 to 2025, {{ n(old_muffs[["called_fumble"]]) }} are marked as fumbles and {{ n(old_muffs[["not_called"]]) }} are not. The text of {{ n(old_muffs[["not_called_capital_recovered"]]) }} unmarked ones says the other team got the ball, and on all of them a penalty gave it back. In the plays read by hand, the unmarked ones were kept by the receiving team. So some kept balls are missing from the loose-ball counts, on special teams only. These counts were made after the results and change no figure.
+- **The newest seasons are marked differently.** Unmarked muffs were {{ muff_share(1999:2023) }} from 1999 to 2023, {{ muff_share(2024) }} in 2024, {{ muff_share(2025) }} in 2025 and {{ muff_share(2026) }} in 2026 so far. That lowers the fumble and loose-ball counts of 2025 and 2026 against earlier seasons. Lost fumbles are not affected as far as the text shows.
+
+| Season | Games | Rows | No flag | Interceptions | Fumbles | Forced | Lost | Out of bounds | Two fumbles |
+|---|---|---|---|---|---|---|---|---|---|
+{{ quality_rows() }}
+
+2026 so far: {{ n(now$games) }} games, {{ n(now$quality$plays) }} rows, {{ n(now$quality$no_flag) }} with no flag, {{ n(now$quality$interceptions) }} interceptions, {{ n(now$quality$fumbles) }} fumbles, {{ n(now$quality$lost) }} lost.
+
+## Findings
+
+### Does one half of a season match the other?
+{{ n(8) }} games a half, {{ n(at_n("margin")$units) }} team-seasons. The first range redraws team-seasons; the second redraws the {{ n(r$audit$counts$blocks_season) }} seasons and is optimistic.
+
+| Measure | Agreement, adjusted (95% range) | Season blocks | Plain | Spearman-Brown | Verdict |
+|---|---|---|---|---|---|
+{{ reliability_rows() }}
+
+Some figures are below zero, mainly in the shares of all loose balls and of opponent loose balls. In this table their ranges include or touch zero, so they are read as no agreement, not as a reversal. At fewer games a half some ranges lie wholly below zero even after rounding to two decimals: opponent loose balls at {{ below("recovery_opp") }} games, all loose balls at {{ below("recovery_share") }}. That is unexplained. With {{ n(length(turnover_measures)) }} measures at {{ n(max(r$curve$n)) }} points each, a few such ranges would turn up by chance.
+
+Point difference reaches the early-read bar at {{ n(point_cross$first_n) }} games a half. The low end of its range is {{ n(point_cross$lo) }}; there is no high end, as {{ n(100 * point_cross$share_not_reached, 1) }}% of the redraws never reach the bar.
+
+The primary curve, by games in each half:
+
+| Games a half | Team-seasons | Turnover margin | Point difference |
+|---|---|---|---|
+{{ curve_rows() }}
+
+Turnover margin never reaches either bar, in any of the {{ n(r$settings$n_boot_reliability) }} redraws. So there is no minimum number of games to propose.
+
+Checks, same split:
+
+| Measure | Without 2020 | 2002 on |
+|---|---|---|
+{{ check_rows() }}
+
+With each season left out in turn, the margin's agreement runs from {{ n(min(r$leave_season_out$r), 2) }} to {{ n(max(r$leave_season_out$r), 2) }}, and no range touches zero.
+
+### First eight games against the rest, and one year against the next
+{{ n(row_of(r$rest_of_season, "margin")$units) }} team-seasons; {{ n(row_of(r$year_to_year, "margin")$pairs) }} pairs of seasons from {{ n(row_of(r$year_to_year, "margin")$franchises) }} franchises. The first range redraws team-seasons, or franchises for year to year; the second redraws seasons and is optimistic.
+
+| Measure | First eight to the rest, adjusted | Season blocks | Year to year, adjusted | Season blocks | Year to year, plain |
+|---|---|---|---|---|---|
+{{ other_rows() }}
+
+The plain year-to-year figures are higher where the league's own rate changed over time: two seasons side by side look alike when the whole league moved.
+
+### How much would chance alone give?
+Full seasons, {{ first_season }} to {{ last_season }}.
+
+| Measure | Chance share | 95% range | Season blocks | Word |
+|---|---|---|---|---|
+{{ chance_rows() }}
+
+For 2002 to 2013 alone, the margin's share is {{ share("margin", "2002-2013") }}. Without 2020 it is {{ share("margin", "without 2020") }}, and from 2002 on {{ share("margin", "2002 on") }}. In those two checks {{ n(words_changed()) }} of the measures' words change.
+
+More games would raise the margin's agreement, but an NFL season has only {{ n(17) }}. A part of turnover margin does last: at {{ n(8) }} games a half its agreement is above zero in every check. It is too small to rank teams on.
+
+### Who gets the loose ball?
+{{ first_season }} to {{ last_season }}, regular season. Blocks are the fumbling team's seasons.
+
+| Kind | Lost to the other team | 95% range | Blocks |
+|---|---|---|---|
+{{ ball_rows() }}
+
+It is close to even overall but not by kind, so a team's recoveries are compared with the rate for the kinds it had.
+
+### Do forecasts improve with the luck taken out?
+Differences are the version minus production; above zero is worse. Every part of turnover margin turned out mostly chance, so all four versions bear on the question. Production's constants were set knowing these seasons, so none of this is a test on unseen games.
+
+| Comparison | Production | Version | Difference, home-club season blocks | Season blocks | Detectable | Verdict |
+|---|---|---|---|---|---|---|
+{{ cmp_rows(FALSE) }}
+
+- No version is better than production in any comparison. Of the {{ n(sum(vapply(names(cmp), function(k) nrow(cmp[[k]]$intervals), 1))) }} ranges over all checks, {{ n(sum(vapply(names(cmp), function(k) sum(round(cmp[[k]]$intervals$hi, 5) < 0), 1))) }} exclude zero on the better side.
+- With both kinds of turnover at the league rate, the ratings half alone is {{ cmp$turnovers_ratings_half_brier$verdict }}, in all {{ n(excluding("turnovers_ratings_half_brier")) }} ranges. The phrase refers to the near end of the range: the lowest over the checks is {{ n(min(cmp$turnovers_ratings_half_brier$intervals$lo), 5) }}. The estimate itself, {{ n(cmp$turnovers_ratings_half_brier$estimate, 5) }}, is larger than the {{ n(ru$smallest_difference$regular$brier, 4) }} that matters. In the full forecast that version cannot be told apart from production.
+- In two more comparisons the checks disagree. For the ratings half alone, {{ n(excluding("fumbles_ratings_half_brier")) }} of {{ n(nrow(cmp$fumbles_ratings_half_brier$intervals)) }} ranges exclude zero with the offence's fumbles at the league rate, and {{ n(excluding("interceptions_ratings_half_brier")) }} of {{ n(nrow(cmp$interceptions_ratings_half_brier$intervals)) }} with interceptions, all on the worse side.
+- That can sit beside the first finding. A turnover figure that repeats a little still carries some information, and the ridge model already gives the ratings only the weight that worked in earlier seasons. This is a possible reason, not a tested one.
+
+Playoffs, {{ n(r$audit$forecast_counts$postseason) }} games:
+
+| Comparison | Production | Version | Difference, home-club season blocks | Season blocks | Detectable | Verdict |
+|---|---|---|---|---|---|---|
+{{ cmp_rows(TRUE) }}
+
+Every version (no verdict). A slope of one and an intercept of zero are perfect calibration. "Moved" is the change in the win chance, in percentage points. Regular season:
+
+| Version | Brier | Log loss | Correct picks | Slope | Intercept | Average moved | Most moved | Favourite changed |
+|---|---|---|---|---|---|---|---|---|
+{{ version_rows("regular") }}
+
+Playoffs:
+
+| Version | Brier | Log loss | Correct picks | Slope | Intercept | Average moved | Most moved | Favourite changed |
+|---|---|---|---|---|---|---|---|---|
+{{ version_rows("postseason") }}
+
+Ten equal groups of regular-season games, by the home side's forecast:
+
+| Group | Production forecast | Home side won | Recoveries version forecast | Home side won |
+|---|---|---|---|---|
+{{ cal_rows() }}
+
+### This season's teams (alphabetical, not ranked)
+{{ now$season }} regular season through {{ now$through }}, {{ n(now$games) }} games. "Recovered" is every loose ball the team kept or took, and "expected" is what the league rate would give for the same balls. The last two columns turn differences from the league rate into wins. The first of them counts loose balls only. The second counts all four parts: interceptions thrown and caught, fumbles lost and taken. The two overlap, so do not add them. {{ n(muffs$not_called[muffs$season == 2026]) }} of this season's {{ n(muffs$muffs[muffs$season == 2026]) }} muffed kicks are not marked as fumbles, so some balls a team kept on kicks are missing from the loose-ball columns.
+
+| Team | Wins | Margin | Interceptions caught and thrown | Fumbles taken and lost | Loose balls recovered | Expected | Wins tied to recoveries | Wins tied to all turnovers |
+|---|---|---|---|---|---|---|---|---|
+{{ team_rows() }}
+
+- **How a turnover becomes wins.** An interception moved expected points by {{ n(abs(now$conversion$int_points), 1) }} and a lost fumble by {{ n(abs(now$conversion$fumble_points), 1) }} ({{ min(now$conversion$seasons) }} to {{ max(now$conversion$seasons) }}). About {{ n(now$conversion$points_per_win, 1) }} points of season point difference went with one more win ({{ n(now$conversion$points_per_win_ci[1], 1) }} to {{ n(now$conversion$points_per_win_ci[2], 1) }}; {{ blocks_of(now$conversion$season_blocks, "season") }}).
+- These are averages applied to counts. They carry no range for a single team, and they do not say which games would have ended differently.
+- History gives no reason to expect most of such a surplus to repeat. It does not say it will reverse: the wins already happened.
+
+## What could be shown
+- Turnovers as counts, with a plain note that they mostly do not repeat.
+- The list above, alphabetical, as "wins tied to turnovers above the league rate", if the owner wants it. Current season only, no colours that suggest an order.
+- No percentile, z-score, ranking or leader flag for any turnover measure.
+
+## Limits
+- "Mostly chance" is about team-seasons as a whole. A small lasting part shows for interceptions and own fumbles. For forced fumbles it is not clear: from 2002 on the range includes zero.
+- Chance shares for per-game counts rest on how much a team's games vary, so changes during a season, such as a new quarterback, count as chance.
+- Opponents and weather are not adjusted for.
+- Schedules, rules and scoring of plays changed over these seasons. Measuring against each season's average handles the level, not every change.
+- The average number of plays a game, one constant used to scale the ratings half, is taken over the whole ratings file, later seasons and 2026 included. Production does the same and every version shares it. Its effect was not measured.
+- "Detectable" is half the width of the wider main range, not a power calculation.
+- The first forecast season, {{ min(gm$season) }}, uses production's simpler formula; no earlier season exists to train on.
+- "Without 2020" and "without season 2020" are the same check, listed twice in the rules, so counts of ranges include it twice.
+- Points per turnover are averages. A turnover's cost depends on where and when it happens.
+- **Ownership of the data.** nflverse shares its files under CC BY 4.0, but its own documentation says the underlying data belong to their respective owners and follow their terms of use. The NFL's terms were not read for this study. That is a question for the owner before anything built on this is published.
+
+## Recommendation to the owner
+- Do not rank or flag teams on any turnover measure.
+- Keep the ratings as they are. That is the no-change default, not a finding that it is right.
+- If a page shows turnover margin, add one sentence saying it mostly does not repeat.
+
+## Overlaps with other studies
+- kailot-harris/NFL_analytics#528 (lopsided late plays) changes the same ratings half and scores the same games. It also ended "cannot be told apart". These are two looks at the same data, not independent evidence. Where they meet: both ask how much of a team's record reflects play that repeats, and neither supports changing the ratings.
+- kailot-harris/NFL_analytics#535 (January) scores the same production forecasts, playoffs against regular season. The answers do not conflict.
+- `rolling_window_study.md` found that fumble recovery and turnover margin do not settle in short windows. This study agrees over half-seasons, on seasons that overlap. `team_reliability_study.md` tested no turnover measure.
+
+## Not checked
+- The ridge model, the Elo half and the quarterback adjustments were not built a second time.
+- The hand-check read the text in the same nflverse files, not a second source, and one reader did it.
+- Whether nflverse's expected-points model was fitted on seasons later than the plays it scores. Every version shares that.
+- The 1999 file against a published hash; none is published.
+- How the NFL's own scorers marked muffed kicks over the years.
+- The live pipeline, the full R suite and the site tests were not run.
+- Changes made after the independent review were not reviewed again by that reviewer.
+
+## Reproduce
+`Rscript tools/turnover_luck_study.R` from the repo root on a clean tree, with `TLS_DATA_DIR` naming the folder that holds the files listed in the rules JSON and `TLS_EXPORT_DIR` naming a scratch folder (`TLS_N_BOOT` shrinks the resamples for a smoke run). Then `python -I tools/turnover_luck_check.py <scratch folder>` and `Rscript tools/turnover_luck_render.R`. The season files are not in the repo.
