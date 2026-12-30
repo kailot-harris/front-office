@@ -228,8 +228,14 @@ Never edit a copy in a sport repo; change the source and re-run the sync.
 - `useFoSetting.ts`: `const density = useFoSetting('fo-density')`. Change a setting with
   `window.foSettings?.set(key, value)`.
 - `assets/fo-switcher.js` only wires the footer controls to the store.
-- `ScoreViewContext`, `DetailPanel` and each sport's sidebar read their key once, when they mount, so a reset
-  reaches them on the next page load.
+- `ScoreViewContext` follows `fo-settings-change`. `DetailPanel` and each sport's sidebar read their key once,
+  when they mount, so a reset reaches them on the next page load.
+- `SettingsPanel.tsx` (NBA_analytics#644): the gear in `SiteSearchHeader` and the panel it opens. The gear
+  stays invisible, with its space kept, until `window.foSettings` exists. The panel is drawn at the end of
+  `<body>`, not in the header. Add a setting's row only in the release that makes the setting work.
+- The landing page, `/guide/` and `/how-it-works/` use `assets/fo-settings-panel.js`, the same panel without
+  React: change the two together. `SETTINGS_CSS` in `SettingsPanel.tsx` is repeated in `assets/site-header.css`,
+  and `node tools/check_site_header_drift.mjs` fails when they differ.
 - Tests: `node --test tools/test_fo_settings.mjs` (store, key list, and a scan that fails on an unlisted key),
-  `node --test tools/test_fo_settings_browser.mjs` (needs playwright), and `_test/useFoSetting.test.tsx`, synced
-  to `web/tests/components/`.
+  `node --test tools/test_fo_settings_browser.mjs` (needs playwright), and `_test/useFoSetting.test.tsx` and
+  `_test/SettingsPanel.test.tsx`, synced to `web/tests/components/`.

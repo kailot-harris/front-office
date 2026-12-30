@@ -5,7 +5,7 @@
   font-family: var(--fo-font-sans); font-size: var(--fo-text-sm);
   border-bottom: 1px solid var(--fo-border);
 }
-.site-header__name { font-weight: var(--fo-weight-bold); color: var(--fo-text); text-decoration: none; letter-spacing: 0.04em; }
+.site-header__name { margin-right: auto; font-weight: var(--fo-weight-bold); color: var(--fo-text); text-decoration: none; letter-spacing: 0.04em; }
 .site-header__list { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; list-style: none; margin: 0; padding: 0; }
 .site-header__list a { color: var(--fo-text); text-decoration: none; padding: 0.25rem 0; display: inline-block; }
 .site-header__list a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -17,16 +17,75 @@
 }
 .site-header__toggle[hidden] { display: none; }
 @media (max-width: 640px) {
-  .site-header nav { flex-basis: 100%; }
+  .site-header { gap: 0.5rem; }
+  .site-header nav { order: 1; flex-basis: 100%; }
   .site-header.js-menu .site-header__list { display: none; flex-direction: column; gap: 0; }
   .site-header.js-menu.is-open .site-header__list { display: flex; }
   .site-header.js-menu .site-header__list a { padding: 0.5rem 0; }
 }
 @media (min-width: 641px) {
   .site-header__toggle { display: none; }
+  .site-header { flex-wrap: nowrap; }
 }
 /* Tablets: the site links on one row and the four sports on a second row. */
 @media (min-width: 641px) and (max-width: 1023px) {
   .site-header__list::after { content: ""; flex-basis: 100%; order: 1; }
   .site-header__list li:nth-child(n+4) { order: 2; }
 }
+
+/* The gear and its panel (NBA_analytics#644, assets/fo-settings-panel.js). */
+/* settings-panel start: the same text as SETTINGS_CSS in shared-ui/SettingsPanel.tsx */
+.fo-set-gear{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:44px;height:44px;
+  padding:0;border:1px solid var(--fo-border);border-radius:var(--fo-radius);background:var(--fo-surface-raised);
+  color:var(--fo-text-muted);cursor:pointer}
+.fo-set-gear[hidden]{display:inline-flex;visibility:hidden}
+.fo-set-gear:hover{color:var(--fo-text);border-color:var(--fo-text-muted)}
+.fo-set-gear svg{width:1.25rem;height:1.25rem;flex:none}
+.fo-set-gear:focus-visible,.fo-set-panel :focus-visible{outline:var(--fo-focus-width,2px) solid var(--fo-accent);outline-offset:2px}
+.fo-set-backdrop{position:fixed;inset:0;z-index:60}
+.fo-set-backdrop,.fo-set-panel::backdrop{background:color-mix(in oklab,var(--fo-surface) 45%,transparent)}
+.fo-set-panel{position:fixed;z-index:61;inset:var(--fo-space-4) var(--fo-space-4) auto auto;box-sizing:border-box;
+  width:min(26rem,calc(100vw - 2rem));height:auto;max-width:none;max-height:calc(100dvh - 2rem);margin:0;overflow-y:auto;
+  overscroll-behavior:contain;padding:0 var(--fo-space-4) var(--fo-space-4);background:var(--fo-surface-raised);color:var(--fo-text);
+  border:1px solid var(--fo-border-strong);border-radius:var(--fo-radius-lg);
+  font-family:var(--fo-font-sans);font-size:var(--fo-text-sm);line-height:1.5;text-align:left}
+.fo-set-panel:focus{outline:none}
+.fo-set-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  padding:var(--fo-space-3) 0 var(--fo-space-2);background:var(--fo-surface-raised)}
+.fo-set-panel h2,.fo-set-panel h3,.fo-set-panel h4{margin:0;font-family:var(--fo-font-sans);color:var(--fo-text);letter-spacing:normal}
+.fo-set-panel h2{font-size:var(--fo-text-lg);font-weight:var(--fo-weight-bold)}
+.fo-set-panel h3{margin-top:var(--fo-space-3);padding-top:var(--fo-space-3);border-top:1px solid var(--fo-border);
+  font-size:var(--fo-text-base);font-weight:var(--fo-weight-bold)}
+.fo-set-panel h4,.fo-set-panel legend,.fo-set-temp label{padding:0;font-size:var(--fo-text-sm);font-weight:var(--fo-weight-medium)}
+.fo-set-panel fieldset{min-width:0;margin:var(--fo-space-3) 0 0;padding:0;border:0}
+.fo-set-panel p{margin:var(--fo-space-1) 0 0;color:var(--fo-text-muted)}
+.fo-set-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:var(--fo-space-2);margin-top:var(--fo-space-1)}
+.fo-set-opts[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fo-set-opt{display:flex;align-items:center;gap:var(--fo-space-2);box-sizing:border-box;min-height:44px;
+  padding:0 var(--fo-space-2);border:1px solid var(--fo-border);border-radius:var(--fo-radius);background:var(--fo-surface);
+  color:var(--fo-text);cursor:pointer}
+.fo-set-opt:hover{border-color:var(--fo-text-muted)}
+.fo-set-opt:has(input:checked){border-color:var(--fo-accent)}
+.fo-set-opt input{flex:none;width:1rem;height:1rem;margin:0;accent-color:var(--fo-accent)}
+.fo-set-name{min-width:0;overflow-wrap:anywhere}
+.fo-set-swatch{flex:none;width:1.25rem;height:1.25rem;margin-left:auto;box-sizing:border-box;border:1px solid var(--fo-border-strong);
+  border-radius:var(--fo-radius-sm);background:linear-gradient(135deg,var(--fo-surface) 0 50%,var(--fo-accent) 50% 100%)}
+.fo-set-temp{margin-top:var(--fo-space-3)}
+.fo-set-row{display:flex;align-items:center;gap:var(--fo-space-2)}
+.fo-set-row input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--fo-accent)}
+.fo-set-kelvin{min-width:4em;text-align:right;font-variant-numeric:tabular-nums}
+.fo-set-btn{box-sizing:border-box;min-width:44px;min-height:44px;padding:0 var(--fo-space-3);border:1px solid var(--fo-border-strong);
+  border-radius:var(--fo-radius);background:var(--fo-surface);color:var(--fo-text);font:inherit;cursor:pointer}
+.fo-set-btn:hover{border-color:var(--fo-text)}
+.fo-set-teams{margin-top:var(--fo-space-3)}
+.fo-set-teams .fo-set-row p{flex:1;margin:0}
+.fo-set-teams ul{list-style:none;margin:var(--fo-space-2) 0 0;padding:0}
+.fo-set-teams li{display:flex;align-items:center;justify-content:space-between;gap:var(--fo-space-2);margin:0;
+  padding:var(--fo-space-1) 0;border-top:1px solid var(--fo-border)}
+.fo-set-foot{margin-top:var(--fo-space-4);padding-top:var(--fo-space-3);border-top:1px solid var(--fo-border)}
+.fo-set-foot .fo-set-row{flex-wrap:wrap;margin-top:var(--fo-space-2)}
+@media (max-width:640px){
+  .fo-set-panel{inset:0;width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}
+  .fo-set-opt{gap:var(--fo-space-1);padding:0 var(--fo-space-1)}
+}
+/* settings-panel end */

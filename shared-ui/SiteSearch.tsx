@@ -39,6 +39,7 @@ import {
   type PreparedEntry,
   type SearchSport,
 } from './siteSearchIndex';
+import { SettingsButton } from './SettingsPanel';
 
 export interface SiteSearchProps {
   /** This app's sport; its results rank above the other sports'. */
@@ -89,7 +90,7 @@ const SEARCH_CSS = `
 .fo-ss-name{min-width:0;overflow-wrap:anywhere}
 .fo-ss-sub,.fo-ss-mine{font-size:var(--fo-text-xs);color:var(--fo-text-muted);white-space:nowrap}
 .fo-ss-mine{margin-left:auto}
-.fo-app-header{display:flex;justify-content:flex-end;align-items:center;box-sizing:border-box;width:100%;max-width:80rem;
+.fo-app-header{display:flex;justify-content:flex-end;align-items:center;gap:var(--fo-space-2);box-sizing:border-box;width:100%;max-width:80rem;
   margin:0 auto;padding:var(--fo-space-2) var(--fo-space-4) 0}
 @media (max-width:767.98px){
   .fo-ss-trigger .fo-ss-word{min-width:0}
@@ -334,11 +335,12 @@ export function SiteSearch({ sport, siteBase = '', loadIndex, navigate }: SiteSe
   );
 }
 
-/** The app header: one row above the page, holding the site search. */
+/** The app header: one row above the page, holding the site search and the settings gear. */
 export function SiteSearchHeader(props: SiteSearchProps): JSX.Element {
   return (
     <header className="fo-app-header" data-testid="app-header">
       <SiteSearch {...props} />
+      <SettingsButton siteBase={props.siteBase} />
     </header>
   );
 }

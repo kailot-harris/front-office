@@ -21,7 +21,8 @@
  * The choice is kept in localStorage under `fo:score-view` (raw | percentile | z), one
  * key for every sport. The sites are static exports, so the server render is always
  * raw; storage is read in an effect after mount, so the hydrated HTML always matches
- * the prerendered HTML.
+ * the prerendered HTML. After that the provider follows the settings store, so a choice in
+ * the settings panel, a reset or another tab changes the page at once (NBA_analytics#644).
  *
  * Launch gate: none. The owner removed the 2026-12-16 launch date on 2026-12-11, so the
  * switcher is live now (SCORE_VIEW_LAUNCH is null). The provider's `launch` prop still
@@ -33,6 +34,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FO_OUTLIER_CSS, OutlierMarker } from './OutlierMarker';
 import { FO_PERCENTILE_CELL_CSS, PercentileCell } from './PercentileCell';
+import type { FoSettingsChange } from './settingsKeys';
 import { StandardScoreTooltip } from './StandardScoreTooltip';
 import {
   formatStatValue,
@@ -61,6 +63,7 @@ export function parseScoreView(v: unknown): ScoreView | null {
 
 /** The stored view, or null when storage is empty, invalid or unavailable (private mode). */
 export function readStoredScoreView(): ScoreView | null {
+  if (window.foSettings) return window.foSettings.get('fo:score-view');
   try {
     return parseScoreView(window.localStorage.getItem(SCORE_VIEW_STORAGE_KEY));
   } catch {
@@ -69,6 +72,10 @@ export function readStoredScoreView(): ScoreView | null {
 }
 
 function writeStoredScoreView(view: ScoreView): void {
+  if (window.foSettings) {
+    window.foSettings.set('fo:score-view', view);
+    return;
+  }
   try {
     window.localStorage.setItem(SCORE_VIEW_STORAGE_KEY, view);
   } catch {
@@ -117,6 +124,12 @@ export function ScoreViewProvider({
     setEnabled(true);
     const stored = readStoredScoreView();
     if (stored) setViewState(stored);
+    const onChange = (e: Event) => {
+      const { key } = (e as CustomEvent<FoSettingsChange>).detail ?? { key: null };
+      if (key === null || key === SCORE_VIEW_STORAGE_KEY) setViewState(readStoredScoreView() ?? 'raw');
+    };
+    window.addEventListener('fo-settings-change', onChange);
+    return () => window.removeEventListener('fo-settings-change', onChange);
   }, [launch]);
 
   const setView = useCallback((next: ScoreView) => {
