@@ -442,7 +442,8 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt, qbScores = 
                       </div>
                     </td>
                     <td className="px-3 py-2.5 text-slate-400">
-                      {qb.depth_position || 'QB'} #{qb.jersey_number ?? '-'}
+                      {qb.depth_position || 'QB'}
+                      {qb.jersey_number != null ? ` #${qb.jersey_number}` : ''}
                     </td>
                     <td className="px-3 py-2.5 text-slate-400">
                       {qb.years_exp === 0 ? 'Rookie' : `${qb.years_exp} yrs`}

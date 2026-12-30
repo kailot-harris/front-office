@@ -312,8 +312,10 @@ for (pid in eligible_qbs) {
     player_id = pid,
     player_name = p_name,
     team = p_team,
-    jersey_number = jersey,
-    headshot_url = headshot,
+    # NA, not NULL: bind_rows() drops a NULL field, so the row would lose the key
+    # (NFL_analytics#541). The write below turns NA into null.
+    jersey_number = if (is.null(jersey)) NA_integer_ else jersey,
+    headshot_url = if (is.null(headshot)) NA_character_ else headshot,
     total_passes = total_att,
     completions = total_cmp,
     comp_pct = overall_comp_pct,
@@ -326,7 +328,7 @@ for (pid in eligible_qbs) {
 index_df <- bind_rows(passing_index) %>%
   arrange(team, desc(total_passes), player_name)
 
-write_json(index_df, index_path, auto_unbox = TRUE, pretty = TRUE, null = "null")
+write_json(index_df, index_path, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")
 # Gate H ages this undated file by when it was rebuilt (NFL_analytics#456).
 if (exists("rebuild_record_note", mode = "function")) rebuild_record_note(index_path)
 # Percentile and z-score fields (front-office#386): added to the file just

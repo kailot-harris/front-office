@@ -171,3 +171,43 @@ describe('Bucket C null-with-reason UI rendering (#252 PR A)', () => {
     expect(container.textContent).toContain('No quarterback efficiency coordinates available.');
   });
 });
+
+describe('a missing jersey number is left out, not stood in for (NFL_analytics#541)', () => {
+  const base = (qbsData as QbProfile[])[0];
+  const noNumber: QbProfile = { ...base, player_name: 'No Number', jersey_number: null, depth_position: 'QB' };
+  const detail: PlayerDetail = {
+    id: '00-TEST-NONUMBER',
+    name: noNumber.player_name,
+    team: noNumber.team,
+    position: 'QB',
+    headshotUrl: null,
+    jerseyNumber: null,
+    rating: { dnaOverall: null, qb: noNumber },
+    season: null,
+    dna: null,
+    clutch: null,
+    passing: null,
+    leaders: null,
+  };
+
+  it('player panel identity line has no "#" and no "null"', () => {
+    render(<PlayerPanelBody detail={detail} />);
+    const identity = screen.getByTestId('player-identity');
+    expect(identity).not.toHaveTextContent('#');
+    expect(identity).not.toHaveTextContent('null');
+    expect(identity).toHaveTextContent(`${noNumber.team} • QB`);
+  });
+
+  it('player panel keeps a recorded number, 0 included', () => {
+    render(<PlayerPanelBody detail={{ ...detail, jerseyNumber: 0 }} />);
+    expect(screen.getByTestId('player-identity')).toHaveTextContent(`#0 • ${noNumber.team}`);
+  });
+
+  it('PlayersClient row has no "#" and no "null"', () => {
+    render(<PlayersClient initialQbs={[noNumber]} />);
+    const row = screen.getAllByRole('row').find((r) => r.textContent?.includes('No Number'));
+    expect(row).toBeDefined();
+    expect(row!.textContent).not.toContain('#');
+    expect(row!.textContent).not.toContain('null');
+  });
+});
