@@ -11,6 +11,9 @@
 #      rapmSeason the current season, and the ZS-1 block on the measured curve.
 #   3. The producer publishes no box-score rim value: the old formula feeds
 #      only the role.
+#   4. Opponent positions (NBA_analytics#674): the producer's own position and
+#      matchup-count statements, run on made-up rows. A finer box-score listing
+#      counts under its group, and one with no group is left out with a [WARN].
 # No cache and no network: reads the committed study files and published JSON.
 #
 # Usage: Rscript tests/test_build_defense_dataset.R
@@ -96,6 +99,50 @@ ok("3. the old formula's only use is the role (role_rim_formula), and it is not 
      !grepl("rim_factor \\* 10", src))
 ok("3. dRapm is the gated current-season fit", grepl("dRapm = d_rapm_gate\\$value", src) &&
      grepl("LEADERS_RAPM_CACHE_FILE", src))
+
+# 4. Opponent positions: the producer's statements, run on made-up rows
+suppressPackageStartupMessages(library(dplyr))
+row <- function(id, pos, ast, reb) data.frame(athlete_id = id, athlete_position_abbreviation = pos,
+                                              assists = ast, rebounds = reb, minutes = "20")
+box_rows <- rbind(
+  row(1, "G", 6, 2), row(2, "SG", 2, 2), row(3, "PG", 7, 2),
+  row(4, "PF", 5, 4), row(5, "PF", 1, 9), row(6, "SF", 1, 3), row(7, "C", 1, 9), row(8, "G-F", 1, 3),
+  row(9, "X", 1, 9),
+  # Listed three ways over five games: F by group, although "C" is the most common single listing.
+  row(11, c("C", "C", "F", "PF", "SF"), 1, 3))
+# Defender 900 has one event against every player, 901 only against players 9 and 10.
+run_positions <- function(box) {
+  env <- new.env(parent = globalenv())
+  env$box_df <- box
+  env$blk_events <- data.frame(def_id = "900", opp_id = unique(as.character(box$athlete_id)))
+  env$stl_events <- data.frame(def_id = "901", opp_id = c("9", "10"))
+  env$foul_events <- env$blk_events[0, ]
+  wanted <- c("p_stats", "pos_map", "all_def_events", "def_matchups")
+  env$out <- capture.output(for (e in parse(file.path(REPO_ROOT, "build_defense_dataset.R"), keep.source = FALSE)) {
+    assigns <- is.call(e) && identical(e[[1]], as.name("<-")) && is.name(e[[2]]) && as.character(e[[2]]) %in% wanted
+    warns <- is.call(e) && identical(e[[1]], as.name("for")) && any(grepl("p_stats", deparse(e[[3]]), fixed = TRUE))
+    if (assigns || warns) eval(e, env)
+  })
+  env
+}
+env <- run_positions(box_rows)
+warned <- env$out
+got <- unname(env$pos_map[as.character(1:11)])
+ok("4. PG and SG listings count as guards", identical(got[1:3], c("PG", "SG", "PG")))
+ok("4. PF and SF listings count as forwards, split by rebounds as F is (the #674 listing is not a center)",
+   identical(got[4:6], c("SF", "PF", "SF")))
+ok("4. C is a center and a combined listing takes its first letter", identical(got[7:8], c("C", "SG")))
+ok("4. an unknown listing has no position", is.na(got[9]))
+ok("4. listings are grouped before the most common one is taken", identical(got[11], "SF"))
+ok("4. one [WARN] per player without a group, naming the id and the listing",
+   length(grep("[WARN]", warned, fixed = TRUE)) == 1L && any(grepl("id 9 .*'X'", warned)))
+dm <- env$def_matchups
+ok("4. events against a player without a group are left out, not counted as against a center",
+   identical(unlist(dm[dm$def_id == "900", -1], use.names = FALSE), c(9L, 2L, 2L, 3L, 1L, 1L)))
+ok("4. a defender with only such events has no matchup row (published as null)", !("901" %in% dm$def_id))
+none <- tryCatch(run_positions(rbind(box_rows, row(10, NA, 1, 9))), error = function(e) NULL)
+ok("4. a player with no listing at all does not stop the stage: no position and a [WARN]",
+   !is.null(none) && is.na(none$pos_map[["10"]]) && any(grepl("WARN.*id 10 .*'NA'", none$out)))
 
 cat(sprintf("\n%d checks, %d failure(s).\n", checks, failures))
 if (failures > 0L) quit(status = 1L)
