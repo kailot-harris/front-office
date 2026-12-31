@@ -26,7 +26,7 @@ import { pickFromMargin } from '@/lib/live/cardState';
 import { GameDetail, type GameDetailProps } from '@/components/live/GameDetail';
 
 const ONE_COL = 'grid-template-columns:repeat(1,minmax(0,1fr))';
-const PANEL_REFLOW_CSS = `
+export const PANEL_REFLOW_CSS = `
 .fo-game-panel .sm\:grid-cols-2,.fo-game-panel .sm\:grid-cols-3,.fo-game-panel .md\:grid-cols-2,
 .fo-game-panel .lg\:grid-cols-2,.fo-game-panel .lg\:grid-cols-3,.fo-game-panel .lg\:grid-cols-4,
 .fo-game-panel .xl\:grid-cols-2{${ONE_COL}}

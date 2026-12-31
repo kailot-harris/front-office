@@ -21,6 +21,8 @@ export interface LiveResultGame {
   home_team: string;
   away_team: string;
   predicted_winner: string | null;
+  /** Replaces the default "not yet in season totals" wording (playoff games, NFL_analytics#516). */
+  final_label?: string;
 }
 
 export function LiveResultStrip({ games, testId = 'live-result-strip' }: { games: readonly LiveResultGame[]; testId?: string }) {
@@ -76,7 +78,7 @@ export function LiveResultStrip({ games, testId = 'live-result-strip' }: { games
                       {state.grade === 'correct' ? '✓' : '✗'} {mark} (picked {g.predicted_winner})
                     </span>
                   )}
-                  <span className="text-slate-400 font-sans">{FINAL_UNPUBLISHED_LABEL}</span>
+                  <span className="text-slate-400 font-sans">{g.final_label ?? FINAL_UNPUBLISHED_LABEL}</span>
                 </>
               )}
             </li>

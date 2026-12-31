@@ -31,6 +31,14 @@ import type { SeasonLine } from '@/lib/live/hotCold';
 import { computeAccountability, type AccountabilityGameInput } from '@/lib/live/accountability';
 import { LiveWallBanner } from './LiveWallPromo';
 import { cardState, FINAL_UNPUBLISHED_LABEL, gradeText } from '@/lib/live/cardState';
+import {
+  hidesLiveNumber,
+  NEUTRAL_SITE_LABEL,
+  PLAYOFF_FINAL_UNPUBLISHED_LABEL,
+  PLAYOFF_OT_TEXT,
+  PLAYOFF_REG_NOTE,
+  type PlayoffInfo,
+} from '@/lib/live/playoffGames';
 
 export interface LiveTrackedGame {
   game_id: string;
@@ -45,6 +53,8 @@ export interface LiveTrackedGame {
   predicted_winner?: string | null;
   /** True once the published data has the result; that data then takes over (front-office#351). */
   is_completed?: boolean;
+  /** Set for a playoff game (from postseason.json); regular-season games never carry it (NFL_analytics#516). */
+  playoff?: PlayoffInfo;
 }
 
 export interface LiveTodayProps {
@@ -121,8 +131,20 @@ function liveMargin(margin: number, qb: QbShift | null): number {
 
 /** The probability a card shows for one game (null: no figure), the same number its sparkline records. */
 function cardWp(tracked: LiveTrackedGame, live: LiveGame, sigma: number, model: LiveWpModel | null, qb: QbShift | null): number | null {
+  if (hidesLiveNumber(tracked.playoff, live.period)) return null;
   const pm = pregameMargin(tracked, sigma);
   return pm ? liveWp(live, liveMargin(pm.margin, qb), sigma, model) : null;
+}
+
+/** The round a playoff game belongs to; nothing for a regular-season game. */
+function RoundLine({ playoff }: { playoff?: PlayoffInfo }) {
+  if (!playoff) return null;
+  return (
+    <div className="font-mono text-[11px] font-semibold text-slate-300">
+      {playoff.roundLabel}
+      {playoff.neutralSite && <span className="font-normal text-slate-400"> · {NEUTRAL_SITE_LABEL}</span>}
+    </div>
+  );
 }
 
 /** State 3 of front-office#351: ESPN has the final, the published data does not have it yet. */
@@ -145,6 +167,7 @@ function FinalUnpublishedCard({
       data-testid={`live-card-${tracked.game_id}`}
       data-card-phase="final-unpublished"
     >
+      <RoundLine playoff={tracked.playoff} />
       <div className="flex items-center justify-between">
         <div className="font-mono text-white">
           <TeamLink team={tracked.away_team} className="font-bold inline-block min-h-6 min-w-6 leading-6 text-center">{tracked.away_team}</TeamLink> {live.away.score}{' '}
@@ -168,7 +191,7 @@ function FinalUnpublishedCard({
           </span>
         )}
         <span data-testid={`live-card-unpublished-${tracked.game_id}`} className="text-slate-400">
-          {FINAL_UNPUBLISHED_LABEL}
+          {tracked.playoff ? PLAYOFF_FINAL_UNPUBLISHED_LABEL : FINAL_UNPUBLISHED_LABEL}
         </span>
       </div>
       {/* The game's detail (box score, flow) stays one click away after the final. */}
@@ -195,10 +218,17 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
   if (!live || invalid || !pm) {
     return (
       <div className="bg-surface-raised border border-slate-800 rounded-xl p-4 text-sm" data-testid={`live-card-${tracked.game_id}`}>
+        <RoundLine playoff={tracked.playoff} />
         <div className="font-bold text-white">
           {/* 24x24 minimum tap size (WCAG 2.5.8) for short codes like "NE"; tests/e2e/mobile.spec.ts */}
           <TeamLink team={tracked.away_team} className="inline-flex min-h-6 min-w-6 items-center justify-center">{tracked.away_team}</TeamLink> @ <TeamLink team={tracked.home_team} className="inline-flex min-h-6 min-w-6 items-center justify-center">{tracked.home_team}</TeamLink>
         </div>
+        {/* A playoff game with no forecast still has a score and a clock. */}
+        {tracked.playoff && live && !invalid && live.state !== 'pre' && (
+          <div className="mt-1 font-mono text-xs text-slate-200">
+            {live.away.score} <span className="text-slate-500">@</span> {live.home.score} <span className="text-slate-400">{live.detail}</span>
+          </div>
+        )}
         <div className="text-slate-400 text-xs mt-1 flex items-center gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5" />
           {invalid || feedDown ? 'Live data unavailable' : !pm ? 'No pre-game projection to start from' : 'Waiting for the live feed'}
@@ -209,11 +239,13 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
 
   const lead = live.home.score - live.away.score;
   const wp = cardWp(tracked, live, sigma, model, qbShift);
+  const { playoff } = tracked;
+  const noOvertimeNumber = hidesLiveNumber(playoff, live.period);
   const phase = cardState(tracked, live).phase;
-  const qbNote = qbShift && (qbShift.home || qbShift.away) ? [qbShift.away && tracked.away_team, qbShift.home && tracked.home_team].filter(Boolean).join(' and ') : null;
+  const qbNote = !noOvertimeNumber && qbShift && (qbShift.home || qbShift.away) ? [qbShift.away && tracked.away_team, qbShift.home && tracked.home_team].filter(Boolean).join(' and ') : null;
   const upset = upsetStatus(pregameProb, live.state, wp, lead);
   const clutch = isClutch(live.state, live.period, live.clockSec, lead);
-  const mvr = live.state === 'in' ? modelVsReality(lead, pm.margin, sigma, elapsedFraction(live.period, live.clockSec)) : null;
+  const mvr = live.state === 'in' && !noOvertimeNumber ? modelVsReality(lead, pm.margin, sigma, elapsedFraction(live.period, live.clockSec)) : null;
   const underdogAbbr = upset.underdog === 'home' ? tracked.home_team : upset.underdog === 'away' ? tracked.away_team : null;
 
 
@@ -223,6 +255,7 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
       data-testid={`live-card-${tracked.game_id}`}
       data-card-phase={phase}
     >
+      <RoundLine playoff={playoff} />
       <div className="flex items-center justify-between">
         <div className="font-mono text-white">
           <TeamLink team={tracked.away_team} className="font-bold inline-block min-h-6 min-w-6 leading-6 text-center">
@@ -246,7 +279,14 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
       )}
 
       <div>
-        {wp == null ? (
+        {noOvertimeNumber ? (
+          // The rule, not a missing input. After the final there is no live number to explain.
+          live.state === 'in' && (
+            <p className="text-xs text-slate-400" data-testid={`live-playoff-ot-${tracked.game_id}`}>
+              {PLAYOFF_OT_TEXT}
+            </p>
+          )
+        ) : wp == null ? (
           // No-made-up-numbers rule (front-office#352): an input the model needs is missing, so no figure.
           <div className="text-xs text-slate-400 font-mono flex items-center gap-1.5" data-testid={`live-wp-missing-${tracked.game_id}`}>
             <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
@@ -274,9 +314,16 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
             </div>
           </div>
         )}
+        {playoff && live.state === 'in' && wp != null && (
+          <p className="text-[11px] text-slate-400 mt-1" data-testid={`live-playoff-note-${tracked.game_id}`}>
+            {PLAYOFF_REG_NOTE}
+          </p>
+        )}
         {pregameProb != null && (
           <div className="text-[11px] text-slate-500 font-mono mt-1">
-            Pre-game: {tracked.home_team} {pct(pregameProb)} (projected margin {signed(pm.margin)})
+            Pre-game: {tracked.home_team} {pct(pregameProb)}
+            {/* A playoff forecast publishes a probability only; its margin here is derived, so it is not shown. */}
+            {!playoff && ` (projected margin ${signed(pm.margin)})`}
           </div>
         )}
         {qbNote && (
@@ -431,6 +478,7 @@ export function LiveToday({
             qbRosters,
             seasonLines,
             onQbChange,
+            playoff: openGame.playoff,
           }
         : null,
     [openGame, openLive, openMargin, sigma, model, qbRosters, seasonLines, onQbChange],

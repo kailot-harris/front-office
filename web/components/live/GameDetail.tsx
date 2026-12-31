@@ -16,6 +16,7 @@ import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartG
 import { driveHeat, type DriveHeat, type DriveHeatPoint } from '@/lib/live/driveHeat';
 import { keyMoments, type MomentsContext, type PlayKind, type Run } from '@/lib/live/keyMoments';
 import { playHomeWps } from '@/lib/live/playWp';
+import { hidesLiveNumber, NEUTRAL_SITE_LABEL, PLAYOFF_OT_TEXT, PLAYOFF_REG_NOTE, type PlayoffInfo } from '@/lib/live/playoffGames';
 import type { LiveWpModel, LiveWpState } from '@/components/fo-shared/live/wp/nflSituationWp';
 import { useLiveSummary } from './useLiveFeed';
 import { TeamLink } from '@/components/teamPage/TeamLink';
@@ -52,6 +53,8 @@ export interface GameDetailProps {
   onQbChange?: (flags: { home: boolean; away: boolean }) => void;
   /** "panel": inside the shared detail panel (no card chrome, tab row scrolls sideways). Default "card". */
   variant?: 'card' | 'panel';
+  /** Set for a playoff game: names the round, adds the note, and shows no probability in overtime (NFL_analytics#516). */
+  playoff?: PlayoffInfo;
 }
 
 const playClock = (p: { period: number; clockSec: number }) => `${periodLabel(p.period)} ${formatClock(p.clockSec)}`;
@@ -63,13 +66,13 @@ const sticky = 'sticky left-0 z-10 bg-surface-raised';
 const tdName = `px-1.5 py-0.5 text-left whitespace-nowrap ${sticky}`;
 const thName = `${th} text-left ${sticky}`;
 
-function WholeGameCurve({ plays, margin, sigma, label, situation }: { plays: LivePlay[]; margin: number; sigma: number; label: string; situation: MomentsContext | null }) {
-  const wps = useMemo(() => (situation ? playHomeWps(plays, { ...situation, margin, sigma }) : null), [plays, margin, sigma, situation]);
+function WholeGameCurve({ plays, margin, sigma, label, situation, hideOvertime }: { plays: LivePlay[]; margin: number; sigma: number; label: string; situation: MomentsContext | null; hideOvertime: boolean }) {
+  const wps = useMemo(() => (situation ? playHomeWps(plays, { ...situation, margin, sigma, hideOvertime }) : null), [plays, margin, sigma, situation, hideOvertime]);
   // playHomeWps is aligned to plays sorted by feed order; the summary's plays already are.
   const sorted = wps ? [...plays].sort((a, b) => a.order - b.order) : plays;
   const pts = sorted.map((p, i) => ({
     x: gameSecondsAt(p.period, p.clockSec),
-    y: wps ? wps[i] : liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma }),
+    y: wps ? wps[i] : hideOvertime && p.period > REGULATION_PERIODS ? null : liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma }),
   }));
   // A play with no probability (an input missing) is a gap in the line, never a guessed point.
   if (pts.filter((p) => p.y != null).length < 2) return null;
@@ -95,13 +98,13 @@ function WholeGameCurve({ plays, margin, sigma, label, situation }: { plays: Liv
 const NOISE = new Set(['Timeout', 'Official Timeout', 'End Period', 'Two-minute warning']);
 
 function FlowTab({
-  plays, margin, sigma, homeAbbr, situationModel, situation,
-}: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; situationModel: boolean; situation: MomentsContext | null }) {
+  plays, margin, sigma, homeAbbr, situationModel, situation, hideOvertime,
+}: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; situationModel: boolean; situation: MomentsContext | null; hideOvertime: boolean }) {
   const recent = plays.filter((p) => !NOISE.has(p.type)).slice(-12).reverse();
   return (
     <div className="space-y-2">
       <div className="text-[11px] text-slate-500 font-mono">{homeAbbr} win probability, whole game (above the line favors {homeAbbr})</div>
-      <WholeGameCurve plays={plays} margin={margin} sigma={sigma} situation={situation} label={`${homeAbbr} win probability over the whole game`} />
+      <WholeGameCurve plays={plays} margin={margin} sigma={sigma} situation={situation} hideOvertime={hideOvertime} label={`${homeAbbr} win probability over the whole game`} />
       {situation ? (
         <div className="text-[11px] text-slate-500 font-mono" data-testid="flow-curve-note">
           This curve uses down, distance, field position and possession at each snap as well as the score and the time left. Timeouts are not in the
@@ -410,9 +413,9 @@ export const KIND_LABEL: Record<PlayKind, string> = {
 };
 
 function MomentsTab({
-  plays, margin, sigma, homeAbbr, awayAbbr, abbrById, situation,
-}: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; awayAbbr: string; abbrById: Record<string, string>; situation: MomentsContext | null }) {
-  const km = useMemo(() => keyMoments(plays, margin, sigma, undefined, situation), [plays, margin, sigma, situation]);
+  plays, margin, sigma, homeAbbr, awayAbbr, abbrById, situation, hideOvertime,
+}: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; awayAbbr: string; abbrById: Record<string, string>; situation: MomentsContext | null; hideOvertime: boolean }) {
+  const km = useMemo(() => keyMoments(plays, margin, sigma, undefined, situation, hideOvertime), [plays, margin, sigma, situation, hideOvertime]);
   const abbr = (s: 'home' | 'away') => (s === 'home' ? homeAbbr : awayAbbr);
   const runText = (r: Run) => `${abbr(r.side)} ${r.points}-0 (${playClock({ period: r.fromPeriod, clockSec: r.fromClockSec })} to ${playClock({ period: r.toPeriod, clockSec: r.toClockSec })})`;
   const chip = 'px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-300 border border-slate-700';
@@ -607,7 +610,8 @@ function qbFullName(rosters: LiveQbRosters | null, abbr: string, short: string |
   return rosters?.teams[abbr]?.qbs.find((q) => q.short === short)?.name ?? short;
 }
 
-export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, situationModel = false, wpModel = null, qbRosters = null, seasonLines = null, onQbChange, variant = 'card' }: GameDetailProps) {
+export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, situationModel = false, wpModel = null, qbRosters = null, seasonLines = null, onQbChange, variant = 'card', playoff }: GameDetailProps) {
+  const hideOvertime = !!playoff;
   const inPanel = variant === 'panel';
   const [tab, setTab] = useState<DetailTab>('flow');
   const summary = useLiveSummary(live.eventId, live.state);
@@ -666,11 +670,11 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
   const driveWps = useMemo(
     () =>
       situation
-        ? playHomeWps(summary.plays, { ...situation, margin, sigma })
+        ? playHomeWps(summary.plays, { ...situation, margin, sigma, hideOvertime })
         : [...summary.plays]
             .sort((a, b) => a.order - b.order)
-            .map((p) => liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma })),
-    [summary.plays, margin, sigma, situation],
+            .map((p) => hideOvertime && p.period > REGULATION_PERIODS ? null : liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma })),
+    [summary.plays, margin, sigma, situation, hideOvertime],
   );
   const homeChange = qbChanges.some((c) => c.abbr === homeAbbr);
   const awayChange = qbChanges.some((c) => c.abbr === awayAbbr);
@@ -713,6 +717,15 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
           </div>
         )}
       </div>
+      {playoff && (
+        <div className="space-y-0.5 text-[11px] text-slate-400" data-testid={`live-detail-playoff-${gameId}`}>
+          <div className="font-mono font-semibold text-slate-300">
+            {playoff.roundLabel}
+            {playoff.neutralSite && <span className="font-normal"> · {NEUTRAL_SITE_LABEL}</span>}
+          </div>
+          <p>{hidesLiveNumber(playoff, live.period) ? PLAYOFF_OT_TEXT : PLAYOFF_REG_NOTE}</p>
+        </div>
+      )}
       <div
         role="tablist"
         aria-label="Game detail views"
@@ -737,7 +750,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
       <div role="tabpanel" id={`panel-${gameId}`} aria-labelledby={`tab-${gameId}-${tab}`}>
         {summary.status === 'unavailable' && <div className="text-xs text-slate-400 mb-2">Play-by-play unavailable right now; retrying.</div>}
         {summary.status === 'loading' && <div className="text-xs text-slate-400">Loading play-by-play…</div>}
-        {tab === 'flow' && ready && <FlowTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} situationModel={situationModel} situation={situation} />}
+        {tab === 'flow' && ready && <FlowTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} situationModel={situationModel} situation={situation} hideOvertime={hideOvertime} />}
         {tab === 'box' && ready && (teams.length === 2 ? (
           <div className="grid gap-4 xl:grid-cols-2">
             {teams.map((t) => (
@@ -759,7 +772,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
             wpBasis={situation ? 'situation' : 'score-clock'}
           />
         )}
-        {tab === 'moments' && ready && <MomentsTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} awayAbbr={awayAbbr} abbrById={abbrById} situation={situation} />}
+        {tab === 'moments' && ready && <MomentsTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} awayAbbr={awayAbbr} abbrById={abbrById} situation={situation} hideOvertime={hideOvertime} />}
         {tab === 'hotcold' && ready && (teams.length !== 2 ? (
           <div className="text-xs text-slate-400">Box score not available yet.</div>
         ) : !seasonLines ? (

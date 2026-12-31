@@ -8,7 +8,9 @@ import {
   getLiveSeasonLines,
   getLiveWpModel,
   getMatchupsData,
+  getPostseason,
 } from '@/lib/data';
+import { currentRound, playoffTrackedGames } from '@/lib/live/playoffGames';
 import { LiveToday, type LiveTrackedGame } from '@/components/live/LiveToday';
 import { MatchupsClient } from '@/components/MatchupsClient';
 import { MatchupsDetailProvider } from '@/components/live/LivePanelContext';
@@ -27,6 +29,8 @@ export const metadata = {
 
 export default function MatchupsPage() {
   const dataset = getMatchupsData();
+  const postseason = getPostseason();
+  const round = currentRound(postseason);
   const { sigma, accountabilityStartDate } = getLiveParams();
   const eventIds = getLiveEventIds();
   const wpModel = getLiveWpModel();
@@ -37,7 +41,7 @@ export default function MatchupsPage() {
   // Finished games stay in: a same-day score refresh marks them completed while they are still on today's slate.
   const liveGames: LiveTrackedGame[] = dataset.matchups
     .filter((m) => (m.week === dataset.active_week || m.week === dataset.active_week + 1) && eventIds[m.game_id])
-    .map((m) => ({
+    .map((m): LiveTrackedGame => ({
       game_id: m.game_id,
       event_id: eventIds[m.game_id],
       game_date: m.gameday,
@@ -47,7 +51,9 @@ export default function MatchupsPage() {
       predicted_home_win_prob: m.home_win_prob,
       predicted_winner: pickFromMargin(m.projected_margin, m.home_team, m.away_team),
       is_completed: m.is_completed === true,
-    }));
+    }))
+    // Playoff games join here only; the matchups file stays regular season (NFL_analytics#516).
+    .concat(playoffTrackedGames(postseason, eventIds));
 
   // Local simulator only: pretend "today" is this ET date (YYYY-MM-DD). Never set in a deployed build.
   const simDate = process.env.NEXT_PUBLIC_NFL_LIVE_SIM_TODAY;
@@ -60,7 +66,7 @@ export default function MatchupsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs text-slate-400 font-mono">Weeks 1 – 18 (272 Games)</span>
+              <span className="text-xs text-slate-400 font-mono">Weeks 1 – 18 (272 Games) and the playoffs</span>
             </div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-emerald-400">NFL</span> Weekly Matchup Projections</span>
@@ -76,7 +82,7 @@ export default function MatchupsPage() {
           <div className="flex items-center gap-2.5 text-xs font-mono">
             <div className="bg-surface-raised border border-slate-800 rounded-xl px-3 py-2 text-right">
               <span className="text-slate-500 block text-[11px] sm:text-[10px] uppercase">Active Slate</span>
-              <span className="text-white font-bold">Week {dataset.active_week}</span>
+              <span className="text-white font-bold">{round ? round.label : `Week ${dataset.active_week}`}</span>
             </div>
             <div className="bg-surface-raised border border-slate-800 rounded-xl px-3 py-2 text-right">
               <span className="text-slate-500 block text-[11px] sm:text-[10px] uppercase">Schedule Slate</span>
@@ -116,7 +122,7 @@ export default function MatchupsPage() {
 
           {/* Main Interactive Client */}
           <Suspense fallback={<div className="p-8 text-center text-slate-500 font-mono">Loading matchups...</div>}>
-            <MatchupsClient dataset={dataset} eventIds={eventIds} />
+            <MatchupsClient dataset={dataset} eventIds={eventIds} postseason={postseason} />
           </Suspense>
         </MatchupsPlayerHost>
       </MatchupsDetailProvider>

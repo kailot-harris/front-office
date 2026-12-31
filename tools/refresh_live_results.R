@@ -79,6 +79,14 @@
 # patching and can never undo it; if a fetch or the rebuild fails, the leaders
 # file is left exactly as it was.
 #
+# PLAYOFF FINALS (NFL_analytics#516)
+#
+# Playoff games are not in matchups_current_week.json: that file is the 272-game
+# regular season that the records and the diagnostics count. Their scores go into
+# postseason.json, which the live wall, Live today, Matchups and /postseason read.
+# This step changes nothing else, and like the leaders step it can never undo or
+# stop the score patching.
+#
 # Run a full export_web_datasets.R pass whenever the pipeline is refreshed; this
 # is a between-times top-up, not a replacement.
 #
@@ -594,6 +602,66 @@ write_json_if_changed <- function(x, path) {
 }
 
 # ------------------------------------------------------------------------------
+# Playoff finals (postseason.json, NFL_analytics#516)
+# ------------------------------------------------------------------------------
+
+# Same options as ps_to_json() in export_postseason.R, so an unchanged file keeps its bytes.
+.rlr_post_json_text <- function(x) {
+  as.character(jsonlite::toJSON(x, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = NA))
+}
+
+#' Record finished playoff games in a parsed postseason.json
+#'
+#' Fills the same fields build_postseason() fills for a final. Only a forecast made
+#' before kickoff ("pregame") is graded; a "current" one is not, and the next full
+#' export decides from the forecast ledger. A game that is already final is left alone.
+#' @param post postseason.json parsed with simplifyVector = FALSE.
+#' @param results fetch_season_results() output.
+#' @return list(post, n_changed)
+apply_postseason_results <- function(post, results) {
+  n_changed <- 0L
+  for (r in seq_along(post$rounds)) {
+    for (i in seq_along(post$rounds[[r]]$games)) {
+      g <- post$rounds[[r]]$games[[i]]
+      j <- match(g$game_id, results$game_id)
+      if (is.na(j) || identical(g$state, "final")) next
+      hs <- results$home_score[j]; as_ <- results$away_score[j]
+      g$state <- "final"
+      g$home_score <- hs
+      g$away_score <- as_
+      if (hs != as_) {
+        g$winner <- if (hs > as_) g$home$team else g$away$team
+        if (identical(g$forecast$kind, "pregame")) {
+          g$forecast_correct <- (g$forecast$home_win_probability >= 0.5) == (hs > as_)
+          post$summary$graded <- post$summary$graded + 1L
+          if (g$forecast_correct) post$summary$correct <- post$summary$correct + 1L
+        }
+      }
+      post$rounds[[r]]$games[[i]] <- g
+      post$summary$games_final <- post$summary$games_final + 1L
+      if (identical(post$rounds[[r]]$code, "SB")) post$status <- "complete"
+      n_changed <- n_changed + 1L
+    }
+  }
+  list(post = post, n_changed = n_changed)
+}
+
+#' Patch postseason.json with new playoff finals (never raises)
+#' @return the path if it was written, else NULL
+.rlr_refresh_postseason <- function(path, results) {
+  if (!file.exists(path)) return(NULL)
+  tryCatch({
+    res <- apply_postseason_results(jsonlite::fromJSON(path, simplifyVector = FALSE), results)
+    if (res$n_changed == 0L) return(NULL)
+    write_lines_atomic(.rlr_post_json_text(res$post), path, useBytes = TRUE)
+    path
+  }, error = function(e) {
+    warning(sprintf("refresh_live_results: playoff finals not recorded (%s).", conditionMessage(e)), call. = FALSE)
+    NULL
+  })
+}
+
+# ------------------------------------------------------------------------------
 # Entry point
 # ------------------------------------------------------------------------------
 
@@ -634,6 +702,7 @@ reconcile_game_detail_flags <- function(rows, games_dir) {
 #' @param games_dir Directory containing per-game games/<game_id>.json files.
 #' @param crosswalk_path Path to nfl_team_crosswalk.json (game_id -> espn_event_id).
 #' @param summary_fetcher Optional injectable function(espn_event_id) -> ESPN summary list.
+#' @param postseason_path Path to postseason.json (playoff finals).
 #' @param now Run time; its US Eastern date decides a landing digest roll-over.
 #' @return list(n_changed, n_deferred, files, metrics, leaders, details)
 refresh_live_results <- function(season = CURRENT_SEASON,
@@ -647,6 +716,7 @@ refresh_live_results <- function(season = CURRENT_SEASON,
                                  crosswalk_path = file.path(dirname(matchups_path), "nfl_team_crosswalk.json"),
                                  summary_fetcher = NULL,
                                  ledger_path = file.path(dirname(matchups_path), "forecast_ledger.json"),
+                                 postseason_path = file.path(dirname(matchups_path), "postseason.json"),
                                  now = Sys.time()) {
   if (!file.exists(matchups_path)) {
     stop(sprintf("refresh_live_results(): no payload at %s - run export_web_datasets.R first.",
@@ -725,6 +795,11 @@ refresh_live_results <- function(season = CURRENT_SEASON,
       warning(sprintf("no diagnostics at %s - the contract suite's graded-count reconciliation will fail.",
                       diagnostics_path), call. = FALSE)
     }
+  }
+
+  # Playoff finals (NFL_analytics#516). Guarded like the steps below.
+  if (exists(".rlr_refresh_postseason", mode = "function")) {
+    changed_files <- c(changed_files, .rlr_refresh_postseason(postseason_path, results))
   }
 
   # Landing digest (NFL_analytics#183, front-office#240): re-derive today,

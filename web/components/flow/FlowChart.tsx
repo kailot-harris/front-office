@@ -11,8 +11,8 @@ import { indexAtX } from '@/lib/flow/replay';
 export interface FlowChartProps {
   /** x of each play (e.g. game seconds), in play order. */
   xs: readonly number[];
-  /** y of each play in [0, 1] (0.5 is the even line). */
-  ys: readonly number[];
+  /** y of each play in [0, 1] (0.5 is the even line); null draws nothing (playoff overtime, NFL_analytics#516). */
+  ys: readonly (number | null)[];
   /** y before the first play. */
   y0: number;
   /** Replay index (-1 = before the first play). */
@@ -37,7 +37,10 @@ export function FlowChart({ xs, ys, y0, index, maxX, dividers, label, valueText,
   const py = (y: number) => (1 - y) * H;
   const path = (n: number) => {
     const pts = [`M0,${py(y0).toFixed(1)}`];
-    for (let k = 0; k < n; k++) pts.push(`L${px(xs[k]).toFixed(1)},${py(ys[k]).toFixed(1)}`);
+    for (let k = 0; k < n; k++) {
+      const y = ys[k];
+      if (y != null) pts.push(`L${px(xs[k]).toFixed(1)},${py(y).toFixed(1)}`);
+    }
     return pts.join(' ');
   };
   const cursorX = index >= 0 ? px(xs[index]) : 0;

@@ -38,6 +38,7 @@ import { appendPoint, dropGame, readHistory, type WpPoint } from '@/components/f
 import { WpSparkline } from '@/components/fo-shared/WpSparkline';
 import { HowComputedLink } from './HowComputedLink';
 import { cardState } from '@/lib/live/cardState';
+import { hidesLiveNumber, NEUTRAL_SITE_LABEL, PLAYOFF_OT_TEXT, PLAYOFF_REG_NOTE } from '@/lib/live/playoffGames';
 import { computeExcitementIndex, type ExcitementSummary } from '@/lib/live/excitement';
 import { LIVE_PARAM } from '@/lib/live/liveDeepLink';
 import { WALL_RESORT_MS, wallOrder, wallRank, type RankedEntry, type WallRankScore } from '@/lib/live/wallRank';
@@ -121,6 +122,8 @@ export const liveWallGameHref = (gameId: string): string =>
 function WallTile({ data }: { data: WallTileData }) {
   const { tracked, live, hasProjection, wp, history, excitement, rank } = data;
   const lead = live.home.score - live.away.score;
+  const { playoff } = tracked;
+  const noOvertimeNumber = hidesLiveNumber(playoff, live.period);
   const possSide = live.situation?.possSide ?? null;
   const upset = wp == null ? null : upsetStatus(tracked.predicted_home_win_prob, live.state, wp, lead);
   const underdogAbbr =
@@ -152,6 +155,12 @@ function WallTile({ data }: { data: WallTileData }) {
       data-wall-score={rank.score.toFixed(4)}
       className="flex flex-1 flex-col gap-2 rounded-xl p-3.5"
     >
+      {playoff && (
+        <div className="font-mono text-[11px] font-semibold text-slate-300">
+          {playoff.roundLabel}
+          {playoff.neutralSite && <span className="font-normal text-slate-400"> · {NEUTRAL_SITE_LABEL}</span>}
+        </div>
+      )}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-0.5">
           {side(tracked.away_team, live.away.score, 'away')}
@@ -163,7 +172,11 @@ function WallTile({ data }: { data: WallTileData }) {
         </div>
       </div>
 
-      {wp == null ? (
+      {noOvertimeNumber ? (
+        <p className="text-[11px] leading-snug text-slate-400" data-testid={`wall-playoff-ot-${tracked.game_id}`}>
+          {PLAYOFF_OT_TEXT}
+        </p>
+      ) : wp == null ? (
         <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400" data-testid={`wall-wp-missing-${tracked.game_id}`}>
           <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
           {hasProjection
@@ -188,6 +201,12 @@ function WallTile({ data }: { data: WallTileData }) {
             <div className="bg-emerald-400" style={{ width: `${wp * 100}%` }} />
           </div>
         </div>
+      )}
+
+      {playoff && wp != null && (
+        <p className="text-[11px] leading-snug text-slate-400" data-testid={`wall-playoff-note-${tracked.game_id}`}>
+          {PLAYOFF_REG_NOTE}
+        </p>
       )}
 
       {wp != null && <WpSparkline points={history} teamLabel={tracked.home_team} />}
@@ -275,6 +294,7 @@ export function LiveWall({ games, sigma, wpModel, now, animate = true }: LiveWal
   // the /matchups cards use. A game the published data has finished is dropped.
   const [, setHistoryVersion] = useState(0);
   const tileWp = (tracked: LiveTrackedGame, live: LiveGame): number | null => {
+    if (hidesLiveNumber(tracked.playoff, live.period)) return null;
     const pm = pregameMargin(tracked, sigma);
     return pm ? tileHomeWp(live, pm.margin, sigma, model) : null;
   };
@@ -318,7 +338,8 @@ export function LiveWall({ games, sigma, wpModel, now, animate = true }: LiveWal
       excitement,
       rank: wallRank({
         state: live.state,
-        homeWp: wp ?? Number.NaN,
+        // Playoff overtime has no number by rule, not by a missing input: rank it as an even game.
+        homeWp: wp ?? (hidesLiveNumber(tracked.playoff, live.period) ? 0.5 : Number.NaN),
         period: live.period,
         clockSec: live.clockSec,
         lead: live.home.score - live.away.score,

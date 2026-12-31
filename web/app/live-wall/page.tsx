@@ -2,7 +2,8 @@ import React from 'react';
 import { pickFromMargin } from '@/lib/live/cardState';
 import Link from 'next/link';
 import { LayoutGrid } from 'lucide-react';
-import { getLiveEventIds, getLiveParams, getLiveWpModel, getMatchupsData } from '@/lib/data';
+import { getLiveEventIds, getLiveParams, getLiveWpModel, getMatchupsData, getPostseason } from '@/lib/data';
+import { playoffTrackedGames } from '@/lib/live/playoffGames';
 import { LiveWall } from '@/components/live/LiveWall';
 import type { LiveTrackedGame } from '@/components/live/LiveToday';
 import { MethodologyLink } from '@/components/MethodologyNotes';
@@ -38,7 +39,7 @@ export default function LiveWallPage() {
   // only today's (ET), then only the ones actually in progress.
   const liveGames: LiveTrackedGame[] = dataset.matchups
     .filter((m) => (m.week === dataset.active_week || m.week === dataset.active_week + 1) && eventIds[m.game_id])
-    .map((m) => ({
+    .map((m): LiveTrackedGame => ({
       game_id: m.game_id,
       event_id: eventIds[m.game_id],
       game_date: m.gameday,
@@ -48,7 +49,9 @@ export default function LiveWallPage() {
       predicted_home_win_prob: m.home_win_prob,
       predicted_winner: pickFromMargin(m.projected_margin, m.home_team, m.away_team),
       is_completed: m.is_completed === true,
-    }));
+    }))
+    // Playoff games join here only; the matchups file stays regular season (NFL_analytics#516).
+    .concat(playoffTrackedGames(getPostseason(), eventIds));
 
   // Local simulator only: pretend "today" is this ET date (YYYY-MM-DD). Never set in a deployed build.
   const simDate = process.env.NEXT_PUBLIC_NFL_LIVE_SIM_TODAY;
