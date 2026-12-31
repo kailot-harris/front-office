@@ -7,7 +7,8 @@
  * the loading / missing / error states are the shared components in
  * components/fo-shared/live/flow (front-office#430, #434); this file keeps NBA's sub-tabs.
  *
- * Sub-tabs: the replay, plus the live companion's Advanced, Key moments, Rotation and
+ * Sub-tabs: the replay (with unanswered runs, stop streaks and the comeback pace line:
+ * front-office#482, NBA_analytics#672), plus the live companion's Advanced, Key moments, Rotation and
  * Hot & cold views for the whole game, rebuilt from the same archive file
  * (lib/flow/nbaArchiveViews.ts).
  */
@@ -44,6 +45,7 @@ export function NbaGameFlowReplay({ archive }: { archive: FlowArchive }) {
       totalX={periodEndGameSec(periodCount)}
       periods={periods}
       playLabel={(p) => `${periodLabel(p.period)} ${formatClock(p.clockSec)}`}
+      runLabels
       renderStats={(index) => (
         <div className="space-y-3">
           <GameAwardsCard archive={archive} index={index} />
