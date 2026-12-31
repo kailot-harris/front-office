@@ -1,0 +1,1850 @@
+{
+  "audit": {
+    "source_commit": "94a0e2bb41adb16a3dc844eed93a3b49437d8d60",
+    "look_ahead": [true, true]
+  },
+  "season_2027": {
+    "n": 238,
+    "home_wins": 117,
+    "from": "2026-11-17",
+    "to": "2026-12-23",
+    "arms": {
+      "current": {
+        "log_loss": 0.71405733,
+        "brier": 0.25496857,
+        "right": 141,
+        "margin_error": 11.63358824,
+        "chance_minus_wins": 0.07971625,
+        "slope": 0.45415108,
+        "group_gap": 0.11759856
+      },
+      "corrected": {
+        "log_loss": 0.71354118,
+        "brier": 0.25470925,
+        "right": 141,
+        "margin_error": 11.62703361,
+        "chance_minus_wins": 0.07976828,
+        "slope": 0.45636523,
+        "group_gap": 0.11772932
+      },
+      "none": {
+        "log_loss": 0.71024336,
+        "brier": 0.253578,
+        "right": 143,
+        "margin_error": 11.62462605,
+        "chance_minus_wins": 0.07824001,
+        "slope": 0.46812672,
+        "group_gap": 0.11059884
+      }
+    },
+    "change": {
+      "mean_abs_pts": 0.1262521,
+      "max_abs_pts": 0.468,
+      "max_abs_chance": 0.01491042,
+      "picks_changed": 0
+    },
+    "corrected_vs_current": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": -0.00051615,
+        "lo": -0.00230279,
+        "hi": 0.00064806,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": -0.00025932,
+        "lo": -0.00087715,
+        "hi": 0.00016333,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": 0,
+        "lo": 0,
+        "hi": 0,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": -0.00655462,
+        "lo": -0.02139768,
+        "hi": 0.00712351,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00005202,
+        "lo": -0.00058164,
+        "hi": 0.00048797,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": 0.00221415,
+        "lo": -0.00316552,
+        "hi": 0.01010633,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": 0.00013077,
+        "lo": -0.01594701,
+        "hi": 0.01682697,
+        "blocks": 6
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": -0.00051615,
+        "lo": -0.00175089,
+        "hi": 0.00075801,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": -0.00025932,
+        "lo": -0.00071469,
+        "hi": 0.00020156,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": 0,
+        "lo": 0,
+        "hi": 0,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": -0.00655462,
+        "lo": -0.02330614,
+        "hi": 0.01044923,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00005202,
+        "lo": -0.00103799,
+        "hi": 0.00115676,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": 0.00221415,
+        "lo": -0.00275735,
+        "hi": 0.00746266,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": 0.00013077,
+        "lo": -0.0171039,
+        "hi": 0.00912664,
+        "blocks": 30
+      }
+    ],
+    "corrected_vs_none": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": 0.00329782,
+        "lo": 0.00039125,
+        "hi": 0.00802388,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": 0.00113125,
+        "lo": 0.00002173,
+        "hi": 0.00299309,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": -2,
+        "lo": -9,
+        "hi": 3,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": 0.00240756,
+        "lo": -0.05537277,
+        "hi": 0.07112143,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00152827,
+        "lo": 0.00015332,
+        "hi": 0.00274244,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": -0.01176149,
+        "lo": -0.02982049,
+        "hi": 0.00167082,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": 0.00713048,
+        "lo": -0.02143952,
+        "hi": 0.02369893,
+        "blocks": 6
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": 0.00329782,
+        "lo": -0.00230271,
+        "hi": 0.00896092,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": 0.00113125,
+        "lo": -0.00121648,
+        "hi": 0.00352293,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": -2,
+        "lo": -8,
+        "hi": 4,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": 0.00240756,
+        "lo": -0.07245654,
+        "hi": 0.07126931,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00152827,
+        "lo": -0.00276765,
+        "hi": 0.00614285,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": -0.01176149,
+        "lo": -0.03388139,
+        "hi": 0.01164766,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": 0.00713048,
+        "lo": -0.02397161,
+        "hi": 0.02442504,
+        "blocks": 30
+      }
+    ],
+    "current_vs_none": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": 0.00381397,
+        "lo": 0.00064346,
+        "hi": 0.00822313,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": 0.00139057,
+        "lo": 0.00002443,
+        "hi": 0.00325819,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": -2,
+        "lo": -9,
+        "hi": 3,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": 0.00896218,
+        "lo": -0.0496595,
+        "hi": 0.07262946,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00147625,
+        "lo": 0.000529,
+        "hi": 0.00248744,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": -0.01397565,
+        "lo": -0.03305198,
+        "hi": 0.0003568,
+        "blocks": 6
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": 0.00699972,
+        "lo": -0.02585146,
+        "hi": 0.0261795,
+        "blocks": 6
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": 0.00381397,
+        "lo": -0.00188987,
+        "hi": 0.00988415,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": 0.00139057,
+        "lo": -0.00099915,
+        "hi": 0.00393894,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": -2,
+        "lo": -8,
+        "hi": 4,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": 0.00896218,
+        "lo": -0.06580858,
+        "hi": 0.0804742,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00147625,
+        "lo": -0.00273448,
+        "hi": 0.00591737,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": -0.01397565,
+        "lo": -0.03704796,
+        "hi": 0.00938086,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": 0.00699972,
+        "lo": -0.01966698,
+        "hi": 0.02523158,
+        "blocks": 30
+      }
+    ],
+    "groups": {
+      "current": [
+        {
+          "group": 1,
+          "n": 48,
+          "chance": 0.26025012,
+          "won": 17,
+          "share": 0.35416667
+        },
+        {
+          "group": 2,
+          "n": 47,
+          "chance": 0.44620023,
+          "won": 20,
+          "share": 0.42553191
+        },
+        {
+          "group": 3,
+          "n": 48,
+          "chance": 0.57764861,
+          "won": 21,
+          "share": 0.4375
+        },
+        {
+          "group": 4,
+          "n": 47,
+          "chance": 0.71563414,
+          "won": 27,
+          "share": 0.57446809
+        },
+        {
+          "group": 5,
+          "n": 48,
+          "chance": 0.85723153,
+          "won": 32,
+          "share": 0.66666667
+        }
+      ],
+      "corrected": [
+        {
+          "group": 1,
+          "n": 48,
+          "chance": 0.2600549,
+          "won": 17,
+          "share": 0.35416667
+        },
+        {
+          "group": 2,
+          "n": 47,
+          "chance": 0.44562333,
+          "won": 20,
+          "share": 0.42553191
+        },
+        {
+          "group": 3,
+          "n": 48,
+          "chance": 0.57807588,
+          "won": 21,
+          "share": 0.4375
+        },
+        {
+          "group": 4,
+          "n": 47,
+          "chance": 0.71571624,
+          "won": 27,
+          "share": 0.57446809
+        },
+        {
+          "group": 5,
+          "n": 48,
+          "chance": 0.85774192,
+          "won": 32,
+          "share": 0.66666667
+        }
+      ]
+    }
+  },
+  "season_2027_later_runs": {
+    "n": 187,
+    "home_wins": 90,
+    "from": "2026-11-24",
+    "to": "2026-12-23",
+    "arms": {
+      "current": {
+        "log_loss": 0.70905711,
+        "brier": 0.25233183,
+        "right": 112,
+        "margin_error": 11.95793048,
+        "chance_minus_wins": 0.08727105,
+        "slope": 0.48648037,
+        "group_gap": 0.11092419
+      },
+      "corrected": {
+        "log_loss": 0.70871861,
+        "brier": 0.25212739,
+        "right": 112,
+        "margin_error": 11.95465775,
+        "chance_minus_wins": 0.08722654,
+        "slope": 0.48775645,
+        "group_gap": 0.10620943
+      },
+      "none": {
+        "log_loss": 0.70533389,
+        "brier": 0.25115983,
+        "right": 114,
+        "margin_error": 11.9475508,
+        "chance_minus_wins": 0.08597264,
+        "slope": 0.50004291,
+        "group_gap": 0.10138623
+      }
+    },
+    "change": {
+      "mean_abs_pts": 0.12352941,
+      "max_abs_pts": 0.468,
+      "max_abs_chance": 0.01491042,
+      "picks_changed": 0
+    },
+    "corrected_vs_current": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": -0.00033849,
+        "lo": -0.00224408,
+        "hi": 0.00077423,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": -0.00020444,
+        "lo": -0.00096427,
+        "hi": 0.00023414,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": 0,
+        "lo": 0,
+        "hi": 0,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": -0.00327273,
+        "lo": -0.02365909,
+        "hi": 0.01113812,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": -0.00004451,
+        "lo": -0.00077324,
+        "hi": 0.00047623,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": 0.00127608,
+        "lo": -0.00394222,
+        "hi": 0.01149757,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": -0.00471476,
+        "lo": -0.01862339,
+        "hi": 0.0237219,
+        "blocks": 5
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": -0.00033849,
+        "lo": -0.00164036,
+        "hi": 0.00108954,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": -0.00020444,
+        "lo": -0.00069399,
+        "hi": 0.00030173,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": 0,
+        "lo": 0,
+        "hi": 0,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": -0.00327273,
+        "lo": -0.02069553,
+        "hi": 0.01377595,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": -0.00004451,
+        "lo": -0.00114812,
+        "hi": 0.00107637,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": 0.00127608,
+        "lo": -0.00455088,
+        "hi": 0.00707906,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": -0.00471476,
+        "lo": -0.01945544,
+        "hi": 0.02056335,
+        "blocks": 30
+      }
+    ],
+    "corrected_vs_none": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": 0.00338472,
+        "lo": -0.00052478,
+        "hi": 0.0086584,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": 0.00096756,
+        "lo": -0.00042604,
+        "hi": 0.00330475,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": -2,
+        "lo": -9,
+        "hi": 3,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": 0.00710695,
+        "lo": -0.05483186,
+        "hi": 0.07986826,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00125391,
+        "lo": -0.00036486,
+        "hi": 0.00250078,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": -0.01228646,
+        "lo": -0.03473946,
+        "hi": 0.00606373,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": 0.00482319,
+        "lo": -0.03267737,
+        "hi": 0.02372004,
+        "blocks": 5
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": 0.00338472,
+        "lo": -0.00295585,
+        "hi": 0.01022351,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": 0.00096756,
+        "lo": -0.00168191,
+        "hi": 0.00369625,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": -2,
+        "lo": -6,
+        "hi": 3,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": 0.00710695,
+        "lo": -0.0728124,
+        "hi": 0.08717037,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00125391,
+        "lo": -0.00288104,
+        "hi": 0.00575901,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": -0.01228646,
+        "lo": -0.0383892,
+        "hi": 0.01679056,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": 0.00482319,
+        "lo": -0.03009411,
+        "hi": 0.03015602,
+        "blocks": 30
+      }
+    ],
+    "current_vs_none": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": 0.00372322,
+        "lo": -0.00010589,
+        "hi": 0.00962784,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": 0.00117199,
+        "lo": -0.00030695,
+        "hi": 0.00372651,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": -2,
+        "lo": -9,
+        "hi": 3,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": 0.01037968,
+        "lo": -0.05586603,
+        "hi": 0.08065868,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00129842,
+        "lo": 0.0003613,
+        "hi": 0.00216363,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": -0.01356254,
+        "lo": -0.03694998,
+        "hi": 0.00412267,
+        "blocks": 5
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": 0.00953795,
+        "lo": -0.03345341,
+        "hi": 0.02509918,
+        "blocks": 5
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": 0.00372322,
+        "lo": -0.00276864,
+        "hi": 0.010786,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": 0.00117199,
+        "lo": -0.001528,
+        "hi": 0.00393505,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": -2,
+        "lo": -6,
+        "hi": 3,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": 0.01037968,
+        "lo": -0.06850187,
+        "hi": 0.08869417,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00129842,
+        "lo": -0.0029044,
+        "hi": 0.00579692,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": -0.01356254,
+        "lo": -0.03979215,
+        "hi": 0.01585403,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": 0.00953795,
+        "lo": -0.0295878,
+        "hi": 0.02947802,
+        "blocks": 30
+      }
+    ],
+    "groups": {
+      "current": [
+        {
+          "group": 1,
+          "n": 38,
+          "chance": 0.25759031,
+          "won": 12,
+          "share": 0.31578947
+        },
+        {
+          "group": 2,
+          "n": 37,
+          "chance": 0.44576452,
+          "won": 15,
+          "share": 0.40540541
+        },
+        {
+          "group": 3,
+          "n": 37,
+          "chance": 0.57438485,
+          "won": 19,
+          "share": 0.51351351
+        },
+        {
+          "group": 4,
+          "n": 37,
+          "chance": 0.71009136,
+          "won": 19,
+          "share": 0.51351351
+        },
+        {
+          "group": 5,
+          "n": 38,
+          "chance": 0.8555881,
+          "won": 25,
+          "share": 0.65789474
+        }
+      ],
+      "corrected": [
+        {
+          "group": 1,
+          "n": 38,
+          "chance": 0.25734348,
+          "won": 11,
+          "share": 0.28947368
+        },
+        {
+          "group": 2,
+          "n": 37,
+          "chance": 0.44448779,
+          "won": 17,
+          "share": 0.45945946
+        },
+        {
+          "group": 3,
+          "n": 37,
+          "chance": 0.57512983,
+          "won": 18,
+          "share": 0.48648649
+        },
+        {
+          "group": 4,
+          "n": 37,
+          "chance": 0.70981874,
+          "won": 18,
+          "share": 0.48648649
+        },
+        {
+          "group": 5,
+          "n": 38,
+          "chance": 0.85639911,
+          "won": 26,
+          "share": 0.68421053
+        }
+      ]
+    }
+  },
+  "leave_week_out_log_loss": {
+    "2026-47": -0.00054358,
+    "2026-48": 0.00026606,
+    "2026-49": -0.0007568,
+    "2026-50": -0.0005743,
+    "2026-51": -0.00098944,
+    "2026-52": -0.00052809
+  },
+  "season_2026": {
+    "n": 999,
+    "home_wins": 552,
+    "from": "2025-11-20",
+    "to": "2026-04-12",
+    "arms": {
+      "current": {
+        "log_loss": 0.59929622,
+        "brier": 0.20531366,
+        "right": 690,
+        "margin_error": 11.59464704,
+        "chance_minus_wins": 0.01763261,
+        "slope": 1.04988059,
+        "group_gap": 0.01912799
+      },
+      "corrected": {
+        "log_loss": 0.59962812,
+        "brier": 0.20545535,
+        "right": 689,
+        "margin_error": 11.59520769,
+        "chance_minus_wins": 0.01774976,
+        "slope": 1.04897492,
+        "group_gap": 0.02496263
+      },
+      "none": {
+        "log_loss": 0.60076283,
+        "brier": 0.20579712,
+        "right": 687,
+        "margin_error": 11.60934404,
+        "chance_minus_wins": 0.01714925,
+        "slope": 1.00860345,
+        "group_gap": 0.01951813
+      }
+    },
+    "change": {
+      "mean_abs_pts": 0.13425826,
+      "max_abs_pts": 0.6,
+      "max_abs_chance": 0.01992213,
+      "picks_changed": 5
+    },
+    "corrected_vs_current": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": 0.00033191,
+        "lo": -0.00044335,
+        "hi": 0.00111069,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": 0.0001417,
+        "lo": -0.00019064,
+        "hi": 0.00046393,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": -1,
+        "lo": -5,
+        "hi": 3,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": 0.00056065,
+        "lo": -0.01190024,
+        "hi": 0.01243709,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00011715,
+        "lo": -0.00016597,
+        "hi": 0.00038485,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": -0.00090567,
+        "lo": -0.00760517,
+        "hi": 0.00549963,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": 0.00583464,
+        "lo": -0.00761034,
+        "hi": 0.00981571,
+        "blocks": 21
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": 0.00033191,
+        "lo": -0.00019659,
+        "hi": 0.00083264,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": 0.0001417,
+        "lo": -0.00008309,
+        "hi": 0.00035459,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": -1,
+        "lo": -6,
+        "hi": 3,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": 0.00056065,
+        "lo": -0.00679465,
+        "hi": 0.00747004,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00011715,
+        "lo": -0.00071873,
+        "hi": 0.00098695,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": -0.00090567,
+        "lo": -0.00624715,
+        "hi": 0.0059978,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": 0.00583464,
+        "lo": -0.00913519,
+        "hi": 0.00953596,
+        "blocks": 30
+      }
+    ],
+    "corrected_vs_none": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": -0.0011347,
+        "lo": -0.00408054,
+        "hi": 0.00157573,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": -0.00034177,
+        "lo": -0.00156927,
+        "hi": 0.00081961,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": 2,
+        "lo": -11,
+        "hi": 14,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": -0.01413635,
+        "lo": -0.04733255,
+        "hi": 0.02115354,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00060051,
+        "lo": -0.00081997,
+        "hi": 0.00194963,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": 0.04037147,
+        "lo": 0.01875125,
+        "hi": 0.06227137,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": 0.0054445,
+        "lo": -0.01058809,
+        "hi": 0.01814731,
+        "blocks": 21
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": -0.0011347,
+        "lo": -0.00406883,
+        "hi": 0.00201411,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": -0.00034177,
+        "lo": -0.00155315,
+        "hi": 0.00100402,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": 2,
+        "lo": -11,
+        "hi": 16,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": -0.01413635,
+        "lo": -0.05655218,
+        "hi": 0.03233644,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00060051,
+        "lo": -0.00313724,
+        "hi": 0.0045695,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": 0.04037147,
+        "lo": 0.01670452,
+        "hi": 0.06526955,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": 0.0054445,
+        "lo": -0.01811358,
+        "hi": 0.01678331,
+        "blocks": 30
+      }
+    ],
+    "current_vs_none": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": -0.00146661,
+        "lo": -0.00449741,
+        "hi": 0.00129238,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": -0.00048347,
+        "lo": -0.00172328,
+        "hi": 0.00065678,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": 3,
+        "lo": -8,
+        "hi": 14,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": -0.014697,
+        "lo": -0.04753434,
+        "hi": 0.0180603,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00048336,
+        "lo": -0.00085444,
+        "hi": 0.00183846,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": 0.04127714,
+        "lo": 0.02054441,
+        "hi": 0.06417884,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": -0.00039013,
+        "lo": -0.01125853,
+        "hi": 0.01690688,
+        "blocks": 21
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": -0.00146661,
+        "lo": -0.00440768,
+        "hi": 0.00161927,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": -0.00048347,
+        "lo": -0.00170496,
+        "hi": 0.00081532,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": 3,
+        "lo": -11,
+        "hi": 16,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": -0.014697,
+        "lo": -0.05789262,
+        "hi": 0.03170187,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00048336,
+        "lo": -0.00311841,
+        "hi": 0.00430232,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": 0.04127714,
+        "lo": 0.01655946,
+        "hi": 0.06563766,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": -0.00039013,
+        "lo": -0.01599738,
+        "hi": 0.01700446,
+        "blocks": 30
+      }
+    ],
+    "groups": {
+      "current": [
+        {
+          "group": 1,
+          "n": 200,
+          "chance": 0.28797961,
+          "won": 52,
+          "share": 0.26
+        },
+        {
+          "group": 2,
+          "n": 200,
+          "chance": 0.45652737,
+          "won": 80,
+          "share": 0.4
+        },
+        {
+          "group": 3,
+          "n": 199,
+          "chance": 0.57826083,
+          "won": 114,
+          "share": 0.57286432
+        },
+        {
+          "group": 4,
+          "n": 200,
+          "chance": 0.69626528,
+          "won": 140,
+          "share": 0.7
+        },
+        {
+          "group": 5,
+          "n": 200,
+          "chance": 0.83193309,
+          "won": 166,
+          "share": 0.83
+        }
+      ],
+      "corrected": [
+        {
+          "group": 1,
+          "n": 200,
+          "chance": 0.28830637,
+          "won": 51,
+          "share": 0.255
+        },
+        {
+          "group": 2,
+          "n": 200,
+          "chance": 0.45671627,
+          "won": 79,
+          "share": 0.395
+        },
+        {
+          "group": 3,
+          "n": 199,
+          "chance": 0.57865133,
+          "won": 116,
+          "share": 0.58291457
+        },
+        {
+          "group": 4,
+          "n": 200,
+          "chance": 0.69622778,
+          "won": 142,
+          "share": 0.71
+        },
+        {
+          "group": 5,
+          "n": 200,
+          "chance": 0.83165155,
+          "won": 164,
+          "share": 0.82
+        }
+      ]
+    }
+  },
+  "season_2026_seeded": {
+    "n": 999,
+    "home_wins": 552,
+    "from": "2025-11-20",
+    "to": "2026-04-12",
+    "arms": {
+      "current": {
+        "log_loss": 0.64407528,
+        "brier": 0.22513217,
+        "right": 631,
+        "margin_error": 12.30398999,
+        "chance_minus_wins": 0.01484046,
+        "slope": 0.66357221,
+        "group_gap": 0.06271975
+      },
+      "corrected": {
+        "log_loss": 0.64500524,
+        "brier": 0.2254619,
+        "right": 628,
+        "margin_error": 12.31186987,
+        "chance_minus_wins": 0.01489797,
+        "slope": 0.65883589,
+        "group_gap": 0.0649688
+      },
+      "none": {
+        "log_loss": 0.64420088,
+        "brier": 0.22514915,
+        "right": 641,
+        "margin_error": 12.30139139,
+        "chance_minus_wins": 0.01464489,
+        "slope": 0.65729473,
+        "group_gap": 0.05945446
+      }
+    },
+    "change": {
+      "mean_abs_pts": 0.13425826,
+      "max_abs_pts": 0.6,
+      "max_abs_chance": 0.02019857,
+      "picks_changed": 5
+    },
+    "corrected_vs_current": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": 0.00092996,
+        "lo": 0.00013524,
+        "hi": 0.00173282,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": 0.00032973,
+        "lo": -7.45128352e-07,
+        "hi": 0.00064974,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": -3,
+        "lo": -9,
+        "hi": 1,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": 0.00787988,
+        "lo": -0.00326668,
+        "hi": 0.01873213,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00005751,
+        "lo": -0.0002317,
+        "hi": 0.00032935,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": -0.00473631,
+        "lo": -0.0085137,
+        "hi": -0.00101422,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": 0.00224905,
+        "lo": -0.00634757,
+        "hi": 0.00841904,
+        "blocks": 21
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": 0.00092996,
+        "lo": 0.0001398,
+        "hi": 0.00169861,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": 0.00032973,
+        "lo": -8.77922504e-06,
+        "hi": 0.00065942,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": -3,
+        "lo": -6,
+        "hi": 0,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": 0.00787988,
+        "lo": -0.00398397,
+        "hi": 0.020115,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00005751,
+        "lo": -0.00074905,
+        "hi": 0.00090049,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": -0.00473631,
+        "lo": -0.00859446,
+        "hi": -0.00046469,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": 0.00224905,
+        "lo": -0.00905202,
+        "hi": 0.00829946,
+        "blocks": 30
+      }
+    ],
+    "corrected_vs_none": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": 0.00080436,
+        "lo": -0.00231993,
+        "hi": 0.00377496,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": 0.00031275,
+        "lo": -0.00095373,
+        "hi": 0.00156234,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": -13,
+        "lo": -25,
+        "hi": -1,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": 0.01047848,
+        "lo": -0.02599106,
+        "hi": 0.0458165,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00025308,
+        "lo": -0.00108228,
+        "hi": 0.00151564,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": 0.00154117,
+        "lo": -0.01227713,
+        "hi": 0.0152833,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": 0.00551434,
+        "lo": -0.01118138,
+        "hi": 0.01485476,
+        "blocks": 21
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": 0.00080436,
+        "lo": -0.00238513,
+        "hi": 0.00420341,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": 0.00031275,
+        "lo": -0.0009975,
+        "hi": 0.00174837,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": -13,
+        "lo": -25,
+        "hi": -2,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": 0.01047848,
+        "lo": -0.03240169,
+        "hi": 0.05654634,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00025308,
+        "lo": -0.00336318,
+        "hi": 0.0040444,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": 0.00154117,
+        "lo": -0.01700741,
+        "hi": 0.01750685,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": 0.00551434,
+        "lo": -0.01449062,
+        "hi": 0.01467395,
+        "blocks": 30
+      }
+    ],
+    "current_vs_none": [
+      {
+        "block": "week",
+        "measure": "log_loss",
+        "diff": -0.00012559,
+        "lo": -0.00342069,
+        "hi": 0.00301914,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "brier",
+        "diff": -0.00001698,
+        "lo": -0.00130358,
+        "hi": 0.00125541,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "right",
+        "diff": -10,
+        "lo": -22,
+        "hi": 2.025,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "margin_error",
+        "diff": 0.0025986,
+        "lo": -0.03218119,
+        "hi": 0.03665504,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "chance_minus_wins",
+        "diff": 0.00019557,
+        "lo": -0.00109297,
+        "hi": 0.00144461,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "slope",
+        "diff": 0.00627748,
+        "lo": -0.00789223,
+        "hi": 0.02013098,
+        "blocks": 21
+      },
+      {
+        "block": "week",
+        "measure": "group_gap",
+        "diff": 0.00326529,
+        "lo": -0.0114023,
+        "hi": 0.01270336,
+        "blocks": 21
+      },
+      {
+        "block": "home_team",
+        "measure": "log_loss",
+        "diff": -0.00012559,
+        "lo": -0.00299371,
+        "hi": 0.0031146,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "brier",
+        "diff": -0.00001698,
+        "lo": -0.00125475,
+        "hi": 0.00129607,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "right",
+        "diff": -10,
+        "lo": -22,
+        "hi": 1,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "margin_error",
+        "diff": 0.0025986,
+        "lo": -0.03559202,
+        "hi": 0.04351036,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "chance_minus_wins",
+        "diff": 0.00019557,
+        "lo": -0.00326443,
+        "hi": 0.00390552,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "slope",
+        "diff": 0.00627748,
+        "lo": -0.01076209,
+        "hi": 0.02146199,
+        "blocks": 30
+      },
+      {
+        "block": "home_team",
+        "measure": "group_gap",
+        "diff": 0.00326529,
+        "lo": -0.01271983,
+        "hi": 0.01181583,
+        "blocks": 30
+      }
+    ],
+    "groups": {
+      "current": [
+        {
+          "group": 1,
+          "n": 200,
+          "chance": 0.24243378,
+          "won": 65,
+          "share": 0.325
+        },
+        {
+          "group": 2,
+          "n": 200,
+          "chance": 0.43298768,
+          "won": 94,
+          "share": 0.47
+        },
+        {
+          "group": 3,
+          "n": 199,
+          "chance": 0.57994186,
+          "won": 108,
+          "share": 0.54271357
+        },
+        {
+          "group": 4,
+          "n": 200,
+          "chance": 0.71884885,
+          "won": 128,
+          "share": 0.64
+        },
+        {
+          "group": 5,
+          "n": 200,
+          "chance": 0.86281563,
+          "won": 157,
+          "share": 0.785
+        }
+      ],
+      "corrected": [
+        {
+          "group": 1,
+          "n": 200,
+          "chance": 0.2421458,
+          "won": 65,
+          "share": 0.325
+        },
+        {
+          "group": 2,
+          "n": 200,
+          "chance": 0.43280229,
+          "won": 95,
+          "share": 0.475
+        },
+        {
+          "group": 3,
+          "n": 199,
+          "chance": 0.5804897,
+          "won": 108,
+          "share": 0.54271357
+        },
+        {
+          "group": 4,
+          "n": 200,
+          "chance": 0.71865759,
+          "won": 126,
+          "share": 0.63
+        },
+        {
+          "group": 5,
+          "n": 200,
+          "chance": 0.86322243,
+          "won": 158,
+          "share": 0.79
+        }
+      ]
+    }
+  }
+}
