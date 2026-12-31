@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SiteFooter } from '../../components/fo-shared/SiteFooter';
 import type { HubConfig } from '../../components/fo-shared/hubConfig';
 
@@ -138,7 +138,7 @@ describe('SiteFooter', () => {
 
   it.each([
     ['the request fails', () => fetchMock.mockRejectedValue(new Error('offline'))],
-    ['the file is missing', () => fetchMock.mockResolvedValue({ ok: false, json: async () => TABLE })],
+    ['the file is missing', () => fetchMock.mockResolvedValue({ ok: false, text: async () => 'Not found' })],
     ['the file has no hubs block', () => fetchMock.mockResolvedValue({ ok: true, json: async () => ({}) })],
   ])('still links every sport home when %s', async (_, arrange) => {
     arrange();
@@ -146,6 +146,20 @@ describe('SiteFooter', () => {
     expect(fetchMock).toHaveBeenCalled();
     expect(hrefs(panel('WNBA'))).toEqual(['/front-office/wnba/']);
     expect(hrefs(panel('NBA'))).toHaveLength(6);
+  });
+
+  // A body nobody reads keeps the browser's request open, so the page never goes idle.
+  it.each([
+    ['a 404 page', '<h1>Not found</h1>', 404],
+    ['a server error', 'oops', 500],
+    ['invalid JSON', '<h1>Hello</h1>', 200],
+    ['JSON without a hubs block', '{}', 200],
+  ])('reads the answer to its end and links every sport home for %s', async (_, body, status) => {
+    const answer = new Response(body, { status });
+    fetchMock.mockResolvedValue(answer);
+    await draw();
+    await waitFor(() => expect(answer.bodyUsed).toBe(true));
+    for (const s of ['NFL', 'WNBA', 'MLB']) expect(hrefs(panel(s))).toEqual([`/front-office/${s.toLowerCase()}/`]);
   });
 
   it('shows the two keyboard hints and keeps whatever it is given (the theme strip)', async () => {
