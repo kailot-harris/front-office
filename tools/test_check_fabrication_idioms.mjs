@@ -667,6 +667,7 @@ const STUDY_FILES = new Set([
   'nba/tools/prior_season_study.R',
   'nba/tools/absence_forecast_study.R',
   'mlb/tools/home_advantage_study.R',
+  'nfl/tools/live_wp_playoffs_study.R',
 ]);
 const STUDY_FILE_RE = { test: (file) => STUDY_FILES.has(file) };
 const GENERIC_REASONS = /^(research( only)?|research study|study script|not published|reviewed|safe|ok|n\/a)\.?$/i;
@@ -691,7 +692,7 @@ function studyEntryProblems(entries) {
 
 test('kailot-harris/front-office#502: every study-script entry has its own specific reason', () => {
   const entries = JSON.parse(readFileSync(REAL_ALLOWLIST, 'utf8')).entries;
-  assert.ok(entries.filter((e) => STUDY_FILE_RE.test(e.file)).length >= 19, 'the study entries are present');
+  assert.ok(entries.filter((e) => STUDY_FILE_RE.test(e.file)).length >= 20, 'the study entries are present');
   assert.deepEqual(studyEntryProblems(entries), []);
 });
 
