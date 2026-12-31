@@ -1,0 +1,16 @@
+# Check names every pull request to main in this repo reports
+# (kailot-harris/NBA_analytics#660). NBA's tools/merge_when_green.sh, which is
+# used to merge here, will merge only when each one is listed and finished.
+# One name per line, exactly as `gh pr checks` shows it; a skipped job counts.
+# Change this in the same PR that adds, renames or removes such a job.
+# Leave out jobs of workflows with a `paths:` filter (predeploy gate, refresh
+# paths sync, slot alerts): most PRs never list them, so merges would be refused.
+check-drift
+check-fabrication-idioms
+check-nav-sync
+check-r-offline-imports
+check-tokens
+drift-changes
+landing
+nav-changes
+test-git-noninteractive
