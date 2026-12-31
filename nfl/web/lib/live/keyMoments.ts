@@ -210,13 +210,15 @@ export function keyMoments(
   sigma: number,
   swingCount = SWING_COUNT,
   situation: MomentsContext | null = null,
+  /** Playoff games: overtime plays have no probability, so they are never listed as swings. */
+  hideOvertime = false,
 ): KeyMoments {
   const sorted = [...plays].sort((a, b) => a.order - b.order);
   const situational = situation != null && situation.model != null && situation.model.status === 'shipped';
   // Without the shipped model, playHomeWps returns the score-and-clock numbers (the team ids are then unused).
   const wps = situational
-    ? playHomeWps(sorted, { ...situation!, margin, sigma })
-    : playHomeWps(sorted, { homeId: '', awayId: '', homeAbbr: '', awayAbbr: '', model: null, margin, sigma });
+    ? playHomeWps(sorted, { ...situation!, margin, sigma, hideOvertime })
+    : playHomeWps(sorted, { homeId: '', awayId: '', homeAbbr: '', awayAbbr: '', model: null, margin, sigma, hideOvertime });
   const swings: Swing[] = [];
   const defensive: DefensivePlay[] = [];
   let prevWp = kickoffWp({ margin, sigma });

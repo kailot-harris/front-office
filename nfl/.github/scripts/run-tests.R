@@ -40,6 +40,15 @@ results <- data.frame(
   stringsAsFactors = FALSE
 )
 
+# Host load averages, printed beside each file's time so a slow run can be told
+# from a busy host (NFL_analytics#510). /proc/loadavg exists only on Linux.
+load_note <- function() {
+  if (!file.exists("/proc/loadavg")) return("load not available")
+  la <- strsplit(readLines("/proc/loadavg", n = 1L, warn = FALSE), " ")[[1]]
+  sprintf("load %s %s %s (1/5/15 min) on %s CPUs",
+          la[[1]], la[[2]], la[[3]], parallel::detectCores())
+}
+
 for (i in seq_along(tests)) {
   f <- tests[[i]]
   cat(sprintf("\n================ %s ================\n", f))
@@ -49,6 +58,8 @@ for (i in seq_along(tests)) {
   results$status[[i]]  <- if (is.null(st)) 0L else as.integer(st)
   results$elapsed[[i]] <- round(proc.time()[["elapsed"]] - t0, 2)
   if (length(out)) cat(paste(out, collapse = "\n"), "\n")
+  cat(sprintf("[TIME] %s %.2fs, %s\n", f, results$elapsed[[i]], load_note()))
+  flush(stdout())
   results$passed[[i]] <- sum(grepl("^\\s*\\[PASS\\]", out))
   results$failed[[i]] <- sum(grepl("^\\s*\\[FAIL\\]", out))
   results$skipped[[i]] <- sum(grepl("^\\s*\\[SKIP\\]", out))

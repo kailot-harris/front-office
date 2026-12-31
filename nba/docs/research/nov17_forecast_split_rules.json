@@ -1,0 +1,101 @@
+{
+ "skill": "stat-study v1.3 (wording, blocks, verdicts)",
+ "seed": 515,
+ "split_local": "2026-11-17 09:00",
+ "split_already_seen": true,
+ "primary": "D = [LL(W)-LL(B)] late minus early, same games",
+ "smallest_difference": {
+  "log_loss": 0.002
+ },
+ "secondary": [
+  "drop of W and B on the same games",
+  "travel term removed",
+  "replay B log-loss trend per 30 days",
+  "added season-to-date margin term",
+  "largest slope change over all split dates"
+ ],
+ "blocks": [
+  "date",
+  "week (Tue-Mon)"
+ ],
+ "checks": [
+  "replay A",
+  "without 17-25 Oct batches",
+  "without week of 23 Nov"
+ ],
+ "n_boot": 2000,
+ "known_scores": "see rules.md",
+ "rehearsal": "none",
+ "data_files": [
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.rds",
+   "bytes": 93207,
+   "md5": "1b7f02fb537a57a3e3f33ca41f46865a"
+  },
+  {
+   "file": "NBA Analytics/cache/matchups_schedule_2027.rds",
+   "bytes": 278309,
+   "md5": "d6b58b1f344dbf1efdfcc694068e0620"
+  },
+  {
+   "file": "backtest_515/bt/scored_games.csv",
+   "bytes": 29066,
+   "md5": "a9c4d43a007d6583c5b02000a0af5393"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261027-123813.rds",
+   "bytes": 72351,
+   "md5": "fa38f05b62bde3381262b334ac80db95"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261027-124028.rds",
+   "bytes": 73048,
+   "md5": "cc028896dd2e9b75918bba048a4fab07"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261103-090737.rds",
+   "bytes": 74617,
+   "md5": "86c9ec72b0e7f38f6fe5586868326c32"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261110-090138.rds",
+   "bytes": 76060,
+   "md5": "54916d60761ebed79b2785f59d8e6748"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261115-142511.rds",
+   "bytes": 77818,
+   "md5": "e3d416ad4369ca913330390b4f5c91a9"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261117-090341.rds",
+   "bytes": 78826,
+   "md5": "a8575d700973185d6c9d875c21467a9b"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261124-001409.rds",
+   "bytes": 82141,
+   "md5": "6aca494c606ac5b44be93b36a04811f6"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261201-001246.rds",
+   "bytes": 84564,
+   "md5": "2d6200721c68fa11a26071accfa01dd1"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261208-003944.rds",
+   "bytes": 86693,
+   "md5": "4ec626abcdec6abd0aa481c88564b18f"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261215-021845.rds",
+   "bytes": 88321,
+   "md5": "9f06b7ae540528f6ed69d50c4e133484"
+  },
+  {
+   "file": "NBA Analytics/cache/prediction_accuracy_log.backup-20261222-022128.rds",
+   "bytes": 91155,
+   "md5": "7a8ae7381afba489ecdad16e621daeb7"
+  }
+ ]
+}

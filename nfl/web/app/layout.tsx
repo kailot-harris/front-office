@@ -11,9 +11,9 @@ import './fo-site.css';
 import { BASE_PATH } from '@/lib/basePath';
 import { Sidebar } from '@/components/Sidebar';
 import { SwitchArrivalNote } from '@/components/SportSwitcher';
-import { FoThemeSwitcher } from '@/components/FoThemeSwitcher';
 import { getStandingsData } from '@/lib/data';
 import { HubTabBar } from '@/components/fo-shared/HubTabs';
+import { SiteFooter } from '@/components/fo-shared/SiteFooter';
 import { SiteSearchHeader } from '@/components/fo-shared/SiteSearch';
 import { SPORT_CONFIG } from '@/lib/foSportConfig';
 
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
 };
 
 // #135: mobile browser chrome (address bar, task switcher card) matches the page.
-// Light and dark follow prefers-color-scheme until the visitor picks one in the footer.
+// Light and dark follow prefers-color-scheme until the visitor picks one in the settings panel.
 // These match the default theme's (Marquee) --fo-surface, like the landing page.
 export const viewport: Viewport = {
   colorScheme: 'light dark',
@@ -104,15 +104,8 @@ export default function RootLayout({
             <HubTabBar config={SPORT_CONFIG} className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 -mb-4" />
             {children}
           </main>
-          <footer className="border-t border-slate-800 bg-surface-raised/50 py-8 text-center text-xs text-slate-400 font-sans">
-            <div className="max-w-7xl mx-auto px-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-2">
-              <span>NFL Season Projections System • 1,000-Season Monte Carlo</span>
-              <span>Ensemble Architecture (EPA-based Ridge Massey + Dynamic Elo)</span>
-            </div>
-            <FoThemeSwitcher />
-          </footer>
+          <SiteFooter config={SPORT_CONFIG} siteBase={process.env.PAGES_BASE_PATH ?? ''} />
         </div>
-        <Script src={`${BASE_PATH}/fo/fo-switcher.js`} strategy="afterInteractive" />
         <Script src={`${BASE_PATH}/fo/fo-cosmos.js`} strategy="afterInteractive" />
       </body>
     </html>

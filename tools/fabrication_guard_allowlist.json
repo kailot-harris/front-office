@@ -685,6 +685,12 @@
       "rule": "unreviewed_rng",
       "pattern": "sample\\.int\\(nrow\\(hv\\), nrow\\(hv\\), TRUE\\)",
       "justification": "Seeded (set.seed(seed + n)) bootstrap of split-half correlations for each half size, for their 95% interval; the script writes only docs/research/home_advantage_study_results.json and docs/research/home_advantage_study_games.csv (kailot-harris/MLB-Analytics#307)."
+    },
+    {
+      "file": "nfl/tools/live_wp_playoffs_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\(which\\(!?d\\$post\\), 30\\)",
+      "justification": "Seeded (set.seed(rules$seed), 516) draw of 30 playoff and 30 regular-season plays for the hand check in the live win chance playoff study (NFL_analytics#516); picks rows to read, feeds no figure; the script writes only docs/research/live_wp_playoffs_study_results.json, docs/research/live_wp_playoffs_study_games.csv and a scratch folder outside the repo."
     }
   ],
   "exclusions": [

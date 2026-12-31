@@ -1,0 +1,24 @@
+{
+ "skill": "stat-study v1.3", "issue": "kailot-harris/NBA_analytics#637", "seed": 637, "n_boot": 2000,
+ "learning_only": [2019], "scored": [2020, 2021, 2022, 2023, 2024], "holdout_not_to_be_scored": [2025, 2026],
+ "fixes": ["home", "shrink", "update"], "backup": "reweight",
+ "update_weights": [1.5, 3, 6, 12], "reweight_step": 0.05,
+ "primary": "mean log-loss of the current forecast minus that of the fixed forecast, daily, all scored seasons together, one per fix",
+ "pass": "gain at least 0.002, 95% interval above zero under both block choices, calibration slope closer to 1; winner = largest gain among those that pass; one fix only",
+ "smallest_difference": {"log_loss_gain": 0.002},
+ "secondary": ["calibration slope of each fixed forecast"],
+ "descriptive": ["each season", "first 10 games", "Brier score", "favorites", "learned settings", "winner against other passing fixes", "every fix on actual line-ups"],
+ "over_shrinking_check": "winner on line-ups of players who appeared: log-loss still better, slope closer to 1, slope interval not wholly above 1 under either block choice",
+ "blocks": ["week", "team_season"],
+ "checks": ["main", "without 2019-20", "without 2020-21", "without 2021-22", "without 2022-23", "without 2023-24", "weekly forecasts", "without each team's first 10 games", "with the Cup final"],
+ "known_scores": [
+  "Rebuilt current forecast, 2018-19 to 2023-24, 6,971 games: slope 0.539, log-loss 0.675, Brier 0.238, favorites given 68.2% and won 61.4%; by season slope/log-loss .616/.648, .572/.671, .414/.704, .432/.702, .568/.661, .656/.664 (docs/research/overconfidence.md)",
+  "Same games with players who actually appeared, box-score part only: slope 0.710, seen by the reviewer and this session",
+  "Exploratory, same games: box-score rating alone slope 0.446, possession ratings alone 0.879; shot add-on correlates -0.13 to -0.29 with real margins; mean home margin 2.05 (0.94 in 2020-21)",
+  "2026-27 logged forecasts, 448 games: log-loss 0.6589, slope 0.68",
+  "2024-25 and 2025-26 home win shares and simple rating models' scores, kailot-harris/NBA_analytics#561",
+  "No fix has been fitted or scored on any season"
+ ],
+ "data_files": "docs/research/season_rebuild_inputs.json and docs/research/overconfidence_forecasts.json; new ratings in docs/research/overconfidence_fix_ratings.json, committed before any score",
+ "rehearsal": "made-up seasons in tests/test_overconfidence_fix.R"
+}

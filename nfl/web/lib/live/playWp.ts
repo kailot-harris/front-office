@@ -20,7 +20,7 @@
 import type { LivePlay } from '@/lib/live/espnAdapter';
 import { yardline100From } from '@/lib/live/espnAdapter';
 import { liveHomeWp } from '@/components/fo-shared/live/wp/nflLiveWp';
-import { REGULATION_PERIOD_SEC } from '@/lib/live/liveClock';
+import { REGULATION_PERIOD_SEC, REGULATION_PERIODS } from '@/lib/live/liveClock';
 import { isComplete, situationHomeWp, type LiveWpModel, type LiveWpState } from '@/components/fo-shared/live/wp/nflSituationWp';
 
 export interface PlayWpContext {
@@ -36,6 +36,8 @@ export interface PlayWpContext {
   model: LiveWpModel | null;
   /** The live scoreboard situation, used after the newest play when no later snap is in the feed. */
   current?: LiveWpState | null;
+  /** Playoff games (NFL_analytics#516): overtime plays get null, and no regulation value reads from overtime. */
+  hideOvertime?: boolean;
 }
 
 const ORDINAL: Record<string, number> = { '1st': 1, '2nd': 2, '3rd': 3, '4th': 4 };
@@ -78,6 +80,13 @@ export const kickoffWp = (ctx: Pick<PlayWpContext, 'margin' | 'sigma'>) =>
  */
 export function playHomeWps(plays: readonly LivePlay[], ctx: PlayWpContext): (number | null)[] {
   const sorted = [...plays].sort((a, b) => a.order - b.order);
+  if (ctx.hideOvertime) {
+    const reg = sorted.filter((p) => p.period <= REGULATION_PERIODS);
+    const current = ctx.current && (ctx.current.period ?? 0) <= REGULATION_PERIODS && reg.length === sorted.length ? ctx.current : null;
+    const regWps = playHomeWps(reg, { ...ctx, current, hideOvertime: false });
+    const byPlay = new Map(reg.map((p, i) => [p, regWps[i]]));
+    return sorted.map((p) => byPlay.get(p) ?? null);
+  }
   const model = ctx.model && ctx.model.status === 'shipped' ? ctx.model : null;
   if (!model) return sorted.map((p) => scoreClockWp(p, ctx));
   const fb = { phase: 'in' as const, sigma: ctx.sigma };

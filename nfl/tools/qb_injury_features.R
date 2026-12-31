@@ -226,6 +226,19 @@ compute_qb_backup_flags <- function(starter_tbl) {
 # check_qb_starter_coverage() is not used here: it stop()s for the whole league, which is right for
 # a backtest, while a live forecast should lose the adjustment only for the team without a starter.
 # ------------------------------------------------------------------------------------------
+# depth_chart_problem(): why a loaded depth chart cannot be used, or NULL if it can (NFL_analytics#491).
+#   nflreadr does not fail when it cannot download a file: it returns a table with no rows and no columns.
+# ------------------------------------------------------------------------------------------
+depth_chart_problem <- function(charts) {
+  need <- c("dt", "team", "gsis_id", "pos_abb", "pos_rank")
+  if (!is.data.frame(charts)) return("it is not a table")
+  if (nrow(charts) == 0L) return("the source returned an empty table (0 rows), as it does when the file cannot be downloaded")
+  lacking <- setdiff(need, names(charts))
+  if (length(lacking) > 0L) return(paste("it lacks columns:", paste(lacking, collapse = ", ")))
+  if (!any(charts$pos_abb %in% "QB" & charts$pos_rank %in% 1L)) return("it names no first-listed quarterback")
+  NULL
+}
+
 live_qb_charts <- function(charts, at, season, note = message) {
   qb <- charts[charts$pos_abb %in% "QB" & charts$pos_rank %in% 1L, c("dt", "team", "gsis_id", "pos_abb", "pos_rank")]
   taken <- as.POSIXct(qb$dt, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")

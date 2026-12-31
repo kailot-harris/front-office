@@ -13,9 +13,10 @@ import { BASE_PATH } from '@/lib/basePath';
 import { FlowArchiveSchema, type FlowArchive } from '@/lib/flow/archiveSchema';
 import { archiveDrivesToLive, archivePlaysToLive, nflBursts, nflStatLinesAt, type NflSideLine } from '@/lib/flow/nflReplay';
 import { burstOf } from '@/lib/flow/replay';
-import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartGameSec, REGULATION_GAME_SEC } from '@/lib/live/liveClock';
+import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartGameSec, REGULATION_GAME_SEC, REGULATION_PERIODS } from '@/lib/live/liveClock';
 import { liveHomeWp } from '@/components/fo-shared/live/wp/nflLiveWp';
 import { playHomeWps } from '@/lib/live/playWp';
+import { PLAYOFF_OT_TEXT } from '@/lib/live/playoffGames';
 import { DrivesTab } from '@/components/live/GameDetail';
 import { GameAwardsCard } from './GameAwardsCard';
 import { usePlayerNames } from '../usePlayerNames';
@@ -28,11 +29,13 @@ export const NO_REPLAY_MESSAGE = 'No replay archived for this game.';
 export interface NflGameFlowTabProps {
   /** ESPN event id; null when the game has none (no archive can exist). */
   espnEventId: string | null;
+  /** A playoff game: no win probability in overtime (NFL_analytics#516). The archive still stores it; only the display drops it. */
+  playoff?: boolean;
 }
 
 type Load = { status: 'loading' } | { status: 'missing' } | { status: 'error'; error: string } | { status: 'ok'; archive: FlowArchive };
 
-export function NflGameFlowTab({ espnEventId }: NflGameFlowTabProps) {
+export function NflGameFlowTab({ espnEventId, playoff = false }: NflGameFlowTabProps) {
   const [load, setLoad] = useState<Load>(espnEventId ? { status: 'loading' } : { status: 'missing' });
   useEffect(() => {
     if (!espnEventId) {
@@ -77,10 +80,10 @@ export function NflGameFlowTab({ espnEventId }: NflGameFlowTabProps) {
       </p>
     );
   }
-  return <Replay archive={load.archive} />;
+  return <Replay archive={load.archive} playoff={playoff} />;
 }
 
-function Replay({ archive: a }: { archive: FlowArchive }) {
+function Replay({ archive: a, playoff }: { archive: FlowArchive; playoff: boolean }) {
   const bursts = useMemo(() => nflBursts(a), [a]);
   const live = useMemo(() => archivePlaysToLive(a), [a]);
   const r = useReplay(bursts, a.plays.length);
@@ -106,7 +109,13 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
   }, [a.wpInputs, wps, live, a.home, a.away]);
   // Without a projection the chart shows the home lead instead, scaled to this game's largest lead.
   const maxLead = Math.max(1, ...a.plays.map((p) => Math.abs(p.homeScore - p.awayScore)));
-  const ys = wps ?? a.plays.map((p) => 0.5 + (p.homeScore - p.awayScore) / (2 * maxLead));
+  // Playoff overtime has no number: those plays are left off the curve, the heat and the readout.
+  const hideOvertime = playoff && a.periods > REGULATION_PERIODS;
+  const shownWps = useMemo<(number | null)[] | null>(
+    () => (wps && hideOvertime ? wps.map((w, k) => (a.plays[k].period > REGULATION_PERIODS ? null : w)) : wps),
+    [wps, hideOvertime, a.plays],
+  );
+  const ys: (number | null)[] = shownWps ?? a.plays.map((p) => 0.5 + (p.homeScore - p.awayScore) / (2 * maxLead));
   const xs = useMemo(() => a.plays.map((p) => gameSecondsAt(p.period, p.clockSec)), [a.plays]);
   const maxX = Math.max(REGULATION_GAME_SEC, periodEndGameSec(a.periods), ...xs);
   const dividers = Array.from({ length: a.periods - 1 }, (_, k) => periodStartGameSec(k + 2));
@@ -115,7 +124,7 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
   const lines = nflStatLinesAt(a, i);
   const drives = useMemo(() => archiveDrivesToLive(a, i), [a, i]);
   const playsSoFar = useMemo(() => live.slice(0, i + 1), [live, i]);
-  const wpsSoFar = useMemo(() => wps?.slice(0, i + 1), [wps, i]);
+  const wpsSoFar = useMemo(() => shownWps?.slice(0, i + 1), [shownWps, i]);
   const k = burstOf(bursts, i);
   const burstPlays = k >= 0 ? a.plays.slice(bursts[k].start, i + 1) : [];
   const clock = play ? `${periodLabel(play.period)} ${formatClock(play.clockSec)}` : 'Before kickoff';
@@ -154,12 +163,17 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
             : `${a.home.abbr} lead over the whole game (above the line ${a.home.abbr} leads); no pre-game projection was archived for this game, so no win probability is shown.`}{' '}
           Click or drag on the chart to jump.
         </div>
+        {wps && hideOvertime && (
+          <p className="text-[11px] text-slate-400" data-testid="flow-playoff-ot">
+            {PLAYOFF_OT_TEXT}
+          </p>
+        )}
         <FlowChart
           xs={xs}
           ys={ys}
           // Where the line starts. The lead chart's zero line is 0.5; a WP chart starts at the kickoff
           // number (the archive contract stores homeWp only with its pre-game inputs, so it exists).
-          y0={wps ? (kickoffHomeWp ?? ys[0]) : 0.5}
+          y0={wps ? (kickoffHomeWp ?? ys[0] ?? 0.5) : 0.5}
           index={i}
           maxX={maxX}
           dividers={dividers}

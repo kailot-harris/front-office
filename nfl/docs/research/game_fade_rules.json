@@ -1,0 +1,454 @@
+{
+ "study": "game_fade",
+ "issue": 536,
+ "seed": 536,
+ "skill": "stat-study v1.3",
+ "question": "How quickly should older games lose weight in the team ratings, and does a rating tuned that way forecast later games better than today's?",
+ "unit": "game",
+ "population": "Completed NFL games with a decided winner that the walk-forward table can rate, seasons 2008 to 2025; regular season for the answer, postseason apart. Ties are not scored; they still update ratings. The 2026 season is neither fitted nor scored.",
+ "fit_seasons": {
+  "first": 2004,
+  "rule": "the fade for season S is picked on regular-season games of 2004 to S-1",
+  "why_2004": "2003 has no earlier season to train the ridge half, so production's simpler formula stands in, and its constants were set for the four-game window"
+ },
+ "score_seasons": [
+  2008,
+  2025
+ ],
+ "expected_counts": {
+  "rated": 6232,
+  "ties": 14,
+  "scored": 4883,
+  "regular": 4673,
+  "postseason": 210,
+  "early": 1641,
+  "middle": 1533,
+  "late": 1499,
+  "blocks_home_team_season": 576,
+  "blocks_season": 18
+ },
+ "counts_source": "docs/research/postseason_ratings_study_games.csv (issue 517): season, week, game type and result present or not; no forecast column was read",
+ "base": "679c1d5aec35bf8fb3854a6e4e74c65fae03120f",
+ "n_boot": 2000,
+ "interval_level": 0.95,
+ "versions": {
+  "production": {
+   "type": "window",
+   "size": "ROLLING_WINDOW_SIZE in config.R",
+   "what": "today: the last four games alike, older games not at all, across seasons"
+  },
+  "half_1": {
+   "type": "half_life",
+   "games": 1,
+   "what": "half-life 1 game, every game since 2002"
+  },
+  "half_2": {
+   "type": "half_life",
+   "games": 2,
+   "what": "half-life 2 games, every game since 2002"
+  },
+  "half_4": {
+   "type": "half_life",
+   "games": 4,
+   "what": "half-life 4 games, every game since 2002"
+  },
+  "half_8": {
+   "type": "half_life",
+   "games": 8,
+   "what": "half-life 8 games, every game since 2002"
+  },
+  "half_16": {
+   "type": "half_life",
+   "games": 16,
+   "what": "half-life 16 games, every game since 2002"
+  },
+  "no_fade": {
+   "type": "season",
+   "what": "no fade inside the season: the plain average of this season's games"
+  }
+ },
+ "version_notes": "Weight of a game k games old is 0.5^(k / half-life). A rating is the weighted mean of the club's per-game expected points per play (offence, and allowed on defence). Under no_fade a club's rating before its first game of a season is last season's average.",
+ "pick": {
+  "score": "brier",
+  "column": "p_*",
+  "candidates": "all seven versions, production included",
+  "rule": "lowest mean Brier on the fitting games; a tie goes to the version listed first (production first)",
+  "gate": "gf_fit_input() stops on any row of the season being forecast or later"
+ },
+ "parts": {
+  "early": [
+   1,
+   6
+  ],
+  "middle": [
+   7,
+   12
+  ],
+  "late": [
+   13,
+   18
+  ]
+ },
+ "forecast": {
+  "rebuild": "nht_forecasts() in R/neutral_home_term.R with production's unmodified functions; only the two trailing rating columns change. The ridge half is trained again for every version on earlier seasons.",
+  "must_match": {
+   "file": "docs/research/postseason_ratings_study_games.csv",
+   "column": "p_A",
+   "tolerance": 1e-06,
+   "md5_committed_bytes": "40a0056e8e094c51d2e26a55788fc5c6"
+  },
+  "ratings_tolerance": 1e-09
+ },
+ "primary": {
+  "name": "picked_brier",
+  "new": "p_picked",
+  "old": "p_production",
+  "score": "brier",
+  "games": "regular",
+  "what": "the fade picked on earlier seasons, minus production",
+  "negative_means": "the picked fade forecast better"
+ },
+ "secondary": {
+  "picked_logloss": {
+   "new": "p_picked",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "picked fade minus production"
+  },
+  "picked_ratings_half_brier": {
+   "new": "half_picked",
+   "old": "half_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "the same picks, the ratings half alone"
+  },
+  "half_1_brier": {
+   "new": "p_half_1",
+   "old": "p_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "half-life 1 game, minus production"
+  },
+  "half_1_logloss": {
+   "new": "p_half_1",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "half-life 1 game, minus production"
+  },
+  "half_2_brier": {
+   "new": "p_half_2",
+   "old": "p_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "half-life 2 games, minus production"
+  },
+  "half_2_logloss": {
+   "new": "p_half_2",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "half-life 2 games, minus production"
+  },
+  "half_4_brier": {
+   "new": "p_half_4",
+   "old": "p_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "half-life 4 games, minus production"
+  },
+  "half_4_logloss": {
+   "new": "p_half_4",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "half-life 4 games, minus production"
+  },
+  "half_8_brier": {
+   "new": "p_half_8",
+   "old": "p_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "half-life 8 games, minus production"
+  },
+  "half_8_logloss": {
+   "new": "p_half_8",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "half-life 8 games, minus production"
+  },
+  "half_16_brier": {
+   "new": "p_half_16",
+   "old": "p_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "half-life 16 games, minus production"
+  },
+  "half_16_logloss": {
+   "new": "p_half_16",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "half-life 16 games, minus production"
+  },
+  "no_fade_brier": {
+   "new": "p_no_fade",
+   "old": "p_production",
+   "score": "brier",
+   "games": "regular",
+   "what": "no fade inside the season: the plain average of this season's games, minus production"
+  },
+  "no_fade_logloss": {
+   "new": "p_no_fade",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "regular",
+   "what": "no fade inside the season: the plain average of this season's games, minus production"
+  },
+  "picked_early_brier": {
+   "new": "p_picked",
+   "old": "p_production",
+   "score": "brier",
+   "games": "early",
+   "what": "picked fade minus production, early regular season"
+  },
+  "picked_middle_brier": {
+   "new": "p_picked",
+   "old": "p_production",
+   "score": "brier",
+   "games": "middle",
+   "what": "picked fade minus production, middle regular season"
+  },
+  "picked_late_brier": {
+   "new": "p_picked",
+   "old": "p_production",
+   "score": "brier",
+   "games": "late",
+   "what": "picked fade minus production, late regular season"
+  },
+  "no_fade_late_brier": {
+   "new": "p_no_fade",
+   "old": "p_production",
+   "score": "brier",
+   "games": "late",
+   "what": "full season against production, late regular season"
+  },
+  "picked_postseason_brier": {
+   "new": "p_picked",
+   "old": "p_production",
+   "score": "brier",
+   "games": "postseason",
+   "what": "picked fade minus production, playoff games"
+  },
+  "picked_postseason_logloss": {
+   "new": "p_picked",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "postseason",
+   "what": "picked fade minus production, playoff games"
+  },
+  "no_fade_postseason_brier": {
+   "new": "p_no_fade",
+   "old": "p_production",
+   "score": "brier",
+   "games": "postseason",
+   "what": "full season against production, playoff games"
+  },
+  "no_fade_postseason_logloss": {
+   "new": "p_no_fade",
+   "old": "p_production",
+   "score": "logloss",
+   "games": "postseason",
+   "what": "full season against production, playoff games"
+  }
+ },
+ "stability": {
+  "what": "the pick for each scored season; the version with the lowest Brier in each season alone; and the share of 2,000 block resamples in which each version is picked, for each scored season's fitting games and for all of 2004 to 2025 (shown only, never used to forecast)",
+  "settled": "only if one version is picked for all 18 scored seasons and in at least 95% of resamples of 2004 to 2025 under both block choices; otherwise the study says it cannot name one rate",
+  "range": "versions that together hold at least 95% of resamples, largest share first"
+ },
+ "change_nothing": "Any primary verdict other than 'better' means: keep the four-game window as the no-change default. A fixed version that reads 'better' while the primary does not is reported as a lead for new seasons, not as a reason to change.",
+ "smallest_difference": {
+  "regular": {
+   "brier": 0.0005,
+   "logloss": 0.0012
+  },
+  "early": {
+   "brier": 0.0005,
+   "logloss": 0.0012
+  },
+  "middle": {
+   "brier": 0.0005,
+   "logloss": 0.0012
+  },
+  "late": {
+   "brier": 0.0005,
+   "logloss": 0.0012
+  },
+  "postseason": {
+   "brier": 0.002,
+   "logloss": 0.005
+  },
+  "why": "The sizes issues 498, 517, 527 and 528 used."
+ },
+ "blocks": [
+  "home_team_season",
+  "season"
+ ],
+ "checks": [
+  "all games in the set",
+  "without neutral-site games",
+  "each season left out in turn (2020 among them)"
+ ],
+ "checks_note": "Checks drop scored games only; the picks are not made again.",
+ "digits_for_zero": 5,
+ "verdict_rule": "psr_verdict() in R/postseason_ratings.R; 'too few to judge' is added when a 'cannot be told apart' has a detectable size above the smallest difference.",
+ "settings_tried": "seven versions, all listed; the reported one is picked by earlier seasons only",
+ "no_holdout": "Every season was scored before (issues 439, 484, 498, 517, 527, 528, 535) and production's constants, the Elo step size among them, were set knowing seasons through 2025. Every figure is a backtest and one more look at the same games.",
+ "known_scores": [
+  "Production, all of 2003 to 2025 (issue 517): regular season Brier 0.22079, log loss 0.63193, slope 0.996, intercept -0.018, 3,828 of 5,953 correct; postseason 0.22274, 0.63615, 174 of 265.",
+  "Issue 528 published production's Brier for each season, and showed that 2003, forecast by the simpler formula, moves differences more than other seasons. That is why fitting starts in 2004.",
+  "docs/research/rolling_window_study.md (issue 227): on 2012 to 2025 longer trailing windows followed later margins better (9 games for margin, 6 to 7 for wins), but beyond Elo no window added anything, and windows could not be told apart in 2025.",
+  "No score of this forecast under any other fade was known, computed or found in the repo."
+ ],
+ "rehearsal": "made-up games in tests only",
+ "data_files": [
+  {
+   "file": "depth_charts_2002.rds",
+   "bytes": 225990,
+   "md5": "153938a08b392876b88b5cea3de96177"
+  },
+  {
+   "file": "depth_charts_2003.rds",
+   "bytes": 216195,
+   "md5": "af395ae717146a24cfc99068fd075120"
+  },
+  {
+   "file": "depth_charts_2004.rds",
+   "bytes": 163391,
+   "md5": "d10fe94bce680f99388a9fdfa6498c1e"
+  },
+  {
+   "file": "depth_charts_2005.rds",
+   "bytes": 392588,
+   "md5": "24e84cc3b8087458b5c9b5bf3e507a65"
+  },
+  {
+   "file": "depth_charts_2006.rds",
+   "bytes": 243742,
+   "md5": "69739b1fa33d9abd3d38334cba9de98f"
+  },
+  {
+   "file": "depth_charts_2007.rds",
+   "bytes": 451668,
+   "md5": "3a3a1218d1348629901792dc4fe4a834"
+  },
+  {
+   "file": "depth_charts_2008.rds",
+   "bytes": 391267,
+   "md5": "1655230553472c3ab367c1dc4181f6a3"
+  },
+  {
+   "file": "depth_charts_2009.rds",
+   "bytes": 389315,
+   "md5": "29bc472781f26b483e58277abd37b3e7"
+  },
+  {
+   "file": "depth_charts_2010.rds",
+   "bytes": 387800,
+   "md5": "e24f2e32d42d9c102b85c463803013f8"
+  },
+  {
+   "file": "depth_charts_2011.rds",
+   "bytes": 381778,
+   "md5": "e007cd3f476d661ec1fc87537855b92e"
+  },
+  {
+   "file": "depth_charts_2012.rds",
+   "bytes": 380049,
+   "md5": "4c4cb547c60ec8776708be07a3ae9f80"
+  },
+  {
+   "file": "depth_charts_2013.rds",
+   "bytes": 376035,
+   "md5": "23686aa0805c43721d6cd590fc2cef0a"
+  },
+  {
+   "file": "depth_charts_2014.rds",
+   "bytes": 389116,
+   "md5": "421ff9525c0277c7b0b876fe01e5288e"
+  },
+  {
+   "file": "depth_charts_2015.rds",
+   "bytes": 396695,
+   "md5": "878c6326acd17fe495133046bba8ca0d"
+  },
+  {
+   "file": "depth_charts_2016.rds",
+   "bytes": 359827,
+   "md5": "afac7c8b23628754a2bed86ee039771c"
+  },
+  {
+   "file": "depth_charts_2017.rds",
+   "bytes": 594233,
+   "md5": "96c4198cdf9ce945b2fbb4495aece990"
+  },
+  {
+   "file": "depth_charts_2018.rds",
+   "bytes": 595422,
+   "md5": "721a25bbffad444cadcd8d4f765610a4"
+  },
+  {
+   "file": "depth_charts_2019.rds",
+   "bytes": 410327,
+   "md5": "562e19ee6ff43fb0906736781534dc4d"
+  },
+  {
+   "file": "depth_charts_2020.rds",
+   "bytes": 408321,
+   "md5": "9e441da54aaf5c498a29c8f9f525204a"
+  },
+  {
+   "file": "depth_charts_2021.rds",
+   "bytes": 433510,
+   "md5": "b22999b2905ae69340a4ef70c19200d8"
+  },
+  {
+   "file": "depth_charts_2022.rds",
+   "bytes": 424934,
+   "md5": "e426721c2baa80bb4d0aa7717f46fc97"
+  },
+  {
+   "file": "depth_charts_2023.rds",
+   "bytes": 411204,
+   "md5": "f8020cf203f6fad255ff9dc210fb07a4"
+  },
+  {
+   "file": "depth_charts_2024.rds",
+   "bytes": 419410,
+   "md5": "052d6c5d4ceaf0b37cd71597f00eb40c"
+  },
+  {
+   "file": "depth_charts_2025.rds",
+   "bytes": 7970199,
+   "md5": "2cc0bf5e5e59408b4b12f862fac29c41"
+  },
+  {
+   "file": "fatigue_metrics.rds",
+   "bytes": 200388,
+   "md5": "6d295ddea3b5d7e060f37cdd806d9f65"
+  },
+  {
+   "file": "schedules_cache.rds",
+   "bytes": 397175,
+   "md5": "27cd2e8079740917a606eaed1fa4e1c3"
+  },
+  {
+   "file": "team_epa_metrics.rds",
+   "bytes": 3012615,
+   "md5": "e48f718ef3e7f85a19da106172b1aecc"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "skill": "stat-study v1.3", "issue": "kailot-harris/NBA_analytics#637", "seed": 637, "n_boot": 2000,
+ "seasons": [2019, 2020, 2021, 2022, 2023, 2024], "holdout_not_to_be_scored": [2025, 2026],
+ "primary": "calibration slope of the rebuilt daily forecast, all six seasons together, against 1",
+ "gate": "go on to a fix only if the 95% interval is wholly below 1 under both block choices; otherwise stop and go back to the owner",
+ "smallest_difference": {"slope": 0.15, "slope_change_30d": 0.05, "excess_log_loss_change_30d": 0.002},
+ "secondary": ["change in the slope per 30 days", "change in excess log-loss per 30 days"],
+ "descriptive": ["each season", "thirds of a season", "each team's first 10 games", "games before 27 October", "weekly forecasts"],
+ "blocks": ["week", "team_season"],
+ "checks": ["main", "without 2018-19", "without 2019-20", "without 2020-21", "without 2021-22", "without 2022-23", "without 2023-24", "weekly forecasts", "without each team's first 10 games", "without games before 27 October", "with the Cup final"],
+ "games_planned": {"2019": 1230, "2020": 971, "2021": 1080, "2022": 1230, "2023": 1230, "2024": 1231},
+ "known_scores": [
+  "2026-27 logged forecasts, 448 games: log-loss 0.6589, Brier 0.2326, slope 0.68; first 210 by logging time 0.5963, 0.2072, 1.00; last 238 0.7141, 0.2550, 0.45 (17 November check, local, reviewed 26 Dec 2026)",
+  "2024-25 and 2025-26 home win shares (54.4%, 55.5%) and simple rating models' scores, kailot-harris/NBA_analytics#561; earlier seasons' home win shares and margins from the same study",
+  "No rebuilt forecast for 2018-19 to 2023-24 has been scored"
+ ],
+ "data_files": "docs/research/season_rebuild_inputs.json (size and md5 of every input); rebuilt forecasts are listed in docs/research/overconfidence_forecasts.json, committed after the rebuild and before any score",
+ "rehearsal": "made-up seasons in tests/test_overconfidence.R and simulated outcomes in tools/overconfidence_blocks_sim.R"
+}

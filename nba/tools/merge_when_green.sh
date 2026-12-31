@@ -12,12 +12,20 @@
 #
 # It refuses (non-zero exit, nothing merged) when:
 #   - the PR is not open, or its head is not the reviewed commit (full SHA);
+#   - the list of expected checks cannot be read, or names none;
+#   - an expected check is still not listed when the timeout ends;
 #   - the PR has no checks at all;
 #   - any check failed or was cancelled;
 #   - checks are still running when the timeout (default 60 minutes) ends;
 #   - the head moved while it was waiting.
 # Otherwise it runs `gh pr merge --squash --match-head-commit <sha>`.
 # --dry-run does every check and prints the merge command instead of running it.
+#
+# Expected checks (NBA_analytics#660): a job that waits on another (`needs:`)
+# has no check until that one ends, so "nothing listed is pending" does not mean
+# every check ran. .github/expected-checks.txt, in the repository gh is pointed
+# at, names them one per line. It is read from the PR's base branch, or from the
+# reviewed commit when the PR itself changes it. A skipped job is still listed.
 #
 # Exit codes: 0 merged (or would merge, with --dry-run), 1 refused, 2 bad usage.
 # Needs: gh (signed in), and a checkout of the repository as the working
@@ -56,6 +64,18 @@ read -r STATE HEAD <<< "$(head_and_state)"
 [ "$STATE" = "OPEN" ] || refuse "PR #$PR is $STATE, not OPEN"
 [ "$HEAD" = "$SHA" ] || refuse "PR #$PR head is $HEAD, not the reviewed commit $SHA"
 
+LIST=".github/expected-checks.txt"
+base="$(gh pr view "$PR" --json baseRefName --jq '.baseRefName')" && [ -n "$base" ] ||
+  refuse "cannot read the base branch of PR #$PR, so which $LIST applies is unknown"
+changed="$(gh api --paginate "repos/{owner}/{repo}/pulls/$PR/files" --jq '.[].filename')" ||
+  refuse "cannot list the files PR #$PR changes, so which $LIST applies is unknown"
+ref="$base"
+if grep -Fxq -- "$LIST" <<< "$changed"; then ref="$SHA"; fi
+list="$(gh api -X GET "repos/{owner}/{repo}/contents/$LIST" -f ref="$ref" -H "Accept: application/vnd.github.raw+json")" ||
+  refuse "cannot read $LIST at $ref, so the expected checks are unknown (if the branch has none yet, add it)"
+expected="$(printf '%s\n' "$list" | tr -d '\r' | awk '!/^[[:space:]]*(#|$)/')"
+[ -n "$expected" ] || refuse "$LIST at $ref names no checks"
+
 deadline=$(( $(date +%s) + TIMEOUT_MIN * 60 ))
 while :; do
   # `gh pr checks` exits non-zero while checks are pending or failing, so its
@@ -69,22 +89,30 @@ while :; do
   failed=$(printf '%s\n' "$checks" | awk -F'\t' '$1=="fail" || $1=="cancel" {print $2}')
   pending=$(printf '%s\n' "$checks" | awk -F'\t' '$1=="pending" {print $2}')
 
+  # Expected names that are not listed at all.
+  missing="$(awk -F'\t' 'NR==FNR { seen[$2]=1; next } !($0 in seen)' <(printf '%s\n' "$checks") <(printf '%s\n' "$expected"))"
+
   if [ -n "$failed" ]; then
     echo "Checks on PR #$PR:" >&2
     printf '%s\n' "$checks" | sed 's/^/  /' >&2
     refuse "failed or cancelled check(s): $(printf '%s' "$failed" | paste -sd, -)"
   fi
-  if [ "$total" -gt 0 ] && [ -z "$pending" ]; then
+  if [ "$total" -gt 0 ] && [ -z "$pending" ] && [ -z "$missing" ]; then
     break
   fi
   if [ "$(date +%s)" -ge "$deadline" ]; then
     if [ "$total" -eq 0 ]; then
       refuse "PR #$PR has no checks after ${TIMEOUT_MIN} min; CI did not run"
     fi
+    if [ -n "$missing" ]; then
+      refuse "expected check(s) never reported after ${TIMEOUT_MIN} min: $(printf '%s' "$missing" | paste -sd, -)"
+    fi
     refuse "checks still running after ${TIMEOUT_MIN} min: $(printf '%s' "$pending" | paste -sd, -)"
   fi
   if [ "$total" -eq 0 ]; then
     echo "waiting: no checks reported yet on PR #$PR"
+  elif [ -z "$pending" ]; then
+    echo "waiting: expected check(s) not listed yet: $(printf '%s' "$missing" | paste -sd, -)"
   else
     echo "waiting: $(printf '%s\n' "$pending" | grep -c .) of $total check(s) still running"
   fi

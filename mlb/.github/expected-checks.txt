@@ -1,0 +1,9 @@
+# Check names every pull request in this repo reports (NBA_analytics#660).
+# tools/merge_when_green.sh merges only when each one is listed and finished.
+# One name per line, exactly as `gh pr checks` shows it; a skipped job counts.
+# Change this with the workflows: .github/scripts/test-merge-when-green.sh
+# compares it with the jobs of the pull_request workflows.
+Quick checks (changed areas, fabrication guard, front-office gates 5/6)
+Web suite
+R pipeline tests
+test-git-noninteractive
