@@ -169,6 +169,8 @@ run_stage <- function(script_name, description, call_fn = NULL, entry_fn = NULL,
           get(call_fn, envir = .GlobalEnv, mode = "function", inherits = FALSE)()
         } else {
           warning(sprintf("call_fn '%s' not found as a function after sourcing %s.", call_fn, script_name))
+          log_warn(sprintf("Stage function not found, nothing was run: %s() in %s", call_fn, script_name),
+                   script = "run_full_pipeline.R", stage = script_name, description = description)
         }
       }
       # C-2: declared-entry-point existence check (does not invoke — the script self-runs).

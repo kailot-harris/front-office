@@ -152,7 +152,12 @@ source("tools/forecast_engine.R")     # -> compute_game_forecast() (Variant 1 sh
 # Returns a named logical vector by NFL_TEAMS abbreviation. NA = unknown = no adjustment: every team
 # if this season's file or the schedule fails, only the teams that needed last season's if that one
 # fails. One bad chart or schedule row costs at most the team or game it belongs to, not the league
-# (live_qb_charts(), qb_starters_finished_games()). Those cases are logged. Not detected:
+# (live_qb_charts(), qb_starters_finished_games()). Those cases are logged.
+#
+# This season's chart empty or unreadable (#491): one warning, and the result carries the attribute
+# "depth_chart" with `state` "held_back" or "reused" and `why`, so the caller can tell it from "no team is
+# on a backup". `when_unavailable` decides which. `save_chart = TRUE` (the forecast stage only) keeps the
+# usable chart in `last_good_file` for "reuse_last_good". Not detected:
 # - a finished game with a wrong season, game type or team code. Its teams lose that week, which early
 #   in the season can mean a silent comparison with last season; a wrong team code can also give
 #   another team an extra week.
@@ -160,12 +165,50 @@ source("tools/forecast_engine.R")     # -> compute_game_forecast() (Variant 1 sh
 # ------------------------------------------------------------------------------------------
 get_live_qb_backup_flags <- function(sch = readRDS(CACHE_SCHEDULES),
                                      load_charts = function(season) nflreadr::load_depth_charts(seasons = season),
-                                     at = Sys.time()) {
+                                     at = Sys.time(),
+                                     when_unavailable = QB_DEPTH_CHART_UNAVAILABLE_ACTION,
+                                     last_good_file = CACHE_QB_DEPTH_LAST_GOOD,
+                                     save_chart = FALSE) {
   warn <- function(msg, why = NULL) log_warn(msg, call = "get_live_qb_backup_flags()", error_message = why)
   teams <- names(NFL_TEAMS)
+  held_back <- function(why) structure(setNames(rep(NA, length(teams)), teams),
+                                       depth_chart = list(state = "held_back", why = why))
+
+  load_error <- NULL
+  charts <- tryCatch(as.data.frame(load_charts(CURRENT_SEASON)), error = function(e) {
+    load_error <<- conditionMessage(e)
+    NULL
+  })
+  problem <- if (is.null(load_error)) depth_chart_problem(charts) else "it could not be read"
+  reused <- NULL
+  if (!is.null(problem)) {
+    outcome <- "The adjustment is held back"
+    if (when_unavailable == "reuse_last_good") {
+      saved <- tryCatch(readRDS(last_good_file), error = function(e) NULL, warning = function(w) NULL)
+      if (is.null(depth_chart_problem(saved))) {
+        newest <- max(as.POSIXct(saved$dt, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), na.rm = TRUE)
+        age <- as.numeric(difftime(at, newest, units = "days"))
+        stated <- sprintf("the last good chart, from %s UTC (%.1f days old)", format(newest, "%Y-%m-%d %H:%M", tz = "UTC"), age)
+        if (age <= QB_DEPTH_SNAPSHOT_MAX_AGE_DAYS) reused <- list(state = "reused", why = problem, chart = stated)
+        else outcome <- sprintf("%s is too old (limit %d days)", stated, QB_DEPTH_SNAPSHOT_MAX_AGE_DAYS)
+      } else outcome <- "There is no saved chart to use instead"
+    }
+    if (is.null(reused)) {
+      warn(sprintf("The %d depth chart cannot be used: %s. %s: no quarterback adjustment for any team in this run.",
+                   CURRENT_SEASON, problem, outcome), load_error)
+      return(held_back(problem))
+    }
+    warn(sprintf("The %d depth chart cannot be used: %s. Quarterback adjustments use %s.",
+                 CURRENT_SEASON, problem, reused$chart), load_error)
+    charts <- saved
+  }
 
   tryCatch({
-    charts <- live_qb_charts(as.data.frame(load_charts(CURRENT_SEASON)), at, CURRENT_SEASON, note = warn)
+    charts <- live_qb_charts(charts, at, CURRENT_SEASON, note = warn)
+    if (save_chart && is.null(problem) && nrow(charts) > 0L) {
+      tryCatch(write_rds_atomic(charts, last_good_file), error = function(e)
+        warn("The depth chart could not be saved for a later run. This run is not affected.", conditionMessage(e)))
+    }
     starts <- qb_starters_finished_games(charts, sch, CURRENT_SEASON, note = warn)
     no_start <- setdiff(teams, starts$team)
     if (length(no_start) > 0L) {
@@ -197,11 +240,22 @@ get_live_qb_backup_flags <- function(sch = readRDS(CACHE_SCHEDULES),
       warn(sprintf("No earlier starting quarterback to compare with for: %s. No quarterback adjustment for them.",
                    paste(no_earlier, collapse = ", ")))
     }
+    if (!is.null(reused)) attr(flags, "depth_chart") <- reused
     flags
   }, error = function(e) {
     warn("Quarterback-backup flags could not be worked out; no quarterback adjustment for any team.", conditionMessage(e))
-    setNames(rep(NA, length(teams)), teams)
+    held_back("the flags could not be worked out")
   })
+}
+
+# The quarterback half of run_team_ratings()'s summary line. "0 games" only when the flags are known.
+qb_adjustment_summary <- function(n_adjusted, flags) {
+  chart <- attr(flags, "depth_chart")
+  if (identical(chart$state, "held_back")) return(sprintf("quarterback adjustment held back for every game (depth chart: %s)", chart$why))
+  n_unknown <- sum(is.na(unlist(flags)))
+  paste0(sprintf("%d games with a QB-backup adjustment", n_adjusted),
+         if (!is.null(chart)) sprintf(" (from %s)", chart$chart),
+         if (n_unknown > 0L) sprintf(" (not known for %d teams)", n_unknown))
 }
 
 # Pythagorean exponent - see header comment. Not a config.R modeling constant
@@ -500,7 +554,7 @@ run_team_ratings <- function() {
     }
 
     # QB-injury adjustment lookup table for upcoming games
-    qb_backup_lookup <- get_live_qb_backup_flags(sch)
+    qb_backup_lookup <- get_live_qb_backup_flags(sch, save_chart = TRUE)
 
     if (!"location" %in% names(upcoming)) {
       log_warn("Schedules have no location column: neutral-site games cannot be recognised and get the home term.",
@@ -585,8 +639,8 @@ run_team_ratings <- function() {
     }
 
     projected_matchups <- bind_rows(projected_rows)
-    log_info(sprintf("Adjustments applied: %d games with a QB-backup adjustment, %d games ensembled with a live Elo rating.",
-                      n_qb_adjusted, n_elo_ensembled), call = "run_team_ratings()")
+    log_info(sprintf("Adjustments applied: %s, %d games ensembled with a live Elo rating.",
+                      qb_adjustment_summary(n_qb_adjusted, qb_backup_lookup), n_elo_ensembled), call = "run_team_ratings()")
 
     if (n_skipped > 0) {
       log_warn(sprintf("Skipped %d of %d upcoming games due to missing team ratings.",

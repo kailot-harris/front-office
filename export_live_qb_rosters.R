@@ -23,6 +23,7 @@
 # ==============================================================================
 
 if (!exists("LIVE_QB_CHANGE_MIN_CONSECUTIVE_PASSES") || !exists("WEB_JSON_LIVE_QB_ROSTERS")) source("config.R")
+if (!exists("depth_chart_problem")) source(file.path("tools", "qb_injury_features.R"))
 if (!exists("qbc_short_name")) source(file.path("tools", "live_qb_change", "qb_change_rule.R"))
 
 .lqr_iso_now <- function(now = Sys.time()) format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
@@ -36,8 +37,8 @@ if (!exists("qbc_short_name")) source(file.path("tools", "live_qb_change", "qb_c
 # Current starter per team: the latest `dt`
 # snapshot's pos_abb == "QB" & pos_rank == 1 row. depth: nflreadr::load_depth_charts(CURRENT_SEASON).
 lqr_current_starters <- function(depth) {
-  need <- c("dt", "team", "gsis_id", "pos_abb", "pos_rank")
-  if (!is.data.frame(depth) || !all(need %in% names(depth))) stop("depth chart lacks columns: ", paste(need, collapse = ", "))
+  problem <- depth_chart_problem(depth)
+  if (!is.null(problem)) stop("the depth chart cannot be used: ", problem)
   d <- depth[depth$pos_abb %in% "QB" & depth$pos_rank %in% 1 & !is.na(depth$gsis_id), , drop = FALSE]
   d <- d[order(d$team, d$dt, decreasing = c(FALSE, TRUE), method = "radix"), , drop = FALSE]
   d <- d[!duplicated(d$team), , drop = FALSE]
@@ -113,9 +114,10 @@ build_live_qb_rosters <- function(starters, rosters, fit, season, week, teams = 
        qb_change = qc$qb_change, teams = out_teams)
 }
 
-run_export_live_qb_rosters <- function(out_file = WEB_JSON_LIVE_QB_ROSTERS, fit_file = LIVE_QB_CHANGE_FIT_FILE) {
+run_export_live_qb_rosters <- function(out_file = WEB_JSON_LIVE_QB_ROSTERS, fit_file = LIVE_QB_CHANGE_FIT_FILE,
+                                       load_charts = function(season) nflreadr::load_depth_charts(seasons = season)) {
   for (f in c(CACHE_ROSTERS, CACHE_SCHEDULES)) if (!file.exists(f)) stop("export_live_qb_rosters: missing ", f)
-  depth <- as.data.frame(nflreadr::load_depth_charts(seasons = CURRENT_SEASON))
+  depth <- as.data.frame(load_charts(CURRENT_SEASON))
   starters <- lqr_current_starters(depth)
   fit <- if (file.exists(fit_file)) jsonlite::fromJSON(fit_file, simplifyVector = FALSE) else NULL
   week <- lqr_active_week(readRDS(CACHE_SCHEDULES), CURRENT_SEASON)
