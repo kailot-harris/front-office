@@ -391,6 +391,8 @@ export const PR_TIER_SPECS: string[] = [
   'data-freshness.spec.ts',
   // The settings store runs on every page, before first paint (NFL_analytics#511).
   'settings-store.spec.ts',
+  // The shared footer is on every page (NBA_analytics#645).
+  'site-footer.spec.ts',
 ];
 
 /**
