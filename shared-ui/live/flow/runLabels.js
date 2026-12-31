@@ -90,6 +90,9 @@ export function computeRunWpDelta(plays, team, startIdx, endIdx) {
  * Strictly causal: plays after `upToIndex` are never read. When `points` (FlowPoint[]) is
  * supplied, `startX` and `endX` use the chart x coordinates; otherwise they fall back to
  * play indices.
+ *
+ * The stored score can drop and recover between feed rows (NBA_analytics#687), so it is read
+ * only on scoring plays and never allowed to fall: a point counts once.
  */
 export function detectUnansweredRuns(plays, options = {}) {
   if (!Array.isArray(plays) || plays.length === 0) return [];
@@ -135,10 +138,13 @@ export function detectUnansweredRuns(plays, options = {}) {
 
   for (let i = 0; i <= limit; i++) {
     const p = plays[i];
-    const dh = p.homeScore - prevH;
-    const da = p.awayScore - prevA;
-    prevH = p.homeScore;
-    prevA = p.awayScore;
+    if (!p.scoring) continue;
+    const homeScore = Math.max(prevH, p.homeScore);
+    const awayScore = Math.max(prevA, p.awayScore);
+    const dh = homeScore - prevH;
+    const da = awayScore - prevA;
+    prevH = homeScore;
+    prevA = awayScore;
 
     if (dh > 0 && da === 0) {
       if (runTeam === 'home') {
