@@ -1,0 +1,49 @@
+acquired Sat Dec 26 18:46:52 EST 2026
+Warning message:
+package 'dplyr' was built under R version 4.5.3 
+paired games 354  early 205  late 149 
+
+== Part 2: same games, logged (W) vs fixed code
+   late   n      W      A      B slopeW slopeB
+1 FALSE 205 0.5961 0.5941 0.6018 0.9857 0.9952
+2  TRUE 149 0.7287 0.7346 0.7308 0.4029 0.3867
+drop W                                       n=354 +0.1326  dates (+0.0362, +0.2230; 49)  weeks (+0.0513, +0.1974; 8)
+drop B                                       n=354 +0.1289  dates (+0.0473, +0.2098; 49)  weeks (+0.0431, +0.1816; 8)
+drop A                                       n=354 +0.1404  dates (+0.0498, +0.2242; 49)  weeks (+0.0715, +0.2037; 8)
+PRIMARY D (W-B)                              n=354 +0.0037  dates (-0.0152, +0.0231; 49)  weeks (-0.0196, +0.0241; 8)
+check D (W-A)                                n=354 -0.0078  dates (-0.0220, +0.0067; 49)  weeks (-0.0337, +0.0073; 8)
+check D without 17-25 Oct batches            n=288 +0.0123  dates (-0.0099, +0.0339; 42)  weeks (-0.0021, +0.0267; 7)
+check D without week of 23 Nov               n=316 -0.0001  dates (-0.0213, +0.0205; 46)  weeks (-0.0217, +0.0242; 8)
+check D without unwitnessed                  n=321 +0.0049  dates (-0.0163, +0.0264; 46)  weeks (-0.0262, +0.0286; 8)
+drop without 17-25 Oct batches p             n=288 +0.1627  dates (+0.0700, +0.2550; 42)  weeks (+0.1113, +0.2192; 7)
+drop without 17-25 Oct batches pB            n=288 +0.1504  dates (+0.0592, +0.2360; 42)  weeks (+0.1028, +0.1963; 7)
+D leaving each team out: -0.0037 0.01 
+mean/max |W-B| in points by batch
+    late batch  n mean   max
+1  FALSE 10-17 41 5.57 21.27
+2  FALSE 10-22 10 7.17 36.67
+3  FALSE 10-24  8 6.28 15.28
+4  FALSE 10-25  7 6.14 22.08
+5  FALSE 10-27 45 3.81 18.78
+6  FALSE 11-03 45 3.15 14.06
+7  FALSE 11-10 49 3.68 12.93
+8   TRUE 11-17 51 2.53 10.92
+9   TRUE 11-24 38 1.79  7.23
+10  TRUE 12-01 37 1.20  6.68
+11  TRUE 12-08 23 1.81  7.25
+recomputed p vs logged, max diff: 5.006894e-05  mean |travel term| 0.7058403 
+late: without minus with travel term         n=238 -0.0008  dates (-0.0105, +0.0086; 34)  weeks (-0.0070, +0.0080; 6)
+
+== Part 3: age, fixed code, all replayed games 364 
+trend per 30 days B                          n=364 +0.1178  dates (+0.0483, +0.1921; 51)  weeks (+0.0550, +0.2267; 8)
+trend per 30 days A                          n=364 +0.1272  dates (+0.0551, +0.2049; 51)  weeks (+0.0661, +0.2403; 8)
+trend B without week of 23 Nov               n=319 +0.1149  dates (+0.0369, +0.1954; 45)  weeks (+0.0308, +0.2492; 7)
+added season-margin term pB early            n=205 +0.0640  dates (-0.0088, +0.1546; 27)  weeks (+0.0367, +0.1237; 4)
+added season-margin term pB late             n=159 +0.1238  dates (+0.0474, +0.2270; 24)  weeks (+0.0423, +0.1602; 4)
+added season-margin term pA early            n=205 +0.0546  dates (-0.0197, +0.1494; 27)  weeks (+0.0242, +0.1073; 4)
+added season-margin term pA late             n=159 +0.1244  dates (+0.0481, +0.2199; 24)  weeks (+0.0351, +0.1569; 4)
+
+== Part 4: chance, all 448 logged
+largest slope change 0.7 at 2026-11-16  at 17 Nov 0.605 
+share of shuffles at least as big: 0.0745 
+released Sat Dec 26 18:49:02 EST 2026
