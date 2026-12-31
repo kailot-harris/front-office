@@ -13,7 +13,7 @@ import ramps from './fo-ramps.json';
  *
  * Selectors match app/fo-themes.css: the first theme is also :root (so the page is right
  * before any script runs), the system scheme picks light or dark, and an explicit
- * data-mode on <html> (the footer toggle) beats both.
+ * data-mode on <html> (the settings panel) beats both.
  *
  * `accent` is MLB's own league ramp (sites.mlb), matching --fo-accent on this site.
  */
