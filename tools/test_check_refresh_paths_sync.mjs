@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Tests for tools/check_refresh_paths_sync.mjs using scratch copies of the
 // fixtures in tools/fixtures/refresh_paths/ (never writes the sport mirrors).
-import { mkdtempSync, mkdirSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { parseSlotPaths } from './check_refresh_paths_sync.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const script = join(here, 'check_refresh_paths_sync.mjs');
@@ -58,5 +59,9 @@ t('a stale exception fails', r.status === 1 && r.out.includes('STALE exception i
 r = run(null);
 t('the real slot script and subtree workflows agree', r.status === 0);
 t('the real run has no known exceptions', !r.out.includes('[SKIP] known exception') && !r.out.includes('known exception(s)'));
+
+// Playoff finals are written to postseason.json; unlisted, a slot run would write them and never commit them.
+const slot = parseSlotPaths(readFileSync(join(here, 'run_refresh_slot.ps1'), 'utf8'));
+t('the NFL slot refresh stages postseason.json', slot.nfl.includes('web/public/data/postseason.json'));
 
 process.exit(failed ? 1 : 0);
