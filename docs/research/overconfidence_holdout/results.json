@@ -1,0 +1,543 @@
+{
+  "audit": {
+    "source_commit": "fca7becae990247d55c49fac29bc819ed390149e",
+    "run_at": "2026-12-27 11:19",
+    "games_scored": 2460
+  },
+  "passes": true,
+  "passes_weekly": true,
+  "weekly_disagrees": false,
+  "gain": 0.05535254,
+  "season_gains": {
+    "2024-25": 0.03852204,
+    "2025-26": 0.07218303
+  },
+  "slope": {
+    "now": 0.51181171,
+    "fixed": 0.79024363
+  },
+  "zero_inside": false,
+  "verdict": "cannot be told apart (checks disagree)",
+  "detectable": 0.03196284,
+  "intervals": [
+    {
+      "check": "main",
+      "block": "week",
+      "n": 2460,
+      "stat": "gain",
+      "est": 0.05535254,
+      "lo": 0.04360919,
+      "hi": 0.06719269,
+      "blocks": 50,
+      "optimistic": false
+    },
+    {
+      "check": "main",
+      "block": "week",
+      "n": 2460,
+      "stat": "slope now",
+      "est": 0.51181171,
+      "lo": 0.42777941,
+      "hi": 0.59789812,
+      "blocks": 50,
+      "optimistic": false
+    },
+    {
+      "check": "main",
+      "block": "week",
+      "n": 2460,
+      "stat": "slope fixed",
+      "est": 0.79024363,
+      "lo": 0.69553898,
+      "hi": 0.89283657,
+      "blocks": 50,
+      "optimistic": false
+    },
+    {
+      "check": "main",
+      "block": "team_season",
+      "n": 2460,
+      "stat": "gain",
+      "est": 0.05535254,
+      "lo": 0.02563495,
+      "hi": 0.08956064,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "main",
+      "block": "team_season",
+      "n": 2460,
+      "stat": "slope now",
+      "est": 0.51181171,
+      "lo": 0.23379744,
+      "hi": 0.80658423,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "main",
+      "block": "team_season",
+      "n": 2460,
+      "stat": "slope fixed",
+      "est": 0.79024363,
+      "lo": 0.59101715,
+      "hi": 0.99765901,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "2024-25 alone",
+      "block": "week",
+      "n": 1230,
+      "stat": "gain",
+      "est": 0.03852204,
+      "lo": 0.02671425,
+      "hi": 0.04976993,
+      "blocks": 25,
+      "optimistic": true
+    },
+    {
+      "check": "2024-25 alone",
+      "block": "week",
+      "n": 1230,
+      "stat": "slope now",
+      "est": 0.67225207,
+      "lo": 0.57258316,
+      "hi": 0.7881178,
+      "blocks": 25,
+      "optimistic": true
+    },
+    {
+      "check": "2024-25 alone",
+      "block": "week",
+      "n": 1230,
+      "stat": "slope fixed",
+      "est": 0.82359585,
+      "lo": 0.71093699,
+      "hi": 0.95607564,
+      "blocks": 25,
+      "optimistic": true
+    },
+    {
+      "check": "2024-25 alone",
+      "block": "team_season",
+      "n": 1230,
+      "stat": "gain",
+      "est": 0.03852204,
+      "lo": -0.00059657,
+      "hi": 0.08568357,
+      "blocks": 30,
+      "optimistic": false
+    },
+    {
+      "check": "2024-25 alone",
+      "block": "team_season",
+      "n": 1230,
+      "stat": "slope now",
+      "est": 0.67225207,
+      "lo": 0.25084806,
+      "hi": 1.17633386,
+      "blocks": 30,
+      "optimistic": false
+    },
+    {
+      "check": "2024-25 alone",
+      "block": "team_season",
+      "n": 1230,
+      "stat": "slope fixed",
+      "est": 0.82359585,
+      "lo": 0.49301103,
+      "hi": 1.18806996,
+      "blocks": 30,
+      "optimistic": false
+    },
+    {
+      "check": "2025-26 alone",
+      "block": "week",
+      "n": 1230,
+      "stat": "gain",
+      "est": 0.07218303,
+      "lo": 0.05222509,
+      "hi": 0.09129808,
+      "blocks": 25,
+      "optimistic": true
+    },
+    {
+      "check": "2025-26 alone",
+      "block": "week",
+      "n": 1230,
+      "stat": "slope now",
+      "est": 0.39433716,
+      "lo": 0.28213464,
+      "hi": 0.50498271,
+      "blocks": 25,
+      "optimistic": true
+    },
+    {
+      "check": "2025-26 alone",
+      "block": "week",
+      "n": 1230,
+      "stat": "slope fixed",
+      "est": 0.75895741,
+      "lo": 0.60974718,
+      "hi": 0.90857252,
+      "blocks": 25,
+      "optimistic": true
+    },
+    {
+      "check": "2025-26 alone",
+      "block": "team_season",
+      "n": 1230,
+      "stat": "gain",
+      "est": 0.07218303,
+      "lo": 0.02839767,
+      "hi": 0.12311332,
+      "blocks": 30,
+      "optimistic": false
+    },
+    {
+      "check": "2025-26 alone",
+      "block": "team_season",
+      "n": 1230,
+      "stat": "slope now",
+      "est": 0.39433716,
+      "lo": 0.01303992,
+      "hi": 0.77027981,
+      "blocks": 30,
+      "optimistic": false
+    },
+    {
+      "check": "2025-26 alone",
+      "block": "team_season",
+      "n": 1230,
+      "stat": "slope fixed",
+      "est": 0.75895741,
+      "lo": 0.53175591,
+      "hi": 1.00213907,
+      "blocks": 30,
+      "optimistic": false
+    },
+    {
+      "check": "weekly forecasts",
+      "block": "week",
+      "n": 2460,
+      "stat": "gain",
+      "est": 0.05249929,
+      "lo": 0.04111841,
+      "hi": 0.06433879,
+      "blocks": 50,
+      "optimistic": false
+    },
+    {
+      "check": "weekly forecasts",
+      "block": "week",
+      "n": 2460,
+      "stat": "slope now",
+      "est": 0.51172395,
+      "lo": 0.42690739,
+      "hi": 0.59876374,
+      "blocks": 50,
+      "optimistic": false
+    },
+    {
+      "check": "weekly forecasts",
+      "block": "week",
+      "n": 2460,
+      "stat": "slope fixed",
+      "est": 0.77339016,
+      "lo": 0.67705522,
+      "hi": 0.87918383,
+      "blocks": 50,
+      "optimistic": false
+    },
+    {
+      "check": "weekly forecasts",
+      "block": "team_season",
+      "n": 2460,
+      "stat": "gain",
+      "est": 0.05249929,
+      "lo": 0.02334583,
+      "hi": 0.08547885,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "weekly forecasts",
+      "block": "team_season",
+      "n": 2460,
+      "stat": "slope now",
+      "est": 0.51172395,
+      "lo": 0.23352093,
+      "hi": 0.80505495,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "weekly forecasts",
+      "block": "team_season",
+      "n": 2460,
+      "stat": "slope fixed",
+      "est": 0.77339016,
+      "lo": 0.57546881,
+      "hi": 0.97592221,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "without each team's first 10 games",
+      "block": "week",
+      "n": 2150,
+      "stat": "gain",
+      "est": 0.05997689,
+      "lo": 0.0473613,
+      "hi": 0.0733504,
+      "blocks": 46,
+      "optimistic": false
+    },
+    {
+      "check": "without each team's first 10 games",
+      "block": "week",
+      "n": 2150,
+      "stat": "slope now",
+      "est": 0.48626643,
+      "lo": 0.39247604,
+      "hi": 0.58434979,
+      "blocks": 46,
+      "optimistic": false
+    },
+    {
+      "check": "without each team's first 10 games",
+      "block": "week",
+      "n": 2150,
+      "stat": "slope fixed",
+      "est": 0.78934897,
+      "lo": 0.68039077,
+      "hi": 0.89654563,
+      "blocks": 46,
+      "optimistic": false
+    },
+    {
+      "check": "without each team's first 10 games",
+      "block": "team_season",
+      "n": 2150,
+      "stat": "gain",
+      "est": 0.05997689,
+      "lo": 0.02635386,
+      "hi": 0.09877313,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "without each team's first 10 games",
+      "block": "team_season",
+      "n": 2150,
+      "stat": "slope now",
+      "est": 0.48626643,
+      "lo": 0.20432688,
+      "hi": 0.79624427,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "without each team's first 10 games",
+      "block": "team_season",
+      "n": 2150,
+      "stat": "slope fixed",
+      "est": 0.78934897,
+      "lo": 0.58842266,
+      "hi": 1.01025118,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "with the Cup finals",
+      "block": "week",
+      "n": 2462,
+      "stat": "gain",
+      "est": 0.055044,
+      "lo": 0.04302275,
+      "hi": 0.06692246,
+      "blocks": 50,
+      "optimistic": false
+    },
+    {
+      "check": "with the Cup finals",
+      "block": "week",
+      "n": 2462,
+      "stat": "slope now",
+      "est": 0.51216639,
+      "lo": 0.42819576,
+      "hi": 0.59843482,
+      "blocks": 50,
+      "optimistic": false
+    },
+    {
+      "check": "with the Cup finals",
+      "block": "week",
+      "n": 2462,
+      "stat": "slope fixed",
+      "est": 0.78901476,
+      "lo": 0.69418887,
+      "hi": 0.89262715,
+      "blocks": 50,
+      "optimistic": false
+    },
+    {
+      "check": "with the Cup finals",
+      "block": "team_season",
+      "n": 2462,
+      "stat": "gain",
+      "est": 0.055044,
+      "lo": 0.02500736,
+      "hi": 0.08921151,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "with the Cup finals",
+      "block": "team_season",
+      "n": 2462,
+      "stat": "slope now",
+      "est": 0.51216639,
+      "lo": 0.23382997,
+      "hi": 0.80873859,
+      "blocks": 60,
+      "optimistic": false
+    },
+    {
+      "check": "with the Cup finals",
+      "block": "team_season",
+      "n": 2462,
+      "stat": "slope fixed",
+      "est": 0.78901476,
+      "lo": 0.58928941,
+      "hi": 0.9949976,
+      "blocks": 60,
+      "optimistic": false
+    }
+  ],
+  "parts": [
+    {
+      "part": "both seasons, daily",
+      "forecast": "now",
+      "games": 2460,
+      "log_loss": 0.68501252,
+      "brier": 0.24399139,
+      "slope": 0.51181171,
+      "favorite_chance": 0.66580134,
+      "favorites_won": 1465
+    },
+    {
+      "part": "both seasons, daily",
+      "forecast": "update",
+      "games": 2460,
+      "log_loss": 0.62965998,
+      "brier": 0.2193877,
+      "slope": 0.79024363,
+      "favorite_chance": 0.68329199,
+      "favorites_won": 1590
+    },
+    {
+      "part": "both seasons, weekly",
+      "forecast": "now",
+      "games": 2460,
+      "log_loss": 0.68494842,
+      "brier": 0.24392778,
+      "slope": 0.51172395,
+      "favorite_chance": 0.66606118,
+      "favorites_won": 1467
+    },
+    {
+      "part": "both seasons, weekly",
+      "forecast": "update",
+      "games": 2460,
+      "log_loss": 0.63244913,
+      "brier": 0.22060983,
+      "slope": 0.77339016,
+      "favorite_chance": 0.68331256,
+      "favorites_won": 1579
+    },
+    {
+      "part": "2024-25",
+      "forecast": "now",
+      "games": 1230,
+      "log_loss": 0.66568178,
+      "brier": 0.23557079,
+      "slope": 0.67225207,
+      "favorite_chance": 0.65700244,
+      "favorites_won": 762
+    },
+    {
+      "part": "2024-25",
+      "forecast": "update",
+      "games": 1230,
+      "log_loss": 0.62715973,
+      "brier": 0.2188079,
+      "slope": 0.82359585,
+      "favorite_chance": 0.68222976,
+      "favorites_won": 796
+    },
+    {
+      "part": "2025-26",
+      "forecast": "now",
+      "games": 1230,
+      "log_loss": 0.70434327,
+      "brier": 0.252412,
+      "slope": 0.39433716,
+      "favorite_chance": 0.67460024,
+      "favorites_won": 703
+    },
+    {
+      "part": "2025-26",
+      "forecast": "update",
+      "games": 1230,
+      "log_loss": 0.63216023,
+      "brier": 0.2199675,
+      "slope": 0.75895741,
+      "favorite_chance": 0.68435423,
+      "favorites_won": 794
+    },
+    {
+      "part": "a team's first 10 games",
+      "forecast": "now",
+      "games": 310,
+      "log_loss": 0.64788631,
+      "brier": 0.22833887,
+      "slope": 0.68473571,
+      "favorite_chance": 0.67529516,
+      "favorites_won": 189
+    },
+    {
+      "part": "a team's first 10 games",
+      "forecast": "update",
+      "games": 310,
+      "log_loss": 0.62460588,
+      "brier": 0.21795679,
+      "slope": 0.79913092,
+      "favorite_chance": 0.68232806,
+      "favorites_won": 199
+    },
+    {
+      "part": "players who appeared",
+      "forecast": "now",
+      "games": 2460,
+      "log_loss": 0.64170218,
+      "brier": 0.22396426,
+      "slope": 0.72471678,
+      "favorite_chance": 0.6818652,
+      "favorites_won": 1575
+    },
+    {
+      "part": "players who appeared",
+      "forecast": "update",
+      "games": 2460,
+      "log_loss": 0.60506412,
+      "brier": 0.20794093,
+      "slope": 0.80715035,
+      "favorite_chance": 0.70827955,
+      "favorites_won": 1670
+    }
+  ],
+  "games_without_box_score": 0
+}

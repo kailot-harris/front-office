@@ -1,0 +1,19 @@
+{
+ "skill": "stat-study v1.3", "issue": "kailot-harris/NBA_analytics#637", "seed": 637, "n_boot": 2000,
+ "fix": "update", "weight": 12, "home": 2.4, "sigma": 11.8, "seasons": [2025, 2026],
+ "primary": "mean log-loss of the current rebuilt forecast minus that of the forecast with this season's games in the player ratings, daily, both seasons together, Cup finals left out",
+ "smallest_gain": 0.001, "season_worse_limit": 0.002,
+ "pass": "gain at least 0.001; neither season worse by more than 0.002; calibration slope closer to 1 than the current forecast's",
+ "secondary": ["calibration slope of the fixed forecast"],
+ "descriptive": ["each season", "weekly forecasts", "first 10 games", "Brier score", "favorites", "line-ups of players who appeared"],
+ "blocks": ["week", "team_season"],
+ "checks": ["main", "2024-25 alone", "2025-26 alone", "weekly forecasts", "without each team's first 10 games", "with the Cup finals"],
+ "known_scores": [
+  "2024-25 and 2025-26 home win shares and simple rating models' scores, kailot-harris/NBA_analytics#561",
+  "This forecast has never been rebuilt or scored on 2024-25 or 2025-26, with or without a fix",
+  "Choosing seasons 2019-20 to 2023-24, 5,741 games: every figure in docs/research/overconfidence_fix/results.json, among them log-loss 0.6803 now and 0.6513 with this fix, slope 0.52 and 0.65",
+  "2026-27 logged forecasts, 448 games: log-loss 0.6589, slope 0.68"
+ ],
+ "data_files": "docs/research/season_rebuild_inputs.json; rebuilt forecasts and new ratings in docs/research/overconfidence_holdout_inputs.json, both committed before the score",
+ "rehearsal": "made-up seasons in tests/test_overconfidence_holdout.R; the ratings code is also run on 2023-24, a choosing season"
+}
