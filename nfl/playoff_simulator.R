@@ -41,6 +41,12 @@
 #   Conf. Champ.:   the two Divisional-round winners, higher remaining seed hosts.
 #   Super Bowl:     the two Conference Champions (cross-conference), neutral site, no HCA term.
 #
+# FINISHED PLAYOFF GAMES (NFL_analytics#561): once the postseason starts, games with a final
+# score in CACHE_SCHEDULES are not simulated again. A beaten team is at 0 for every later round,
+# and the champion ends at 1. Only the remaining games are drawn. The league's own pairings
+# are used once they are on the schedule; if they disagree with our seeds, the owner is warned.
+# See .playoff_results().
+#
 # ------------------------------------------------------------------------------------------
 # REAL CURRENT PLAYOFF FIELD - REAL NFL TIEBREAKER PROCEDURE (updated 2026-09-17; read before
 # trusting the output as "the" playoff picture):
@@ -130,11 +136,103 @@ source("nfl_tiebreakers.R")
 # remaining seed always hosts" rule). `apply_hca` = FALSE only for the neutral-site Super Bowl.
 # Returns the WINNING seed number.
 # ------------------------------------------------------------------------------------------
-.simulate_game <- function(high_seed, low_seed, rating_by_seed, apply_hca = TRUE) {
+# `decided` is the winning seed of a game already played, NA otherwise. The random number is
+# drawn either way, so a finished game does not shift the draws of the games after it.
+.simulate_game <- function(high_seed, low_seed, rating_by_seed, apply_hca = TRUE, decided = NA) {
   hca <- if (apply_hca) NFL_HCA else 0
   rating_diff <- rating_by_seed[[as.character(high_seed)]] - rating_by_seed[[as.character(low_seed)]]
   p_high_win <- pnorm((rating_diff + hca) / NFL_MARGIN_SIGMA)
-  if (runif(1) < p_high_win) high_seed else low_seed
+  high_wins <- runif(1) < p_high_win
+  if (!is.na(decided)) return(decided)
+  if (high_wins) high_seed else low_seed
+}
+
+# ------------------------------------------------------------------------------------------
+# .playoff_results(): what CURRENT_SEASON's playoff rows of CACHE_SCHEDULES already settle.
+# Returns, per round (WC/DIV/CON/SB), `games` (the scheduled pairings, home/away), `won` and
+# `lost` (team abbreviations). A game counts as played when both scores are present and differ;
+# a team on the next round's schedule has won the round before, even if that score is missing.
+# ------------------------------------------------------------------------------------------
+.PLAYOFF_ROUNDS <- c("WC", "DIV", "CON", "SB")
+
+.playoff_results <- function(sch) {
+  post <- sch[which(sch$season == CURRENT_SEASON & sch$game_type %in% .PLAYOFF_ROUNDS), , drop = FALSE]
+  games <- won <- lost <- setNames(vector("list", length(.PLAYOFF_ROUNDS)), .PLAYOFF_ROUNDS)
+  for (rd in .PLAYOFF_ROUNDS) {
+    g <- post[post$game_type == rd, , drop = FALSE]
+    margin <- g$home_score - g$away_score
+    tied <- which(margin == 0)
+    if (length(tied) > 0) {
+      log_warn(sprintf("Playoff game(s) with a tied score, treated as not finished: %s.",
+                       paste(sprintf("%s %s at %s", rd, g$away_team[tied], g$home_team[tied]), collapse = ", ")),
+               call = "run_playoff_simulator()")
+    }
+    home_won <- which(margin > 0)
+    away_won <- which(margin < 0)
+    games[[rd]] <- data.frame(home = as.character(g$home_team), away = as.character(g$away_team))
+    won[[rd]]  <- as.character(c(g$home_team[home_won], g$away_team[away_won]))
+    lost[[rd]] <- as.character(c(g$away_team[home_won], g$home_team[away_won]))
+  }
+  for (i in seq_len(length(.PLAYOFF_ROUNDS) - 1L)) {
+    next_round <- games[[i + 1L]]
+    won[[i]] <- union(won[[i]], setdiff(c(next_round$home, next_round$away), lost[[i]]))
+  }
+  list(games = games, won = won, lost = lost)
+}
+
+# ------------------------------------------------------------------------------------------
+# .conference_results(): .playoff_results() in one conference's seed numbers. `pairs` holds each
+# round's scheduled pairings as c(high_seed, low_seed); `bye` is the seed without a Wild Card
+# game (1, unless the full schedule shows another team resting).
+# ------------------------------------------------------------------------------------------
+.conference_results <- function(results, seed_table) {
+  as_seeds <- function(teams) {
+    s <- seed_table$seed[match(teams, seed_table$team)]
+    s[!is.na(s)]
+  }
+  pairs <- lapply(results$games, function(g) {
+    p <- lapply(seq_len(NROW(g)), function(i) sort(as_seeds(c(g$home[i], g$away[i]))))
+    p[lengths(p) == 2L]
+  })
+  resting <- setdiff(seed_table$seed, unlist(pairs$WC))
+  list(pairs = pairs, won = lapply(results$won, as_seeds), lost = lapply(results$lost, as_seeds),
+       bye = if (length(resting) == NFL_PLAYOFF_BYES_PER_CONF) resting else 1L)
+}
+
+# Pairings for one round: games on the schedule first, everyone else best seed against worst.
+.pair_round <- function(alive, scheduled) {
+  known <- Filter(function(p) all(p %in% alive), scheduled)
+  open  <- sort(setdiff(alive, unlist(known)))
+  n <- length(open) %/% 2L
+  pairs <- c(known, lapply(seq_len(n), function(i) c(open[i], open[length(open) + 1L - i])))
+  pairs[order(vapply(pairs, function(p) p[1], numeric(1)))]
+}
+
+# The side of `pair` already known to have won, or NA when the game is open (or the facts clash).
+.decided_winner <- function(pair, won, lost) {
+  first  <- pair[1] %in% won || pair[2] %in% lost
+  second <- pair[2] %in% won || pair[1] %in% lost
+  if (first == second) NA else if (first) pair[1] else pair[2]
+}
+
+# Warn when the league's schedule and our own field or seeds do not agree.
+.check_playoff_schedule <- function(results, seed_tables) {
+  field_teams <- unlist(lapply(seed_tables, function(x) x$team), use.names = FALSE)
+  scheduled <- unique(unlist(lapply(results$games, function(g) c(g$home, g$away)), use.names = FALSE))
+  outside <- setdiff(scheduled, field_teams)
+  if (length(outside) > 0) {
+    log_warn(sprintf("Playoff schedule has team(s) outside our 14-team field: %s. Playoff probabilities may be wrong.",
+                     paste(outside, collapse = ", ")), call = "run_playoff_simulator()")
+  }
+  for (conf in names(seed_tables)) {
+    wc <- .conference_results(results, seed_tables[[conf]])$pairs$WC
+    odd <- Filter(function(p) sum(p) != 9L || p[1] == 1L, wc)  # 2-7, 3-6 and 4-5 all add up to 9
+    if (length(odd) > 0) {
+      log_warn(sprintf("%s Wild Card schedule disagrees with our seeds (%s). The scheduled games are used.", conf,
+                       paste(vapply(odd, function(p) paste(p, collapse = " v "), ""), collapse = ", ")),
+               call = "run_playoff_simulator()")
+    }
+  }
 }
 
 # ------------------------------------------------------------------------------------------
@@ -142,9 +240,10 @@ source("nfl_tiebreakers.R")
 # tracking each team's count of Wild Card / Divisional / Conference Championship / Super Bowl
 # wins. Uses a deterministic RNG seed (default 42L) and restores .Random.seed on exit so
 # repeated runs are reproducible without mutating the caller's global RNG stream.
+# `results` (from .playoff_results()) fixes the games already played; NULL simulates them all.
 # Returns a named list of count vectors keyed by team abbreviation.
 # ------------------------------------------------------------------------------------------
-.simulate_bracket <- function(seed_tables, n_sims, seed = 42L) {
+.simulate_bracket <- function(seed_tables, n_sims, seed = 42L, results = NULL) {
   if (!is.null(seed)) {
     had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
     if (had_seed) old_seed <- get(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
@@ -169,7 +268,11 @@ source("nfl_tiebreakers.R")
   seed_to_team   <- lapply(seed_tables, function(x) setNames(x$team, as.character(x$seed)))
   seed_to_rating <- lapply(seed_tables, function(x) setNames(x$power_rating, as.character(x$seed)))
 
-  wc_matchups <- list(c(2, 7), c(3, 6), c(4, 5))
+  known <- lapply(seed_tables, function(x) .conference_results(results, x))
+  wc_matchups <- lapply(names(seed_tables), function(conf) {
+    .pair_round(setdiff(seed_tables[[conf]]$seed, known[[conf]]$bye), known[[conf]]$pairs$WC)
+  })
+  names(wc_matchups) <- names(seed_tables)
 
   for (i in seq_len(n_sims)) {
     conf_champion_seed <- list()
@@ -177,29 +280,29 @@ source("nfl_tiebreakers.R")
     for (conf in names(seed_tables)) {
       rating_by_seed <- seed_to_rating[[conf]]
       s2t <- seed_to_team[[conf]]
+      kn  <- known[[conf]]
 
       # Wild Card round (#1 seed byes - no game, no wc_wins increment for it).
       wc_winner_seeds <- integer(0)
-      for (m in wc_matchups) {
-        w <- .simulate_game(m[1], m[2], rating_by_seed, apply_hca = TRUE)
+      for (m in wc_matchups[[conf]]) {
+        w <- .simulate_game(m[1], m[2], rating_by_seed, decided = .decided_winner(m, kn$won$WC, kn$lost$WC))
         wc_wins[[s2t[[as.character(w)]]]] <- wc_wins[[s2t[[as.character(w)]]]] + 1L
         wc_winner_seeds <- c(wc_winner_seeds, w)
       }
 
       # Divisional round: reseed remaining 4 (1 + three WC winners) by original seed,
       # pair best-vs-worst and 2nd-best-vs-2nd-worst (live-verified reseeding rule).
-      remaining <- sort(c(1L, wc_winner_seeds))
-      div_pairs <- list(c(remaining[1], remaining[4]), c(remaining[2], remaining[3]))
+      div_pairs <- .pair_round(c(kn$bye, wc_winner_seeds), kn$pairs$DIV)
       div_winner_seeds <- integer(0)
       for (m in div_pairs) {
-        w <- .simulate_game(m[1], m[2], rating_by_seed, apply_hca = TRUE)
+        w <- .simulate_game(m[1], m[2], rating_by_seed, decided = .decided_winner(m, kn$won$DIV, kn$lost$DIV))
         div_wins[[s2t[[as.character(w)]]]] <- div_wins[[s2t[[as.character(w)]]]] + 1L
         div_winner_seeds <- c(div_winner_seeds, w)
       }
 
       # Conference Championship: the two Divisional winners, higher seed hosts.
-      cc_high <- min(div_winner_seeds); cc_low <- max(div_winner_seeds)
-      w <- .simulate_game(cc_high, cc_low, rating_by_seed, apply_hca = TRUE)
+      m <- sort(div_winner_seeds)
+      w <- .simulate_game(m[1], m[2], rating_by_seed, decided = .decided_winner(m, kn$won$CON, kn$lost$CON))
       cc_wins[[s2t[[as.character(w)]]]] <- cc_wins[[s2t[[as.character(w)]]]] + 1L
       conf_champion_seed[[conf]] <- w
     }
@@ -211,7 +314,9 @@ source("nfl_tiebreakers.R")
     afc_rating <- seed_to_rating[[confs[1]]][[as.character(conf_champion_seed[[confs[1]]])]]
     nfc_rating <- seed_to_rating[[confs[2]]][[as.character(conf_champion_seed[[confs[2]]])]]
     p_afc_win <- pnorm((afc_rating - nfc_rating) / NFL_MARGIN_SIGMA)  # no HCA - neutral site
-    sb_winner <- if (runif(1) < p_afc_win) afc_team else nfc_team
+    afc_wins <- runif(1) < p_afc_win
+    sb_winner <- .decided_winner(c(afc_team, nfc_team), results$won$SB, results$lost$SB)
+    if (is.na(sb_winner)) sb_winner <- if (afc_wins) afc_team else nfc_team
     sb_wins[[sb_winner]] <- sb_wins[[sb_winner]] + 1L
   }
 
@@ -294,7 +399,9 @@ run_playoff_simulator <- function(seed = 42L) {
 
     # ---- Monte Carlo simulate the full reseeding bracket ----
     seed_tables <- list(AFC = afc_seeds, NFC = nfc_seeds)
-    sim_counts  <- .simulate_bracket(seed_tables, N_SIMULATIONS, seed = seed)
+    results     <- .playoff_results(sch)
+    .check_playoff_schedule(results, seed_tables)
+    sim_counts  <- .simulate_bracket(seed_tables, N_SIMULATIONS, seed = seed, results = results)
 
     field <- field |>
       mutate(
