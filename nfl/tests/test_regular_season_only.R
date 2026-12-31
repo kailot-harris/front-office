@@ -193,6 +193,14 @@ ok("and is logged with its id",
      all(vapply(unclassifiable, grepl, logical(1), x = warned, fixed = TRUE)),
    paste(warned, collapse = " | "))
 
+# The team page applies the same rule in TypeScript (web/lib/regularSeasonById.ts,
+# NFL_analytics#525); both suites read one fixture, so a change to either rule shows.
+shared <- fromJSON("tests/fixtures/regular_season_ids.json")$cases
+got <- regular_season_by_id(shared$id)
+differs <- !mapply(identical, as.logical(got), as.logical(shared$regular))
+ok("regular_season_by_id() agrees with the fixture shared with TypeScript",
+   nrow(shared) > 0 && !any(differs), paste(shQuote(shared$id[differs]), collapse = " "))
+
 cat("--- team ratings stage ---\n")
 # The real stage on a fixture, so a broken team-totals join fails here and not at 04:15.
 Sys.setenv(NFL_PROJECT_DIR = tmp)

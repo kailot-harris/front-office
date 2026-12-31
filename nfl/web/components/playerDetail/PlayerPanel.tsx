@@ -87,9 +87,9 @@ function IdentityBlock({ detail }: { detail: PlayerDetail }) {
       </div>
       <div className="min-w-0 text-xs text-slate-400 space-y-0.5">
         <p className="font-mono">
-          #{detail.jerseyNumber ?? '-'}
-          {detail.team ? ` • ${detail.team}` : ''}
-          {detail.position ? ` • ${detail.position}` : ''}
+          {[detail.jerseyNumber !== null ? `#${detail.jerseyNumber}` : null, detail.team, detail.position]
+            .filter(Boolean)
+            .join(' • ')}
           {qb?.stat_basis === '2024-2026' && (
             <span
               title="2024-2026 career sample (fewer than 35 attempts in 2026)"

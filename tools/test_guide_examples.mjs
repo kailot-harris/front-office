@@ -126,11 +126,31 @@ test('one-league sections only use that league', () => {
 test('site header copies match, and drift is caught', () => {
   assert.deepEqual(checkHeader(ROOT), []);
   const tmp = mkdtempSync(join(tmpdir(), 'hdr-'));
-  for (const f of ['index.html', 'guide/index.html', 'how-it-works/index.html']) {
+  for (const f of ['index.html', 'guide/index.html', 'how-it-works/index.html', 'assets/site-header.css', 'shared-ui/SettingsPanel.tsx']) {
     mkdirSync(dirname(join(tmp, f)), { recursive: true });
     cpSync(join(ROOT, f), join(tmp, f));
   }
   const g = join(tmp, 'guide/index.html');
   writeFileSync(g, readFileSync(g, 'utf8').replace('>MLB</a>', '>Baseball</a>'));
   assert.equal(checkHeader(tmp).length, 1);
+});
+
+test('the header check covers the settings gear, its scripts and its shared styles', () => {
+  const problems = (file, from, to) => {
+    const tmp = mkdtempSync(join(tmpdir(), 'gear-'));
+    for (const f of ['index.html', 'guide/index.html', 'how-it-works/index.html', 'assets/site-header.css', 'shared-ui/SettingsPanel.tsx']) {
+      mkdirSync(dirname(join(tmp, f)), { recursive: true });
+      const text = readFileSync(join(ROOT, f), 'utf8');
+      if (f === file) assert.ok(text.includes(from), `${file} has ${from}`);
+      writeFileSync(join(tmp, f), f === file ? text.replace(from, to) : text);
+    }
+    return checkHeader(tmp).join();
+  };
+  for (const page of ['index.html', 'guide/index.html', 'how-it-works/index.html']) {
+    assert.match(problems(page, 'class="fo-set-gear"', 'class="gear"'), /settings gear/);
+    assert.match(problems(page, 'assets/fo-settings-panel.js', 'assets/other.js'), /fo-settings-panel\.js/);
+    assert.match(problems(page, 'assets/fo-my-teams.js" defer', 'assets/other.js" defer'), /fo-my-teams\.js/);
+  }
+  assert.match(problems('assets/site-header.css', '.fo-set-btn{', '.fo-set-btn2{'), /SettingsPanel\.tsx/);
+  assert.match(problems('assets/site-header.css', '/* settings-panel start', '/* gone'), /settings-panel/);
 });

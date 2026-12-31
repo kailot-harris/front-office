@@ -294,11 +294,13 @@ test_that("accuracy_governance and notify_pipeline_ops use genuine pre-game bloc
   )
   saveRDS(acc_hist, gov_env$CACHE_ACCURACY_HISTORY)
   gov_env$CACHE_SCHEDULES <- file.path(tmp_cache, "schedules.rds")
-  saveRDS(data.frame(season = 2026L, week = 10L, away_team = "BAL", home_team = "PIT",
-                     home_score = 13L, away_score = 13L), gov_env$CACHE_SCHEDULES)
+  saveRDS(data.frame(game_id = c("2026_10_BAL_PIT", "2026_10_MIA_BUF", "2026_10_LV_KC", "2026_01_ARI_SF"),
+                     game_type = "REG", season = 2026L, week = c(10L, 10L, 10L, 1L),
+                     away_team = c("BAL", "MIA", "LV", "ARI"), home_team = c("PIT", "BUF", "KC", "SF"),
+                     home_score = c(13L, NA, NA, NA), away_score = c(13L, NA, NA, NA)), gov_env$CACHE_SCHEDULES)
 
   pred_log <- data.frame(
-    game_id = c("g1", "g2", "b1"),
+    game_id = c("2026_10_MIA_BUF", "2026_10_LV_KC", "2026_01_ARI_SF"),
     week = c(10L, 10L, 1L),
     home_team = c("BUF", "KC", "SF"),
     away_team = c("MIA", "LV", "ARI"),

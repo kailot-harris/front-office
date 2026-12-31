@@ -6,7 +6,7 @@
 # model on, the input the browser's web/lib/live/accountability.ts needs.
 #
 # Only rows CACHE_PREDICTION_ACCURACY_LOG wrote as LOGGED_PREGAME are exported, and only from
-# LIVE_ACCOUNTABILITY_START_DATE onward. That filter is the whole point of the file: the same
+# LIVE_ACCOUNTABILITY_START_DATE onward, and only regular-season games (NFL_analytics#518). That filter is the whole point of the file: the same
 # log also holds BACKTEST_PREWEEK rows, which are projections produced after the game. Mixing
 # those into a public accuracy number would flatter the model, so the filter happens here, in
 # the pipeline, rather than being left to the browser to get right.
@@ -19,6 +19,7 @@
 # ==============================================================================
 
 if (!exists("LIVE_ACCOUNTABILITY_START_DATE") || !exists("WEB_JSON_LIVE_ACCOUNTABILITY")) source("config.R")
+if (!exists("regular_season_rows", mode = "function")) source("R/regular_season.R")
 
 .lac_iso_now <- function(now = Sys.time()) format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
@@ -78,9 +79,12 @@ build_live_accountability <- function(log, since = LIVE_ACCOUNTABILITY_START_DAT
 
 run_export_live_accountability <- function(out_file = WEB_JSON_LIVE_ACCOUNTABILITY,
                                            log_file = CACHE_PREDICTION_ACCURACY_LOG,
-                                           since = LIVE_ACCOUNTABILITY_START_DATE) {
+                                           since = LIVE_ACCOUNTABILITY_START_DATE,
+                                           schedule_file = CACHE_SCHEDULES) {
   if (!file.exists(log_file)) stop("export_live_accountability: missing ", log_file)
-  payload <- build_live_accountability(as.data.frame(readRDS(log_file)), since)
+  if (!file.exists(schedule_file)) stop("export_live_accountability: missing ", schedule_file)
+  log <- regular_season_rows(as.data.frame(readRDS(log_file)), readRDS(schedule_file))
+  payload <- build_live_accountability(log, since)
   dir.create(dirname(out_file), recursive = TRUE, showWarnings = FALSE)
   txt <- jsonlite::toJSON(payload, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = NA)
   writeLines(txt, out_file, useBytes = TRUE)

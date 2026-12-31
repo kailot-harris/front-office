@@ -31,6 +31,43 @@ suppressPackageStartupMessages({
 })
 
 source(file.path(.THIS_DIR, "config.R"), local = TRUE)
+# cd_ss_position_group() (G / F / C, or NA) and the SS_NBA_POSITIONS it needs.
+source(file.path(.THIS_DIR, "R", "standard_scores.R"), local = TRUE)
+source(file.path(.THIS_DIR, "R", "clutch_defense_standard_scores.R"), local = TRUE)
+
+# One team's roster rows from the ESPN roster response.
+#
+# ESPN lists nearly every player as G, F or C, but any single listing can be
+# finer: on 2026-12-30 one traded player's changed from "F" to "PF", and the raw
+# value reached five published files (NBA_analytics#674). Every published
+# projection takes its position from this cache, so the group is set here.
+# A listing with no group is stored as NA with a [WARN] line, never guessed: a
+# bench player's odd listing should not cost the day. A projected player
+# without a position is not silent either: build_defense_dataset.R fails on it,
+# which the run reports as a [FAIL] line and keeps yesterday's defense file.
+roster_rows <- function(athletes, team_name, team_id) {
+  raw <- athletes$position$abbreviation
+  if (is.null(raw)) raw <- rep(NA_character_, length(athletes$id))
+  position <- cd_ss_position_group(raw)
+
+  who <- sprintf("%s (%s, id %s)", athletes$displayName, team_name, athletes$id)
+  for (i in which(is.na(position))) {
+    message(sprintf(">>> [WARN] sync_rosters.R: %s has position '%s', which is not a guard, forward or center listing; stored as missing.",
+                    who[i], raw[i]))
+  }
+  for (i in which(!is.na(position) & position != raw)) {
+    message(sprintf(">>> [ROSTER] %s: position '%s' stored as '%s'.", who[i], raw[i], position[i]))
+  }
+
+  tibble(
+    team_name   = team_name,
+    team_id     = as.integer(team_id),
+    player_id   = as.integer(athletes$id),
+    player_name = athletes$displayName,
+    position    = position,
+    jersey      = athletes$jersey
+  )
+}
 
 sync_active_rosters <- function() {
   cat("\n==================================================================\n")
@@ -81,14 +118,7 @@ sync_active_rosters <- function() {
     
     athletes <- roster_resp$athletes
     
-    roster_list[[i]] <- tibble(
-      team_name   = clean_team,
-      team_id     = as.integer(team_id),
-      player_id   = as.integer(athletes$id),
-      player_name = athletes$displayName,
-      position    = athletes$position$abbreviation,
-      jersey      = athletes$jersey
-    )
+    roster_list[[i]] <- roster_rows(athletes, clean_team, team_id)
     
     Sys.sleep(0.05) # Polite micro-delay
   }

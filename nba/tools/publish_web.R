@@ -514,7 +514,9 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 .scan_stage_warnings <- function(log_lines) {
   window <- .pw_run_window(log_lines)
   hits <- grep(">>> \\[(WARN|FAIL|FAILED)\\]", window, value = TRUE)
-  as.character(hits)
+  # The gate's own blank-row lines (below) are not a stage's warning: a second gate
+  # run in the same window must not count it, or fail on it in the strict modes.
+  as.character(hits[!grepl(.PW_TSQ_MARK, hits, fixed = TRUE)])
 }
 
 .scan_rotation_failures <- function(log_lines) {
@@ -588,12 +590,91 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
     character(0))
 }
 
+# BLANK SHOT QUALITY ROWS (NBA_analytics#663, #667): a game with no play-by-play
+# leaves both teams' rolling shot quality rows blank with a reason, and gate G
+# accepts up to four such teams. D says so in the log and the Discord post, so a
+# blank that lasts for days is seen, with the count against G's cap
+# (NBA_analytics#669). It is never fatal, not even with fail_on_warnings, and it
+# changes nothing G accepts or blocks.
+# Returns the blank teams by window, in the file's window order. Attribute
+# "reasons": each blank team's recorded reasons (null_reasons$row on both ends,
+# every window), NA where an end records none.
+.pw_shot_quality_blanks <- function(web_data_dir = WEB_DATA_DIR) {
+  p <- file.path(web_data_dir, "momentum_board.json")
+  tsq <- if (file.exists(p)) tryCatch(jsonlite::fromJSON(p, simplifyVector = FALSE)$team_shot_quality, error = function(e) NULL)
+  out <- list(); why <- list()
+  for (k in as.character(unlist(tsq$windows))) {
+    for (r in tsq$by_window[[k]]$rows) {
+      if (!is.list(r) || !isFALSE(r$complete)) next   # not a row object, or a complete row
+      team <- if (is.character(r$team) && length(r$team) == 1L && nzchar(trimws(r$team))) r$team else "unknown team"
+      out[[k]] <- sort(c(out[[k]], team))
+      for (e in c("offence", "defence")) {
+        x <- r[[e]]$null_reasons$row
+        why[[team]] <- unique(c(why[[team]], if (is.character(x) && length(x) == 1L && nzchar(trimws(x))) x else NA_character_))
+      }
+    }
+  }
+  attr(out, "reasons") <- why
+  out
+}
+
+# The cap gate G applies, read from the test helper that owns it so the two cannot
+# drift. NA when the helper cannot be read; the line then gives the count alone.
+.PW_TSQ_HELPER <- file.path("web", "tests", "helpers", "shotQualityBlanks.ts")
+.pw_shot_quality_cap <- function(helper = file.path(PROJECT_DIR, .PW_TSQ_HELPER)) {
+  src <- if (file.exists(helper)) readLines(helper, warn = FALSE) else character(0)
+  m <- regmatches(src, regexec("^export const MAX_BLANK_TEAMS = ([0-9]+);", src))
+  n <- unlist(lapply(m, function(x) if (length(x) == 2L) x[2]))
+  if (length(n) == 1L) as.integer(n) else NA_integer_
+}
+
+.PW_TSQ_MARK <- "publish_web: rolling shot quality "
+.PW_TSQ_BLANK_MARK <- paste0(.PW_TSQ_MARK, "is blank for")
+.PW_TSQ_UNREAD_MARK <- paste0(.PW_TSQ_MARK, "blank-row check could not be read")
+.pw_shot_quality_blank_count <- function(blanks, cap = .pw_shot_quality_cap()) {
+  n <- length(unique(unlist(blanks)))
+  if (is.na(cap)) sprintf("%d team(s)", n) else sprintf("%d of at most %d team(s)", n, cap)
+}
+# What the rows themselves record, in words. One reason shared by every blank
+# row is quoted; a missing or differing reason is said plainly, with its teams.
+.pw_shot_quality_blank_reasons <- function(blanks) {
+  why <- attr(blanks, "reasons")
+  teams <- sort(unique(unlist(blanks)))
+  pairs <- do.call(rbind, lapply(teams, function(t) data.frame(team = t, reason = if (length(why[[t]])) why[[t]] else NA_character_, stringsAsFactors = FALSE)))
+  tidy <- function(x) substr(gsub("[[:space:]]+", " ", x), 1L, 120L)
+  given <- unique(pairs$reason[!is.na(pairs$reason)])
+  none <- unique(pairs$team[is.na(pairs$reason)])
+  if (length(given) == 1L && !length(none)) return(sprintf("the recorded reason is \"%s\"", tidy(given)))
+  if (!length(given)) return(sprintf("the rows record no reason (%s)", paste(none, collapse = ", ")))
+  parts <- c(vapply(given, function(g) sprintf("\"%s\" (%s)", tidy(g), paste(unique(pairs$team[which(pairs$reason == g)]), collapse = ", ")), character(1)),
+             if (length(none)) sprintf("no reason recorded (%s)", paste(none, collapse = ", ")))
+  paste("the rows do not record one shared reason:", paste(parts, collapse = "; "))
+}
+
+.pw_shot_quality_blank_line <- function(blanks, cap = .pw_shot_quality_cap()) {
+  if (!length(blanks)) return(character(0))
+  sprintf(">>> [WARN] %s %s (%s) in window(s) %s; %s.",
+          .PW_TSQ_BLANK_MARK, .pw_shot_quality_blank_count(blanks, cap),
+          paste(sort(unique(unlist(blanks))), collapse = ", "), paste(names(blanks), collapse = ", "),
+          .pw_shot_quality_blank_reasons(blanks))
+}
+
+# The warning path must never stop the gate or hide its report: any error while
+# reading the block becomes one [WARN] line with the error message.
+.pw_shot_quality_blank_report <- function(web_data_dir = WEB_DATA_DIR, cap = .pw_shot_quality_cap()) {
+  tryCatch(.pw_shot_quality_blank_line(.pw_shot_quality_blanks(web_data_dir), cap),
+           error = function(e) sprintf(">>> [WARN] %s: %s", .PW_TSQ_UNREAD_MARK,
+                                       substr(gsub("[[:space:]]+", " ", conditionMessage(e)), 1L, 200L)))
+}
+
 .assert_log_scan <- function(log_lines, fail_on_warnings, web_data_dir = WEB_DATA_DIR,
-                             season = CURRENT_SEASON, now = Sys.time()) {
+                             season = CURRENT_SEASON, now = Sys.time(), tsq_cap = .pw_shot_quality_cap()) {
   warns <- .scan_stage_warnings(log_lines)
   rot <- .scan_rotation_failures(log_lines)
   cap <- .pw_scan_cap_sheet_failures(log_lines)
   lws <- .pw_scan_leaders_windows_skipped(log_lines)
+  tsq_blank <- .pw_shot_quality_blank_report(web_data_dir, tsq_cap)
+  tsq_unread <- any(grepl(.PW_TSQ_UNREAD_MARK, tsq_blank, fixed = TRUE))
   bs <- lapply(.PW_BOARDS, .pw_board_state, log_lines = log_lines, web_data_dir = web_data_dir, season = season, now = now)
   any_bad <- any(vapply(bs, function(x) x$bad, logical(1)))   # a failed board with nothing readable to keep: D fails
   isolated <- c(rot, cap, lws, unlist(lapply(bs, function(x) if (!x$bad) x$hits)))
@@ -612,15 +693,19 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
        fatal = fail_on_warnings || any_bad,
        warnings = warns,
        rotation_failures = rot,
+       shot_quality_blanks = tsq_blank,
        detail = c(if (length(warns)) paste0("    ", warns)
                   else "    no stage [WARN]/[FAIL] lines since the last run-start banner",
                   if (length(isolated)) paste0("    [ISOLATED, never fatal] ", isolated),
+                  if (length(tsq_blank)) paste0("    ", tsq_blank),
                   board_detail),
-       summary = sprintf("%d stage warning(s) surfaced%s%s%s%s%s", length(warns),
+       summary = sprintf("%d stage warning(s) surfaced%s%s%s%s%s%s", length(warns),
                          if (fail_on_warnings) " (fatal)" else " (reported, non-fatal)",
                          if (length(rot)) sprintf("; %d isolated rotation failure(s) (never fatal)", length(rot)) else "",
                          if (length(cap)) "; cap sheet FAILED, last good file kept (never fatal)" else "",
                          if (length(lws)) "; League Leaders game windows skipped (never fatal)" else "",
+                         if (tsq_unread) "; blank-row check of rolling shot quality could not be read (never fatal)"
+                         else if (length(tsq_blank)) "; rolling shot quality rows blank (never fatal)" else "",
                          board_summary))
 }
 
@@ -1889,14 +1974,23 @@ PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
 # Deploy observability notification (ported from NFL_analytics#40 / #41).
 #
 # Posts the publish gate outcome to NBA_DISCORD_WEBHOOK (with fallback to
-# DISCORD_WEBHOOK_URL, read via Sys.getenv, never hardcoded):
+# DISCORD_WEBHOOK_URL, read via Sys.getenv, never hardcoded). A BLOCKED live
+# publish also falls back to DISCORD_WEBHOOK, the name set on the pipeline host,
+# except in slot A, whose wrapper (front-office run_slot_a.ps1) posts the block
+# itself. `poster(url, body)` is replaceable so tests never reach Discord.
 #   * On success or dry-run pass: active_slate, total_games, and any stage
 #     [WARN]/[FAIL] lines surfaced during the run window.
 #   * On blocked gate: the specific assertion(s) that failed plus any stage
 #     [WARN]/[FAIL] lines.
 # ------------------------------------------------------------------------------
-.pw_notify_discord <- function(result) {
+.pw_discord_post <- function(url, body) httr::POST(url, body = body, encode = "json", httr::timeout(6))
+
+.pw_notify_discord <- function(result, poster = .pw_discord_post) {
   webhook_url <- Sys.getenv("NBA_DISCORD_WEBHOOK", Sys.getenv("DISCORD_WEBHOOK_URL", ""))
+  if (!nzchar(webhook_url) && isTRUE(result$blocked) && !isTRUE(result$dry_run) &&
+      !identical(Sys.getenv("FRONT_OFFICE_SLOT"), "A")) {
+    webhook_url <- Sys.getenv("DISCORD_WEBHOOK", "")
+  }
   slate <- if (!is.null(result$slate_published)) result$slate_published$active_slate else NA
   tot_games <- if (!is.null(result$slate_published)) result$slate_published$total_games else NA
   warns <- result$stage_warnings
@@ -1933,6 +2027,11 @@ PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
     list(name = "Fatal Gate Failures", value = failed_text, inline = FALSE),
     list(name = "Stage [WARN]/[FAIL] Lines", value = paste0("```\n", warn_text, "\n```"), inline = FALSE)
   )
+  # Blank rolling shot quality rows (NBA_analytics#669): the count against the cap, teams and windows.
+  if (length(result$shot_quality_blanks)) {
+    fields <- c(fields, list(list(name = "Blank Shot Quality Rows", inline = FALSE,
+      value = sub("^.*rolling shot quality (is blank for )?", "", paste(result$shot_quality_blanks, collapse = "\n")))))
+  }
 
   payload <- list(
     username = "NBA Quant Terminal",
@@ -1950,7 +2049,7 @@ PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
   )
 
   if (!nzchar(webhook_url)) {
-    message(sprintf(">>> publish_web: NBA_DISCORD_WEBHOOK / DISCORD_WEBHOOK_URL not set; skipping Discord notification (status=%s, slate=%s, total_games=%s, warnings=%d).",
+    message(sprintf(">>> publish_web: no Discord webhook set for this outcome; skipping Discord notification (status=%s, slate=%s, total_games=%s, warnings=%d).",
                     status_label, ifelse(is.na(slate), "NA", slate), ifelse(is.na(tot_games), "NA", tot_games), length(warns)))
     return(invisible(FALSE))
   }
@@ -1961,12 +2060,12 @@ PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
   }
 
   res <- tryCatch(
-    httr::POST(webhook_url, body = payload, encode = "json", httr::timeout(6)),
+    poster(webhook_url, payload),
     error = function(e) list(status_code = 500L, message = conditionMessage(e))
   )
   ok <- !is.null(res$status_code) && res$status_code %in% c(200L, 204L)
   if (ok) {
-    message(sprintf(">>> publish_web: posted deploy outcome to NBA_DISCORD_WEBHOOK (status_code=%s).", res$status_code))
+    message(sprintf(">>> publish_web: posted deploy outcome to Discord (status_code=%s).", res$status_code))
   } else {
     message(sprintf(">>> [WARN] publish_web: Discord webhook POST did not return 200/204 (status_code=%s).", res$status_code))
   }
@@ -2366,6 +2465,8 @@ publish_web <- function(dry_run = TRUE,
                     paste(fo_checks$restored, collapse = ", ")))
   }
 
+  for (l in checks[[5]]$shot_quality_blanks) message(l)
+
   cat("\n-- Verdict -----------------------------------------------------\n")
   if (blocked) {
     cat("  BLOCKED - at least one fatal assertion failed. PUBLISHING NOTHING.\n")
@@ -2390,6 +2491,7 @@ publish_web <- function(dry_run = TRUE,
     slate_published = checks[[2]]$published,
     publish_branch_actual = checks[[4]]$branch,
     stage_warnings = checks[[5]]$warnings,
+    shot_quality_blanks = checks[[5]]$shot_quality_blanks,
     stale_payloads = checks[[6]]$stale,
     unstamped_payloads = checks[[6]]$unstamped,
     pending_changes = checks[[3]]$changed,

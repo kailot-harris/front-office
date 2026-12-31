@@ -407,6 +407,7 @@ jobs:
       # a REGRESSION and fails. The baseline is currently empty on purpose --
       # measured green on main at 8a98d89, 2026-10-26.
       - name: Run the web test suite
+        id: suite
         timeout-minutes: 30
         run: npm test
 
@@ -431,14 +432,20 @@ jobs:
 
       - name: Upload test results
         timeout-minutes: 10
-        if: always()
+        # Only when the tests failed or were cut off (step timeout or cancelled
+        # run): uploading every run used up the Actions storage quota.
+        if: ${{ always() && (steps.suite.outcome == 'failure' || steps.suite.outcome == 'cancelled') }}
         # Debug files only: a failed upload (e.g. the account's Actions storage
         # budget is used up) must not turn a passing test run red.
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: web-test-results
-          path: web/test-results
+          # The fixture site export (tests/e2e/fixture-server.mjs) is build output,
+          # over 1,200 files, rebuilt from the commit: not part of the report.
+          path: |
+            web/test-results
+            !web/test-results/e2e-fixture-export/**
           retention-days: 3
           if-no-files-found: warn
 
@@ -457,7 +464,23 @@ jobs:
       - uses: actions/checkout@v4
         timeout-minutes: 10
 
-      - uses: r-lib/actions/setup-r@v2
+      # The self-hosted machine already has R. setup-r would reinstall it on
+      # every run with machine-wide apt and dpkg calls, which fail when another
+      # repo's job does the same at that moment (NBA_analytics#668). If this step finds
+      # a working R 4.5 it does setup-r's other work and setup-r is skipped;
+      # otherwise, and always on hosted runners, setup-r runs as before.
+      - name: Use the installed R if there is one
+        id: host-r
+        timeout-minutes: 5
+        env:
+          RUNNER_KIND: ${{ runner.environment }}
+        run: |
+          bash .github/scripts/test-use-host-r.sh
+          bash .github/scripts/use-host-r.sh 4.5
+
+      - name: Set up R
+        if: ${{ steps.host-r.outputs.found != 'true' }}
+        uses: r-lib/actions/setup-r@v2
         timeout-minutes: 10
         with:
           r-version: '4.5'

@@ -70,6 +70,14 @@ async function rolloverSetup(page) {
 }
 const rolloverReady = () => /loaded/i.test(document.getElementById('dg-status')?.textContent || '') &&
   !!document.querySelector('#dg-yesterday-body a.dg-row-link[data-row-target="replay"]');
+// The settings panel (NBA_analytics#644), open with two followed teams listed: its longest state.
+const settingsOpen = async (page) => {
+  await page.locator('.site-header .fo-set-gear').click();
+  await page.locator('dialog.fo-set-panel').getByRole('button', { name: 'Manage' }).click();
+  await page.locator('#fo-set-team-list li').nth(1).waitFor();
+};
+const TWO_TEAMS = { 'fo-teams': '{"v":1,"teams":[{"sport":"nba","team":"LAL"},{"sport":"nfl","team":"HOU"}]}' };
+const loaded = () => document.readyState === 'complete';
 const PAGES = [
   { path: '', ready: digestLoaded },
   { path: '', name: '(board)', storage: BOARD, ready: digestLoaded },
@@ -83,6 +91,10 @@ const PAGES = [
   { path: '', name: '(rolled over, 375 px)', viewport: { width: 375, height: 812 }, setup: rolloverSetup, ready: rolloverReady },
   { path: 'guide/', ready: () => document.readyState === 'complete' },
   { path: 'how-it-works/', ready: () => document.readyState === 'complete' && !!document.querySelector('.katex') },
+  { path: '', name: '(settings)', storage: TWO_TEAMS, ready: digestLoaded, act: settingsOpen },
+  { path: '', name: '(settings, 390 px)', viewport: { width: 390, height: 844 }, storage: TWO_TEAMS, ready: digestLoaded, act: settingsOpen },
+  { path: 'guide/', name: '(settings)', storage: TWO_TEAMS, ready: loaded, act: settingsOpen },
+  { path: 'how-it-works/', name: '(settings)', storage: TWO_TEAMS, ready: loaded, act: settingsOpen },
 ];
 // Studio theme ids in switcher order; marquee is the default. AXE_THEMES=a,b narrows a local run.
 const THEMES = (process.env.AXE_THEMES || 'marquee,vermilion,terracotta,amberpress,verdant,lantern,current').split(',');

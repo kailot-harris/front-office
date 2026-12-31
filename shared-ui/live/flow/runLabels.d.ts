@@ -69,6 +69,12 @@ export declare function isPinnedWp(wp: number | null | undefined): boolean;
 export declare function formatMinSec(sec: number): string;
 export declare function formatSignedPp(deltaWp: number): string;
 export declare function formatRunWpSummary(run: Pick<UnansweredRun, 'startTeamWp' | 'endTeamWp' | 'deltaWp'>): string | null;
+export declare function computeRunWpDelta(
+  plays: readonly FlowPlay[],
+  team: RunTeam,
+  startIdx: number,
+  endIdx: number,
+): Pick<UnansweredRun, 'startTeamWp' | 'endTeamWp' | 'deltaWp'>;
 export declare function detectUnansweredRuns(plays: readonly FlowPlay[], options?: DetectRunsOptions): UnansweredRun[];
 export declare function computeComebackPace(
   plays: readonly FlowPlay[],

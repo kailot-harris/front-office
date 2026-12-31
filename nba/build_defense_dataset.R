@@ -202,11 +202,17 @@ rim_shift_map <- setNames(split(rim_shift, rim_shift$player_id), rim_shift$playe
 # ------------------------------------------------------------------------------
 # 1. Shooter Detailed Position Mapping (PG, SG, SF, PF, C) from Box Scores
 # ------------------------------------------------------------------------------
+# ESPN lists most players as G, F or C but can send a finer listing ("PF"), so
+# each game's listing is grouped first (NBA_analytics#674). A player with no
+# grouped listing gets no position, with a [WARN] line: events against him are
+# left out of the matchup counts below, never counted as against a center.
 p_stats <- box_df %>%
   filter(!is.na(minutes), as.numeric(minutes) > 0) %>%
+  mutate(pos_group = cd_ss_position_group(athlete_position_abbreviation)) %>%
   group_by(athlete_id = as.character(athlete_id)) %>%
   summarise(
-    pos = names(which.max(table(athlete_position_abbreviation))),
+    pos = if (all(is.na(pos_group))) NA_character_ else names(which.max(table(pos_group))),
+    listings = paste(unique(athlete_position_abbreviation), collapse = ", "),
     games = n(),
     ast_pg = sum(as.numeric(assists), na.rm = TRUE) / games,
     reb_pg = sum(as.numeric(rebounds), na.rm = TRUE) / games,
@@ -218,9 +224,13 @@ p_stats <- box_df %>%
       pos == "G" ~ "SG",
       pos == "F" & reb_pg >= 5.8 ~ "PF",
       pos == "F" ~ "SF",
-      TRUE ~ "C"
+      pos == "C" ~ "C"
     )
   )
+for (i in which(is.na(p_stats$detailed_pos))) {
+  cat(sprintf(">>> [WARN] build_defense_dataset.R: player id %s has box-score position '%s', which is not a guard, forward or center listing; events against this player are left out of the matchup shares.\n",
+              p_stats$athlete_id[i], p_stats$listings[i]))
+}
 
 pos_map <- setNames(p_stats$detailed_pos, p_stats$athlete_id)
 

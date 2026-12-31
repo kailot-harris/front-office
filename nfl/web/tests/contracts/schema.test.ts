@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { DATASET_SCHEMAS, PassingChartSchema } from './schemas';
+import { DATASET_SCHEMAS, PassingChartSchema, passingCatalogEntrySchema } from './schemas';
 import { DATA_DIR, DATA_MANIFEST_FILE, DATASET_FILES, FORECAST_LEDGER_FILE, LANDING_DIGEST_FILE, LIVE_ACCOUNTABILITY_FILE, LIVE_PARAMS_FILE, LIVE_QB_ROSTERS_FILE, LIVE_SEASON_LINES_FILE, LIVE_WP_MODEL_FILE, PASSING_DIR, PLAYER_NAMES_FILE, PLAYER_WPA_FILE, STANDARD_SCORES_SIDECARS, TEAM_CROSSWALK_FILE, TEAMS_INDEX_FILE, loadRaw, passingIndex, readQbPassingFile } from '../helpers/datasets';
 
 describe('dataset files exist and are well-formed JSON', () => {
@@ -95,5 +95,18 @@ describe('per-QB passing chart chunk validation', () => {
       }
       expect(res.success).toBe(true);
     }
+  });
+});
+
+describe('a passing catalog row without a jersey number (NFL_analytics#541)', () => {
+  const row = { ...passingIndex()[0], jersey_number: null, headshot_url: null };
+
+  it('passes with the key present as null', () => {
+    expect(passingCatalogEntrySchema.safeParse(row).success).toBe(true);
+  });
+
+  it.each(['jersey_number', 'headshot_url'])('fails with the %s key dropped', (key) => {
+    const dropped = Object.fromEntries(Object.entries(row).filter(([k]) => k !== key));
+    expect(passingCatalogEntrySchema.safeParse(dropped).success).toBe(false);
   });
 });

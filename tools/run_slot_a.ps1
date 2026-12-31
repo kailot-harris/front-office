@@ -106,8 +106,9 @@ $script:A = @{
     Force = [bool] $Force; GuardHours = $GuardHours
 }
 
-# Send-SlotFailureAlert, Resolve-DiscordWebhook and $WORKSPACE_ROOT. Its main
-# block does not run when dot-sourced.
+# Send-SlotFailureAlert, Resolve-DiscordWebhook, the log readers (Get-LogLength,
+# Read-LogSince, Get-PublishGateFailures) and $WORKSPACE_ROOT. Its main block
+# does not run when dot-sourced.
 . (Join-Path $PSScriptRoot 'run_refresh_slot.ps1')
 
 # Non-interactive git for everything this starts (front-office#330). Uses the
@@ -137,38 +138,6 @@ function Resolve-SportPath {
     return (Join-Path $SportDir $Path)
 }
 
-function Get-LogLength {
-    param([string] $Path)
-    if (Test-Path -LiteralPath $Path) { return (Get-Item -LiteralPath $Path).Length }
-    return [long] 0
-}
-
-function Read-LogSince {
-    <#
-        Text appended to $Path since it was $Offset bytes long. If the file is
-        now shorter (the script rotated it to .old), the whole new file is
-        read: the run's lines are in it.
-    #>
-    param([string] $Path, [long] $Offset)
-    if (-not (Test-Path -LiteralPath $Path)) { return '' }
-    $len = (Get-Item -LiteralPath $Path).Length
-    if ($len -lt $Offset) { $Offset = 0 }
-    if ($len -eq $Offset) { return '' }
-    $fs = [System.IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite')
-    try {
-        [void] $fs.Seek($Offset, 'Begin')
-        $buf = New-Object byte[] ($len - $Offset)
-        $read = 0
-        while ($read -lt $buf.Length) {
-            $n = $fs.Read($buf, $read, $buf.Length - $read)
-            if ($n -le 0) { break }
-            $read += $n
-        }
-        return [System.Text.Encoding]::UTF8.GetString($buf, 0, $read)
-    }
-    finally { $fs.Dispose() }
-}
-
 function Get-SlotAFailures {
     <#
         Failure descriptions for one slot A run, from the log text it appended
@@ -183,35 +152,7 @@ function Get-SlotAFailures {
     $out = New-Object System.Collections.Generic.List[string]
     $lines = @($LogText -split "`r?`n")
 
-    # publish_web.R's assertion table, the same format in all four sports:
-    #   "  [FAIL] G. web dataset contracts & components (vitest ...) - payload FAILS ... - 531/532 passed"
-    # Stage [FAIL] lines from the pipeline have no "<letter>. " id and are not
-    # gate assertions, so they are not matched.
-    $assertions = @()
-    foreach ($l in $lines) {
-        if ($l -match '^\s*\[FAIL\]\s+([A-Z])\.\s+(.+?)\s*$') {
-            $id = $Matches[1]
-            $rest = $Matches[2]
-            $name = ($rest -split '\s+-\s+', 2)[0].Trim()
-            if ($name.Length -gt 90) { $name = $name.Substring(0, 87) + '...' }
-            $key = "$id|$name"
-            if ($assertions -notcontains $key) { $assertions += $key }
-        }
-    }
-    foreach ($a in $assertions) {
-        $id, $name = $a -split '\|', 2
-        $out.Add("$Sport publish gate assertion $id failed ($name)")
-    }
-
-    $blocked = $false
-    foreach ($l in $lines) {
-        if ($l -match 'WEB PUBLISH GATE BLOCKED' -or
-            $l -match 'Publish gate FAILED with exit code' -or
-            $l -match 'publish_web\.R failed with exit code') { $blocked = $true; break }
-    }
-    if ($blocked -and $assertions.Count -eq 0) {
-        $out.Add("$Sport publish gate blocked (no [FAIL] assertion line; the commit or push step failed)")
-    }
+    foreach ($g in @(Get-PublishGateFailures -Sport $Sport -LogText $LogText)) { $out.Add($g) }
 
     if ($ExitCode -ne 0) {
         $reason = ''
