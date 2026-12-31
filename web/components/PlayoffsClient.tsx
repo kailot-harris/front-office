@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { PlayoffDataset } from '@/lib/types';
+import type { PostseasonDataset } from '@/lib/postseason/types';
 import { PlayoffBracketSimulator } from '@/components/PlayoffBracketSimulator';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
@@ -17,9 +18,10 @@ import { MethodologyLink } from '@/components/MethodologyNotes';
 
 interface PlayoffsClientProps {
   dataset: PlayoffDataset;
+  postseason?: PostseasonDataset | null;
 }
 
-export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
+export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset, postseason }) => {
   const afc1 = dataset.afc_seeds[0];
   const nfc1 = dataset.nfc_seeds[0];
   // My Teams (front-office#314): followed rows are marked once the stored list is read.
@@ -112,7 +114,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
       </div>
 
       {/* Playoff Bracket Simulator Component */}
-      <PlayoffBracketSimulator dataset={dataset} />
+      <PlayoffBracketSimulator dataset={dataset} postseason={postseason} />
 
       {/* Bubble Contenders Grid ("In the Hunt") */}
       <div className="space-y-3">
