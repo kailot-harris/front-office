@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-31T02:59:46Z",
+  "generated_at": "2026-12-31T07:32:26Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -29,7 +29,7 @@
       {
         "key": "efg_pct",
         "label": "Effective FG%",
-        "away_value": 46.1,
+        "away_value": 45.5,
         "home_value": 56.9,
         "unit": "pct",
         "higher_is_better": true,
@@ -38,7 +38,7 @@
       {
         "key": "ts_pct",
         "label": "True Shooting %",
-        "away_value": 51.3,
+        "away_value": 50.8,
         "home_value": 62.3,
         "unit": "pct",
         "higher_is_better": true,
@@ -47,7 +47,7 @@
       {
         "key": "tov_pct",
         "label": "Turnover %",
-        "away_value": 17.5,
+        "away_value": 17.3,
         "home_value": 14,
         "unit": "pct",
         "higher_is_better": false,
@@ -65,7 +65,7 @@
       {
         "key": "fta_rate",
         "label": "Free-throw attempt rate (attempts per 100 field-goal attempts)",
-        "away_value": 55.3,
+        "away_value": 54.5,
         "home_value": 35,
         "unit": "per100fga",
         "higher_is_better": true,
@@ -74,8 +74,8 @@
       {
         "key": "ortg",
         "label": "Offensive Rating",
-        "away_value": 95.8,
-        "home_value": 113.5,
+        "away_value": 95.4,
+        "home_value": 113.1,
         "unit": "per100poss",
         "higher_is_better": true,
         "description": "Points scored per 100 estimated Dean Oliver possessions: 100 * PTS / Poss."
@@ -83,8 +83,8 @@
       {
         "key": "drtg",
         "label": "Defensive Rating",
-        "away_value": 113.5,
-        "home_value": 95.8,
+        "away_value": 113.1,
+        "home_value": 95.4,
         "unit": "per100poss",
         "higher_is_better": false,
         "description": "Points allowed per 100 estimated Dean Oliver possessions (equals opponent Offensive Rating)."
@@ -92,8 +92,8 @@
       {
         "key": "pace",
         "label": "Pace",
-        "away_value": 101.3,
-        "home_value": 101.3,
+        "away_value": 101.7,
+        "home_value": 101.7,
         "unit": "poss48",
         "higher_is_better": null,
         "description": "Estimated Dean Oliver possessions per 48 minutes: 48 * Poss / game_minutes."
@@ -146,7 +146,7 @@
         "key": "blocks",
         "label": "Blocks",
         "away_value": 2,
-        "home_value": 11
+        "home_value": 10
       }
     ],
     "box_score": {
@@ -154,8 +154,8 @@
         "minutes": 240,
         "points": 97,
         "fgm": 33,
-        "fga": 76,
-        "fg_pct": 43.4,
+        "fga": 77,
+        "fg_pct": 42.9,
         "fg3m": 4,
         "fg3a": 15,
         "fg3_pct": 26.7,
@@ -172,12 +172,12 @@
         "team_tov": 1,
         "total_tov": 20,
         "pf": 22,
-        "efg_pct": 46.1,
-        "ts_pct": 51.3,
-        "possessions_est": 101.3,
-        "ortg": 95.8,
-        "drtg": 113.5,
-        "pace": 101.3
+        "efg_pct": 45.5,
+        "ts_pct": 50.8,
+        "possessions_est": 101.7,
+        "ortg": 95.4,
+        "drtg": 113.1,
+        "pace": 101.7
       },
       "home_totals": {
         "minutes": 239,
@@ -196,17 +196,17 @@
         "reb": 39,
         "ast": 28,
         "stl": 11,
-        "blk": 11,
+        "blk": 10,
         "tov": 15,
         "team_tov": 0,
         "total_tov": 15,
         "pf": 30,
         "efg_pct": 56.9,
         "ts_pct": 62.3,
-        "possessions_est": 101.3,
-        "ortg": 113.5,
-        "drtg": 95.8,
-        "pace": 101.3
+        "possessions_est": 101.7,
+        "ortg": 113.1,
+        "drtg": 95.4,
+        "pace": 101.7
       },
       "away_players": [
         {
@@ -538,17 +538,17 @@
           "pf": 2,
           "plus_minus": 2,
           "fgm": 1,
-          "fga": 1,
-          "fg_pct": 100,
+          "fga": 2,
+          "fg_pct": 50,
           "fg3m": 0,
           "fg3a": 0,
           "fg3_pct": null,
           "ftm": 0,
           "fta": 0,
           "ft_pct": null,
-          "efg_pct": 100,
-          "ts_pct": 100,
-          "game_score": 0.9
+          "efg_pct": 50,
+          "ts_pct": 50,
+          "game_score": 0.2
         },
         {
           "playerId": "5061589",
@@ -721,7 +721,7 @@
           "reb": 11,
           "ast": 1,
           "stl": 1,
-          "blk": 1,
+          "blk": 0,
           "tov": 1,
           "pf": 4,
           "plus_minus": 9,
@@ -736,7 +736,7 @@
           "ft_pct": 66.7,
           "efg_pct": 42.9,
           "ts_pct": 54.7,
-          "game_score": 11.8
+          "game_score": 11.1
         },
         {
           "playerId": "4066372",
