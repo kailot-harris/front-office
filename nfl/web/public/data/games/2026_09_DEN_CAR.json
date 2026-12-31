@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:10:02Z",
+  "generated_at": "2026-12-31T23:04:48Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -216,7 +216,7 @@
         "teamAbbr": "CAR",
         "playerId": "00-0037007",
         "playerName": "Patrick Jones II",
-        "stat_line": "1.0 SCK, 4 TKL"
+        "stat_line": "1.0 SCK, 3 TKL"
       }
     ],
     "box_score": {
@@ -840,7 +840,7 @@
           "position": "LB",
           "categories": ["defense"],
           "snap_pct": 99,
-          "def_tackles_solo": 7,
+          "def_tackles_solo": 6,
           "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
@@ -1023,9 +1023,9 @@
           "position": "LB",
           "categories": ["defense"],
           "snap_pct": 72,
-          "def_tackles_solo": 4,
+          "def_tackles_solo": 3,
           "def_tackle_assists": 2,
-          "def_tackles_for_loss": 3,
+          "def_tackles_for_loss": 2,
           "def_sacks": 1,
           "def_qb_hits": 1,
           "def_interceptions": 0,
@@ -1258,7 +1258,7 @@
           "position": "CB",
           "categories": ["defense"],
           "snap_pct": 100,
-          "def_tackles_solo": 1,
+          "def_tackles_solo": 2,
           "def_tackle_assists": 2,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
@@ -1556,7 +1556,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -4.306,
+            "value": -4.283,
             "shap_value": -0.2613
           },
           {
@@ -1649,9 +1649,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "DEN",
-          "entering_baseline": -2.435,
+          "entering_baseline": -2.351,
           "realized_value": 9.22,
-          "delta": 11.656,
+          "delta": 11.571,
           "prior_games_n": 8,
           "is_low_sample": false
         },
@@ -1699,14 +1699,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CAR",
-          "entering_baseline": -0.661,
+          "entering_baseline": -0.647,
           "realized_value": 11.141,
-          "delta": 11.802,
+          "delta": 11.789,
           "prior_games_n": 7,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "CAR CPOE (+11.141) showed the largest divergence from entering baseline (-0.661).",
+      "divergence_note": "CAR CPOE (+11.141) showed the largest divergence from entering baseline (-0.647).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

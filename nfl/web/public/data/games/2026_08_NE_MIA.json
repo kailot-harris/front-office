@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:10:01Z",
+  "generated_at": "2026-12-31T23:04:48Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": 14.02,
-        "home_value": 2.34,
+        "home_value": 0.3,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -933,7 +933,7 @@
           "sacks_suffered": 5,
           "sack_yards_lost": -16,
           "passing_epa": 3.05,
-          "passing_cpoe": 2.34,
+          "passing_cpoe": 0.3,
           "carries": 1,
           "rushing_yards": 2,
           "rushing_tds": 0,
@@ -1235,13 +1235,13 @@
           "rushing_first_downs": 0,
           "rushing_epa": -0.6,
           "receptions": 4,
-          "targets": 5,
+          "targets": 6,
           "receiving_yards": 31,
           "receiving_tds": 0,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 0,
-          "receiving_epa": -0.8
+          "receiving_epa": -1.55
         },
         {
           "playerId": "00-0041527",
@@ -1438,8 +1438,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.125,
-        "logit": -1.9462,
+        "model_win_prob": 0.129,
+        "logit": -1.9129,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1469,8 +1469,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -16.521,
-            "shap_value": -1.8017
+            "value": -17.03,
+            "shap_value": -1.7684
           },
           {
             "feature": "gp_avg",
@@ -1612,14 +1612,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "MIA",
-          "entering_baseline": -7.172,
-          "realized_value": 2.336,
-          "delta": 9.508,
+          "entering_baseline": -7.266,
+          "realized_value": 0.3,
+          "delta": 7.566,
           "prior_games_n": 6,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "MIA CPOE (+2.336) showed the largest divergence from entering baseline (-7.172).",
+      "divergence_note": "MIA CPOE (+0.300) showed the largest divergence from entering baseline (-7.266).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

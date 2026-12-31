@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T07:05:46Z",
+  "generated_at": "2026-12-31T23:05:03Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -60,7 +60,7 @@
         "key": "dropback_epa",
         "label": "Dropback EPA",
         "away_value": 0.436,
-        "home_value": -0.046,
+        "home_value": -0.036,
         "unit": "epa",
         "higher_is_better": true,
         "description": "Expected Points Added per dropback pass play"
@@ -69,7 +69,7 @@
         "key": "rush_epa",
         "label": "Rush EPA",
         "away_value": 0.085,
-        "home_value": -0.088,
+        "home_value": -0.103,
         "unit": "epa",
         "higher_is_better": true,
         "description": "Expected Points Added per rushing play"
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": 10.18,
-        "home_value": -16.19,
+        "home_value": -15.75,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -336,9 +336,9 @@
           "def_tackle_assists": 1,
           "def_tackles_for_loss": 1,
           "def_sacks": 1,
-          "def_qb_hits": 1,
+          "def_qb_hits": 2,
           "def_interceptions": 0,
-          "def_pass_defended": 2,
+          "def_pass_defended": 1,
           "def_fumbles_forced": 0
         },
         {
@@ -573,7 +573,7 @@
           "def_sacks": 1,
           "def_qb_hits": 1,
           "def_interceptions": 0,
-          "def_pass_defended": 0,
+          "def_pass_defended": 1,
           "def_fumbles_forced": 0
         },
         {
@@ -1324,7 +1324,7 @@
           "sacks_suffered": 5,
           "sack_yards_lost": -26,
           "passing_epa": -4.82,
-          "passing_cpoe": -18.38,
+          "passing_cpoe": -17.78,
           "carries": 2,
           "rushing_yards": 19,
           "rushing_tds": 0,
@@ -1472,8 +1472,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.571,
-        "logit": 0.2857,
+        "model_win_prob": 0.592,
+        "logit": 0.3739,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1492,19 +1492,19 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": -0.168,
-            "shap_value": 0.0709
+            "shap_value": 0.0436
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": -0.174,
-            "shap_value": 0.1219
+            "shap_value": 0.1173
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -4.82,
-            "shap_value": -0.4549
+            "value": -4.736,
+            "shap_value": -0.2755
           },
           {
             "feature": "gp_avg",
@@ -1540,13 +1540,13 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.06,
-            "shap_value": -0.0315
+            "shap_value": -0.0411
           },
           {
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": 7,
-            "shap_value": 0.3295
+            "shap_value": 0.2799
           }
         ],
         "agreement": "agree"
@@ -1596,9 +1596,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LAC",
-          "entering_baseline": -4.949,
+          "entering_baseline": -4.847,
           "realized_value": 10.178,
-          "delta": 15.126,
+          "delta": 15.024,
           "prior_games_n": 12,
           "is_low_sample": false
         },
@@ -1627,8 +1627,8 @@
           "metric_label": "Dropback EPA",
           "team_abbr": "LV",
           "entering_baseline": 0.091,
-          "realized_value": -0.046,
-          "delta": -0.137,
+          "realized_value": -0.036,
+          "delta": -0.127,
           "prior_games_n": 12,
           "is_low_sample": false
         },
@@ -1637,8 +1637,8 @@
           "metric_label": "Rush EPA",
           "team_abbr": "LV",
           "entering_baseline": -0.099,
-          "realized_value": -0.088,
-          "delta": 0.012,
+          "realized_value": -0.103,
+          "delta": -0.004,
           "prior_games_n": 12,
           "is_low_sample": false
         },
@@ -1646,14 +1646,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LV",
-          "entering_baseline": 0.069,
-          "realized_value": -16.187,
-          "delta": -16.255,
+          "entering_baseline": -0.104,
+          "realized_value": -15.755,
+          "delta": -15.651,
           "prior_games_n": 12,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "LV CPOE (-16.187) showed the largest divergence from entering baseline (+0.069).",
+      "divergence_note": "LV CPOE (-15.755) showed the largest divergence from entering baseline (-0.104).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

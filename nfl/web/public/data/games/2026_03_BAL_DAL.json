@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:40Z",
+  "generated_at": "2026-12-31T23:04:34Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": 9.19,
-        "home_value": -3.84,
+        "home_value": -3.27,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -96,7 +96,7 @@
         "key": "early_down_epa",
         "label": "Early Down EPA",
         "away_value": 0.285,
-        "home_value": 0.134,
+        "home_value": 0.135,
         "unit": "epa",
         "higher_is_better": true,
         "description": "Expected Points Added on 1st and 2nd downs"
@@ -526,7 +526,7 @@
           "def_tackle_assists": 2,
           "def_tackles_for_loss": 2,
           "def_sacks": 0,
-          "def_qb_hits": 0,
+          "def_qb_hits": 1,
           "def_interceptions": 0,
           "def_pass_defended": 0,
           "def_fumbles_forced": 0
@@ -824,7 +824,7 @@
           "sacks_suffered": 1,
           "sack_yards_lost": -9,
           "passing_epa": 10.64,
-          "passing_cpoe": -3.84,
+          "passing_cpoe": -3.27,
           "carries": 4,
           "rushing_yards": 19,
           "rushing_tds": 0,
@@ -1023,7 +1023,7 @@
           "categories": ["defense"],
           "snap_pct": 100,
           "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 1,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1274,8 +1274,8 @@
           "position": "SAF",
           "categories": ["defense"],
           "snap_pct": 100,
-          "def_tackles_solo": 3,
-          "def_tackle_assists": 0,
+          "def_tackles_solo": 2,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1469,7 +1469,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -1.971,
+            "value": -1.829,
             "shap_value": -0.142
           },
           {
@@ -1613,13 +1613,13 @@
           "metric_label": "CPOE",
           "team_abbr": "DAL",
           "entering_baseline": 12.877,
-          "realized_value": -3.838,
-          "delta": -16.715,
+          "realized_value": -3.271,
+          "delta": -16.148,
           "prior_games_n": 2,
           "is_low_sample": true
         }
       ],
-      "divergence_note": "DAL CPOE (-3.838) showed the largest divergence from entering baseline (+12.877).",
+      "divergence_note": "DAL CPOE (-3.271) showed the largest divergence from entering baseline (+12.877).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T07:05:45Z",
+  "generated_at": "2026-12-31T23:05:03Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -188,7 +188,7 @@
         "teamAbbr": "DEN",
         "playerId": "00-0036952",
         "playerName": "Jonathon Cooper",
-        "stat_line": "0.5 SCK, 3 TKL"
+        "stat_line": "0.5 SCK, 2 TKL"
       },
       {
         "category": "passing",
@@ -229,7 +229,7 @@
           "categories": ["defense"],
           "snap_pct": 100,
           "def_tackles_solo": 4,
-          "def_tackle_assists": 7,
+          "def_tackle_assists": 8,
           "def_tackles_for_loss": 1,
           "def_sacks": 0,
           "def_qb_hits": 1,
@@ -481,8 +481,8 @@
           "position": "LB",
           "categories": ["defense"],
           "snap_pct": 49,
-          "def_tackles_solo": 3,
-          "def_tackle_assists": 4,
+          "def_tackles_solo": 2,
+          "def_tackle_assists": 5,
           "def_tackles_for_loss": 0,
           "def_sacks": 0.5,
           "def_qb_hits": 1,
@@ -833,8 +833,8 @@
           "position": "OLB",
           "categories": ["defense"],
           "snap_pct": 87,
-          "def_tackles_solo": 4,
-          "def_tackle_assists": 3,
+          "def_tackles_solo": 5,
+          "def_tackle_assists": 2,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1086,7 +1086,7 @@
           "categories": ["defense"],
           "snap_pct": 100,
           "def_tackles_solo": 2,
-          "def_tackle_assists": 6,
+          "def_tackle_assists": 5,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1527,7 +1527,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -1.245,
+            "value": -1.285,
             "shap_value": -0.0559
           },
           {
@@ -1620,9 +1620,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "DEN",
-          "entering_baseline": -0.799,
+          "entering_baseline": -0.743,
           "realized_value": 6.912,
-          "delta": 7.711,
+          "delta": 7.655,
           "prior_games_n": 12,
           "is_low_sample": false
         },
@@ -1670,14 +1670,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "NYJ",
-          "entering_baseline": 3.596,
+          "entering_baseline": 3.583,
           "realized_value": -11.247,
-          "delta": -14.843,
+          "delta": -14.83,
           "prior_games_n": 12,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "NYJ CPOE (-11.247) showed the largest divergence from entering baseline (+3.596).",
+      "divergence_note": "NYJ CPOE (-11.247) showed the largest divergence from entering baseline (+3.583).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

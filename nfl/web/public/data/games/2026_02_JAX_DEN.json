@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:34Z",
+  "generated_at": "2026-12-31T23:04:31Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -77,7 +77,7 @@
       {
         "key": "cpoe",
         "label": "CPOE",
-        "away_value": 0.92,
+        "away_value": -1.31,
         "home_value": 11.48,
         "unit": "pct",
         "higher_is_better": true,
@@ -443,7 +443,7 @@
           "sacks_suffered": 2,
           "sack_yards_lost": -16,
           "passing_epa": -2.96,
-          "passing_cpoe": 0.92,
+          "passing_cpoe": -1.31,
           "carries": 2,
           "rushing_yards": 6,
           "rushing_tds": 0,
@@ -616,13 +616,13 @@
           "categories": ["receiving"],
           "snap_pct": 54,
           "receptions": 3,
-          "targets": 8,
+          "targets": 9,
           "receiving_yards": 40,
           "receiving_tds": 0,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 3,
-          "receiving_epa": -0.75
+          "receiving_epa": -1.18
         },
         {
           "playerId": "00-0040213",
@@ -1412,8 +1412,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.341,
-        "logit": -0.6609,
+        "model_win_prob": 0.35,
+        "logit": -0.6212,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1432,7 +1432,7 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": -0.012,
-            "shap_value": -0.0169
+            "shap_value": -0.0198
           },
           {
             "feature": "diff_rush_epa",
@@ -1443,8 +1443,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -9.565,
-            "shap_value": -0.988
+            "value": -9.009,
+            "shap_value": -0.9518
           },
           {
             "feature": "gp_avg",
@@ -1480,7 +1480,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.51,
-            "shap_value": 0.0077
+            "shap_value": 0.0142
           },
           {
             "feature": "rest_diff",
@@ -1537,8 +1537,8 @@
           "metric_label": "CPOE",
           "team_abbr": "JAX",
           "entering_baseline": 22.325,
-          "realized_value": 0.915,
-          "delta": -21.41,
+          "realized_value": -1.308,
+          "delta": -23.633,
           "prior_games_n": 1,
           "is_low_sample": true
         },
@@ -1593,7 +1593,7 @@
           "is_low_sample": true
         }
       ],
-      "divergence_note": "JAX CPOE (+0.915) showed the largest divergence from entering baseline (+22.325).",
+      "divergence_note": "JAX CPOE (-1.308) showed the largest divergence from entering baseline (+22.325).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

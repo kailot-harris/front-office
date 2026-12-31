@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T23:05:29Z",
+  "generated_at": "2026-12-31T23:05:09Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1504,13 +1504,13 @@
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": -0.22,
-            "shap_value": 0.0467
+            "shap_value": 0.0466
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -3.693,
-            "shap_value": -0.2444
+            "value": -3.75,
+            "shap_value": -0.2441
           },
           {
             "feature": "gp_avg",
@@ -1546,7 +1546,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 1.09,
-            "shap_value": 0.133
+            "shap_value": 0.1328
           },
           {
             "feature": "rest_diff",
@@ -1602,9 +1602,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LAC",
-          "entering_baseline": -3.76,
+          "entering_baseline": -3.656,
           "realized_value": 2.526,
-          "delta": 6.285,
+          "delta": 6.182,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1652,14 +1652,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "MIA",
-          "entering_baseline": -4.949,
+          "entering_baseline": -5.135,
           "realized_value": -9.424,
-          "delta": -4.474,
+          "delta": -4.289,
           "prior_games_n": 14,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "LAC CPOE (+2.526) showed the largest divergence from entering baseline (-3.760).",
+      "divergence_note": "LAC CPOE (+2.526) showed the largest divergence from entering baseline (-3.656).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

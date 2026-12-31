@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:56Z",
+  "generated_at": "2026-12-31T23:04:44Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": 6.89,
-        "home_value": 1.6,
+        "home_value": -0.42,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -1179,7 +1179,7 @@
           "sacks_suffered": 1,
           "sack_yards_lost": 0,
           "passing_epa": 4.54,
-          "passing_cpoe": 1.6,
+          "passing_cpoe": -0.42,
           "carries": 2,
           "rushing_yards": 5,
           "rushing_tds": 0,
@@ -1193,8 +1193,16 @@
           "playerName": "Chimere Dike",
           "teamAbbr": "TEN",
           "position": "WR",
-          "categories": [],
-          "snap_pct": 26
+          "categories": ["receiving"],
+          "snap_pct": 26,
+          "receptions": 0,
+          "targets": 1,
+          "receiving_yards": 0,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 0,
+          "receiving_epa": -0.25
         },
         {
           "playerId": "00-0040752",
@@ -1399,8 +1407,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.527,
-        "logit": 0.1099,
+        "model_win_prob": 0.533,
+        "logit": 0.1342,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1419,19 +1427,19 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": 0.011,
-            "shap_value": 0.0121
+            "shap_value": 0.0118
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": -0.045,
-            "shap_value": 0.0149
+            "shap_value": 0.0131
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -2.073,
-            "shap_value": -0.1336
+            "value": -2.575,
+            "shap_value": -0.1081
           },
           {
             "feature": "gp_avg",
@@ -1467,7 +1475,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.08,
-            "shap_value": -0.0349
+            "shap_value": -0.034
           },
           {
             "feature": "rest_diff",
@@ -1574,8 +1582,8 @@
           "metric_label": "CPOE",
           "team_abbr": "TEN",
           "entering_baseline": -1.467,
-          "realized_value": 1.595,
-          "delta": 3.062,
+          "realized_value": -0.416,
+          "delta": 1.051,
           "prior_games_n": 6,
           "is_low_sample": false
         }

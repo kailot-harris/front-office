@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:47Z",
+  "generated_at": "2026-12-31T23:04:38Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -77,7 +77,7 @@
       {
         "key": "cpoe",
         "label": "CPOE",
-        "away_value": -7.85,
+        "away_value": -7.3,
         "home_value": 16.2,
         "unit": "pct",
         "higher_is_better": true,
@@ -236,7 +236,7 @@
           "sacks_suffered": 2,
           "sack_yards_lost": -13,
           "passing_epa": -5.32,
-          "passing_cpoe": -4.48,
+          "passing_cpoe": -3.34,
           "carries": 1,
           "rushing_yards": 4,
           "rushing_tds": 0,
@@ -1095,7 +1095,7 @@
           "def_tackle_assists": 0,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
-          "def_qb_hits": 0,
+          "def_qb_hits": 1,
           "def_interceptions": 0,
           "def_pass_defended": 0,
           "def_fumbles_forced": 0
@@ -1568,7 +1568,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -0.274,
+            "value": -0.186,
             "shap_value": -0.0273
           },
           {
@@ -1661,9 +1661,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CHI",
-          "entering_baseline": 6.228,
-          "realized_value": -7.845,
-          "delta": -14.073,
+          "entering_baseline": 6.004,
+          "realized_value": -7.304,
+          "delta": -13.308,
           "prior_games_n": 4,
           "is_low_sample": false
         },

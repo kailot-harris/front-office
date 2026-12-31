@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:05:32Z",
+  "generated_at": "2026-12-31T23:04:28Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -77,8 +77,8 @@
       {
         "key": "cpoe",
         "label": "CPOE",
-        "away_value": 4.61,
-        "home_value": -6.21,
+        "away_value": 5.04,
+        "home_value": -5.58,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -236,7 +236,7 @@
           "sacks_suffered": 1,
           "sack_yards_lost": 0,
           "passing_epa": 7.67,
-          "passing_cpoe": 4.61,
+          "passing_cpoe": 5.04,
           "carries": 6,
           "rushing_yards": 14,
           "rushing_tds": 0,
@@ -929,7 +929,7 @@
           "sacks_suffered": 3,
           "sack_yards_lost": -22,
           "passing_epa": -3.57,
-          "passing_cpoe": -6.21,
+          "passing_cpoe": -5.58,
           "carries": 5,
           "rushing_yards": 29,
           "rushing_tds": 0,
@@ -1064,7 +1064,7 @@
           "def_tackle_assists": 2,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
-          "def_qb_hits": 2,
+          "def_qb_hits": 3,
           "def_interceptions": 0,
           "def_pass_defended": 1,
           "def_fumbles_forced": 0
@@ -1382,7 +1382,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -4.551,
+            "value": -4.501,
             "shap_value": -0.1972
           },
           {
@@ -1476,7 +1476,7 @@
           "metric_label": "CPOE",
           "team_abbr": "ARI",
           "entering_baseline": null,
-          "realized_value": 4.606,
+          "realized_value": 5.039,
           "delta": null,
           "prior_games_n": 0,
           "is_low_sample": true
@@ -1526,7 +1526,7 @@
           "metric_label": "CPOE",
           "team_abbr": "LAC",
           "entering_baseline": null,
-          "realized_value": -6.209,
+          "realized_value": -5.576,
           "delta": null,
           "prior_games_n": 0,
           "is_low_sample": true

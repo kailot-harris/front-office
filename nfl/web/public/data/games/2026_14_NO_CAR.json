@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T07:05:43Z",
+  "generated_at": "2026-12-31T23:05:02Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -410,7 +410,7 @@
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 6,
-          "receiving_epa": 8.25
+          "receiving_epa": 8.26
         },
         {
           "playerId": "00-0037283",
@@ -1032,7 +1032,7 @@
           "categories": ["defense"],
           "snap_pct": 77,
           "def_tackles_solo": 0,
-          "def_tackle_assists": 2,
+          "def_tackle_assists": 3,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1339,8 +1339,8 @@
           "position": "CB",
           "categories": ["defense"],
           "snap_pct": 63,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1619,7 +1619,7 @@
           "team_abbr": "NO",
           "entering_baseline": -0.169,
           "realized_value": -0.025,
-          "delta": 0.143,
+          "delta": 0.144,
           "prior_games_n": 12,
           "is_low_sample": false
         },
@@ -1627,9 +1627,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "NO",
-          "entering_baseline": -1.98,
+          "entering_baseline": -2.037,
           "realized_value": 7.691,
-          "delta": 9.671,
+          "delta": 9.728,
           "prior_games_n": 12,
           "is_low_sample": false
         },
@@ -1677,14 +1677,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CAR",
-          "entering_baseline": 1.153,
+          "entering_baseline": 1.161,
           "realized_value": 12.322,
-          "delta": 11.168,
+          "delta": 11.161,
           "prior_games_n": 12,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "CAR CPOE (+12.322) showed the largest divergence from entering baseline (+1.153).",
+      "divergence_note": "CAR CPOE (+12.322) showed the largest divergence from entering baseline (+1.161).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:05:40Z",
+  "generated_at": "2026-12-31T23:04:36Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -330,7 +330,7 @@
           "rushing_fumbles": 0,
           "rushing_fumbles_lost": 0,
           "rushing_first_downs": 0,
-          "rushing_epa": -1.01,
+          "rushing_epa": -1.02,
           "receptions": 17,
           "targets": 21,
           "receiving_yards": 189,
@@ -451,22 +451,6 @@
           "def_fumbles_forced": 0
         },
         {
-          "playerId": "00-0037561",
-          "playerName": "Markquese Bell",
-          "teamAbbr": "DAL",
-          "position": "SAF",
-          "categories": ["defense"],
-          "snap_pct": 76,
-          "def_tackles_solo": 0,
-          "def_tackle_assists": 1,
-          "def_tackles_for_loss": 0,
-          "def_sacks": 0,
-          "def_qb_hits": 0,
-          "def_interceptions": 0,
-          "def_pass_defended": 0,
-          "def_fumbles_forced": 0
-        },
-        {
           "playerId": "00-0037692",
           "playerName": "Brandon Aubrey",
           "teamAbbr": "DAL",
@@ -560,6 +544,22 @@
           "receiving_epa": -0.93,
           "def_tackles_solo": 0,
           "def_tackle_assists": 3,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0038742",
+          "playerName": "Tyrus Wheat",
+          "teamAbbr": "DAL",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 58,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -768,6 +768,22 @@
           "snap_pct": 36,
           "def_tackles_solo": 1,
           "def_tackle_assists": 0,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0037561",
+          "playerName": "Markquese Bell",
+          "teamAbbr": "DAL",
+          "position": "SAF",
+          "categories": ["defense"],
+          "snap_pct": 76,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1469,8 +1485,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.507,
-        "logit": 0.0282,
+        "model_win_prob": 0.512,
+        "logit": 0.0481,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1500,8 +1516,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -3.791,
-            "shap_value": -0.2499
+            "value": -3.933,
+            "shap_value": -0.23
           },
           {
             "feature": "gp_avg",
@@ -1593,9 +1609,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "DAL",
-          "entering_baseline": 7.305,
+          "entering_baseline": 7.494,
           "realized_value": 3.278,
-          "delta": -4.027,
+          "delta": -4.216,
           "prior_games_n": 3,
           "is_low_sample": true
         },

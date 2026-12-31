@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-16T19:16:48Z",
+  "generated_at": "2026-12-31T23:04:44Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": -10.09,
-        "home_value": -7.52,
+        "home_value": -8.37,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -872,7 +872,7 @@
           "sacks_suffered": 3,
           "sack_yards_lost": -11,
           "passing_epa": -0.73,
-          "passing_cpoe": -7.52,
+          "passing_cpoe": -8.37,
           "carries": 5,
           "rushing_yards": 39,
           "rushing_tds": 0,
@@ -1103,8 +1103,8 @@
           "position": "SAF",
           "categories": ["defense"],
           "snap_pct": 70,
-          "def_tackles_solo": 2,
-          "def_tackle_assists": 0,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1189,6 +1189,22 @@
           "snap_pct": 57,
           "def_tackles_solo": 2,
           "def_tackle_assists": 2,
+          "def_tackles_for_loss": 0,
+          "def_sacks": 0,
+          "def_qb_hits": 0,
+          "def_interceptions": 0,
+          "def_pass_defended": 0,
+          "def_fumbles_forced": 0
+        },
+        {
+          "playerId": "00-0039718",
+          "playerName": "Bo Richter",
+          "teamAbbr": "MIN",
+          "position": "LB",
+          "categories": ["defense"],
+          "snap_pct": 78,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1454,7 +1470,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 8.875,
+            "value": 8.834,
             "shap_value": 0.767
           },
           {
@@ -1527,9 +1543,9 @@
           "metric_key": "dropback_epa",
           "metric_label": "Dropback EPA",
           "team_abbr": "IND",
-          "entering_baseline": -0.099,
+          "entering_baseline": -0.089,
           "realized_value": -0.199,
-          "delta": -0.101,
+          "delta": -0.111,
           "prior_games_n": 6,
           "is_low_sample": false
         },
@@ -1537,9 +1553,9 @@
           "metric_key": "rush_epa",
           "metric_label": "Rush EPA",
           "team_abbr": "IND",
-          "entering_baseline": 0.068,
+          "entering_baseline": 0.062,
           "realized_value": -0.11,
-          "delta": -0.178,
+          "delta": -0.172,
           "prior_games_n": 6,
           "is_low_sample": false
         },
@@ -1547,9 +1563,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "IND",
-          "entering_baseline": -3.227,
+          "entering_baseline": -3.322,
           "realized_value": -10.095,
-          "delta": -6.867,
+          "delta": -6.773,
           "prior_games_n": 6,
           "is_low_sample": false
         },
@@ -1597,14 +1613,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "MIN",
-          "entering_baseline": 0.445,
-          "realized_value": -7.517,
-          "delta": -7.962,
+          "entering_baseline": 0.469,
+          "realized_value": -8.368,
+          "delta": -8.837,
           "prior_games_n": 5,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "MIN CPOE (-7.517) showed the largest divergence from entering baseline (+0.445).",
+      "divergence_note": "MIN CPOE (-8.368) showed the largest divergence from entering baseline (+0.469).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

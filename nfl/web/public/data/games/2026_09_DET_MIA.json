@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-01T09:28:27Z",
+  "generated_at": "2026-12-31T23:04:49Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -917,7 +917,7 @@
           "def_sacks": 0,
           "def_qb_hits": 0,
           "def_interceptions": 0,
-          "def_pass_defended": 0,
+          "def_pass_defended": 1,
           "def_fumbles_forced": 0
         },
         {
@@ -1495,8 +1495,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.532,
-        "logit": 0.1298,
+        "model_win_prob": 0.538,
+        "logit": 0.1541,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1515,19 +1515,19 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": 0.032,
-            "shap_value": 0.0036
+            "shap_value": 0.0032
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": 0.302,
-            "shap_value": -0.0156
+            "shap_value": -0.0174
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -2.041,
-            "shap_value": -0.1147
+            "value": -2.55,
+            "shap_value": -0.0892
           },
           {
             "feature": "gp_avg",
@@ -1563,7 +1563,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.46,
-            "shap_value": 0.0089
+            "shap_value": 0.0098
           },
           {
             "feature": "rest_diff",
@@ -1669,9 +1669,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "MIA",
-          "entering_baseline": -5.814,
+          "entering_baseline": -6.185,
           "realized_value": 1.833,
-          "delta": 7.647,
+          "delta": 8.018,
           "prior_games_n": 7,
           "is_low_sample": false
         }

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:44Z",
+  "generated_at": "2026-12-31T23:04:36Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1462,8 +1462,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.559,
-        "logit": 0.2369,
+        "model_win_prob": 0.527,
+        "logit": 0.1074,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1482,19 +1482,19 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": -0.044,
-            "shap_value": -0.0143
+            "shap_value": -0.0335
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": 0.096,
-            "shap_value": 0.0068
+            "shap_value": 0.0059
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -1.023,
-            "shap_value": -0.0054
+            "value": -1.628,
+            "shap_value": -0.1126
           },
           {
             "feature": "gp_avg",
@@ -1530,7 +1530,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.71,
-            "shap_value": 0.0087
+            "shap_value": 0.0066
           },
           {
             "feature": "rest_diff",
@@ -1636,14 +1636,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "PHI",
-          "entering_baseline": 4.87,
+          "entering_baseline": 4.064,
           "realized_value": -18.542,
-          "delta": -23.412,
+          "delta": -22.605,
           "prior_games_n": 3,
           "is_low_sample": true
         }
       ],
-      "divergence_note": "PHI CPOE (-18.542) showed the largest divergence from entering baseline (+4.870).",
+      "divergence_note": "PHI CPOE (-18.542) showed the largest divergence from entering baseline (+4.064).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

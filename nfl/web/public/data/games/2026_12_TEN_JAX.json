@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-30T22:05:40Z",
+  "generated_at": "2026-12-31T23:04:57Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1540,7 +1540,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 0.815,
+            "value": 0.917,
             "shap_value": -0.0062
           },
           {
@@ -1633,9 +1633,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "TEN",
-          "entering_baseline": 0.168,
+          "entering_baseline": -0.074,
           "realized_value": 6.577,
-          "delta": 6.409,
+          "delta": 6.651,
           "prior_games_n": 10,
           "is_low_sample": false
         },
@@ -1683,14 +1683,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "JAX",
-          "entering_baseline": 4.208,
+          "entering_baseline": 3.986,
           "realized_value": 13.292,
-          "delta": 9.084,
+          "delta": 9.306,
           "prior_games_n": 10,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "JAX CPOE (+13.292) showed the largest divergence from entering baseline (+4.208).",
+      "divergence_note": "JAX CPOE (+13.292) showed the largest divergence from entering baseline (+3.986).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

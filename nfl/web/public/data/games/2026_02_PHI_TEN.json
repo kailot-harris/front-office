@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:34Z",
+  "generated_at": "2026-12-31T23:04:30Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -77,7 +77,7 @@
       {
         "key": "cpoe",
         "label": "CPOE",
-        "away_value": 15.94,
+        "away_value": 13.52,
         "home_value": 6.54,
         "unit": "pct",
         "higher_is_better": true,
@@ -266,13 +266,13 @@
           "categories": ["receiving"],
           "snap_pct": 25,
           "receptions": 1,
-          "targets": 2,
+          "targets": 3,
           "receiving_yards": 4,
           "receiving_tds": 0,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 0,
-          "receiving_epa": -0.52
+          "receiving_epa": -1.27
         },
         {
           "playerId": "00-0034844",
@@ -351,7 +351,7 @@
           "sacks_suffered": 3,
           "sack_yards_lost": -12,
           "passing_epa": 8.35,
-          "passing_cpoe": 15.94,
+          "passing_cpoe": 13.52,
           "carries": 5,
           "rushing_yards": 16,
           "rushing_tds": 0,
@@ -767,7 +767,7 @@
           "categories": ["defense"],
           "snap_pct": 26,
           "def_tackles_solo": 1,
-          "def_tackle_assists": 2,
+          "def_tackle_assists": 3,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -896,7 +896,7 @@
           "def_sacks": 1,
           "def_qb_hits": 3,
           "def_interceptions": 0,
-          "def_pass_defended": 0,
+          "def_pass_defended": 1,
           "def_fumbles_forced": 0
         },
         {
@@ -1296,8 +1296,8 @@
           "position": "LB",
           "categories": ["defense"],
           "snap_pct": 100,
-          "def_tackles_solo": 6,
-          "def_tackle_assists": 4,
+          "def_tackles_solo": 5,
+          "def_tackle_assists": 5,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1420,8 +1420,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.501,
-        "logit": 0.0021,
+        "model_win_prob": 0.483,
+        "logit": -0.0681,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1440,19 +1440,19 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": -0.126,
-            "shap_value": -0.0505
+            "shap_value": -0.0673
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": -0.252,
-            "shap_value": -0.0883
+            "shap_value": -0.0923
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -2.502,
-            "shap_value": -0.1181
+            "value": -1.897,
+            "shap_value": -0.1665
           },
           {
             "feature": "gp_avg",
@@ -1488,7 +1488,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.42,
-            "shap_value": 0.0141
+            "shap_value": 0.0132
           },
           {
             "feature": "rest_diff",
@@ -1497,7 +1497,7 @@
             "shap_value": -0.005
           }
         ],
-        "agreement": "differ"
+        "agreement": "agree"
       },
       "entering_baselines": [
         {
@@ -1545,8 +1545,8 @@
           "metric_label": "CPOE",
           "team_abbr": "PHI",
           "entering_baseline": 0.868,
-          "realized_value": 15.942,
-          "delta": 15.074,
+          "realized_value": 13.522,
+          "delta": 12.654,
           "prior_games_n": 1,
           "is_low_sample": true
         },
@@ -1601,7 +1601,7 @@
           "is_low_sample": true
         }
       ],
-      "divergence_note": "PHI CPOE (+15.942) showed the largest divergence from entering baseline (+0.868).",
+      "divergence_note": "PHI CPOE (+13.522) showed the largest divergence from entering baseline (+0.868).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

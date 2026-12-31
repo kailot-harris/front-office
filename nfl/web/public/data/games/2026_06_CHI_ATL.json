@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:51Z",
+  "generated_at": "2026-12-31T23:04:41Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1267,7 +1267,7 @@
           "position": "SAF",
           "categories": ["defense"],
           "snap_pct": 100,
-          "def_tackles_solo": 1,
+          "def_tackles_solo": 0,
           "def_tackle_assists": 2,
           "def_tackles_for_loss": 1,
           "def_sacks": 0,
@@ -1347,7 +1347,7 @@
           "position": "CB",
           "categories": ["defense"],
           "snap_pct": 99,
-          "def_tackles_solo": 4,
+          "def_tackles_solo": 5,
           "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
@@ -1518,7 +1518,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -5.116,
+            "value": -5.251,
             "shap_value": -0.6352
           },
           {
@@ -1611,9 +1611,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CHI",
-          "entering_baseline": 3.413,
+          "entering_baseline": 3.342,
           "realized_value": 15.272,
-          "delta": 11.859,
+          "delta": 11.93,
           "prior_games_n": 5,
           "is_low_sample": false
         },
@@ -1661,14 +1661,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "ATL",
-          "entering_baseline": -4.851,
+          "entering_baseline": -6.25,
           "realized_value": -7.313,
-          "delta": -2.462,
+          "delta": -1.063,
           "prior_games_n": 5,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "CHI CPOE (+15.272) showed the largest divergence from entering baseline (+3.413).",
+      "divergence_note": "CHI CPOE (+15.272) showed the largest divergence from entering baseline (+3.342).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

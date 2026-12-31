@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-21T23:05:43Z",
+  "generated_at": "2026-12-31T23:05:05Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -77,7 +77,7 @@
       {
         "key": "cpoe",
         "label": "CPOE",
-        "away_value": 19.09,
+        "away_value": 19.94,
         "home_value": 1.96,
         "unit": "pct",
         "higher_is_better": true,
@@ -263,7 +263,7 @@
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 3,
-          "receiving_epa": -2.18
+          "receiving_epa": -2.17
         },
         {
           "playerId": "00-0034780",
@@ -551,7 +551,7 @@
           "sacks_suffered": 5,
           "sack_yards_lost": -41,
           "passing_epa": 9.17,
-          "passing_cpoe": 19.09,
+          "passing_cpoe": 19.94,
           "carries": 5,
           "rushing_yards": 48,
           "rushing_tds": 1,
@@ -769,6 +769,14 @@
         }
       ],
       "home_players": [
+        {
+          "playerId": "00-0032497",
+          "playerName": "Reid Ferguson",
+          "teamAbbr": "BUF",
+          "position": "LS",
+          "categories": [],
+          "snap_pct": 29
+        },
         {
           "playerId": "00-0033904",
           "playerName": "Dion Dawkins",
@@ -1071,7 +1079,7 @@
           "def_tackle_assists": 4,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
-          "def_qb_hits": 0,
+          "def_qb_hits": 1,
           "def_interceptions": 0,
           "def_pass_defended": 0,
           "def_fumbles_forced": 0
@@ -1462,8 +1470,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.51,
-        "logit": 0.0383,
+        "model_win_prob": 0.518,
+        "logit": 0.0705,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1493,8 +1501,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -2.185,
-            "shap_value": -0.1279
+            "value": -2.448,
+            "shap_value": -0.0957
           },
           {
             "feature": "gp_avg",
@@ -1586,9 +1594,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CHI",
-          "entering_baseline": 2.384,
-          "realized_value": 19.088,
-          "delta": 16.705,
+          "entering_baseline": 2.372,
+          "realized_value": 19.937,
+          "delta": 17.565,
           "prior_games_n": 13,
           "is_low_sample": false
         },
@@ -1606,9 +1614,9 @@
           "metric_key": "success_rate",
           "metric_label": "Success Rate",
           "team_abbr": "BUF",
-          "entering_baseline": 49.78,
+          "entering_baseline": 49.684,
           "realized_value": 50.667,
-          "delta": 0.886,
+          "delta": 0.983,
           "prior_games_n": 13,
           "is_low_sample": false
         },
@@ -1643,7 +1651,7 @@
           "is_low_sample": false
         }
       ],
-      "divergence_note": "CHI CPOE (+19.088) showed the largest divergence from entering baseline (+2.384).",
+      "divergence_note": "CHI CPOE (+19.937) showed the largest divergence from entering baseline (+2.372).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

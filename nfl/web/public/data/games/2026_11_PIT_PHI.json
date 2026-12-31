@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-25T09:28:34Z",
+  "generated_at": "2026-12-31T23:04:55Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -59,7 +59,7 @@
       {
         "key": "dropback_epa",
         "label": "Dropback EPA",
-        "away_value": -0.108,
+        "away_value": -0.103,
         "home_value": -0.211,
         "unit": "epa",
         "higher_is_better": true,
@@ -68,7 +68,7 @@
       {
         "key": "rush_epa",
         "label": "Rush EPA",
-        "away_value": -0.12,
+        "away_value": -0.128,
         "home_value": -0.095,
         "unit": "epa",
         "higher_is_better": true,
@@ -1407,8 +1407,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.593,
-        "logit": 0.3757,
+        "model_win_prob": 0.603,
+        "logit": 0.4184,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1427,7 +1427,7 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": -0.114,
-            "shap_value": -0.0325
+            "shap_value": -0.0344
           },
           {
             "feature": "diff_rush_epa",
@@ -1438,8 +1438,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -1.086,
-            "shap_value": -0.0332
+            "value": -0.914,
+            "shap_value": 0.0228
           },
           {
             "feature": "gp_avg",
@@ -1481,7 +1481,7 @@
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": 7,
-            "shap_value": 0.1973
+            "shap_value": 0.1861
           }
         ],
         "agreement": "differ"
@@ -1512,8 +1512,8 @@
           "metric_label": "Dropback EPA",
           "team_abbr": "PIT",
           "entering_baseline": -0.021,
-          "realized_value": -0.108,
-          "delta": -0.087,
+          "realized_value": -0.103,
+          "delta": -0.082,
           "prior_games_n": 9,
           "is_low_sample": false
         },
@@ -1522,8 +1522,8 @@
           "metric_label": "Rush EPA",
           "team_abbr": "PIT",
           "entering_baseline": 0.023,
-          "realized_value": -0.12,
-          "delta": -0.144,
+          "realized_value": -0.128,
+          "delta": -0.152,
           "prior_games_n": 9,
           "is_low_sample": false
         },
@@ -1531,9 +1531,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "PIT",
-          "entering_baseline": -3.339,
+          "entering_baseline": -3.349,
           "realized_value": 2.159,
-          "delta": 5.498,
+          "delta": 5.508,
           "prior_games_n": 9,
           "is_low_sample": false
         },
@@ -1581,14 +1581,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "PHI",
-          "entering_baseline": -3.637,
+          "entering_baseline": -3.788,
           "realized_value": -13.331,
-          "delta": -9.694,
+          "delta": -9.543,
           "prior_games_n": 9,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "PHI CPOE (-13.331) showed the largest divergence from entering baseline (-3.637).",
+      "divergence_note": "PIT Success Rate (+34.444) showed the largest divergence from entering baseline (+44.103).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

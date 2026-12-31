@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:10:12Z",
+  "generated_at": "2026-12-31T23:04:55Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -77,7 +77,7 @@
       {
         "key": "cpoe",
         "label": "CPOE",
-        "away_value": 12.85,
+        "away_value": 12.69,
         "home_value": -1.13,
         "unit": "pct",
         "higher_is_better": true,
@@ -252,7 +252,7 @@
           "sacks_suffered": 1,
           "sack_yards_lost": 0,
           "passing_epa": 11.59,
-          "passing_cpoe": 12.85,
+          "passing_cpoe": 12.69,
           "carries": 1,
           "rushing_yards": 4,
           "rushing_tds": 0,
@@ -301,7 +301,7 @@
           "categories": ["defense"],
           "snap_pct": 47,
           "def_tackles_solo": 5,
-          "def_tackle_assists": 1,
+          "def_tackle_assists": 2,
           "def_tackles_for_loss": 1,
           "def_sacks": 1,
           "def_qb_hits": 1,
@@ -362,7 +362,7 @@
           "categories": ["defense"],
           "snap_pct": 98,
           "def_tackles_solo": 8,
-          "def_tackle_assists": 3,
+          "def_tackle_assists": 2,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1494,7 +1494,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -4.35,
+            "value": -4.354,
             "shap_value": -0.2318
           },
           {
@@ -1588,8 +1588,8 @@
           "metric_label": "CPOE",
           "team_abbr": "NYJ",
           "entering_baseline": 2.773,
-          "realized_value": 12.847,
-          "delta": 10.074,
+          "realized_value": 12.685,
+          "delta": 9.913,
           "prior_games_n": 10,
           "is_low_sample": false
         },
@@ -1637,9 +1637,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LAC",
-          "entering_baseline": -4.239,
+          "entering_baseline": -4.103,
           "realized_value": -1.126,
-          "delta": 3.112,
+          "delta": 2.976,
           "prior_games_n": 9,
           "is_low_sample": false
         }

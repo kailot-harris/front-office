@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:54Z",
+  "generated_at": "2026-12-31T23:04:43Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1525,8 +1525,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.661,
-        "logit": 0.6666,
+        "model_win_prob": 0.656,
+        "logit": 0.6468,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1551,13 +1551,13 @@
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": 0.138,
-            "shap_value": -0.0158
+            "shap_value": -0.0151
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 5.355,
-            "shap_value": 0.5728
+            "value": 5.214,
+            "shap_value": 0.5534
           },
           {
             "feature": "gp_avg",
@@ -1599,7 +1599,7 @@
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": -3,
-            "shap_value": -0.0953
+            "shap_value": -0.0964
           }
         ],
         "agreement": "agree"
@@ -1641,7 +1641,7 @@
           "team_abbr": "DAL",
           "entering_baseline": -0.052,
           "realized_value": -0.031,
-          "delta": 0.021,
+          "delta": 0.022,
           "prior_games_n": 5,
           "is_low_sample": false
         },
@@ -1649,9 +1649,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "DAL",
-          "entering_baseline": 3.04,
+          "entering_baseline": 3.154,
           "realized_value": -3.055,
-          "delta": -6.095,
+          "delta": -6.208,
           "prior_games_n": 5,
           "is_low_sample": false
         },

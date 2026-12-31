@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-03T22:21:19Z",
+  "generated_at": "2026-12-31T23:04:57Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1478,8 +1478,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.657,
-        "logit": 0.6485,
+        "model_win_prob": 0.637,
+        "logit": 0.561,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1498,19 +1498,19 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": -0.035,
-            "shap_value": -0.0477
+            "shap_value": -0.0455
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": 0.109,
-            "shap_value": 0.0114
+            "shap_value": 0.0106
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 4.452,
-            "shap_value": 0.4782
+            "value": 4.308,
+            "shap_value": 0.4015
           },
           {
             "feature": "gp_avg",
@@ -1546,13 +1546,13 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.52,
-            "shap_value": -0.002
+            "shap_value": -0.0001
           },
           {
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": 3,
-            "shap_value": -0.0412
+            "shap_value": -0.0554
           }
         ],
         "agreement": "agree"
@@ -1602,9 +1602,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "BAL",
-          "entering_baseline": 1.247,
+          "entering_baseline": 1.277,
           "realized_value": -12.436,
-          "delta": -13.683,
+          "delta": -13.713,
           "prior_games_n": 11,
           "is_low_sample": false
         },
@@ -1652,14 +1652,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "HOU",
-          "entering_baseline": 2.212,
+          "entering_baseline": 2.154,
           "realized_value": 1.973,
-          "delta": -0.239,
+          "delta": -0.182,
           "prior_games_n": 10,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "BAL CPOE (-12.436) showed the largest divergence from entering baseline (+1.247).",
+      "divergence_note": "BAL CPOE (-12.436) showed the largest divergence from entering baseline (+1.277).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

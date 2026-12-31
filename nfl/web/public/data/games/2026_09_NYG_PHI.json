@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:10:04Z",
+  "generated_at": "2026-12-31T23:04:49Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -60,7 +60,7 @@
         "key": "dropback_epa",
         "label": "Dropback EPA",
         "away_value": 0.113,
-        "home_value": -0.163,
+        "home_value": -0.161,
         "unit": "epa",
         "higher_is_better": true,
         "description": "Expected Points Added per dropback pass play"
@@ -69,7 +69,7 @@
         "key": "rush_epa",
         "label": "Rush EPA",
         "away_value": -0.127,
-        "home_value": -0.093,
+        "home_value": -0.094,
         "unit": "epa",
         "higher_is_better": true,
         "description": "Expected Points Added per rushing play"
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": 7.03,
-        "home_value": -11.96,
+        "home_value": -11.95,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -238,6 +238,22 @@
           "def_fumbles_forced": 0
         },
         {
+          "playerId": "00-0031484",
+          "playerName": "Chris Manhertz",
+          "teamAbbr": "NYG",
+          "position": "TE",
+          "categories": ["receiving"],
+          "snap_pct": 45,
+          "receptions": 0,
+          "targets": 1,
+          "receiving_yards": 0,
+          "receiving_tds": 0,
+          "receiving_fumbles": 0,
+          "receiving_fumbles_lost": 0,
+          "receiving_first_downs": 0,
+          "receiving_epa": -0.44
+        },
+        {
           "playerId": "00-0031503",
           "playerName": "Jameis Winston",
           "teamAbbr": "NYG",
@@ -371,13 +387,13 @@
           "rushing_first_downs": 0,
           "rushing_epa": -0.78,
           "receptions": 3,
-          "targets": 4,
+          "targets": 3,
           "receiving_yards": 54,
           "receiving_tds": 0,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 3,
-          "receiving_epa": 4.22
+          "receiving_epa": 4.66
         },
         {
           "playerId": "00-0036502",
@@ -586,7 +602,7 @@
           "position": "DB",
           "categories": ["defense"],
           "snap_pct": 83,
-          "def_tackles_solo": 1,
+          "def_tackles_solo": 2,
           "def_tackle_assists": 3,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
@@ -642,7 +658,7 @@
           "position": "LB",
           "categories": ["defense"],
           "snap_pct": 80,
-          "def_tackles_solo": 2,
+          "def_tackles_solo": 1,
           "def_tackle_assists": 0,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
@@ -1091,7 +1107,7 @@
           "sacks_suffered": 7,
           "sack_yards_lost": -41,
           "passing_epa": -13.29,
-          "passing_cpoe": -11.96,
+          "passing_cpoe": -11.95,
           "carries": 9,
           "rushing_yards": 64,
           "rushing_tds": 0,
@@ -1407,8 +1423,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.356,
-        "logit": -0.5923,
+        "model_win_prob": 0.371,
+        "logit": -0.5286,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1438,8 +1454,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -6.322,
-            "shap_value": -0.7764
+            "value": -6.057,
+            "shap_value": -0.7334
           },
           {
             "feature": "gp_avg",
@@ -1475,7 +1491,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.84,
-            "shap_value": 0.081
+            "shap_value": 0.1017
           },
           {
             "feature": "rest_diff",
@@ -1513,7 +1529,7 @@
           "team_abbr": "NYG",
           "entering_baseline": 0.084,
           "realized_value": 0.113,
-          "delta": 0.03,
+          "delta": 0.029,
           "prior_games_n": 7,
           "is_low_sample": false
         },
@@ -1521,9 +1537,9 @@
           "metric_key": "rush_epa",
           "metric_label": "Rush EPA",
           "team_abbr": "NYG",
-          "entering_baseline": -0.107,
+          "entering_baseline": -0.109,
           "realized_value": -0.127,
-          "delta": -0.021,
+          "delta": -0.018,
           "prior_games_n": 7,
           "is_low_sample": false
         },
@@ -1562,8 +1578,8 @@
           "metric_label": "Dropback EPA",
           "team_abbr": "PHI",
           "entering_baseline": -0.053,
-          "realized_value": -0.163,
-          "delta": -0.11,
+          "realized_value": -0.161,
+          "delta": -0.108,
           "prior_games_n": 8,
           "is_low_sample": false
         },
@@ -1572,8 +1588,8 @@
           "metric_label": "Rush EPA",
           "team_abbr": "PHI",
           "entering_baseline": -0.086,
-          "realized_value": -0.093,
-          "delta": -0.007,
+          "realized_value": -0.094,
+          "delta": -0.008,
           "prior_games_n": 8,
           "is_low_sample": false
         },
@@ -1581,9 +1597,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "PHI",
-          "entering_baseline": -2.597,
-          "realized_value": -11.955,
-          "delta": -9.359,
+          "entering_baseline": -2.767,
+          "realized_value": -11.953,
+          "delta": -9.185,
           "prior_games_n": 8,
           "is_low_sample": false
         }

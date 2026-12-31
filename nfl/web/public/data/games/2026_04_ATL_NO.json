@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:46Z",
+  "generated_at": "2026-12-31T23:04:37Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1470,8 +1470,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.723,
-        "logit": 0.9575,
+        "model_win_prob": 0.828,
+        "logit": 1.5711,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1490,19 +1490,19 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": 0.066,
-            "shap_value": 0.0008
+            "shap_value": -0.0084
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": 0.085,
-            "shap_value": 0.0335
+            "shap_value": 0.039
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 8.937,
-            "shap_value": 0.7842
+            "value": 10.559,
+            "shap_value": 1.3539
           },
           {
             "feature": "gp_avg",
@@ -1538,13 +1538,13 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.4,
-            "shap_value": -0.0266
+            "shap_value": 0.0142
           },
           {
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": -3,
-            "shap_value": -0.0843
+            "shap_value": -0.0773
           }
         ],
         "agreement": "agree"
@@ -1594,9 +1594,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "ATL",
-          "entering_baseline": -6.83,
+          "entering_baseline": -9.161,
           "realized_value": 1.753,
-          "delta": 8.582,
+          "delta": 10.914,
           "prior_games_n": 3,
           "is_low_sample": true
         },
@@ -1644,9 +1644,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "NO",
-          "entering_baseline": 5.735,
+          "entering_baseline": 5.567,
           "realized_value": -0.194,
-          "delta": -5.929,
+          "delta": -5.761,
           "prior_games_n": 3,
           "is_low_sample": true
         }

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:06:00Z",
+  "generated_at": "2026-12-31T23:04:54Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -77,7 +77,7 @@
       {
         "key": "cpoe",
         "label": "CPOE",
-        "away_value": -9.37,
+        "away_value": -8.61,
         "home_value": 6.22,
         "unit": "pct",
         "higher_is_better": true,
@@ -236,7 +236,7 @@
           "sacks_suffered": 3,
           "sack_yards_lost": -25,
           "passing_epa": -3.85,
-          "passing_cpoe": -9.37,
+          "passing_cpoe": -8.61,
           "carries": 2,
           "rushing_yards": 5,
           "rushing_tds": 0,
@@ -1071,7 +1071,7 @@
           "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
-          "def_qb_hits": 0,
+          "def_qb_hits": 1,
           "def_interceptions": 0,
           "def_pass_defended": 0,
           "def_fumbles_forced": 0
@@ -1547,7 +1547,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 8.547,
+            "value": 8.358,
             "shap_value": 0.7578
           },
           {
@@ -1640,9 +1640,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "ARI",
-          "entering_baseline": -0.293,
-          "realized_value": -9.367,
-          "delta": -9.073,
+          "entering_baseline": -0.25,
+          "realized_value": -8.612,
+          "delta": -8.362,
           "prior_games_n": 10,
           "is_low_sample": false
         },
@@ -1690,14 +1690,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "KC",
-          "entering_baseline": 1.881,
+          "entering_baseline": 1.944,
           "realized_value": 6.215,
-          "delta": 4.334,
+          "delta": 4.271,
           "prior_games_n": 9,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "ARI CPOE (-9.367) showed the largest divergence from entering baseline (-0.293).",
+      "divergence_note": "ARI CPOE (-8.612) showed the largest divergence from entering baseline (-0.250).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

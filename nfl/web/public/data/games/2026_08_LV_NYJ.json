@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:05:51Z",
+  "generated_at": "2026-12-31T23:04:47Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -761,7 +761,7 @@
           "categories": ["defense"],
           "snap_pct": 60,
           "def_tackles_solo": 1,
-          "def_tackle_assists": 1,
+          "def_tackle_assists": 2,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -869,8 +869,8 @@
           "position": "LB",
           "categories": ["defense"],
           "snap_pct": 87,
-          "def_tackles_solo": 0,
-          "def_tackle_assists": 3,
+          "def_tackles_solo": 1,
+          "def_tackle_assists": 2,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 1,
@@ -909,8 +909,8 @@
           "position": "SAF",
           "categories": ["defense"],
           "snap_pct": 100,
-          "def_tackles_solo": 9,
-          "def_tackle_assists": 3,
+          "def_tackles_solo": 8,
+          "def_tackle_assists": 4,
           "def_tackles_for_loss": 1,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -974,7 +974,7 @@
           "categories": ["defense"],
           "snap_pct": 78,
           "def_tackles_solo": 1,
-          "def_tackle_assists": 2,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1311,8 +1311,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.639,
-        "logit": 0.5727,
+        "model_win_prob": 0.642,
+        "logit": 0.5839,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1342,8 +1342,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 4.013,
-            "shap_value": 0.3769
+            "value": 4.103,
+            "shap_value": 0.3921
           },
           {
             "feature": "gp_avg",
@@ -1379,7 +1379,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 1.94,
-            "shap_value": -0.0198
+            "shap_value": -0.0239
           },
           {
             "feature": "rest_diff",
@@ -1435,9 +1435,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LV",
-          "entering_baseline": -0.799,
+          "entering_baseline": -1.081,
           "realized_value": 15.104,
-          "delta": 15.903,
+          "delta": 16.186,
           "prior_games_n": 7,
           "is_low_sample": false
         },
@@ -1477,7 +1477,7 @@
           "team_abbr": "NYJ",
           "entering_baseline": -0.125,
           "realized_value": 0.127,
-          "delta": 0.252,
+          "delta": 0.253,
           "prior_games_n": 7,
           "is_low_sample": false
         },
@@ -1492,7 +1492,7 @@
           "is_low_sample": false
         }
       ],
-      "divergence_note": "LV CPOE (+15.104) showed the largest divergence from entering baseline (-0.799).",
+      "divergence_note": "LV CPOE (+15.104) showed the largest divergence from entering baseline (-1.081).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

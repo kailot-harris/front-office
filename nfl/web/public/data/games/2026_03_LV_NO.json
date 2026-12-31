@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:05:38Z",
+  "generated_at": "2026-12-31T23:04:34Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -77,8 +77,8 @@
       {
         "key": "cpoe",
         "label": "CPOE",
-        "away_value": 8.56,
-        "home_value": 4.36,
+        "away_value": 6.94,
+        "home_value": 3.85,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -236,7 +236,7 @@
           "sacks_suffered": 3,
           "sack_yards_lost": -21,
           "passing_epa": 6.99,
-          "passing_cpoe": 8.56,
+          "passing_cpoe": 6.94,
           "carries": 3,
           "rushing_yards": 3,
           "rushing_tds": 0,
@@ -594,13 +594,13 @@
           "categories": ["receiving"],
           "snap_pct": 79,
           "receptions": 10,
-          "targets": 13,
+          "targets": 14,
           "receiving_yards": 116,
           "receiving_tds": 1,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 7,
-          "receiving_epa": 7.15
+          "receiving_epa": 6.58
         },
         {
           "playerId": "00-0039374",
@@ -1258,7 +1258,7 @@
           "sacks_suffered": 2,
           "sack_yards_lost": -22,
           "passing_epa": -1.44,
-          "passing_cpoe": 4.36,
+          "passing_cpoe": 3.85,
           "carries": 1,
           "rushing_yards": 36,
           "rushing_tds": 0,
@@ -1413,8 +1413,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.702,
-        "logit": 0.8578,
+        "model_win_prob": 0.703,
+        "logit": 0.863,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1439,13 +1439,13 @@
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": 0.398,
-            "shap_value": -0.0078
+            "shap_value": -0.0248
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 7.68,
-            "shap_value": 0.678
+            "value": 7.958,
+            "shap_value": 0.6997
           },
           {
             "feature": "gp_avg",
@@ -1481,13 +1481,13 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.82,
-            "shap_value": -0.0434
+            "shap_value": -0.0437
           },
           {
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": 0,
-            "shap_value": -0.011
+            "shap_value": -0.0102
           }
         ],
         "agreement": "agree"
@@ -1538,8 +1538,8 @@
           "metric_label": "CPOE",
           "team_abbr": "LV",
           "entering_baseline": 1.8,
-          "realized_value": 8.564,
-          "delta": 6.764,
+          "realized_value": 6.944,
+          "delta": 5.144,
           "prior_games_n": 2,
           "is_low_sample": true
         },
@@ -1588,8 +1588,8 @@
           "metric_label": "CPOE",
           "team_abbr": "NO",
           "entering_baseline": 6.423,
-          "realized_value": 4.361,
-          "delta": -2.062,
+          "realized_value": 3.855,
+          "delta": -2.568,
           "prior_games_n": 2,
           "is_low_sample": true
         }

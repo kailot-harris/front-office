@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:45Z",
+  "generated_at": "2026-12-31T23:04:36Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": -12.28,
-        "home_value": 7.57,
+        "home_value": 7.69,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -839,7 +839,7 @@
           "sacks_suffered": 4,
           "sack_yards_lost": -34,
           "passing_epa": 0.33,
-          "passing_cpoe": 7.57,
+          "passing_cpoe": 7.69,
           "carries": 6,
           "rushing_yards": 16,
           "rushing_tds": 0,
@@ -1397,8 +1397,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.699,
-        "logit": 0.841,
+        "model_win_prob": 0.708,
+        "logit": 0.8839,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1428,8 +1428,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 6.811,
-            "shap_value": 0.5885
+            "value": 6.983,
+            "shap_value": 0.6307
           },
           {
             "feature": "gp_avg",
@@ -1465,7 +1465,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.07,
-            "shap_value": -0.0639
+            "shap_value": -0.0631
           },
           {
             "feature": "rest_diff",
@@ -1521,9 +1521,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "MIA",
-          "entering_baseline": -8.177,
+          "entering_baseline": -8.366,
           "realized_value": -12.278,
-          "delta": -4.101,
+          "delta": -3.912,
           "prior_games_n": 3,
           "is_low_sample": true
         },
@@ -1572,13 +1572,13 @@
           "metric_label": "CPOE",
           "team_abbr": "MIN",
           "entering_baseline": -5.712,
-          "realized_value": 7.572,
-          "delta": 13.285,
+          "realized_value": 7.693,
+          "delta": 13.405,
           "prior_games_n": 3,
           "is_low_sample": true
         }
       ],
-      "divergence_note": "MIN CPOE (+7.572) showed the largest divergence from entering baseline (-5.712).",
+      "divergence_note": "MIN CPOE (+7.693) showed the largest divergence from entering baseline (-5.712).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:46Z",
+  "generated_at": "2026-12-31T23:04:38Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1422,8 +1422,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.669,
-        "logit": 0.7045,
+        "model_win_prob": 0.674,
+        "logit": 0.7261,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1453,8 +1453,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 4.036,
-            "shap_value": 0.3572
+            "value": 4.178,
+            "shap_value": 0.3776
           },
           {
             "feature": "gp_avg",
@@ -1490,7 +1490,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.43,
-            "shap_value": -0.007
+            "shap_value": -0.0058
           },
           {
             "feature": "rest_diff",
@@ -1596,14 +1596,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "DAL",
-          "entering_baseline": 6.299,
+          "entering_baseline": 6.44,
           "realized_value": -9.992,
-          "delta": -16.291,
+          "delta": -16.433,
           "prior_games_n": 4,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "DAL CPOE (-9.992) showed the largest divergence from entering baseline (+6.299).",
+      "divergence_note": "DAL CPOE (-9.992) showed the largest divergence from entering baseline (+6.440).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

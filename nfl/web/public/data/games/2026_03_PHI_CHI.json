@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:41Z",
+  "generated_at": "2026-12-31T23:04:35Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1415,7 +1415,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 0.563,
+            "value": 0.945,
             "shap_value": 0.0192
           },
           {
@@ -1508,9 +1508,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "PHI",
-          "entering_baseline": 8.405,
+          "entering_baseline": 7.195,
           "realized_value": -2.199,
-          "delta": -10.604,
+          "delta": -9.394,
           "prior_games_n": 2,
           "is_low_sample": true
         },
@@ -1538,7 +1538,7 @@
           "metric_key": "dropback_epa",
           "metric_label": "Dropback EPA",
           "team_abbr": "CHI",
-          "entering_baseline": 0.213,
+          "entering_baseline": 0.212,
           "realized_value": 0.231,
           "delta": 0.018,
           "prior_games_n": 2,
@@ -1558,14 +1558,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CHI",
-          "entering_baseline": 7.09,
+          "entering_baseline": 6.642,
           "realized_value": 2.776,
-          "delta": -4.313,
+          "delta": -3.866,
           "prior_games_n": 2,
           "is_low_sample": true
         }
       ],
-      "divergence_note": "PHI CPOE (-2.199) showed the largest divergence from entering baseline (+8.405).",
+      "divergence_note": "PHI CPOE (-2.199) showed the largest divergence from entering baseline (+7.195).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

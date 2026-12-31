@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:57Z",
+  "generated_at": "2026-12-31T23:04:45Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1486,8 +1486,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.507,
-        "logit": 0.0262,
+        "model_win_prob": 0.498,
+        "logit": -0.0094,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1506,7 +1506,7 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": -0.008,
-            "shap_value": 0.0284
+            "shap_value": 0.0285
           },
           {
             "feature": "diff_rush_epa",
@@ -1517,8 +1517,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -2.851,
-            "shap_value": -0.2038
+            "value": -2.994,
+            "shap_value": -0.2363
           },
           {
             "feature": "gp_avg",
@@ -1554,16 +1554,16 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.34,
-            "shap_value": 0.0194
+            "shap_value": 0.0164
           },
           {
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": 3,
-            "shap_value": -0.0623
+            "shap_value": -0.0625
           }
         ],
-        "agreement": "agree"
+        "agreement": "differ"
       },
       "entering_baselines": [
         {
@@ -1610,9 +1610,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "KC",
-          "entering_baseline": 2.527,
+          "entering_baseline": 2.641,
           "realized_value": -9.793,
-          "delta": -12.319,
+          "delta": -12.434,
           "prior_games_n": 5,
           "is_low_sample": false
         },
