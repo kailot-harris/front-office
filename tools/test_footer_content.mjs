@@ -33,6 +33,11 @@ for (const [file, prefix] of [['index.html', ''], ['guide/index.html', '../'], [
     });
   });
 
+  // The gear panel in the header holds these controls now (NBA_analytics#644).
+  test(`${file}: no theme strip in the footer`, () => {
+    assert.doesNotMatch(footerOf(file), /fo-themes|fo-temp|data-theme=/);
+  });
+
   test(`${file}: no date line, old tag line or site map in the footer`, () => {
     const footer = footerOf(file);
     assert.doesNotMatch(footer, /Data and forecasts|updates? (daily|weekly)|update (daily|weekly)/i);
