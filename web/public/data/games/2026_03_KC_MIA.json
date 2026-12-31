@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:38Z",
+  "generated_at": "2026-12-31T23:04:33Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": 18.68,
-        "home_value": -7.06,
+        "home_value": -7.63,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -885,7 +885,7 @@
           "def_tackle_assists": 7,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
-          "def_qb_hits": 0,
+          "def_qb_hits": 1,
           "def_interceptions": 0,
           "def_pass_defended": 0,
           "def_fumbles_forced": 0
@@ -958,7 +958,7 @@
           "sacks_suffered": 0,
           "sack_yards_lost": 0,
           "passing_epa": -4.44,
-          "passing_cpoe": -7.06,
+          "passing_cpoe": -7.63,
           "carries": 9,
           "rushing_yards": 56,
           "rushing_tds": 0,
@@ -1151,7 +1151,7 @@
           "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
-          "def_qb_hits": 1,
+          "def_qb_hits": 0,
           "def_interceptions": 0,
           "def_pass_defended": 0,
           "def_fumbles_forced": 0
@@ -1212,13 +1212,13 @@
           "categories": ["receiving"],
           "snap_pct": 71,
           "receptions": 4,
-          "targets": 7,
+          "targets": 8,
           "receiving_yards": 67,
           "receiving_tds": 0,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 3,
-          "receiving_epa": 2.28
+          "receiving_epa": 1.58
         },
         {
           "playerId": "00-0041528",
@@ -1414,7 +1414,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -5.513,
+            "value": -5.655,
             "shap_value": -0.6917
           },
           {
@@ -1558,8 +1558,8 @@
           "metric_label": "CPOE",
           "team_abbr": "MIA",
           "entering_baseline": -8.734,
-          "realized_value": -7.065,
-          "delta": 1.669,
+          "realized_value": -7.631,
+          "delta": 1.103,
           "prior_games_n": 2,
           "is_low_sample": true
         }

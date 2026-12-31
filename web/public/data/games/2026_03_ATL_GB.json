@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:36Z",
+  "generated_at": "2026-12-31T23:04:32Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -992,7 +992,7 @@
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 2,
-          "receiving_epa": 1.84
+          "receiving_epa": 1.85
         },
         {
           "playerId": "00-0038124",
@@ -1238,7 +1238,7 @@
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 4,
-          "receiving_epa": 3.59
+          "receiving_epa": 3.58
         },
         {
           "playerId": "00-0040869",
@@ -1447,8 +1447,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.53,
-        "logit": 0.1187,
+        "model_win_prob": 0.553,
+        "logit": 0.2122,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1467,19 +1467,19 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": 0.117,
-            "shap_value": -0.0256
+            "shap_value": -0.0219
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": -0.016,
-            "shap_value": 0.0095
+            "shap_value": 0.0082
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -0.543,
-            "shap_value": -0.0781
+            "value": 1.205,
+            "shap_value": 0.0209
           },
           {
             "feature": "gp_avg",
@@ -1515,13 +1515,13 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.01,
-            "shap_value": -0.0395
+            "shap_value": -0.0491
           },
           {
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": 0,
-            "shap_value": 0.0027
+            "shap_value": 0.0043
           }
         ],
         "agreement": "agree"
@@ -1571,9 +1571,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "ATL",
-          "entering_baseline": -14.632,
+          "entering_baseline": -18.129,
           "realized_value": 8.774,
-          "delta": 23.406,
+          "delta": 26.903,
           "prior_games_n": 2,
           "is_low_sample": true
         },

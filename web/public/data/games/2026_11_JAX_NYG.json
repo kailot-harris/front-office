@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:06:01Z",
+  "generated_at": "2026-12-31T23:04:55Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": -2.13,
-        "home_value": -15.16,
+        "home_value": -14.96,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -480,7 +480,7 @@
           "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
-          "def_qb_hits": 1,
+          "def_qb_hits": 2,
           "def_interceptions": 0,
           "def_pass_defended": 2,
           "def_fumbles_forced": 0
@@ -1263,7 +1263,7 @@
           "sacks_suffered": 1,
           "sack_yards_lost": -12,
           "passing_epa": -4.65,
-          "passing_cpoe": -13.93,
+          "passing_cpoe": -13.72,
           "carries": 7,
           "rushing_yards": 33,
           "rushing_tds": 0,
@@ -1311,13 +1311,13 @@
           "rushing_first_downs": 2,
           "rushing_epa": -9.44,
           "receptions": 3,
-          "targets": 7,
+          "targets": 6,
           "receiving_yards": 14,
           "receiving_tds": 0,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 0,
-          "receiving_epa": -3.3
+          "receiving_epa": -2.76
         },
         {
           "playerId": "00-0041042",
@@ -1327,13 +1327,13 @@
           "categories": ["receiving"],
           "snap_pct": 87,
           "receptions": 2,
-          "targets": 5,
+          "targets": 6,
           "receiving_yards": 25,
           "receiving_tds": 0,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 1,
-          "receiving_epa": 0.02
+          "receiving_epa": -0.52
         },
         {
           "playerId": "00-0041102",
@@ -1518,7 +1518,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -2.305,
+            "value": -2.255,
             "shap_value": -0.1341
           },
           {
@@ -1611,9 +1611,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "JAX",
-          "entering_baseline": 4.913,
+          "entering_baseline": 4.666,
           "realized_value": -2.131,
-          "delta": -7.044,
+          "delta": -6.797,
           "prior_games_n": 9,
           "is_low_sample": false
         },
@@ -1651,9 +1651,9 @@
           "metric_key": "rush_epa",
           "metric_label": "Rush EPA",
           "team_abbr": "NYG",
-          "entering_baseline": -0.108,
+          "entering_baseline": -0.11,
           "realized_value": -0.157,
-          "delta": -0.048,
+          "delta": -0.047,
           "prior_games_n": 9,
           "is_low_sample": false
         },
@@ -1662,13 +1662,13 @@
           "metric_label": "CPOE",
           "team_abbr": "NYG",
           "entering_baseline": -0.552,
-          "realized_value": -15.163,
-          "delta": -14.611,
+          "realized_value": -14.963,
+          "delta": -14.411,
           "prior_games_n": 9,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "NYG CPOE (-15.163) showed the largest divergence from entering baseline (-0.552).",
+      "divergence_note": "NYG CPOE (-14.963) showed the largest divergence from entering baseline (-0.552).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

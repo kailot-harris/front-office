@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:59Z",
+  "generated_at": "2026-12-31T23:04:46Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": 1.65,
-        "home_value": -5.03,
+        "home_value": -5.19,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -325,7 +325,7 @@
           "categories": ["defense"],
           "snap_pct": 100,
           "def_tackles_solo": 2,
-          "def_tackle_assists": 5,
+          "def_tackle_assists": 6,
           "def_tackles_for_loss": 2,
           "def_sacks": 0,
           "def_qb_hits": 1,
@@ -791,8 +791,8 @@
           "position": "DT",
           "categories": ["defense"],
           "snap_pct": 32,
-          "def_tackles_solo": 3,
-          "def_tackle_assists": 0,
+          "def_tackles_solo": 2,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -904,7 +904,7 @@
           "sacks_suffered": 4,
           "sack_yards_lost": -27,
           "passing_epa": 1.45,
-          "passing_cpoe": -5.03,
+          "passing_cpoe": -5.19,
           "carries": 7,
           "rushing_yards": 20,
           "rushing_tds": 1,
@@ -1645,7 +1645,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -4.018,
+            "value": -4.059,
             "shap_value": -0.249
           },
           {
@@ -1738,9 +1738,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "ARI",
-          "entering_baseline": 0.227,
+          "entering_baseline": 0.289,
           "realized_value": 1.649,
-          "delta": 1.422,
+          "delta": 1.361,
           "prior_games_n": 7,
           "is_low_sample": false
         },
@@ -1788,9 +1788,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "DAL",
-          "entering_baseline": 1.825,
-          "realized_value": -5.029,
-          "delta": -6.854,
+          "entering_baseline": 1.906,
+          "realized_value": -5.193,
+          "delta": -7.099,
           "prior_games_n": 7,
           "is_low_sample": false
         }

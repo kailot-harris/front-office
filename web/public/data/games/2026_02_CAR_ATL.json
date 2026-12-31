@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:05:33Z",
+  "generated_at": "2026-12-31T23:04:29Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -386,8 +386,8 @@
           "position": "TE",
           "categories": ["defense"],
           "snap_pct": 67,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -570,7 +570,7 @@
           "categories": ["defense"],
           "snap_pct": 62,
           "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -917,7 +917,7 @@
           "categories": ["defense"],
           "snap_pct": 94,
           "def_tackles_solo": 4,
-          "def_tackle_assists": 2,
+          "def_tackle_assists": 3,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1034,7 +1034,7 @@
           "def_sacks": 0,
           "def_qb_hits": 0,
           "def_interceptions": 0,
-          "def_pass_defended": 1,
+          "def_pass_defended": 0,
           "def_fumbles_forced": 0
         },
         {
@@ -1353,8 +1353,8 @@
           "position": "SAF",
           "categories": ["defense"],
           "snap_pct": 95,
-          "def_tackles_solo": 6,
-          "def_tackle_assists": 1,
+          "def_tackles_solo": 5,
+          "def_tackle_assists": 2,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1565,8 +1565,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.255,
-        "logit": -1.0701,
+        "model_win_prob": 0.233,
+        "logit": -1.1912,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1591,13 +1591,13 @@
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": -0.329,
-            "shap_value": 0.084
+            "shap_value": 0.079
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -14.112,
-            "shap_value": -1.4251
+            "value": -15.86,
+            "shap_value": -1.5398
           },
           {
             "feature": "gp_avg",
@@ -1639,7 +1639,7 @@
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": 0,
-            "shap_value": -0.0079
+            "shap_value": -0.0093
           }
         ],
         "agreement": "differ"
@@ -1739,9 +1739,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "ATL",
-          "entering_baseline": -10.418,
+          "entering_baseline": -17.413,
           "realized_value": -18.845,
-          "delta": -8.427,
+          "delta": -1.433,
           "prior_games_n": 1,
           "is_low_sample": true
         }

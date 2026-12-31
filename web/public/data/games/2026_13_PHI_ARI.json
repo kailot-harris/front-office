@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:06:06Z",
+  "generated_at": "2026-12-31T23:05:00Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -430,7 +430,7 @@
           "def_sacks": 0,
           "def_qb_hits": 0,
           "def_interceptions": 1,
-          "def_pass_defended": 2,
+          "def_pass_defended": 1,
           "def_fumbles_forced": 1
         },
         {
@@ -677,7 +677,7 @@
           "def_sacks": 0,
           "def_qb_hits": 0,
           "def_interceptions": 0,
-          "def_pass_defended": 0,
+          "def_pass_defended": 1,
           "def_fumbles_forced": 0
         },
         {
@@ -1463,8 +1463,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 0.385,
-            "shap_value": 0.005
+            "value": 0.573,
+            "shap_value": 0.007
           },
           {
             "feature": "gp_avg",
@@ -1500,7 +1500,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.5,
-            "shap_value": 0.0111
+            "shap_value": 0.0092
           },
           {
             "feature": "rest_diff",
@@ -1556,9 +1556,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "PHI",
-          "entering_baseline": -3.088,
+          "entering_baseline": -3.212,
           "realized_value": -11.051,
-          "delta": -7.963,
+          "delta": -7.84,
           "prior_games_n": 11,
           "is_low_sample": false
         },
@@ -1606,9 +1606,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "ARI",
-          "entering_baseline": -1.993,
+          "entering_baseline": -1.894,
           "realized_value": 7.662,
-          "delta": 9.656,
+          "delta": 9.557,
           "prior_games_n": 12,
           "is_low_sample": false
         }

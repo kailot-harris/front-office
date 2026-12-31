@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-01T09:28:18Z",
+  "generated_at": "2026-12-31T23:04:46Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -459,8 +459,8 @@
           "position": "SAF",
           "categories": ["defense"],
           "snap_pct": 100,
-          "def_tackles_solo": 6,
-          "def_tackle_assists": 7,
+          "def_tackles_solo": 5,
+          "def_tackle_assists": 8,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -654,7 +654,7 @@
           "categories": ["defense"],
           "snap_pct": 79,
           "def_tackles_solo": 0,
-          "def_tackle_assists": 2,
+          "def_tackle_assists": 3,
           "def_tackles_for_loss": 0,
           "def_sacks": 0.5,
           "def_qb_hits": 2,
@@ -1420,8 +1420,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.54,
-        "logit": 0.1603,
+        "model_win_prob": 0.532,
+        "logit": 0.128,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1440,7 +1440,7 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": 0.213,
-            "shap_value": 0.0242
+            "shap_value": 0.0245
           },
           {
             "feature": "diff_rush_epa",
@@ -1451,8 +1451,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -2.588,
-            "shap_value": -0.1069
+            "value": -2.405,
+            "shap_value": -0.1394
           },
           {
             "feature": "gp_avg",
@@ -1544,9 +1544,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "MIN",
-          "entering_baseline": -0.882,
+          "entering_baseline": -1.004,
           "realized_value": -1.912,
-          "delta": -1.029,
+          "delta": -0.907,
           "prior_games_n": 6,
           "is_low_sample": false
         },

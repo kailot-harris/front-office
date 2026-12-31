@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:38Z",
+  "generated_at": "2026-12-31T23:04:33Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -841,7 +841,7 @@
           "categories": ["defense"],
           "snap_pct": 84,
           "def_tackles_solo": 2,
-          "def_tackle_assists": 2,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1080,8 +1080,8 @@
           "position": "SAF",
           "categories": ["defense"],
           "snap_pct": 86,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 4,
+          "def_tackles_solo": 2,
+          "def_tackle_assists": 3,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1502,8 +1502,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.659,
-        "logit": 0.6605,
+        "model_win_prob": 0.656,
+        "logit": 0.6467,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1533,8 +1533,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 3.196,
-            "shap_value": 0.3973
+            "value": 2.641,
+            "shap_value": 0.3835
           },
           {
             "feature": "gp_avg",
@@ -1676,14 +1676,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "JAX",
-          "entering_baseline": 11.62,
+          "entering_baseline": 10.509,
           "realized_value": 5.963,
-          "delta": -5.658,
+          "delta": -4.546,
           "prior_games_n": 2,
           "is_low_sample": true
         }
       ],
-      "divergence_note": "JAX CPOE (+5.963) showed the largest divergence from entering baseline (+11.620).",
+      "divergence_note": "JAX Success Rate (+50.633) showed the largest divergence from entering baseline (+55.470).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

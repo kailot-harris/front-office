@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:05:40Z",
+  "generated_at": "2026-12-31T23:04:36Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -314,7 +314,7 @@
           "def_sacks": 0,
           "def_qb_hits": 1,
           "def_interceptions": 0,
-          "def_pass_defended": 0,
+          "def_pass_defended": 1,
           "def_fumbles_forced": 0
         },
         {
@@ -1454,7 +1454,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -5.748,
+            "value": -5.359,
             "shap_value": -0.6234
           },
           {
@@ -1547,9 +1547,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "JAX",
-          "entering_baseline": 9.735,
+          "entering_baseline": 8.993,
           "realized_value": 12.319,
-          "delta": 2.585,
+          "delta": 3.326,
           "prior_games_n": 3,
           "is_low_sample": true
         },
@@ -1597,9 +1597,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CIN",
-          "entering_baseline": 2.911,
+          "entering_baseline": 2.689,
           "realized_value": 9.797,
-          "delta": 6.886,
+          "delta": 7.108,
           "prior_games_n": 3,
           "is_low_sample": true
         }

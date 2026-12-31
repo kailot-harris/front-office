@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-21T23:05:45Z",
+  "generated_at": "2026-12-31T23:05:06Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -251,7 +251,7 @@
           "passing_interceptions": 1,
           "sacks_suffered": 2,
           "sack_yards_lost": -15,
-          "passing_epa": 6.78,
+          "passing_epa": 6.79,
           "passing_cpoe": 13.23,
           "carries": 2,
           "rushing_yards": -1,
@@ -494,7 +494,7 @@
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 0,
-          "receiving_epa": -1.19
+          "receiving_epa": -1.18
         },
         {
           "playerId": "00-0038123",
@@ -1624,13 +1624,13 @@
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
-            "value": -0.134,
+            "value": -0.133,
             "shap_value": 0.1708
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -10.942,
+            "value": -10.713,
             "shap_value": -1.0218
           },
           {
@@ -1723,9 +1723,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "NYJ",
-          "entering_baseline": 2.454,
+          "entering_baseline": 2.442,
           "realized_value": 15.169,
-          "delta": 12.715,
+          "delta": 12.727,
           "prior_games_n": 13,
           "is_low_sample": false
         },
@@ -1773,14 +1773,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "ARI",
-          "entering_baseline": -1.251,
+          "entering_baseline": -1.159,
           "realized_value": -11.093,
-          "delta": -9.843,
+          "delta": -9.934,
           "prior_games_n": 13,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "NYJ CPOE (+15.169) showed the largest divergence from entering baseline (+2.454).",
+      "divergence_note": "NYJ CPOE (+15.169) showed the largest divergence from entering baseline (+2.442).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

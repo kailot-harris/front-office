@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:58Z",
+  "generated_at": "2026-12-31T23:04:46Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -60,7 +60,7 @@
         "key": "dropback_epa",
         "label": "Dropback EPA",
         "away_value": 0.168,
-        "home_value": 0.294,
+        "home_value": 0.293,
         "unit": "epa",
         "higher_is_better": true,
         "description": "Expected Points Added per dropback pass play"
@@ -96,7 +96,7 @@
         "key": "early_down_epa",
         "label": "Early Down EPA",
         "away_value": 0.024,
-        "home_value": 0.065,
+        "home_value": 0.064,
         "unit": "epa",
         "higher_is_better": true,
         "description": "Expected Points Added on 1st and 2nd downs"
@@ -928,7 +928,7 @@
           "passing_interceptions": 3,
           "sacks_suffered": 3,
           "sack_yards_lost": -27,
-          "passing_epa": 14.7,
+          "passing_epa": 14.67,
           "passing_cpoe": 16.85,
           "carries": 3,
           "rushing_yards": 10,
@@ -1299,7 +1299,7 @@
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 1,
-          "receiving_epa": 1.01
+          "receiving_epa": 0.98
         },
         {
           "playerId": "00-0041464",
@@ -1495,7 +1495,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 18.062,
+            "value": 18.564,
             "shap_value": 2.162
           },
           {
@@ -1588,9 +1588,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "TEN",
-          "entering_baseline": -1.029,
+          "entering_baseline": -1.317,
           "realized_value": -0.961,
-          "delta": 0.069,
+          "delta": 0.356,
           "prior_games_n": 7,
           "is_low_sample": false
         },
@@ -1619,7 +1619,7 @@
           "metric_label": "Dropback EPA",
           "team_abbr": "CIN",
           "entering_baseline": 0.188,
-          "realized_value": 0.294,
+          "realized_value": 0.293,
           "delta": 0.105,
           "prior_games_n": 6,
           "is_low_sample": false
@@ -1638,14 +1638,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CIN",
-          "entering_baseline": 7.051,
+          "entering_baseline": 6.94,
           "realized_value": 16.851,
-          "delta": 9.8,
+          "delta": 9.911,
           "prior_games_n": 6,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "CIN CPOE (+16.851) showed the largest divergence from entering baseline (+7.051).",
+      "divergence_note": "CIN CPOE (+16.851) showed the largest divergence from entering baseline (+6.940).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

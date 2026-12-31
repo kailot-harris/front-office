@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:06:04Z",
+  "generated_at": "2026-12-31T23:04:58Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1405,7 +1405,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -0.956,
+            "value": -0.933,
             "shap_value": -0.0142
           },
           {
@@ -1498,9 +1498,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LV",
-          "entering_baseline": -0.588,
+          "entering_baseline": -0.776,
           "realized_value": 7.292,
-          "delta": 7.879,
+          "delta": 8.068,
           "prior_games_n": 11,
           "is_low_sample": false
         },
@@ -1555,7 +1555,7 @@
           "is_low_sample": false
         }
       ],
-      "divergence_note": "LV CPOE (+7.292) showed the largest divergence from entering baseline (-0.588).",
+      "divergence_note": "LV CPOE (+7.292) showed the largest divergence from entering baseline (-0.776).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

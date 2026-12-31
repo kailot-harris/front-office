@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-11T07:13:24Z",
+  "generated_at": "2026-12-31T23:04:52Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1573,7 +1573,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 1.045,
+            "value": 0.977,
             "shap_value": 0.0221
           },
           {
@@ -1666,9 +1666,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CAR",
-          "entering_baseline": 0.815,
+          "entering_baseline": 0.826,
           "realized_value": -9.869,
-          "delta": -10.684,
+          "delta": -10.695,
           "prior_games_n": 8,
           "is_low_sample": false
         },
@@ -1716,14 +1716,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "NO",
-          "entering_baseline": -0.777,
+          "entering_baseline": -0.863,
           "realized_value": 2.256,
-          "delta": 3.034,
+          "delta": 3.12,
           "prior_games_n": 8,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "CAR CPOE (-9.869) showed the largest divergence from entering baseline (+0.815).",
+      "divergence_note": "CAR CPOE (-9.869) showed the largest divergence from entering baseline (+0.826).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

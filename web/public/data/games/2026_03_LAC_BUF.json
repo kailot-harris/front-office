@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:36Z",
+  "generated_at": "2026-12-31T23:04:32Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -51,7 +51,7 @@
         "key": "success_rate",
         "label": "Success Rate",
         "away_value": 48.2,
-        "home_value": 46.2,
+        "home_value": 45,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Percentage of plays with positive Expected Points Added"
@@ -1526,7 +1526,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 7.847,
+            "value": 7.882,
             "shap_value": 0.765
           },
           {
@@ -1619,9 +1619,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LAC",
-          "entering_baseline": -6.243,
+          "entering_baseline": -6.314,
           "realized_value": -0.974,
-          "delta": 5.269,
+          "delta": 5.339,
           "prior_games_n": 2,
           "is_low_sample": true
         },
@@ -1640,8 +1640,8 @@
           "metric_label": "Success Rate",
           "team_abbr": "BUF",
           "entering_baseline": 54.32,
-          "realized_value": 46.25,
-          "delta": -8.07,
+          "realized_value": 45,
+          "delta": -9.32,
           "prior_games_n": 2,
           "is_low_sample": true
         },
@@ -1676,7 +1676,7 @@
           "is_low_sample": true
         }
       ],
-      "divergence_note": "LAC Success Rate (+48.235) showed the largest divergence from entering baseline (+40.000).",
+      "divergence_note": "BUF Success Rate (+45.000) showed the largest divergence from entering baseline (+54.320).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

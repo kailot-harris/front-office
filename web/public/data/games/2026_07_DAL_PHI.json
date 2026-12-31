@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:58Z",
+  "generated_at": "2026-12-31T23:04:45Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1549,8 +1549,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.335,
-        "logit": -0.6877,
+        "model_win_prob": 0.346,
+        "logit": -0.6352,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1569,19 +1569,19 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": -0.062,
-            "shap_value": -0.071
+            "shap_value": -0.0707
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": -0.258,
-            "shap_value": -0.0506
+            "shap_value": -0.0625
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -7.282,
-            "shap_value": -0.7824
+            "value": -7.19,
+            "shap_value": -0.7186
           },
           {
             "feature": "gp_avg",
@@ -1617,7 +1617,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.64,
-            "shap_value": -0.0147
+            "shap_value": -0.0144
           },
           {
             "feature": "rest_diff",
@@ -1673,9 +1673,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "DAL",
-          "entering_baseline": 2.025,
+          "entering_baseline": 2.119,
           "realized_value": 0.629,
-          "delta": -1.396,
+          "delta": -1.491,
           "prior_games_n": 6,
           "is_low_sample": false
         },
@@ -1723,9 +1723,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "PHI",
-          "entering_baseline": -3.575,
+          "entering_baseline": -3.917,
           "realized_value": -2.207,
-          "delta": 1.368,
+          "delta": 1.71,
           "prior_games_n": 6,
           "is_low_sample": false
         }

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:10:11Z",
+  "generated_at": "2026-12-31T23:04:54Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -882,7 +882,7 @@
           "def_sacks": 0,
           "def_qb_hits": 0,
           "def_interceptions": 0,
-          "def_pass_defended": 0,
+          "def_pass_defended": 1,
           "def_fumbles_forced": 0
         },
         {
@@ -1559,9 +1559,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "NO",
-          "entering_baseline": -0.44,
+          "entering_baseline": -0.517,
           "realized_value": -1.151,
-          "delta": -0.71,
+          "delta": -0.634,
           "prior_games_n": 9,
           "is_low_sample": false
         },
@@ -1609,14 +1609,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CHI",
-          "entering_baseline": 4.605,
+          "entering_baseline": 4.565,
           "realized_value": 8.022,
-          "delta": 3.417,
+          "delta": 3.456,
           "prior_games_n": 9,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "CHI CPOE (+8.022) showed the largest divergence from entering baseline (+4.605).",
+      "divergence_note": "CHI CPOE (+8.022) showed the largest divergence from entering baseline (+4.565).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T22:14:04Z",
+  "generated_at": "2026-12-31T23:05:01Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -417,7 +417,7 @@
           "categories": ["defense"],
           "snap_pct": 84,
           "def_tackles_solo": 2,
-          "def_tackle_assists": 2,
+          "def_tackle_assists": 3,
           "def_tackles_for_loss": 1,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -464,8 +464,8 @@
           "position": "LB",
           "categories": ["defense"],
           "snap_pct": 100,
-          "def_tackles_solo": 3,
-          "def_tackle_assists": 5,
+          "def_tackles_solo": 2,
+          "def_tackle_assists": 6,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1498,9 +1498,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "HOU",
-          "entering_baseline": 2.19,
+          "entering_baseline": 2.138,
           "realized_value": -2.782,
-          "delta": -4.972,
+          "delta": -4.92,
           "prior_games_n": 11,
           "is_low_sample": false
         },
@@ -1530,7 +1530,7 @@
           "team_abbr": "PIT",
           "entering_baseline": -0.009,
           "realized_value": 0.246,
-          "delta": 0.256,
+          "delta": 0.255,
           "prior_games_n": 11,
           "is_low_sample": false
         },
@@ -1540,7 +1540,7 @@
           "team_abbr": "PIT",
           "entering_baseline": -0.017,
           "realized_value": -0.148,
-          "delta": -0.132,
+          "delta": -0.131,
           "prior_games_n": 11,
           "is_low_sample": false
         },
@@ -1548,14 +1548,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "PIT",
-          "entering_baseline": -1.753,
+          "entering_baseline": -1.762,
           "realized_value": 6.382,
-          "delta": 8.136,
+          "delta": 8.144,
           "prior_games_n": 11,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "PIT CPOE (+6.382) showed the largest divergence from entering baseline (-1.753).",
+      "divergence_note": "PIT CPOE (+6.382) showed the largest divergence from entering baseline (-1.762).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

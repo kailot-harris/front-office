@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-26T23:09:46Z",
+  "generated_at": "2026-12-31T23:05:08Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1424,7 +1424,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -0.291,
+            "value": -0.028,
             "shap_value": 0.0241
           },
           {
@@ -1567,14 +1567,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CHI",
-          "entering_baseline": 3.577,
+          "entering_baseline": 3.627,
           "realized_value": 7.824,
-          "delta": 4.247,
+          "delta": 4.198,
           "prior_games_n": 14,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "CHI CPOE (+7.824) showed the largest divergence from entering baseline (+3.577).",
+      "divergence_note": "CHI CPOE (+7.824) showed the largest divergence from entering baseline (+3.627).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

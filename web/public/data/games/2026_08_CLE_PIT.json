@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:05:52Z",
+  "generated_at": "2026-12-31T23:04:47Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -593,13 +593,13 @@
           "rushing_first_downs": 0,
           "rushing_epa": 0.18,
           "receptions": 6,
-          "targets": 8,
+          "targets": 7,
           "receiving_yards": 62,
           "receiving_tds": 0,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 3,
-          "receiving_epa": 2.17
+          "receiving_epa": 2.65
         },
         {
           "playerId": "00-0040255",
@@ -761,13 +761,13 @@
           "categories": ["receiving"],
           "snap_pct": 83,
           "receptions": 6,
-          "targets": 11,
+          "targets": 12,
           "receiving_yards": 37,
           "receiving_tds": 0,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 3,
-          "receiving_epa": -2.37
+          "receiving_epa": -2.85
         },
         {
           "playerId": "00-0041049",
@@ -904,8 +904,8 @@
           "position": "LS",
           "categories": ["defense"],
           "snap_pct": 40,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1342,7 +1342,7 @@
           "categories": ["defense"],
           "snap_pct": 76,
           "def_tackles_solo": 4,
-          "def_tackle_assists": 4,
+          "def_tackle_assists": 5,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1647,14 +1647,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "PIT",
-          "entering_baseline": -1.498,
+          "entering_baseline": -1.511,
           "realized_value": -10.992,
-          "delta": -9.494,
+          "delta": -9.48,
           "prior_games_n": 7,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "PIT CPOE (-10.992) showed the largest divergence from entering baseline (-1.498).",
+      "divergence_note": "PIT CPOE (-10.992) showed the largest divergence from entering baseline (-1.511).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:35Z",
+  "generated_at": "2026-12-31T23:04:31Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1436,8 +1436,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.521,
-        "logit": 0.0828,
+        "model_win_prob": 0.537,
+        "logit": 0.1494,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1456,7 +1456,7 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": -0.033,
-            "shap_value": -0.0397
+            "shap_value": -0.0417
           },
           {
             "feature": "diff_rush_epa",
@@ -1467,8 +1467,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -0.968,
-            "shap_value": -0.0298
+            "value": -0.859,
+            "shap_value": 0.0381
           },
           {
             "feature": "gp_avg",
@@ -1510,7 +1510,7 @@
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": -4,
-            "shap_value": -0.0979
+            "shap_value": -0.0972
           }
         ],
         "agreement": "differ"
@@ -1610,9 +1610,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "ARI",
-          "entering_baseline": 4.606,
+          "entering_baseline": 5.039,
           "realized_value": -5.569,
-          "delta": -10.175,
+          "delta": -10.608,
           "prior_games_n": 1,
           "is_low_sample": true
         }

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:05:35Z",
+  "generated_at": "2026-12-31T23:04:31Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": 2.89,
-        "home_value": -6.28,
+        "home_value": -7.05,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -544,7 +544,7 @@
           "position": "LB",
           "categories": ["defense"],
           "snap_pct": 94,
-          "def_tackles_solo": 7,
+          "def_tackles_solo": 6,
           "def_tackle_assists": 3,
           "def_tackles_for_loss": 0,
           "def_sacks": 0.5,
@@ -790,7 +790,7 @@
           "position": "CB",
           "categories": ["defense"],
           "snap_pct": 26,
-          "def_tackles_solo": 1,
+          "def_tackles_solo": 2,
           "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
@@ -976,7 +976,7 @@
           "position": "LB",
           "categories": ["defense"],
           "snap_pct": 89,
-          "def_tackles_solo": 3,
+          "def_tackles_solo": 2,
           "def_tackle_assists": 2,
           "def_tackles_for_loss": 1,
           "def_sacks": 0,
@@ -1000,7 +1000,7 @@
           "sacks_suffered": 3,
           "sack_yards_lost": -9,
           "passing_epa": 0.12,
-          "passing_cpoe": -6.28,
+          "passing_cpoe": -7.05,
           "carries": 3,
           "rushing_yards": 2,
           "rushing_tds": 0,
@@ -1115,7 +1115,7 @@
           "categories": ["defense"],
           "snap_pct": 84,
           "def_tackles_solo": 0,
-          "def_tackle_assists": 3,
+          "def_tackle_assists": 4,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1572,7 +1572,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -2.886,
+            "value": -2.921,
             "shap_value": -0.2424
           },
           {
@@ -1715,9 +1715,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LAC",
-          "entering_baseline": -6.209,
-          "realized_value": -6.277,
-          "delta": -0.067,
+          "entering_baseline": -5.576,
+          "realized_value": -7.052,
+          "delta": -1.476,
           "prior_games_n": 1,
           "is_low_sample": true
         }

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:05:41Z",
+  "generated_at": "2026-12-31T23:04:37Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1383,8 +1383,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.605,
-        "logit": 0.4262,
+        "model_win_prob": 0.565,
+        "logit": 0.2606,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1403,19 +1403,19 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": 0.007,
-            "shap_value": 0.0093
+            "shap_value": 0.006
           },
           {
             "feature": "diff_rush_epa",
             "label": "Rushing EPA Differential",
             "value": 0.186,
-            "shap_value": -0.0231
+            "shap_value": -0.0305
           },
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 1.486,
-            "shap_value": 0.1962
+            "value": 1.081,
+            "shap_value": 0.0325
           },
           {
             "feature": "gp_avg",
@@ -1451,13 +1451,13 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 0.42,
-            "shap_value": -0.0025
+            "shap_value": 0.0032
           },
           {
             "feature": "rest_diff",
             "label": "Days Rest Differential",
             "value": 0,
-            "shap_value": -0.0035
+            "shap_value": -0.0004
           }
         ],
         "agreement": "differ"
@@ -1557,9 +1557,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LV",
-          "entering_baseline": 4.054,
+          "entering_baseline": 3.514,
           "realized_value": -3.03,
-          "delta": -7.085,
+          "delta": -6.545,
           "prior_games_n": 3,
           "is_low_sample": true
         }

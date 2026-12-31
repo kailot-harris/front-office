@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:32Z",
+  "generated_at": "2026-12-31T23:04:30Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": -8.32,
-        "home_value": -2.4,
+        "home_value": -3.3,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -934,13 +934,13 @@
           "rushing_first_downs": 3,
           "rushing_epa": -6.89,
           "receptions": 5,
-          "targets": 5,
+          "targets": 6,
           "receiving_yards": 54,
           "receiving_tds": 0,
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 2,
-          "receiving_epa": 3.6
+          "receiving_epa": 2.02
         },
         {
           "playerId": "00-0036290",
@@ -1093,7 +1093,7 @@
           "sacks_suffered": 1,
           "sack_yards_lost": -9,
           "passing_epa": -3.24,
-          "passing_cpoe": 8.03
+          "passing_cpoe": 3.26
         },
         {
           "playerId": "00-0039071",
@@ -1409,8 +1409,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.734,
-        "logit": 1.0168,
+        "model_win_prob": 0.714,
+        "logit": 0.9146,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1429,7 +1429,7 @@
             "feature": "diff_pass_epa",
             "label": "Passing EPA Differential",
             "value": 0.231,
-            "shap_value": 0.1515
+            "shap_value": 0.1607
           },
           {
             "feature": "diff_rush_epa",
@@ -1440,8 +1440,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 5.242,
-            "shap_value": 0.6393
+            "value": 5.018,
+            "shap_value": 0.5307
           },
           {
             "feature": "gp_avg",
@@ -1477,7 +1477,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": -0.24,
-            "shap_value": -0.0689
+            "shap_value": -0.0716
           },
           {
             "feature": "rest_diff",
@@ -1584,8 +1584,8 @@
           "metric_label": "CPOE",
           "team_abbr": "CHI",
           "entering_baseline": 16.58,
-          "realized_value": -2.401,
-          "delta": -18.982,
+          "realized_value": -3.296,
+          "delta": -19.877,
           "prior_games_n": 1,
           "is_low_sample": true
         }

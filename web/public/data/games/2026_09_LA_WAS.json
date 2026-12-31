@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-12T07:05:55Z",
+  "generated_at": "2026-12-31T23:04:50Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1399,8 +1399,8 @@
       "secondary_model": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "Secondary Model (XGBoost TreeSHAP)",
-        "model_win_prob": 0.742,
-        "logit": 1.056,
+        "model_win_prob": 0.734,
+        "logit": 1.013,
         "base_value": 0.2498,
         "factors": [
           {
@@ -1430,8 +1430,8 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 7.107,
-            "shap_value": 0.7386
+            "value": 6.893,
+            "shap_value": 0.6964
           },
           {
             "feature": "gp_avg",
@@ -1467,7 +1467,7 @@
             "feature": "fatigue_adj",
             "label": "Schedule Rest & Travel Impact",
             "value": 1.97,
-            "shap_value": 0.0186
+            "shap_value": 0.0178
           },
           {
             "feature": "rest_diff",
@@ -1523,9 +1523,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LA",
-          "entering_baseline": 0.508,
+          "entering_baseline": 0.616,
           "realized_value": -4.188,
-          "delta": -4.696,
+          "delta": -4.804,
           "prior_games_n": 8,
           "is_low_sample": false
         },
@@ -1573,9 +1573,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "WAS",
-          "entering_baseline": 2.323,
+          "entering_baseline": 2.324,
           "realized_value": 2.421,
-          "delta": 0.098,
+          "delta": 0.097,
           "prior_games_n": 7,
           "is_low_sample": false
         }

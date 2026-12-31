@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-03T22:21:21Z",
+  "generated_at": "2026-12-31T23:04:58Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1524,7 +1524,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -7.495,
+            "value": -7.307,
             "shap_value": -0.6999
           },
           {
@@ -1617,9 +1617,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "WAS",
-          "entering_baseline": 2.224,
+          "entering_baseline": 2.225,
           "realized_value": -3.161,
-          "delta": -5.386,
+          "delta": -5.387,
           "prior_games_n": 10,
           "is_low_sample": false
         },
@@ -1667,14 +1667,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "ARI",
-          "entering_baseline": -1.118,
+          "entering_baseline": -1.01,
           "realized_value": -11.621,
-          "delta": -10.502,
+          "delta": -10.61,
           "prior_games_n": 11,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "ARI CPOE (-11.621) showed the largest divergence from entering baseline (-1.118).",
+      "divergence_note": "ARI CPOE (-11.621) showed the largest divergence from entering baseline (-1.010).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

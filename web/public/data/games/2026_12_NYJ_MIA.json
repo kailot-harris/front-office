@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-03T22:21:20Z",
+  "generated_at": "2026-12-31T23:04:57Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -1532,7 +1532,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -9.223,
+            "value": -9.182,
             "shap_value": -1.0448
           },
           {
@@ -1625,9 +1625,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "NYJ",
-          "entering_baseline": 3.688,
+          "entering_baseline": 3.674,
           "realized_value": 2.581,
-          "delta": -1.107,
+          "delta": -1.092,
           "prior_games_n": 11,
           "is_low_sample": false
         },
@@ -1675,14 +1675,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "MIA",
-          "entering_baseline": -7.359,
+          "entering_baseline": -7.619,
           "realized_value": 0.66,
-          "delta": 8.019,
+          "delta": 8.28,
           "prior_games_n": 10,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "MIA CPOE (+0.660) showed the largest divergence from entering baseline (-7.359).",
+      "divergence_note": "MIA CPOE (+0.660) showed the largest divergence from entering baseline (-7.619).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

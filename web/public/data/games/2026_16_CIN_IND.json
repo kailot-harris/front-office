@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T07:05:53Z",
+  "generated_at": "2026-12-31T23:05:08Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -932,7 +932,7 @@
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 2,
-          "receiving_epa": -4.27
+          "receiving_epa": -4.26
         },
         {
           "playerId": "00-0035026",
@@ -1037,7 +1037,7 @@
           "receiving_first_downs": 0,
           "receiving_epa": -0.41,
           "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1274,8 +1274,8 @@
           "position": "DB",
           "categories": ["defense"],
           "snap_pct": 85,
-          "def_tackles_solo": 1,
-          "def_tackle_assists": 0,
+          "def_tackles_solo": 0,
+          "def_tackle_assists": 1,
           "def_tackles_for_loss": 0,
           "def_sacks": 0,
           "def_qb_hits": 0,
@@ -1336,7 +1336,7 @@
           "receiving_fumbles": 0,
           "receiving_fumbles_lost": 0,
           "receiving_first_downs": 1,
-          "receiving_epa": 0.57
+          "receiving_epa": 0.56
         },
         {
           "playerId": "00-0041132",
@@ -1665,9 +1665,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "CIN",
-          "entering_baseline": 6.652,
+          "entering_baseline": 6.601,
           "realized_value": 12.838,
-          "delta": 6.186,
+          "delta": 6.237,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1695,9 +1695,9 @@
           "metric_key": "dropback_epa",
           "metric_label": "Dropback EPA",
           "team_abbr": "IND",
-          "entering_baseline": -0.145,
+          "entering_baseline": -0.141,
           "realized_value": -0.136,
-          "delta": 0.009,
+          "delta": 0.005,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1705,9 +1705,9 @@
           "metric_key": "rush_epa",
           "metric_label": "Rush EPA",
           "team_abbr": "IND",
-          "entering_baseline": -0.034,
+          "entering_baseline": -0.037,
           "realized_value": -0.06,
-          "delta": -0.026,
+          "delta": -0.023,
           "prior_games_n": 14,
           "is_low_sample": false
         },
@@ -1715,14 +1715,14 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "IND",
-          "entering_baseline": -6.677,
+          "entering_baseline": -6.717,
           "realized_value": -7.878,
-          "delta": -1.201,
+          "delta": -1.161,
           "prior_games_n": 14,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "CIN CPOE (+12.838) showed the largest divergence from entering baseline (+6.652).",
+      "divergence_note": "CIN CPOE (+12.838) showed the largest divergence from entering baseline (+6.601).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-24T05:09:45Z",
+  "generated_at": "2026-12-31T23:04:37Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -519,8 +519,8 @@
           "position": "LB",
           "categories": ["defense"],
           "snap_pct": 90,
-          "def_tackles_solo": 3,
-          "def_tackle_assists": 1,
+          "def_tackles_solo": 2,
+          "def_tackle_assists": 2,
           "def_tackles_for_loss": 1,
           "def_sacks": 0,
           "def_qb_hits": 1,
@@ -1596,7 +1596,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": 8.9,
+            "value": 8.935,
             "shap_value": 0.7824
           },
           {
@@ -1689,9 +1689,9 @@
           "metric_key": "cpoe",
           "metric_label": "CPOE",
           "team_abbr": "LAC",
-          "entering_baseline": -4.487,
+          "entering_baseline": -4.534,
           "realized_value": -4.679,
-          "delta": -0.192,
+          "delta": -0.145,
           "prior_games_n": 3,
           "is_low_sample": true
         },
