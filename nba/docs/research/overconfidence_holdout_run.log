@@ -1,0 +1,104 @@
+holdout run start 2026-12-27 16:18:22 UTC
+scoring marker written 2026-12-27 16:18:22 UTC
+$audit
+$audit$source_commit
+[1] "fca7becae990247d55c49fac29bc819ed390149e"
+
+$audit$run_at
+[1] "2026-12-27 11:19"
+
+$audit$games_scored
+[1] 2460
+
+
+$passes
+[1] TRUE
+
+$passes_weekly
+[1] TRUE
+
+$weekly_disagrees
+[1] FALSE
+
+$gain
+[1] 0.05535254
+
+$season_gains
+$season_gains$`2024-25`
+[1] 0.03852204
+
+$season_gains$`2025-26`
+[1] 0.07218303
+
+
+$slope
+$slope$now
+[1] 0.5118117
+
+$slope$fixed
+[1] 0.7902436
+
+
+$zero_inside
+[1] FALSE
+
+$verdict
+[1] "cannot be told apart (checks disagree)"
+
+$detectable
+[1] 0.03196284
+
+$games_without_box_score
+[1] 0
+
+                                check       block    n        stat    est        lo     hi blocks optimistic
+1                                main        week 2460        gain 0.0554  0.043609 0.0672     50      FALSE
+2                                main        week 2460   slope now 0.5118  0.427779 0.5979     50      FALSE
+3                                main        week 2460 slope fixed 0.7902  0.695539 0.8928     50      FALSE
+4                                main team_season 2460        gain 0.0554  0.025635 0.0896     60      FALSE
+5                                main team_season 2460   slope now 0.5118  0.233797 0.8066     60      FALSE
+6                                main team_season 2460 slope fixed 0.7902  0.591017 0.9977     60      FALSE
+7                       2024-25 alone        week 1230        gain 0.0385  0.026714 0.0498     25       TRUE
+8                       2024-25 alone        week 1230   slope now 0.6723  0.572583 0.7881     25       TRUE
+9                       2024-25 alone        week 1230 slope fixed 0.8236  0.710937 0.9561     25       TRUE
+10                      2024-25 alone team_season 1230        gain 0.0385 -0.000597 0.0857     30      FALSE
+11                      2024-25 alone team_season 1230   slope now 0.6723  0.250848 1.1763     30      FALSE
+12                      2024-25 alone team_season 1230 slope fixed 0.8236  0.493011 1.1881     30      FALSE
+13                      2025-26 alone        week 1230        gain 0.0722  0.052225 0.0913     25       TRUE
+14                      2025-26 alone        week 1230   slope now 0.3943  0.282135 0.5050     25       TRUE
+15                      2025-26 alone        week 1230 slope fixed 0.7590  0.609747 0.9086     25       TRUE
+16                      2025-26 alone team_season 1230        gain 0.0722  0.028398 0.1231     30      FALSE
+17                      2025-26 alone team_season 1230   slope now 0.3943  0.013040 0.7703     30      FALSE
+18                      2025-26 alone team_season 1230 slope fixed 0.7590  0.531756 1.0021     30      FALSE
+19                   weekly forecasts        week 2460        gain 0.0525  0.041118 0.0643     50      FALSE
+20                   weekly forecasts        week 2460   slope now 0.5117  0.426907 0.5988     50      FALSE
+21                   weekly forecasts        week 2460 slope fixed 0.7734  0.677055 0.8792     50      FALSE
+22                   weekly forecasts team_season 2460        gain 0.0525  0.023346 0.0855     60      FALSE
+23                   weekly forecasts team_season 2460   slope now 0.5117  0.233521 0.8051     60      FALSE
+24                   weekly forecasts team_season 2460 slope fixed 0.7734  0.575469 0.9759     60      FALSE
+25 without each team's first 10 games        week 2150        gain 0.0600  0.047361 0.0734     46      FALSE
+26 without each team's first 10 games        week 2150   slope now 0.4863  0.392476 0.5843     46      FALSE
+27 without each team's first 10 games        week 2150 slope fixed 0.7893  0.680391 0.8965     46      FALSE
+28 without each team's first 10 games team_season 2150        gain 0.0600  0.026354 0.0988     60      FALSE
+29 without each team's first 10 games team_season 2150   slope now 0.4863  0.204327 0.7962     60      FALSE
+30 without each team's first 10 games team_season 2150 slope fixed 0.7893  0.588423 1.0103     60      FALSE
+31                with the Cup finals        week 2462        gain 0.0550  0.043023 0.0669     50      FALSE
+32                with the Cup finals        week 2462   slope now 0.5122  0.428196 0.5984     50      FALSE
+33                with the Cup finals        week 2462 slope fixed 0.7890  0.694189 0.8926     50      FALSE
+34                with the Cup finals team_season 2462        gain 0.0550  0.025007 0.0892     60      FALSE
+35                with the Cup finals team_season 2462   slope now 0.5122  0.233830 0.8087     60      FALSE
+36                with the Cup finals team_season 2462 slope fixed 0.7890  0.589289 0.9950     60      FALSE
+                      part forecast games log_loss  brier  slope favorite_chance favorites_won
+1      both seasons, daily      now  2460   0.6850 0.2440 0.5118          0.6658          1465
+2      both seasons, daily   update  2460   0.6297 0.2194 0.7902          0.6833          1590
+3     both seasons, weekly      now  2460   0.6849 0.2439 0.5117          0.6661          1467
+4     both seasons, weekly   update  2460   0.6324 0.2206 0.7734          0.6833          1579
+5                  2024-25      now  1230   0.6657 0.2356 0.6723          0.6570           762
+6                  2024-25   update  1230   0.6272 0.2188 0.8236          0.6822           796
+7                  2025-26      now  1230   0.7043 0.2524 0.3943          0.6746           703
+8                  2025-26   update  1230   0.6322 0.2200 0.7590          0.6844           794
+9  a team's first 10 games      now   310   0.6479 0.2283 0.6847          0.6753           189
+10 a team's first 10 games   update   310   0.6246 0.2180 0.7991          0.6823           199
+11    players who appeared      now  2460   0.6417 0.2240 0.7247          0.6819          1575
+12    players who appeared   update  2460   0.6051 0.2079 0.8072          0.7083          1670
+holdout run end 2026-12-27 16:19:31 UTC

@@ -1,0 +1,35 @@
+{
+ "skill": "stat-study v1.3", "issue": "kailot-harris/NBA_analytics#637", "seed": 637, "n_boot": 2000,
+ "primary": "all 472 games, games-only rosters: all three limits",
+ "limits": {"mean_abs_pp": 3, "mean_signed_pp": 1, "gap_ratio": [0.90, 1.10]},
+ "blocks": ["batch"],
+ "secondary": ["best rosters", "401 projector games", "first 71 games", "per batch", "gap SD ratio", "signed difference by rebuilt favorite"],
+ "cold_until": "2026-11-02", "last_season": 2026, "regular_minutes": 1200,
+ "batches": [
+  {"date": "2026-10-17", "commit": "3e9036fe", "n": 46, "mode": "slate", "shots": "none", "best": "published bae56520"},
+  {"date": "2026-10-22", "commit": "cb669753", "n": 10, "mode": "slate", "shots": "prior", "best": "published 49204d13"},
+  {"date": "2026-10-24", "commit": "80c36e9f", "n": 8, "mode": "slate", "shots": "prior", "best": "2026-10-24"},
+  {"date": "2026-10-25", "commit": "80c36e9f", "n": 7, "mode": "slate", "shots": "prior", "best": "2026-10-25"},
+  {"date": "2026-10-27", "commit": "cbe29fb0", "n": 45, "mode": "projector", "week": 2, "shots": "prior", "best": "2026-10-27"},
+  {"date": "2026-11-03", "commit": "d61cad53", "n": 45, "mode": "projector", "week": 3, "shots": "prior", "best": "2026-11-02"},
+  {"date": "2026-11-10", "commit": "7f1342d7", "n": 49, "mode": "projector", "week": 4, "shots": "prior", "best": "2026-11-10"},
+  {"date": "2026-11-17", "commit": "9f69fb2c", "n": 51, "mode": "projector", "week": 5, "shots": "prior", "best": "2026-11-17"},
+  {"date": "2026-11-24", "commit": "3ad170e8", "n": 38, "mode": "projector", "week": 6, "shots": "both", "best": "2026-11-23"},
+  {"date": "2026-12-01", "commit": "f4d30d95", "n": 37, "mode": "projector", "week": 7, "shots": "both", "best": "2026-11-30"},
+  {"date": "2026-12-08", "commit": "2fac3fa5", "n": 40, "mode": "projector", "week": 8, "shots": "both", "best": "2026-12-07"},
+  {"date": "2026-12-15", "commit": "8a028da0", "n": 54, "mode": "projector", "week": 9, "shots": "both", "best": "recorded 2026-12-14"},
+  {"date": "2026-12-22", "commit": "9baddcfd", "n": 42, "mode": "projector", "week": 10, "shots": "both", "best": "recorded 2026-12-21"}
+ ],
+ "data_files": [
+  {"file": "cache/prediction_accuracy_log.rds", "bytes": 93207, "md5": "1b7f02fb537a57a3e3f33ca41f46865a"},
+  {"file": "cache/player_box_scores_cache.rds", "bytes": 2875747, "md5": "783764ae5cdce1dafa2149a3b2249409"},
+  {"file": "cache/nba_player_box_2027.rds", "bytes": 401435, "md5": "acf1473a3555e291855555aa563dcafa"},
+  {"file": "cache/nba_possessions_2026.rds", "bytes": 3534712, "md5": "c34965c4c1771f49c800e8fe2def5614"},
+  {"file": "cache/nba_shots_2026.rds", "bytes": 4759303, "md5": "266afe1a9270ac2ee9e3157f62ec840b"},
+  {"file": "cache/nba_shots_2027.rds", "bytes": 1664632, "md5": "e7668ed88ffeccaf05bda6ef833736fc"},
+  {"file": "cache/matchups_schedule_2027.rds", "bytes": 278309, "md5": "d6b58b1f344dbf1efdfcc694068e0620"},
+  {"file": "team_similarity_matrix.csv", "bytes": 21574, "md5": "29c583ce5d1aeb061126ea9b2b60f145"},
+  {"file": "data/history/roster_history.csv", "bytes": 301887, "md5": "90a16647a65ffe46b109a2b7e7e7cc0f"}
+ ],
+ "backfill_rosters": {"files": 53, "md5_of_md5s": "23c7e670ff6281f208b317977593b55f"}
+}

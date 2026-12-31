@@ -157,6 +157,10 @@ jobs:
         timeout-minutes: 5
         run: bash .github/scripts/test-ci-changes.sh
 
+      - name: Test the merge script
+        timeout-minutes: 5
+        run: bash .github/scripts/test-merge-when-green.sh
+
       - name: Classify the changed paths
         id: classify
         timeout-minutes: 5

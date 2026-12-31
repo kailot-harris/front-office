@@ -131,6 +131,10 @@ both jobs then failed and that repo's main stayed red until a follow-up fix.
   waits for every check, refuses on any failed or cancelled check, on a PR
   with no checks, or if the head moved, and then squash-merges with
   `--match-head-commit`. `--dry-run` shows what it would do.
+- It also waits for every name in `.github/expected-checks.txt` (#660) and
+  refuses if that list cannot be read or a name never appears. Change the list
+  in the same PR as a job is added, renamed or removed. The aggregator runs
+  this copy, so it needs its own list.
 - Never merge with a bare `gh pr merge`, with `--admin`, or from the GitHub
   web UI while a check is pending or failing.
 - A failing check that looks unrelated to the PR still blocks the merge. Fix
