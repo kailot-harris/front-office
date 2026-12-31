@@ -40,3 +40,5 @@ export * from './ModelReasons';
 export * from './settingsKeys';
 export * from './useFoSetting';
 export * from './SettingsPanel';
+export * from './footerContent';
+export * from './SiteFooter';

@@ -37,6 +37,8 @@
     .muted, footer { color: var(--fo-text-muted); }
     footer { border-top: 1px solid var(--fo-border); padding-top: 1rem; padding-bottom: 2rem; font-size: var(--fo-text-sm); }
     footer a { color: inherit; text-underline-offset: 2px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; }
+    .footer-links a { display: inline-block; min-height: 24px; }
   </style>
 </head>
 <body>
@@ -156,7 +158,13 @@
         <button type="button" class="fo-temp-reset" title="Reset color temperature">6500K</button>
       </span>
     </div>
-    <div>Front Office &middot; Data and forecasts for the NFL, NBA, WNBA and MLB &middot; <a href="../llms.txt" type="text/markdown">For AI agents</a></div>
+    <p>Front Office forecasts NBA, NFL, WNBA and MLB games, shows its reasoning, and keeps score on itself.</p>
+    <nav class="footer-links" aria-label="About this site">
+      <a href="../guide/">Start here</a>
+      <a href="../how-it-works/">How the models work</a>
+      <a href="../llms.txt" type="text/markdown">For AI agents</a>
+      <a href="https://github.com/kailot-harris/front-office" target="_blank" rel="noopener noreferrer">Source code</a>
+    </nav>
   </footer>
   <script src="../assets/site-header.js" defer></script>
   <script src="../assets/fo-my-teams.js" defer></script>
