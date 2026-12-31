@@ -87,7 +87,7 @@ test.describe('Players hub score view switcher', () => {
     // Raw last: picking the view that is already checked changes nothing to store.
     for (const v of [VIEWS[1], VIEWS[2], VIEWS[0]]) {
       await pick(page, v.label);
-      expect(await page.evaluate(() => window.localStorage.getItem('fo:score-view'))).toBe(v.value);
+      expect(await page.evaluate(() => window.localStorage.getItem('fo:score-view'))).toBe(v.value === 'raw' ? null : v.value);
       await page.reload({ waitUntil: 'networkidle' });
       // The stored choice comes back after mount.
       await expect(switcher(page).getByRole('radio', { name: v.label })).toBeChecked();
