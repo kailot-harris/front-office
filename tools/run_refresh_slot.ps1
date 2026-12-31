@@ -263,14 +263,15 @@ $MODEL_REFRESH = [ordered]@{
 # wrote the patched digest and never committed it, so the landing page showed
 # finished games as not final. NFL lists it for the same reason: its refresh
 # patches the digest's yesterday from the re-graded rows, and its
-# refresh-results.yml stages the digest too. MLB stages the whole data
+# refresh-results.yml stages the digest too. NFL also lists postseason.json,
+# where its refresh records playoff finals. MLB stages the whole data
 # directory, which already covers its digest.
 # Args mirror what each workflow passes by default: NBA and WNBA get an
 # explicit 3-day lookback, as their workflows send. MLB and NFL default to
 # the current season inside the script, so nothing is passed.
 $SPORT_REFRESH = [ordered]@{
     mlb  = @{ Dir = 'MLB Analytics';  Args = @();    Paths = @('web/public/data') }
-    nfl  = @{ Dir = 'NFL Analytics';  Args = @();    Paths = @('web/public/data/matchups_current_week.json', 'web/public/data/model_diagnostics.json', 'web/public/data/landing_digest.json', 'web/public/data/player_leaders.json', 'web/public/data/games') }
+    nfl  = @{ Dir = 'NFL Analytics';  Args = @();    Paths = @('web/public/data/matchups_current_week.json', 'web/public/data/model_diagnostics.json', 'web/public/data/landing_digest.json', 'web/public/data/player_leaders.json', 'web/public/data/postseason.json', 'web/public/data/games') }
     nba  = @{ Dir = 'NBA Analytics';  Args = @('3'); Paths = @('web/public/data/matchups_slates.json', 'web/public/data/landing_digest.json', 'web/public/data/player_leaders.json', 'web/public/data/games', 'web/public/data/explainability') }
     wnba = @{ Dir = 'WNBA Analytics'; Args = @('3'); Paths = @('web/public/data/matchups_slates.json', 'web/public/data/landing_digest.json', 'web/public/data/player_leaders.json') }
 }
