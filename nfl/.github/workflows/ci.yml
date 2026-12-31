@@ -13,6 +13,9 @@
 #          command rather than re-listing the stages here, so the merge gate and
 #          the local command cannot drift apart.
 #
+#   web waits for r when both run, so the two never compete for the shared
+#          host from one run (NFL_analytics#510).
+#
 #   r    - the R pipeline syntax check + foundational pure-R unit tests.
 #          Runs .github/scripts/parse-all.R across every tracked .R file and
 #          .github/scripts/run-tests.R across tests/test_*.R. The unit tests
@@ -96,7 +99,8 @@ on:
 # level instead (the `web` and `r` jobs, NFL_analytics#444). A workflow-level
 # group would let a data-only publish cancel the run of an earlier web-code
 # push, whose web tier the publish run does not repeat. At job level a newer
-# push replaces only an older run's job of the same kind, which is safe: the
+# push replaces only an older run's job of the same kind (for web, only
+# between runs that skip `r`; see the `web` job), which is safe: the
 # web and R jobs test the whole tree at the newer commit, a superset of the
 # older one, and the R job always runs every tests/test_*.R.
 concurrency:
@@ -286,16 +290,25 @@ jobs:
 
   web:
     name: Web suite
-    needs: changes
-    # A push run on main that will really run this job replaces an older push
-    # run's web job (see the workflow-level concurrency note). The condition
-    # repeats this job's `if:` on purpose: a push that will skip the job (a
-    # data-only publish) gets a group unique to its run, so it can never
-    # cancel a running web job whether or not GitHub applies a group to a
-    # skipped job. Every other event also gets a group unique to its run, so
-    # pull requests and nightly runs are unchanged.
+    # Waits for `r` (NFL_analytics#510): both jobs run on the one shared host,
+    # and with the web suite beside them the R tests ran about 3x slower and
+    # hit their 20-minute step limit. `needs` here only orders the two jobs:
+    # `!cancelled()` in `if:` below means a failed or skipped `r` (or
+    # `changes`) never skips this job.
+    needs: [changes, r]
+    # A push run on main that runs only the web tier replaces an older such
+    # run's web job (see the workflow-level concurrency note). A push that
+    # also runs `r` gets a group unique to its run: its web job starts only
+    # when its R job ends, so it could start after a newer push's web job and
+    # cancel it. A push that will skip this job (a data-only publish) gets a
+    # unique group too, as does every other event.
+    #
+    # So a superseded push that waited on `r` still runs its web tier, even if
+    # its pending R job was cancelled. Do not skip web on a cancelled `r`: the
+    # newer push may be data-only, which runs no web tier, and the older
+    # push's web change would then go untested until the nightly run.
     concurrency:
-      group: ci-web-${{ (github.event_name == 'push' && (needs.changes.outputs.classified != 'true' || needs.changes.outputs.web == 'true')) && github.ref || github.run_id }}
+      group: ci-web-${{ (github.event_name == 'push' && needs.changes.outputs.classified == 'true' && needs.changes.outputs.web == 'true' && needs.changes.outputs.r != 'true') && github.ref || github.run_id }}
       cancel-in-progress: true
     # Runs unless `changes` succeeded and said web is untouched. If `changes`
     # itself fails, this still runs: a false skip is worse than a slow run.

@@ -4,6 +4,12 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { MatchupsDataset, MatchupGame } from '@/lib/types';
 import { MatchupCard, formatMatchupInspectLabel } from '@/components/MatchupCard';
 import { GameDetailPanel } from '@/components/gameDetail/GamePanel';
+import { PlayoffGamePanel } from '@/components/gameDetail/PlayoffGamePanel';
+import { PostseasonGameCard } from '@/components/postseason/PostseasonGameCard';
+import { useLiveScoreboard } from '@/components/live/useLiveFeed';
+import { currentRound, isNeutralSite } from '@/lib/live/playoffGames';
+import { liveTrackedIds } from '@/lib/postseason/view';
+import type { PostseasonDataset } from '@/lib/postseason/types';
 import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
 import { useMatchupsDetail } from '@/components/live/LivePanelContext';
 import { TeamLogo } from '@/components/TeamLogo';
@@ -28,10 +34,19 @@ interface MatchupsClientProps {
   dataset: MatchupsDataset;
   /** Passed to the game panel's Game flow tab (see GameDetailPanelProps). */
   eventIds?: Record<string, string>;
+  /** postseason.json: adds the playoff rounds after the last week (NFL_analytics#516). Regular-season figures never read it. */
+  postseason?: PostseasonDataset | null;
 }
 
-export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventIds }) => {
+const NO_EVENT_IDS: Record<string, string> = {};
+
+export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventIds, postseason }) => {
   const [selectedWeek, setSelectedWeek] = useState<number>(dataset.active_week);
+  // Playoff rounds with games. A picked round replaces the week view; null shows the picked week.
+  const rounds = useMemo(() => (postseason?.rounds ?? []).filter((r) => r.games.length > 0), [postseason]);
+  const activeRound = currentRound(postseason)?.code ?? null;
+  const [selectedRound, setSelectedRound] = useState<string | null>(activeRound);
+  const shownRound = rounds.find((r) => r.code === selectedRound) ?? null;
   const [selectedDay, setSelectedDay] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
@@ -54,17 +69,45 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
     [dataset.matchups, detailTarget],
   );
 
+  const playoffRound = useMemo(
+    () =>
+      detailTarget?.kind === 'game' && !selectedGame
+        ? (rounds.find((r) => r.games.some((g) => g.game_id === detailTarget.id)) ?? null)
+        : null,
+    [rounds, detailTarget, selectedGame],
+  );
+  const playoffGame = playoffRound?.games.find((g) => g.game_id === detailTarget?.id) ?? null;
+  const playoffRoundCode = playoffRound?.code ?? null;
+
   // A game opened from the URL jumps the week ribbon to that game's week.
   const selectedGameId = selectedGame?.game_id ?? null;
   const selectedGameWeek = selectedGame?.week ?? null;
   useEffect(() => {
-    if (selectedGameId !== null && selectedGameWeek !== null) setSelectedWeek(selectedGameWeek);
+    if (selectedGameId !== null && selectedGameWeek !== null) {
+      setSelectedWeek(selectedGameWeek);
+      setSelectedRound(null);
+    }
   }, [selectedGameId, selectedGameWeek]);
+  useEffect(() => {
+    if (playoffRoundCode !== null) setSelectedRound(playoffRoundCode);
+  }, [playoffRoundCode]);
 
   // Closing (by any route) forgets the opener so a later deep link does not refocus it.
   useEffect(() => {
-    if (selectedGameId === null) setReturnFocusEl(null);
-  }, [selectedGameId]);
+    if (selectedGameId === null && playoffRoundCode === null) setReturnFocusEl(null);
+  }, [selectedGameId, playoffRoundCode]);
+
+  // Live scores on the playoff cards. Today is decided after mount (the page is prerendered).
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    if (!shownRound) return;
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 5 * 60_000);
+    return () => clearInterval(t);
+  }, [shownRound]);
+  const ids = eventIds ?? NO_EVENT_IDS;
+  const trackedIds = shownRound && postseason && now !== null ? liveTrackedIds(postseason, ids, now) : [];
+  const playoffFeed = useLiveScoreboard(trackedIds, trackedIds.length > 0);
 
   const handleSelectGame = useCallback(
     (game: MatchupGame, triggerEl: HTMLElement | null) => {
@@ -174,15 +217,18 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
 
         <div role="tablist" onKeyDown={tablistKeys} className="flex items-center gap-1.5 flex-nowrap">
           {dataset.available_weeks.map((wk) => {
-            const isSelected = selectedWeek === wk;
-            const isActive = wk === dataset.active_week;
-            const isPast = wk < dataset.active_week;
+            const isSelected = shownRound === null && selectedWeek === wk;
+            const isActive = wk === dataset.active_week && activeRound === null;
+            const isPast = wk < dataset.active_week || (wk === dataset.active_week && activeRound !== null);
             return (
               <button
                 role="tab"
                 aria-selected={isSelected}
                 key={wk}
-                onClick={() => setSelectedWeek(wk)}
+                onClick={() => {
+                  setSelectedWeek(wk);
+                  setSelectedRound(null);
+                }}
                 className={`cursor-pointer px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 ${
                   isSelected
                     ? 'bg-fo-accent text-on-accent shadow-md shadow-accent-600/30 font-bold'
@@ -199,11 +245,54 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
               </button>
             );
           })}
+          {rounds.map((round) => {
+            const isSelected = shownRound?.code === round.code;
+            const isFinal = round.games.every((g) => g.state === 'final');
+            return (
+              <button
+                role="tab"
+                aria-selected={isSelected}
+                key={round.code}
+                onClick={() => setSelectedRound(round.code)}
+                className={`cursor-pointer px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                  isSelected
+                    ? 'bg-fo-accent text-on-accent shadow-md shadow-accent-600/30 font-bold'
+                    : isFinal
+                    ? 'bg-surface text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800/80'
+                    : 'bg-surface-raised text-accent-400 border border-accent-500/40 hover:bg-slate-800'
+                }`}
+              >
+                <span>{round.label}</span>
+                {isFinal ? (
+                  <span className={`text-[11px] sm:text-[10px] font-normal ${isSelected ? 'text-on-accent' : 'text-slate-500'}`}>Final</span>
+                ) : (
+                  round.code === activeRound && <span className="text-[11px] sm:text-[10px]">★ Active</span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
+      {shownRound && (
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {shownRound.games.map((g) => (
+            <PostseasonGameCard
+              key={g.game_id}
+              game={g}
+              live={playoffFeed.games[ids[g.game_id]]}
+              neutralSite={isNeutralSite(g, shownRound.code)}
+              onOpen={(game, trigger) => {
+                setReturnFocusEl(trigger);
+                openDetail({ kind: 'game', id: game.game_id });
+              }}
+            />
+          ))}
+        </ul>
+      )}
+
       {/* Week Highlights Bar */}
-      {largestFavorite && closestGame && (
+      {!shownRound && largestFavorite && closestGame && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {gradedStats ? (
             <div className="bg-surface-raised/70 border border-slate-800 rounded-xl p-3.5 flex items-center gap-3">
@@ -286,7 +375,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
       )}
 
       {/* Slate classification summary (graded non-tie games) */}
-      {(slateClassification.games > 0 || slateClassification.excluded > 0) && (
+      {!shownRound && (slateClassification.games > 0 || slateClassification.excluded > 0) && (
         <div
           className="bg-surface-raised/60 border border-slate-800 rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-x-6 gap-y-2"
           data-testid="slate-classification-summary"
@@ -331,6 +420,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
       )}
 
       {/* Filter and View Mode Toolbar */}
+      {!shownRound && (
       <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Day Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto">
@@ -388,9 +478,10 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
           </div>
         </div>
       </div>
+      )}
 
       {/* Grid View */}
-      {viewMode === 'grid' && (
+      {!shownRound && viewMode === 'grid' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredMatchups.map((matchup) => (
             <MatchupCard
@@ -403,7 +494,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
       )}
 
       {/* Compact Table View */}
-      {viewMode === 'table' && (
+      {!shownRound && viewMode === 'table' && (
         <div className="bg-surface-raised/80 border border-slate-800 rounded-xl overflow-hidden shadow-lg">
           <div className="flex items-center justify-end px-3 py-2 border-b border-slate-800">
             <button
@@ -566,6 +657,14 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
           onClose={closeDetail}
           returnFocusTo={returnFocusEl}
           eventIds={eventIds}
+          live={liveDetail}
+        />
+        <PlayoffGamePanel
+          game={playoffGame}
+          round={playoffRound}
+          onClose={closeDetail}
+          returnFocusTo={returnFocusEl}
+          eventIds={ids}
           live={liveDetail}
         />
       </div>

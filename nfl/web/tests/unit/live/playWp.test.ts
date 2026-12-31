@@ -125,3 +125,22 @@ describe('playHomeWps with a missing input (front-office#352)', () => {
     expect(w[2]).toBeNull();
   });
 });
+
+describe('playHomeWps with hideOvertime (playoff games, NFL_analytics#516)', () => {
+  const reg = [play(1), play(2, { downDistance: '2nd & 6' })];
+  const ot = [play(3, { period: 5, clockSec: 600 }), play(4, { period: 5, clockSec: 570, downDistance: '2nd & 6' })];
+  const current: LiveWpState = { lead: 4, period: 5, clockSec: 560, pregameMargin: MARGIN, poss: 'home', down: 2, ydsToGo: 6, yardline100: 71, homeTimeouts: null, awayTimeouts: null };
+
+  it('gives null for every overtime play and reads nothing from overtime into regulation', () => {
+    for (const model of [CTX.model, null]) {
+      const w = playHomeWps([...reg, ...ot], { ...CTX, model, current, hideOvertime: true });
+      expect(w.slice(2)).toEqual([null, null]);
+      // The last regulation play is valued as if no overtime snap or situation were known.
+      expect(w.slice(0, 2)).toEqual(playHomeWps(reg, { ...CTX, model }));
+    }
+  });
+
+  it('is off by default: overtime plays keep their number', () => {
+    expect(playHomeWps([...reg, ...ot], CTX).every((w) => w != null)).toBe(true);
+  });
+});
