@@ -530,6 +530,14 @@ QB_DEPTH_SNAPSHOT_MAX_AGE_DAYS <- 7
 #   has all 544 (checked 2026-12-26).
 QB_DEPTH_MIN_COVERAGE <- 0.95
 
+# What a live forecast does when this season's depth chart is empty or cannot be read (NFL_analytics#491):
+# - "hold_back": no quarterback adjustment for any team in that run. What the code did before the setting.
+# - "reuse_last_good": use the last chart that could be read (CACHE_QB_DEPTH_LAST_GOOD). The age limit
+#   above still applies; past it, or without a saved chart, the adjustment is held back.
+# Either way the run logs a warning that says which one happened. Owner's choice, 2026-12-30: reuse.
+QB_DEPTH_CHART_UNAVAILABLE_ACTION <- "reuse_last_good"
+stopifnot(QB_DEPTH_CHART_UNAVAILABLE_ACTION %in% c("hold_back", "reuse_last_good"))
+
 # Added by tools/elo_model.R (Phase 3, model-quality remediation) - a narrowly-scoped,
 # documented exception (tools/elo_model.R does not own config.R; it owns only this one
 # constant plus three literature-reference constants kept LOCAL to that file - see its own
@@ -670,6 +678,8 @@ CACHE_PBP             <- file.path(CACHE_DIR, "pbp_cache.rds")
 CACHE_SCHEDULES       <- file.path(CACHE_DIR, "schedules_cache.rds")
 CACHE_ROSTERS         <- file.path(CACHE_DIR, "rosters_cache.rds")
 CACHE_INJURY_DATA     <- file.path(CACHE_DIR, "injury_data_cache.rds")
+# First-listed quarterbacks from the last depth chart that could be read; a fetched table, never committed.
+CACHE_QB_DEPTH_LAST_GOOD <- file.path(CACHE_DIR, "qb_depth_chart_last_good.rds")
 CACHE_PARTICIPATION   <- file.path(CACHE_DIR, "participation_cache.rds")
 # Added for Issue #104 (Phase 1 Tier 1a - game details builder and box score ingest)
 CACHE_TEAM_STATS      <- file.path(CACHE_DIR, "team_stats_cache.rds")

@@ -15,6 +15,7 @@ try_or <- function(expr) tryCatch(expr, error = function(e) structure(conditionM
 root_dir <- if (file.exists("config.R")) getwd() else normalizePath("..", winslash = "/")
 setwd(root_dir)
 suppressPackageStartupMessages(source("team_ratings_engine.R"))
+CACHE_QB_DEPTH_LAST_GOOD <- tempfile()   # never the checkout's own saved chart (#491)
 # Warnings are kept here, not written to the shared log files other tests have open.
 warned <- character(0)
 log_warn <- function(msg, ...) { warned <<- c(warned, paste(msg, list(...)$error_message)); invisible(NULL) }

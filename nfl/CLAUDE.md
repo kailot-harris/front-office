@@ -80,6 +80,11 @@ that touches a modeling/structural constant.
 - No secrets are ever hardcoded in this repo. `config.R`'s `DISCORD_WEBHOOK` is read via
   `Sys.getenv("DISCORD_WEBHOOK", "")`; any future API key (e.g. an Odds API key) must follow the
   same pattern — empty-string default, never a literal credential committed to a file.
+- The ops alert (`notify_pipeline_ops.R`, last pipeline stage) needs one of two environment variables, which only
+  the owner sets. Without them its output in `logs/pipeline_execution.log` says:
+  "Nothing was sent: neither DISCORD_OPS_WEBHOOK_URL nor NFL_DISCORD_OPS_WEBHOOK_URL is set."
+  It reads the run's `log_warn()` and `log_error()` lines, so a
+  stage that wants the owner to see a problem logs it that way (`cat()`, `message()` and `warning()` are not picked up).
 - Every empirically-derived constant in `config.R` documents its derivation inline (script used,
   date run, data window, comparison figures considered and rejected) — see `NFL_MARGIN_SIGMA` and
   `NFL_HCA`'s comments for the pattern. Follow the same documentation density for any new derived

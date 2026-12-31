@@ -1,0 +1,174 @@
+# How fast older games fade in the team ratings (kailot-harris/NFL_analytics#536)
+
+Skill: {{ ru$skill }}. Source commit: `{{ r$audit$source_commit }}`. Rules commit: `{{ r$audit$rules_commit }}`. Script: `tools/game_fade_study.R`.
+Base: `main` at `{{ ru$base }}`.
+Rules: `docs/research/game_fade_rules.md` and `.json`, with one correction to a count in the text, made after the results. It changes nothing in the test.
+Research only: nothing here changes the pipeline, `config.R` or the site.
+
+## Answer
+**A longer memory forecast better in the backtest, but by less than the difference that matters, so today's four-game window stays as the no-change default.** Which longer memory to use is not settled.
+
+- Today the current-form part of a club's rating is the plain average of its last {{ window }} games. The test compared that with a fade picked, for each season, from earlier seasons only.
+- Average Brier score (squared miss of the win chance; lower is better) over {{ n(cmp$picked_brier$games) }} regular-season games, {{ ru$score_seasons[1] }} to {{ ru$score_seasons[2] }}: {{ n(cmp$picked_brier$old, 5) }} today, {{ n(cmp$picked_brier$new, 5) }} with the picked fade. The difference is {{ iv("picked_brier", d = 5) }}; below zero means the picked fade did better.
+- All {{ n(nrow(cmp$picked_brier$intervals)) }} ranges, across every check and both block choices, exclude zero. But they allow a gain as small as {{ n(-max(cmp$picked_brier$intervals$hi), 5) }}, and the smallest difference that matters was set beforehand at {{ n(cmp$picked_brier$smallest_difference, 4) }}. The rules said anything short of a plain "better" keeps today's window.
+- No one rate can be named. The pick was "this season only, no fade" for {{ picked_in("no_fade") }}, a half-life of 16 games for {{ picked_in("half_16") }}, and 8 games for {{ picked_in("half_8") }}. It was never the four-game window, and never a half-life of 4 games or shorter.
+- **Hot finish or full season?** This backtest does not settle it. Counting every game of this season alike, the rules' test of "full season", against the last four games: "{{ verdict("no_fade_brier") }}" on Brier over the whole regular season (detectable {{ n(cmp$no_fade_brier$detectable, 4) }}) and "{{ verdict("no_fade_logloss") }}" on log loss (detectable {{ n(cmp$no_fade_logloss$detectable, 4) }}). In the late regular season it was "{{ verdict("no_fade_late_brier") }}" (detectable {{ n(cmp$no_fade_late_brier$detectable, 4) }} Brier), and in the postseason "{{ verdict("no_fade_postseason_brier") }}" (detectable {{ n(cmp$no_fade_postseason_brier$detectable, 4) }}).
+- **In between.** Fixed half-lives of 4 and 16 games read "{{ if (verdict("half_4_brier") == verdict("half_16_brier")) verdict("half_4_brier") else stop("4 and 16 differ") }}" on Brier. A half-life of 8 games reads "{{ verdict("half_8_brier") }}", which held in {{ n(sd$half_8_brier$same) }} of {{ n(sd$half_8_brier$seeds) }} other random seeds.
+
+This is a backtest on seasons already seen when the model's constants were set.
+
+### What the site can say
+| May say | May not say |
+|---|---|
+| The current-form part of our team ratings uses each club's last four games; last season's closing rating also counts, less as the season goes on | That four games is the right number |
+| In a backtest, ratings with a longer memory, its length picked from earlier seasons, forecast better, by less than the difference we set as mattering | That a hot finish means nothing, or that the full season is what counts in the playoffs: the test could not tell |
+
+## Question
+{{ ru$question }}
+
+- Unit: a game. Population: completed games with a winner, {{ ru$score_seasons[1] }} to {{ ru$score_seasons[2] }}, regular season; postseason apart.
+- Primary comparison: mean Brier score on regular-season games, picked fade minus production.
+- Secondary: {{ n(length(cmp) - 1) }} more, all in the tables below. All {{ n(length(cmp)) }} are tested at 95% with no correction; the answer rests on the primary one.
+- Smallest difference that matters: {{ n(ru$smallest_difference$regular$brier, 4) }} Brier and {{ n(ru$smallest_difference$regular$logloss, 4) }} log loss (a score that punishes confident misses harder) in the regular season; {{ n(ru$smallest_difference$postseason$brier, 3) }} and {{ n(ru$smallest_difference$postseason$logloss, 3) }} in the postseason.
+- Blocks: the home club's season, and the season. Checks: all games; without neutral-site games; each season left out in turn.
+
+| Version | Weight of a game |
+|---|---|
+| Last four games (today) | the last four alike, older ones nothing |
+| Half-life 1, 2, 4, 8 or 16 | halves every 1, 2, 4, 8 or 16 games, running across seasons |
+| No fade, this season only | every game of this season alike; before the first one, last season's average |
+
+These weights build a club's current rating. **Every version's forecast also uses a second figure all season: last season's closing rating**, built with the same fade. For today's version that is the last four games of last season; for "no fade" it is last season's full average. So no version forgets last season entirely, and "this season only" describes the current rating, not the forecast.
+
+## Data
+- Schedules, team efficiency per game, rest and depth charts from nflverse, from existing local copies: {{ n(nrow(ru$data_files)) }} files, with size and md5 in the rules JSON. The script stops if one is missing or different. Nothing was downloaded, and no Pro Football Reference figure is used.
+- {{ n(r$audit$counts$rated) }} games rated since 2003, {{ n(r$audit$counts$ties) }} ties not scored. {{ n(r$audit$counts$scored) }} scored: {{ n(r$audit$counts$regular) }} regular season, {{ n(r$audit$counts$postseason) }} postseason. 2026 is neither fitted nor scored.
+- One small exception to "earlier games only": the average number of plays a game, which turns the ratings half into points, is taken over the whole file, 2026 included, as production does. It is the same number in every version.
+- Clubs that moved are handled as production handles them. The 2020 season stays in, with a check without it.
+
+## Method
+- **What changes.** Production is half ratings (a ridge model on expected points per play, from the current rating and last season's closing rating) and half Elo (scores only), plus the backup-quarterback adjustment. Only the expected-points averages change. The ridge half is trained again for each version, on earlier seasons only.
+- **The pick.** For season S, the version with the lowest mean Brier score on regular-season games from {{ ru$fit_seasons$first }} to S-1, production included. The first pick had {{ n(r$audit$fit_games$first_pick) }} games to go on, the last {{ n(r$audit$fit_games$last_pick) }}. A gate stops the run if a game of S or later reaches it.
+- **Half the forecast cannot move.** Elo has its own fade, tuned on these seasons and not varied here, so differences are small by construction. The ratings half alone is compared too.
+- **Functions.** Production's own, unmodified, called through `R/neutral_home_term.R`; the fades are in `R/game_fade.R`.
+- **Ranges.** 95%, from {{ n(ru$n_boot) }} resamples of whole blocks, seed {{ ru$seed }}. Under thirty blocks a range is labelled optimistic. Verdict words follow section 11 of the skill.
+- **No untouched season.** Earlier studies scored these games, and the constants were set on them. There is no holdout, and this is one more look at the same games.
+
+## Verification
+- **Same ratings and forecasts as production.** The four-game ratings rebuilt here match production's table in all {{ n(r$audit$team_games) }} team-games, and the forecasts match the per-game file of kailot-harris/NFL_analytics#517 in all {{ n(r$audit$counts$rated) }} games, to the six decimals of that file. The script stops before scoring if either fails.
+- **Second derivation.** `tools/game_fade_check.py` starts again from the exported team-games, in Python with its own random numbers, sharing no function with the R code but the file reader. It rebuilds every fade's ratings, the inputs, win chances, scores, picks, differences, ranges, verdicts and pick shares: 3,901 figures, of which **3 do not agree, so it exits with an error**. All 3 rest on the random draws. Two are verdict words: half-life 1, Brier, and half-life 16, log loss, came out "cannot be told apart (checks disagree)" there. One is a detectable size (half-life 2, Brier), 12.9% apart against a tolerance of 12%. The author set that tolerance before running the check, but the file was first committed with the results, so git does not show it. Every score, pick and difference agrees, and so does the primary verdict. With planted errors, 127 figures fail.
+- **Forty seeds.** Added after that result: every verdict was worked out again under {{ n(sd$picked_brier$seeds) }} other random seeds (`game_fade_seeds.json`; last column of the tables). The primary verdict held in {{ n(sd$picked_brier$same) }} of {{ n(sd$picked_brier$seeds) }}.
+- **What the second derivation takes from the study.** The Elo margin and the quarterback shift. It does not train the ridge model again: it tests that each season's ridge margins are the straight-line function of the rebuilt inputs that they should be.
+- **Hand-check.** {{ n(nrow(hand)) }} games drawn with seed {{ ru$seed }}, after the results were seen (`game_fade_handcheck.csv`). The agent that wrote the study read each game's result, the home club's number of earlier games and its last five games against a separate listing of the raw schedule: {{ n(sum(hand$reading != "matches")) }} of {{ n(nrow(hand)) }} wrong (column `reading`, filled in after the independent review). The arithmetic was done by code, not by hand: two ratings of the home club (last four games, and half-life 8) worked out from those rows, {{ n(sum(hand$verdict != "matches")) }} of {{ n(nrow(hand)) }} different (column `verdict`).
+- **Look-ahead test.** `tests/test_game_fade.R` (GFS-01 to GFS-17) runs the study's functions on made-up seasons, changes the last one, and requires every earlier forecast and pick to stay the same. A planted leak is caught.
+- **Rendering.** Every figure comes from the results, rules, seeds and hand-check files or the list of typed literals; `Rscript tools/game_fade_render.R --check` compares.
+- **Independent review.** `docs/research/game_fade_review.md`.
+- **Fabrication guard.** Run on a copy of this repo's R files: no violations in the 73 files it scanned. This study's files are **not scanned** by it: they write only under `docs/research/` and a scratch folder, through the `write_*_atomic` helpers.
+
+## Data quality
+- No missing expected-points figure and no repeated team-game in the {{ n(r$audit$team_games) }} team-games used.
+- 2003 is left out of the picks: it has no earlier season to train on, so production's simpler formula stands in, with constants set for the four-game window.
+- For 62 team-weeks of scheduled games the depth charts name no starting quarterback; they get no adjustment, in every version alike.
+
+## Findings
+
+### Regular season
+Differences are the version minus production. Below zero is better. "Seeds" is how many of the other random seeds gave the same verdict words.
+
+| Comparison | Today | Version | Difference, home-club season blocks | Season blocks | Detectable | Verdict | Seeds |
+|---|---|---|---|---|---|---|---|
+{{ cmp_rows(regular_keys) }}
+
+- **A lead, not a reason to change.** A fixed half-life of 8 games reads "{{ verdict("half_8_brier") }}" on Brier, and "{{ verdict("half_8_logloss") }}" on log loss. The rules said beforehand that a fixed version is a lead for new seasons when the primary comparison is not a plain "better". The plain "better" held in {{ n(sd$half_8_brier$same) }} of {{ n(sd$half_8_brier$seeds) }} other seeds, and was "better, by less than the difference that matters" in the rest. The half-life was ahead of production in {{ seasons_ahead("half_8") }} seasons.
+- **Two verdict words rest on the random draw and should not be relied on.** Half-life 1, Brier ("{{ verdict("half_1_brier") }}") held in only {{ n(sd$half_1_brier$same) }} of {{ n(sd$half_1_brier$seeds) }} other seeds, and half-life 16, log loss ("{{ verdict("half_16_logloss") }}") in {{ n(sd$half_16_logloss$same) }}. In the others both were "cannot be told apart (checks disagree)".
+- **The picked fade's log loss** excludes zero in {{ n(sum(!touching("picked_logloss"))) }} of {{ n(length(touching("picked_logloss"))) }} ranges, and one that touches zero is enough for "checks disagree".
+- **The ratings half alone** moved more, from {{ n(cmp$picked_ratings_half_brier$old, 5) }} to {{ n(cmp$picked_ratings_half_brier$new, 5) }}. Elo makes up the other half of the forecast and is the same in every version.
+
+### Early, middle and late season
+Weeks 1 to 6, 7 to 12, and 13 on.
+
+| Comparison | Today | Version | Difference, home-club season blocks | Season blocks | Detectable | Verdict | Seeds |
+|---|---|---|---|---|---|---|---|
+{{ cmp_rows(part_keys) }}
+
+### Postseason
+{{ n(r$audit$counts$postseason) }} games are too few to judge.
+
+| Comparison | Today | Version | Difference, home-club season blocks | Season blocks | Detectable | Verdict | Seeds |
+|---|---|---|---|---|---|---|---|
+{{ cmp_rows(playoff_keys) }}
+
+### Is one rate settled?
+No. The rules asked for the same pick in all {{ n(nrow(picks)) }} seasons and in at least 95% of resamples. On all seasons to 2025, a half-life of 8 games was lowest in {{ share("half_8", "home_team_season") }} of resamples with home-club season blocks and {{ share("half_8", "season") }} with season blocks; a half-life of 16 in {{ share("half_16", "home_team_season") }} and {{ share("half_16", "season") }}. The range that fits the data: the smallest group holding at least 95% of resamples is half-life 8, half-life 16 and no fade, with either block choice. The four-game window was lowest in {{ share("production", "home_team_season") }} and {{ share("production", "season") }}.
+
+Share of resamples (%, home-club season blocks) in which each version was lowest on the seasons before the one named:
+
+| Season | Picked | Today | Half-life 1 | 2 | 4 | 8 | 16 | No fade |
+|---|---|---|---|---|---|---|---|---|
+{{ share_rows() }}
+
+### Every version (no verdict)
+A calibration slope of one and an intercept of zero are perfect. "Moved" is the change in the win chance from production, in percentage points.
+
+Regular season:
+
+| Version | Brier | Log loss | Correct picks | Slope | Intercept | Average moved | Most moved | Favourite changed |
+|---|---|---|---|---|---|---|---|---|
+{{ level_rows("regular") }}
+
+Late regular season (weeks 13 on):
+
+| Version | Brier | Log loss | Correct picks | Slope | Intercept | Average moved | Most moved | Favourite changed |
+|---|---|---|---|---|---|---|---|---|
+{{ level_rows("late") }}
+
+Postseason:
+
+| Version | Brier | Log loss | Correct picks | Slope | Intercept | Average moved | Most moved | Favourite changed |
+|---|---|---|---|---|---|---|---|---|
+{{ level_rows("postseason") }}
+
+Early and middle season are in the results JSON. Ten equal groups of regular-season games, by the home side's forecast:
+
+| Group | Games | Production forecast | Home side won | Games | Picked fade, forecast | Home side won |
+|---|---|---|---|---|---|---|
+{{ cal_rows() }}
+
+### Each season (no verdict)
+Brier score, regular season. One season says very little.
+
+| Season | Games | Today | Half-life 1 | 2 | 4 | 8 | 16 | No fade | Lowest | Picked beforehand | Picked minus today |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+{{ season_rows() }}
+
+## What could be shown
+Nothing new. If the site describes the ratings, it can use the first row of the table above. No rating under another fade should be shown.
+
+## Limits
+- "Detectable" is half the width of the wider main range, not a power calculation.
+- Some verdict words depend on the random seed; the last column of the tables says how often. The wording "checks disagree" needs only one of {{ n(nrow(cmp$picked_brier$intervals)) }} ranges to touch zero.
+- Season blocks are only {{ n(r$audit$counts$blocks_season) }}, so those ranges are optimistic.
+- Seven versions were tried. The fixed ones are compared on the same seasons that show which is lowest, so their gains may be flattered; the picked fade avoids that, though the list of rates was drawn up after kailot-harris/NFL_analytics#227 had shown longer windows doing well on some of these seasons.
+- The answer is for this forecast, which is half Elo. Elo's own fade was not varied.
+- A half-life counts games and runs across seasons at one rate. A separate cut between seasons was not tried.
+- The rules used one fade for offence and defence alike.
+- Production's constants were set on these seasons with the four-game window, which may flatter production.
+
+## Recommendation to the owner
+1. Keep the four-game window for now. That is the no-change default, not a finding for that number. The range that fits this backtest is a half-life of 8 games, a half-life of 16, or no fade within a season; the four-game window is outside it.
+2. If you want to pursue it, freeze a half-life of 8 games now and score it beside production on new seasons only. One season will not settle it: with about 270 games the detectable size would be near {{ n(cmp$half_8_brier$detectable * sqrt(cmp$half_8_brier$games / 270), 4) }}, against a gain of {{ n(-cmp$half_8_brier$estimate, 4) }} here.
+
+## Overlaps with other studies
+- kailot-harris/NFL_analytics#227 looked at longer windows and found they followed later margins better but added nothing beyond Elo. This study asks a different question, the finished forecast's score, and finds a gain with a near end below the difference that matters.
+- kailot-harris/NFL_analytics#527 (turnover luck) and kailot-harris/NFL_analytics#528 (lopsided late plays) also change the ratings half and score the same games. These are looks at the same data, not independent evidence.
+
+## Not checked
+- The ridge model, the Elo margins and the quarterback shifts were not built a second time.
+- No person did the hand-check; an agent did. It read the same nflverse figures the study uses, not a second source, and only the home club's side.
+- Whether nflverse's own expected-points model was fitted on seasons later than the plays it scores. If so, every version shares that.
+- Whether the gain would hold with Elo's step size tuned again beside a longer memory.
+- The live pipeline, the full R suite, the production web build and the site's browser tests were not run.
+- Changes made after the independent review were not reviewed again by that reviewer.
+
+## Reproduce
+`Rscript tools/game_fade_study.R` from the repo root on a clean tree, with `GFS_DATA_DIR` naming the folder that holds the files listed in the rules JSON and `GFS_EXPORT_DIR` naming a scratch folder (`GFS_N_BOOT` shrinks the resamples for a smoke run). Then `python tools/game_fade_check.py <scratch folder> --seeds` and `Rscript tools/game_fade_render.R`.
