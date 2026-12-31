@@ -3,7 +3,7 @@ import set1 from '@/lib/fo-icon-sets/set1.json';
 import set2 from '@/lib/fo-icon-sets/set2.json';
 
 /**
- * Front Office module icons (the two Icon Studio sets the footer icons button cycles).
+ * Front Office module icons (the two Icon Studio sets the settings panel offers).
  * Renders both sets; app/fo-site.css shows one according to <html data-icons> and the
  * theme's --fo-icon-display, so nothing redraws on a switch and there is no flash.
  * When icons are off, the sidebar's own lucide icon shows instead (see .fo-lucide in
