@@ -90,7 +90,8 @@ export function SiteFooter({ config, siteBase, children }: SiteFooterProps) {
   useEffect(() => {
     let live = true;
     fetch(`${siteBase}/nav/switcher.json`)
-      .then((r) => (r.ok ? r.json() : null))
+      // Read the body on an error status too: an unread body leaves the request open.
+      .then((r) => (r.ok ? r.json() : r.text().then(() => null)))
       .then((table) => {
         if (live) setOthers(hubsFrom(table));
       })
