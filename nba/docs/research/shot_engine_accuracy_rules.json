@@ -1,0 +1,78 @@
+{
+ "skill": "stat-study v1.3",
+ "issue": "none; follows kailot-harris/NBA_analytics#632, whose number is the seed",
+ "seed": 632,
+ "question": "Do game forecasts get more accurate or better calibrated when missed corner threes are valued as threes in the shot rating?",
+ "unit": "game",
+ "population": "2026-27 games logged before tip with every forecast component stored and a final result (primary); 2025-26 regular season (secondary)",
+ "primary": "mean log-loss, corrected shot rating minus current shot rating, 2026-27 logged games",
+ "smallest_difference": {
+  "log_loss": 0.002,
+  "brier": 0.001,
+  "why": "the bar already used for a one-component swap in the rapm_blend study"
+ },
+ "secondary": [
+  "Brier, primary games",
+  "average win chance minus win share, calibration slope, five-group calibration error, both ratings, primary games",
+  "mean absolute margin error and picks that change winner, primary games",
+  "all of the above on 2025-26, seeded backtest margin plus 0.12 x rating gap, both teams with 15+ earlier games",
+  "no shot rating at all against each rating, both seasons"
+ ],
+ "blocks": [
+  "calendar week",
+  "home team"
+ ],
+ "checks": [
+  "all games",
+  "without the 2026-11-17 run (older pipeline)",
+  "each week left out in turn (primary)"
+ ],
+ "n_boot": 2000,
+ "arms": {
+  "current": "logged forecast unchanged",
+  "corrected": "logged margin + 0.20 x 0.60 x (corrected minus current rating gap, home minus away)",
+  "sigma": "held at the logged value"
+ },
+ "cutoff": "games that tipped 12+ hours before the forecast run; 2025-26: games on earlier dates",
+ "known_scores": [
+  "the site and the rapm_blend study have scored the current forecast on most of these games; no score of the corrected rating exists or was seen",
+  "sizes of the forecast change (mean 0.13 pts, max 0.46) were seen while validating the rebuild, without outcomes"
+ ],
+ "not_blind": "production weights were set with 2025-26 results available",
+ "data_files": [
+  {
+   "path": "matchups_schedule_2027.rds",
+   "bytes": 278309,
+   "md5": "d6b58b1f344dbf1efdfcc694068e0620"
+  },
+  {
+   "path": "nba_shots_2024.rds",
+   "bytes": 4628732,
+   "md5": "adbdc5393bf0ce0fe66dbeccd7abc683"
+  },
+  {
+   "path": "nba_shots_2026.rds",
+   "bytes": 4759303,
+   "md5": "266afe1a9270ac2ee9e3157f62ec840b"
+  },
+  {
+   "path": "nba_shots_2027.rds",
+   "bytes": 1664632,
+   "md5": "e7668ed88ffeccaf05bda6ef833736fc"
+  },
+  {
+   "path": "prediction_accuracy_log.rds",
+   "bytes": 93207,
+   "md5": "1b7f02fb537a57a3e3f33ca41f46865a"
+  },
+  {
+   "path": "box_scores_cache.rds",
+   "bytes": 1271496,
+   "md5": "05719cb36b5fd4edab06669096d36f94"
+  }
+ ],
+ "base": "origin/main; engine versions are origin/main (current) and cf9e0fdc, the head of unmerged #632 (corrected)",
+ "amendments": [
+  "1: 2025-26 base rebuilt from earlier games only (before any score); see the .md"
+ ]
+}
