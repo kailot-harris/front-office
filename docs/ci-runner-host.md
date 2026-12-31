@@ -222,7 +222,8 @@ memory, the extra runner adds nothing; raise the memory cap (§2) or remove it.
 ## 7. Job lock hooks
 
 The hooks in `tools/ci-runner/` (see its README) let only one job run at a
-time across all runners, using FIFO queueing
+time across all runners by default ([light jobs](#light-jobs-skip-the-lock)
+skip the lock), using FIFO queueing
 (`/var/lock/front-office-ci.lock.queue` by default, with heartbeat-based stale
 ticket eviction), a short grace timeout for unlabelled locks
 (`FRONT_OFFICE_CI_LOCK_UNLABELLED_GRACE_SECONDS`, default `60` s), and
@@ -290,23 +291,33 @@ The FIFO queue, environment overrides, unlabelled grace period, post-rename
 takeover invariant, worst-case wait, and stale-lock timeouts are explained in
 `tools/ci-runner/README.md`.
 
-### Tiny jobs wait on the lock too
+### Light jobs skip the lock
 
-Every job takes a lock slot before it starts, including jobs that do a few
-seconds of work, such as the `changes` (detect changed areas) and
-`fabrication-guard` jobs. When the slots are busy, such a job holds its runner
-while it waits: on 2026-12-08 an MLB `changes` job of about 10 s held its
-runner for about 16 minutes, and a WNBA `fabrication-guard` job for about
-17 minutes. While MLB and WNBA had one runner each, everything queued behind it
-waited too, and because `changes` gates the `web` and `r` jobs, its wait delayed
-the whole run.
+Jobs that need about a minute start at once instead of waiting behind the long
+test suites (front-office#441). The hooks give them no lock slot and no queue
+ticket. In each sport repo these are the `changes` job ("Quick checks") and
+`test-git-noninteractive`. The `web` and `r` jobs always take a slot.
 
-Not built yet: a `FRONT_OFFICE_CI_LOCK_SKIP_JOBS` setting (a list of
-`GITHUB_JOB` ids, for example `changes fabrication-guard`) that the hooks
-would read to let those jobs skip the lock. They only check out the code and
-search it, using a few MB, so they do not need memory admission. Until it
-exists, expect these waits when the host is busy. When it is built, document
-it here next to the other `FRONT_OFFICE_CI_LOCK_*` settings.
+The list is built into `job-started.sh` (`LIGHT_JOBS_DEFAULT`), so no `.env`
+change is needed. `FRONT_OFFICE_CI_LIGHT_JOBS` overrides it, and setting it to
+empty turns the bypass off. The README section "Light jobs skip the lock" says
+which jobs may be light and how to add or remove one.
+
+To check that it is working, open the log of a "Quick checks" job:
+
+- Working: `[ci-lock] Light job '<owner>/<repo>:changes' (front-office#441):
+  not taking the host CI lock; starting now`.
+- Not working: `Requesting host CI lock`. The usual cause is old scripts in
+  `/opt/actions-runner/hooks/`; follow "Updating the hooks" above.
+
+The bypass was merged before it was installed on the host. It took effect
+there on 2026-12-30, when both scripts were re-installed and all eight runners
+restarted.
+
+Why it exists: on 2026-12-08, when every job took a slot, an MLB `changes` job
+of about 10 s held its runner for about 16 minutes while it waited, and a WNBA
+`fabrication-guard` job for about 17 minutes. Comments in the sport repos'
+`ci.yml` cite this section by its old title, "Tiny jobs wait on the lock too".
 
 ## 8. Start with the machine
 
