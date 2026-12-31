@@ -11,9 +11,9 @@ import './fo-site.css';
 import { BASE_PATH } from '@/lib/basePath';
 import { Sidebar } from '@/components/Sidebar';
 import { SwitchArrivalNote } from '@/components/SportSwitcher';
-import { FoThemeSwitcher } from '@/components/FoThemeSwitcher';
 import { getMetadata } from '@/lib/data';
 import { HubTabBar } from '@/components/fo-shared/HubTabs';
+import { SiteFooter } from '@/components/fo-shared/SiteFooter';
 import { SiteSearchHeader } from '@/components/fo-shared/SiteSearch';
 import { SPORT_CONFIG } from '@/lib/foSportConfig';
 
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
 // Issue #135: no `viewport.themeColor` meant mobile browser chrome (the
 // address bar / status bar tint on Android Chrome, PWA splash background)
 // didn't match the app at all. Light and dark follow prefers-color-scheme until the
-// visitor picks one in the footer; these match the default theme's (Marquee)
+// visitor picks one in the settings panel; these match the default theme's (Marquee)
 // --fo-surface, like the landing page.
 export const viewport: Viewport = {
   colorScheme: 'light dark',
@@ -111,15 +111,8 @@ export default function RootLayout({
             <HubTabBar config={SPORT_CONFIG} className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 -mb-4" />
             {children}
           </main>
-          <footer className="border-t border-slate-800 bg-surface-raised/50 py-8 text-center text-xs text-slate-400 font-sans">
-            <div className="max-w-7xl mx-auto px-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-2">
-              <span>WNBA Analytics — pipeline-driven season projections</span>
-              <span>Standings &bull; RAPM &bull; Play Style & Projections &bull; Postseason</span>
-            </div>
-            <FoThemeSwitcher />
-          </footer>
+          <SiteFooter config={SPORT_CONFIG} siteBase={process.env.PAGES_BASE_PATH ?? ''} />
         </div>
-        <Script src={`${BASE_PATH}/fo/fo-switcher.js`} strategy="afterInteractive" />
         <Script src={`${BASE_PATH}/fo/fo-cosmos.js`} strategy="afterInteractive" />
       </body>
     </html>
