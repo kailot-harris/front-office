@@ -81,6 +81,13 @@ describe('Game flow tab', () => {
     expect(screen.getByTestId('flow-stats-BOS')).toBeInTheDocument();
   });
 
+  it('lists runs and stop streaks up to the current play', async () => {
+    stubFetch({ status: 200, body: archive });
+    render(<GameFlowTab gameId={archive.gameId} />);
+    expect(await screen.findByTestId('flow-run-chips')).toHaveTextContent(/Runs \(10-0\+\) and stop streaks \(5\+\) · \d+/);
+    expect(screen.getByTestId('flow-run-pill')).toBeInTheDocument();
+  });
+
   it('steps one burst back and forward, and jumps on a chart click', async () => {
     stubFetch({ status: 200, body: archive });
     render(<GameFlowTab gameId={archive.gameId} />);

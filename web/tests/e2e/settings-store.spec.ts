@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * The settings store (NBA_analytics#643, public/fo/fo-settings.js) on the static export:
  * the script in <head> applies stored choices before the first paint, a visitor with no
- * stored choices gets the defaults with nothing written, and the footer controls change
- * the page, survive a reload and return to the default.
+ * stored choices gets the defaults with nothing written, and the settings panel behind the
+ * gear (NBA_analytics#644) changes the page, survives a reload and returns to the default.
  */
 declare global {
   interface Window { __looks: string[] }
@@ -72,17 +72,23 @@ test.describe('settings store', () => {
     expect(Object.values(await stored(page))).toEqual([null, null, null, null, null]);
   });
 
-  test('the footer controls change the page, survive a reload and go back to the default', async ({ page }) => {
+  test('the settings panel changes the page, survives a reload and goes back to the default', async ({ page }) => {
+    const panel = page.getByRole('dialog', { name: 'Settings' });
+    const pick = (name: string) => panel.getByRole('radio', { name, exact: true }).check();
+    const temperature = panel.getByRole('slider', { name: 'Color temperature' });
+    const openPanel = async () => {
+      await page.getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(panel).toBeVisible();
+    };
+
     await page.goto('/', { waitUntil: 'networkidle' });
-    const footer = page.locator('.fo-themes');
-    const temperature = page.getByLabel('Color temperature');
-    // To light and back: "dark" chosen by hand has another accent color than the system's dark.
-    await footer.getByRole('button', { name: 'Light or dark' }).click();
-    await footer.getByRole('button', { name: 'Light or dark' }).click();
+    await openPanel();
+    // "Dark" chosen by hand has another accent color than the system's dark.
+    await pick('Dark');
     const start = await look(page);
 
-    await footer.getByRole('button', { name: 'Verdant' }).click();
-    await footer.getByRole('button', { name: 'Light or dark' }).click();
+    await pick('Verdant');
+    await pick('Light');
     await temperature.fill('3000');
     const chosen = await look(page);
     expect(chosen).toMatchObject({ theme: 'verdant', mode: 'light' });
@@ -90,13 +96,17 @@ test.describe('settings store', () => {
 
     await page.reload({ waitUntil: 'networkidle' });
     expect(await look(page)).toEqual(chosen);
-    await expect(footer.getByRole('button', { name: 'Verdant' })).toHaveAttribute('aria-pressed', 'true');
+    await openPanel();
+    await expect(panel.getByRole('radio', { name: 'Verdant', exact: true })).toBeChecked();
     await expect(temperature).toHaveValue('3000');
 
-    await footer.getByRole('button', { name: 'Marquee' }).click();
-    await footer.getByRole('button', { name: 'Light or dark' }).click();
-    await footer.getByRole('button', { name: '3000K' }).click();
+    await pick('Marquee');
+    await pick('Dark');
+    await panel.getByRole('button', { name: 'Reset color temperature' }).click();
     expect(await look(page)).toEqual(start);
     expect(await stored(page)).toMatchObject({ 'fo-theme': null, 'fo-mode': 'dark', 'fo-temp': null });
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
   });
 });
