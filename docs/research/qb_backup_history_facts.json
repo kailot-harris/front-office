@@ -1,0 +1,53 @@
+{
+  "about": "Figures quoted in the write-up that are inputs or records, each with its source",
+  "points": 1.6,
+  "points_source": "config.R, QB_INJURY_RATING_PENALTY_PTS",
+  "handcheck": {
+    "source": "counted from qb_backup_history_handcheck.csv",
+    "games": 60,
+    "sides": 120,
+    "earlier": 30,
+    "season_2025": 30,
+    "flag_logic_wrong": 0,
+    "result_wrong": 0,
+    "listed_starter_doubted": 1,
+    "live_flag_doubted": 3
+  },
+  "listed_2024": {
+    "source": "counted from qb_backup_history_games.csv by listed starter id",
+    "car_dalton": 9,
+    "car_young": 8,
+    "was_mariota": 5,
+    "car_live_2025": 17
+  },
+  "public_pages": {
+    "read": "search results, 2026-12-26; full pages not opened",
+    "car": "https://abc7ny.com/post/panthers-bryce-young-start-qb-giants-germany/15518695/",
+    "was": "https://www.nfl.com/news/commanders-qb-jayden-daniels-knee-ruled-out-for-sunday-vs-raiders-marcus-mariota-to-start",
+    "was_first_starts": 19
+  },
+  "play_by_play_differs": 15,
+  "play_by_play_sides": 452,
+  "charts_2026_differs": 35,
+  "charts_2026_sides": 452,
+  "differs_source": "qb_backup_rule_study_results.json",
+  "charts_2001_2024_mb": 9,
+  "charts_source": "GitHub release asset listing for nflverse depth_charts, read 2026-12-26; not downloaded",
+  "aligned": {
+    "date": "2026-12-27",
+    "commit": "d373b216",
+    "source": "NFL_analytics#496, git log -1 on the squash commit"
+  },
+  "prepush": {
+    "commit": "35734200",
+    "seconds": 99,
+    "r_files": 5
+  },
+  "record": {
+    "source": "git log and reflog of the study branch; Eastern time",
+    "rules_time": "2026-12-26 09:23",
+    "first_results": "d5e1059b",
+    "first_results_time": "09:40",
+    "pushed": "2026-12-31"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "skill_version": "v1.3",
+  "issue": 490,
+  "seed": 490,
+  "base": "9939f5bd, on top of the 2026 study of the same issue (b8312530, not merged)",
+  "question": "Over 2003-2025, would forecasts under the live quarterback-backup rule have scored differently from the same forecasts under the backtested rule?",
+  "unit": "game",
+  "population": "2003-2025 regular season, completed, all clubs under today's codes, ties left out of scoring",
+  "primary": "brier: live - backtest, both at 1.6 points",
+  "secondary": [
+    "log loss: live - backtest",
+    "brier and log loss: live - removed",
+    "brier and log loss: backtest - removed",
+    "brier and log loss: live - backtest, each with its own points fitted on earlier seasons, 2009-2025"
+  ],
+  "smallest_difference": {
+    "brier": 0.0002,
+    "why": "same bar as the 2026 study and NFL_analytics#484"
+  },
+  "blocks": [
+    "season_week",
+    "team_season"
+  ],
+  "checks": [
+    "all",
+    "tie_reversed",
+    "harness_games",
+    "each_season_out"
+  ],
+  "n_boot": 2000,
+  "level": 95,
+  "penalty_pts": 1.6,
+  "sigma": 12.6,
+  "elo_k": 28,
+  "own_points_test": [
+    2009,
+    2025
+  ],
+  "harness_tolerance": 1e-06,
+  "known_scores": [
+    "config.R: Brier 0.245644 without, 0.245437 with the adjustment, 2003-2025, backtested rule on depth charts, 5548 games",
+    "NFL_analytics#484 study: production formula, Brier 0.222289 on the harness's 5548 games and 0.220414 on 4023 regular-season games of 2009-2025, backtested rule on depth charts",
+    "all results of the 2026 study in qb_backup_rule_study.md",
+    "2026 study: a 2003-2025 interval of about plus or minus 0.0006 is expected"
+  ],
+  "data_files": {
+    "ratings": {
+      "file": "history/team_epa_metrics.rds",
+      "bytes": 3011358,
+      "md5": "90eeb094ba325d73c2c86e6acda6286c"
+    },
+    "schedules": {
+      "file": "history/schedules_cache.rds",
+      "bytes": 397198,
+      "md5": "965e6b402a6a43256bdf07280289075b"
+    },
+    "harness": {
+      "file": "history/model_comparison_pergame.rds",
+      "bytes": 1432615,
+      "md5": "06628de15e66a9759b1d95297c0977be"
+    },
+    "depth_2025": {
+      "file": "depth_charts_2025.rds",
+      "bytes": 7970199,
+      "md5": "2cc0bf5e5e59408b4b12f862fac29c41"
+    }
+  },
+  "rehearsal": "synthetic games only (tests/test_qb_backup_history.R)",
+  "upper_bound": "both rules use the game's starter as listed after the game"
+}
