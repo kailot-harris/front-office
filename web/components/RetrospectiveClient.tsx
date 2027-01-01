@@ -123,14 +123,20 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(diagnostics)} source={DATA_SOURCES.retrospective} />
             <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-              Full postmortem and calibration audit of the 2026 Major League Baseball season. Analysis of the Milwaukee Brewers&apos; championship run, the model variants, and roster payroll efficiency.
+              Full postmortem and calibration audit of the 2026 Major League Baseball season. Analysis of the Milwaukee Brewers&apos; championship run, the model variants{cbtSheet ? ', and roster payroll efficiency' : ''}.
             </p>
             <div className="max-w-xl mt-2">
               <HowToRead pageKey="retrospective">
                 This is a season-end report card. The Model Variants tab shows the walk-forward{' '}
                 <GlossaryTerm term="Brier Score" /> (lower is better) and links to the graded
-                variant comparison. The Payroll tab ranks teams by cost per projected win under the{' '}
-                <GlossaryTerm term="CBT" /> framework, and the Outliers tab surfaces the teams
+                variant comparison.{' '}
+                {cbtSheet && (
+                  <>
+                    The Payroll tab ranks teams by cost per projected win under the <GlossaryTerm term="CBT" />{' '}
+                    framework.{' '}
+                  </>
+                )}
+                The Outliers tab surfaces the teams
                 whose actual record diverged most from their run-differential expectation.
               </HowToRead>
             </div>
@@ -163,7 +169,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
         {[
           { id: 'champions', label: 'Championship Run Audit', icon: Trophy },
           { id: 'calibration', label: 'Model Variants', icon: Activity },
-          { id: 'payroll', label: 'CBT Payroll ROI & Surplus', icon: DollarSign },
+          ...(cbtSheet ? [{ id: 'payroll', label: 'CBT Payroll ROI & Surplus', icon: DollarSign }] : []),
           { id: 'outliers', label: 'Pythagorean Outliers & Luck', icon: TrendingUp },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -217,16 +223,20 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                   <span className="text-[11px] text-slate-400 font-mono block">Run Differential</span>
                   <span className="text-base font-mono font-bold text-white">{show(mil?.run_differential, (n) => signed(n, String(n)))}</span>
                 </div>
+                {cbtSheet && (
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">2026 CBT Payroll</span>
                   <span className="text-base font-mono font-bold text-amber-400">{showPayroll(milPayroll?.payroll2026)}</span>
                 </div>
+                )}
+                {cbtSheet && (
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Cost / Win</span>
                   <span className="text-base font-mono font-bold text-emerald-400">
                     {showCostPerWin(milPayroll?.payroll2026, mil?.proj_wins)}
                   </span>
                 </div>
+                )}
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Sim WS Odds</span>
                   <span className="text-base font-mono font-bold text-amber-300">
@@ -268,16 +278,20 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                   <span className="text-[11px] text-slate-400 font-mono block">Team xFIP (Bayes)</span>
                   <span className="text-base font-mono font-bold text-white">{show(tb?.team_xfip_pooled, (n) => n.toFixed(2))}</span>
                 </div>
+                {cbtSheet && (
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">2026 CBT Payroll</span>
                   <span className="text-base font-mono font-bold text-sky-400">{showPayroll(tbPayroll?.payroll2026)}</span>
                 </div>
+                )}
+                {cbtSheet && (
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Cost / Win</span>
                   <span className="text-base font-mono font-bold text-emerald-400">
                     {showCostPerWin(tbPayroll?.payroll2026, tb?.proj_wins)}
                   </span>
                 </div>
+                )}
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Pennant Prob</span>
                   <span className="text-base font-mono font-bold text-sky-300">
@@ -289,6 +303,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
           </div>
 
           {/* Key Tactical Insights */}
+          {cbtSheet && (
           <div className="rounded-xl border border-slate-800 bg-surface-raised/40 p-6 space-y-4">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-400" />
@@ -303,6 +318,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
               </div>
             </div>
           </div>
+          )}
         </div>
       )}
 

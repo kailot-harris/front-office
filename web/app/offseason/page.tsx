@@ -6,7 +6,7 @@ import { OffseasonMonitorClient } from '@/components/OffseasonMonitorClient';
 export const metadata: Metadata = {
   title: { absolute: '2026-2027 Off-Season Dynamics Monitor | MLB Analytics' },
   description:
-    'Weekly state-diff intelligence engine tracking 40-man roster moves, free agent signings, CBT luxury tax commitments, and 2027 Marcel baseline priors.',
+    'Weekly state-diff intelligence engine tracking 40-man roster moves, free agent signings and 2027 Marcel baseline priors.',
 };
 
 export default function OffseasonMonitorPage() {

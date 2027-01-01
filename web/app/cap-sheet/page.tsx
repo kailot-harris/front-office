@@ -1,22 +1,20 @@
-import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import React from 'react';
-import { getCbtPayrollOverview } from '@/lib/data';
-import { CapSheetClient } from '@/components/CapSheetClient';
+import { PayrollUnderConstruction } from '@/components/PayrollUnderConstruction';
 
 export const metadata = {
-  title: { absolute: 'MLB Luxury Tax (CBT) & Payroll Architect | MLB Analytics' },
-  description:
-    'Comprehensive 2026 Competitive Balance Tax (CBT) thresholds, repeater penalties, luxury tax surcharge calculation, and 3-year franchise payroll commitments across all 30 MLB clubs.',
+  title: { absolute: 'MLB Payroll & Cap (under construction) | MLB Analytics' },
+  description: 'The MLB payroll and luxury tax page is being rebuilt from citable sources.',
 };
 
 export default function CapSheetPage() {
-  const overview = getCbtPayrollOverview();
-
   return (
     <div className="min-h-screen bg-surface text-slate-100 p-4 md:p-8">
-      <PlayerDetailProvider>
-        <CapSheetClient overview={overview} />
-      </PlayerDetailProvider>
+      <div className="max-w-3xl mx-auto space-y-4">
+        <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+          <span className="text-sky-400">MLB</span> Payroll &amp; Luxury Tax
+        </h1>
+        <PayrollUnderConstruction />
+      </div>
     </div>
   );
 }

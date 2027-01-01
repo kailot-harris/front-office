@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import Link from 'next/link';
+import { PayrollUnderConstruction } from '@/components/PayrollUnderConstruction';
 import {
   Sparkles,
   CheckCircle2,
@@ -12,7 +12,6 @@ import {
   Search,
   ExternalLink,
   Calendar,
-  ArrowRight,
   ShieldAlert,
   Users,
   History,
@@ -267,7 +266,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
                 Each weekly edition is a diff, not a full re-report: &quot;Confirmed&quot; moves are
                 verified transactions, &quot;Reported&quot; rumors are unconfirmed and automatically
                 expire after 28 days if nothing locks them in, and the <GlossaryTerm term="CBT" /> tab
-                tracks each team&apos;s running luxury-tax payroll. Use the week selector to replay
+                holds the luxury-tax thresholds. Use the week selector to replay
                 past editions.
               </HowToRead>
             </div>
@@ -282,10 +281,6 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
             <div className="bg-surface-raised border border-slate-800 rounded-xl px-3 py-2 text-right">
               <span className="text-slate-400 block text-[11px] sm:text-[10px] uppercase">Elapsed</span>
               <span className="text-sky-400 font-bold">{dataset.elapsedDaysSinceLastPublish}d Interval</span>
-            </div>
-            <div className="bg-surface-raised border border-slate-800 rounded-xl px-3 py-2 text-right">
-              <span className="text-slate-400 block text-[11px] sm:text-[10px] uppercase">CBT Payroll Leader</span>
-              <span className="text-emerald-400 font-bold">{dataset.currentStateSummary.cbtPayrollLeader}</span>
             </div>
           </div>
         </div>
@@ -477,7 +472,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
           }`}
         >
           <Coins className="w-3.5 h-3.5" />
-          <span>CBT Payroll Matrix</span>
+          <span>CBT Thresholds</span>
         </button>
 
         {isFrozen && (
@@ -950,41 +945,23 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
             <div>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono">
-                2026–2027 Luxury Tax Matrix
+                2026–2027 Luxury Tax
               </span>
-              <h2 className="text-2xl font-bold text-white mt-1">CBT Payroll &amp; Surcharge Thresholds</h2>
+              <h2 className="text-2xl font-bold text-white mt-1">CBT Surcharge Thresholds</h2>
               <p className="text-xs sm:text-sm text-slate-400 max-w-2xl mt-1">
-                40-man roster payroll commitments tracked against luxury tax surcharge thresholds ($244M base in 2026; 2027 base threshold unpopulated pending CBA).
+                Luxury tax surcharge thresholds ($244M base in 2026; 2027 base threshold unpopulated pending CBA).
               </p>
             </div>
-            <Link
-              href="/cap-sheet"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-fo-on-accent font-semibold text-xs transition-colors shadow-lg shadow-sky-600/30 self-start md:self-center font-mono"
-            >
-              <span>Explore Interactive CBT Sheet</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-surface p-4 rounded-xl border border-slate-800 space-y-1">
-              <span className="text-xs text-slate-400">2026–27 Qualifying Offer</span>
-              <div className="text-xl font-bold text-white font-mono">$23.15M</div>
-              <div className="text-[11px] text-slate-400">Official top-125 salary average (confirmed)</div>
-            </div>
+          <div className="grid grid-cols-1 gap-4">
             <div className="bg-surface p-4 rounded-xl border border-slate-800 space-y-1">
               <span className="text-xs text-slate-400">2027 CBT Base Threshold</span>
               <div className="text-xl font-bold text-amber-300 font-mono">Pending Ratification</div>
               <div className="text-[11px] text-slate-400">Unpopulated in $S_0$ baseline pending 2027 CBA</div>
             </div>
-            <div className="bg-surface p-4 rounded-xl border border-slate-800 space-y-1">
-              <span className="text-xs text-slate-400">Active CBT Payroll Leader</span>
-              <div className="text-xl font-bold text-emerald-400 font-mono">
-                {dataset.currentStateSummary.cbtPayrollLeader}
-              </div>
-              <div className="text-[11px] text-slate-400">Top Committed Payroll Post-World Series</div>
-            </div>
           </div>
+          <PayrollUnderConstruction />
         </div>
       )}
 

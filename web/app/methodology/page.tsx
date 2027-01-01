@@ -117,9 +117,8 @@ export default function MethodologyHubPage() {
 
       <MethodologySection id="cap-sheet" title="Cap sheet">
         <p>
-          Explore 2026–2028 multi-year payroll obligations across all 30 MLB clubs. Assess luxury tax liabilities,
-          repeater surcharges, draft pick drop penalties, and contract surplus ROI under the 2022–2026 CBA thresholds
-          ($244M base).
+          Under construction. Payroll and luxury tax figures are off the site while they are rebuilt from sources
+          we can cite.
         </p>
       </MethodologySection>
 
