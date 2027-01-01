@@ -124,8 +124,9 @@ run_build_player_dna_dataset <- function(force_refresh = FALSE) {
   }
   cat(sprintf(">>> [PLAYER DNA] Initializing Empirical Player DNA & Peer Comps (season %d)...\n", CURRENT_SEASON))
 
-  pbp       <- load_season_cache(CACHE_DNA_PBP, function() nflreadr::load_pbp(seasons = CURRENT_SEASON), "play-by-play", force_refresh = force_refresh)
-  ps        <- load_season_cache(CACHE_DNA_PLAYER_STATS, function() nflreadr::load_player_stats(seasons = CURRENT_SEASON), "player stats", force_refresh = force_refresh)
+  # Play-by-play and player stats have a row per game, so they also follow the finished-game rule.
+  pbp       <- load_season_games(CACHE_DNA_PBP, function() nflreadr::load_pbp(seasons = CURRENT_SEASON), "play-by-play", season = CURRENT_SEASON, max_age_hours = DNA_SEASON_COPY_MAX_AGE_HOURS, force_refresh = force_refresh)
+  ps        <- load_season_games(CACHE_DNA_PLAYER_STATS, function() nflreadr::load_player_stats(seasons = CURRENT_SEASON), "player stats", season = CURRENT_SEASON, max_age_hours = DNA_SEASON_COPY_MAX_AGE_HOURS, force_refresh = force_refresh)
   schedule  <- load_season_cache(CACHE_DNA_SCHEDULES, function() nflreadr::load_schedules(seasons = CURRENT_SEASON), "schedule", force_refresh = force_refresh)
   ngs_pass  <- load_season_cache(CACHE_DNA_NGS_PASSING, function() nflreadr::load_nextgen_stats(seasons = CURRENT_SEASON, stat_type = "passing"), "NGS passing", force_refresh = force_refresh)
   ngs_rush  <- load_season_cache(CACHE_DNA_NGS_RUSHING, function() nflreadr::load_nextgen_stats(seasons = CURRENT_SEASON, stat_type = "rushing"), "NGS rushing", force_refresh = force_refresh)

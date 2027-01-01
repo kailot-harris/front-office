@@ -13,6 +13,8 @@
 #   PL-9  evening refresh: rebuilds non-model cards, copies total EPA through
 #   PL-10 evening refresh: a failed fetch leaves the file byte-identical and
 #         refresh_live_results() still patches final scores
+#   PL-11 pipeline stage: inputs with fewer games than the published file never
+#         replace its cards, nor does the evening refresh (NFL_analytics#555)
 #
 # Usage: Rscript tests/test_player_leaders.R
 # ==============================================================================
@@ -276,6 +278,82 @@ res2 <- refresh_live_results(2026L, matchups_path = mp, diagnostics_path = file.
                              leaders_path = lp, leaders_fetch = function(rel) with_mins(fetch_ok(rel)))
 ok("PL-10e refresh_live_results with a working fetch reports the leaders step",
    res2$leaders$status %in% c("updated", "up_to_date"))
+# ---------------------------------------------------------------------------
+# PL-11 the pipeline stage never puts older figures over newer ones (NFL_analytics#555)
+# ---------------------------------------------------------------------------
+stage <- function(inputs, at, path = file.path(d, "stage.json")) {
+  warned <- character()
+  invisible(capture.output(withCallingHandlers(
+    run_build_player_leaders(SEASON, path, inputs = inputs, now = as.POSIXct(at, tz = "UTC")),
+    warning = function(w) { warned <<- c(warned, conditionMessage(w)); invokeRestart("muffleWarning") })))
+  list(file = fromJSON(path, simplifyVector = FALSE), warned = warned)
+}
+without <- function(inp, tables, game) {
+  for (k in tables) inp[[k]] <- inp[[k]][inp[[k]]$game_id != game, , drop = FALSE]
+  inp
+}
+full <- stage(INP, "2026-11-25 07:00:00")
+ok("PL-11a the file records how many games each input holds",
+   identical(full$file$methods$diagnostics$play_by_play_games, 2L) &&
+     identical(full$file$methods$diagnostics$player_stats_games, 2L))
+back <- stage(without(INP, c("pbp", "pstats"), G2[1]), "2026-11-25 09:00:00")
+ok("PL-11b inputs a game behind keep the published cards and standard scores",
+   identical(back$file$cards, full$file$cards) && identical(back$file$standard_scores, full$file$standard_scores) &&
+     identical(back$file$through_date, G2[2]))
+ok("PL-11c the kept file is stamped by this run, says so in its sources, and warns",
+   identical(back$file$generated_at, "2026-11-25T09:00:00Z") &&
+     grepl("2026-11-25T07:00:00Z", back$file$sources$kept %||% "") && length(back$warned) == 1L)
+back2 <- stage(without(INP, "pstats", G2[1]), "2026-11-25 10:00:00")
+ok("PL-11d player stats alone a game behind keep the cards too, naming the original build",
+   identical(back2$file$cards, full$file$cards) && grepl("2026-11-25T07:00:00Z", back2$file$sources$kept %||% ""))
+again <- stage(INP, "2026-11-25 11:00:00")
+ok("PL-11e the next full build replaces the kept file and drops the note",
+   length(back$file$sources$kept) == 1L && is.null(again$file$sources$kept) && !length(again$warned))
+
+# Same last date: a third game on game 2's date, then a build without it.
+G3 <- c("2026_02_E_D", G2[2], "D", "E")
+INP3 <- INP
+INP3$pbp <- rbind(pbp, pass(G3[1], G3[2], G3[3], G3[4], "D", 11, "QB3", "WR3", 0.4, 1))
+INP3$pstats <- rbind(pstats, ps_row("QB3", "Quarterback Three", "QB", 2L, G3[1], "D", passing_yards = 300))
+sunday <- stage(INP3, "2026-11-26 07:00:00")
+part <- stage(INP, "2026-11-26 09:00:00")
+ok("PL-11f a build with the same last date but fewer games keeps the published cards",
+   identical(sunday$file$through_date, again$file$through_date) && identical(part$file$cards, sunday$file$cards))
+
+# A file written before the counts existed: only its date can be compared.
+undated <- sunday$file; undated$methods$diagnostics[c("play_by_play_games", "player_stats_games")] <- NULL
+ldr_write_payload(undated, file.path(d, "stage.json"))
+ok("PL-11g without counts in the published file, an earlier last date keeps its cards",
+   identical(stage(without(INP, c("pbp", "pstats"), G2[1]), "2026-11-26 10:00:00")$file$cards, sunday$file$cards))
+last_year <- sunday$file; last_year$season <- as.character(SEASON - 1L)
+ldr_write_payload(last_year, file.path(d, "stage.json"))
+ok("PL-11h another season's file is always replaced",
+   identical(stage(INP, "2026-11-26 11:00:00")$file$cards, again$file$cards))
+writeLines("{ not json", file.path(d, "stage.json"))
+ok("PL-11i an unreadable published file is replaced",
+   identical(stage(INP, "2026-11-26 12:00:00")$file$cards, again$file$cards))
+
+# The evening refresh rebuilds the cards, so the note goes.
+invisible(stage(INP3, "2026-11-27 07:00:00")); kept <- stage(INP, "2026-11-27 09:00:00")
+fetch3 <- function(rel) INP3[[names(Filter(function(p) identical(p, rel), ldr_release_paths(SEASON)))]]
+f4 <- function(rel) { x <- fetch3(rel); if (grepl("^stats_player/", rel)) x$passing_tds[1] <- 5; x }
+ev <- ldr_refresh_leaders(file.path(d, "stage.json"), SEASON, fetch = f4)
+ok("PL-11j an evening refresh drops the kept note",
+   length(kept$file$sources$kept) == 1L && identical(ev$status, "updated") &&
+     is.null(fromJSON(file.path(d, "stage.json"), simplifyVector = FALSE)$sources$kept))
+
+# The evening refresh leaves the file alone when its download is a game behind.
+sp <- file.path(d, "stage.json"); bytes <- readBin(sp, "raw", file.size(sp))
+behind <- function(rel) { x <- fetch3(rel); if ("game_id" %in% names(x)) x[x$game_id != G3[1], , drop = FALSE] else x }
+ev <- ldr_refresh_leaders(sp, SEASON, fetch = behind)
+ok("PL-11k an evening refresh a game behind leaves the file byte-identical and says why",
+   grepl("^kept_published: play by play had 2 games", ev$status) && is.null(ev$file) &&
+     identical(readBin(sp, "raw", file.size(sp)), bytes))
+ldr_write_payload(undated, sp); bytes <- readBin(sp, "raw", file.size(sp))
+early <- function(rel) { x <- fetch3(rel); if ("game_id" %in% names(x)) x[!x$game_id %in% c(G2[1], G3[1]), , drop = FALSE] else x }
+ev <- ldr_refresh_leaders(sp, SEASON, fetch = early)
+ok("PL-11l without counts in the file, an evening refresh with an earlier last date leaves it alone",
+   grepl("^kept_published: the games ended", ev$status) && identical(readBin(sp, "raw", file.size(sp)), bytes))
 unlink(d, recursive = TRUE)
 
 if (failures > 0) { cat(sprintf("\n%d failure(s)\n", failures)); quit(status = 1L) }

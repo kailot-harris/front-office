@@ -402,7 +402,9 @@ ldr_build_cards <- function(inp, season = CURRENT_SEASON, skip = character(0)) {
   games <- ldr_game_table(pbp)
   ident <- ldr_identity(pstats, players)
   pt <- ldr_play_tables(pbp)
-  cards <- list(); diag <- list()
+  # Games per input, published in methods.diagnostics: ldr_step_back() compares them (NFL_analytics#555).
+  cards <- list()
+  diag <- list(play_by_play_games = nrow(games), player_stats_games = length(unique(pstats$game_id)))
   st_of <- function(k) LDR_STATS[[k]]
   pbp_ids <- games$game_id
   tg_pbp <- ldr_team_games(games, pbp_ids); thr_pbp <- ldr_through(games, pbp_ids)
@@ -631,7 +633,7 @@ ldr_json_text <- function(payload) {
 
 ldr_write_payload <- function(payload, path) {
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  writeLines(ldr_json_text(payload), path, useBytes = TRUE)
+  write_lines_atomic(ldr_json_text(payload), path, useBytes = TRUE)
   invisible(path)
 }
 
@@ -653,9 +655,11 @@ ldr_write_payload <- function(payload, path) {
 ldr_load_inputs_pipeline <- function(season = CURRENT_SEASON) {
   if (!requireNamespace("nflreadr", quietly = TRUE)) stop("build_player_leaders: nflreadr is not installed", call. = FALSE)
   inp <- list(pfr_errors = list())
-  inp$pbp <- .ldr_cached(CACHE_DNA_PBP, function() nflreadr::load_pbp(seasons = season), 12)
-  inp$pstats <- .ldr_cached(CACHE_DNA_PLAYER_STATS,
-                            function() nflreadr::load_player_stats(seasons = season, summary_level = "week"), 12)
+  games <- function(path, fetch, label) as.data.frame(
+    load_season_games(path, fetch, label, season = season, max_age_hours = SEASON_COPY_MAX_AGE_HOURS), stringsAsFactors = FALSE)
+  inp$pbp <- games(CACHE_DNA_PBP, function() nflreadr::load_pbp(seasons = season), "play-by-play")
+  inp$pstats <- games(CACHE_DNA_PLAYER_STATS,
+                      function() nflreadr::load_player_stats(seasons = season, summary_level = "week"), "player stats")
   inp$snaps <- .ldr_cached(CACHE_SNAP_COUNTS, function() nflreadr::load_snap_counts(seasons = season), 24)
   inp$players <- .ldr_cached(CACHE_LEADERS_PLAYERS, function() nflreadr::load_players(), 24)
   for (type in c("rush", "def")) {
@@ -664,7 +668,6 @@ ldr_load_inputs_pipeline <- function(season = CURRENT_SEASON) {
     if (!is.null(d) && !nrow(d)) inp$pfr_errors[[type]] <- "no rows returned for the current season"
     inp[[paste0("pfr_", type)]] <- d
   }
-  for (k in c("pbp", "pstats")) if (is.null(inp[[k]])) stop(sprintf("build_player_leaders: missing current-season input %s", k), call. = FALSE)
   inp
 }
 
@@ -684,11 +687,47 @@ ldr_sources <- function(inp, how) {
 # ------------------------------------------------------------------------------
 # Stage entry point (09:00 pipeline)
 # ------------------------------------------------------------------------------
+# Why this payload would put older figures over the published ones, or NULL (NFL_analytics#555).
+# A game never leaves the season, so an input with fewer games than the published file had is behind.
+# A file from before the counts were published has only its through date to compare.
+ldr_step_back <- function(old, new) {
+  if (!identical(as.character(old$season), as.character(new$season))) return(NULL)
+  was <- old$methods$diagnostics; is <- new$methods$diagnostics
+  for (k in c("play_by_play_games", "player_stats_games")) {
+    if (isTRUE(is[[k]] < was[[k]])) {
+      return(sprintf("%s had %d games, the published file %d", gsub("_", " ", sub("_games$", "", k)),
+                     as.integer(is[[k]]), as.integer(was[[k]])))
+    }
+  }
+  if (is.null(was$play_by_play_games) && isTRUE(new$through_date < old$through_date)) {
+    return(sprintf("the games ended %s, the published file's %s", new$through_date, old$through_date))
+  }
+  NULL
+}
+
+# The published file again, stamped by this run. The stamp says the stage ran (publish gate checks A
+# and F stop the whole site otherwise); sources.kept says when and from what the cards were built.
+ldr_keep_published <- function(old, now, why) {
+  old$sources$kept <- old$sources$kept %||%
+    sprintf("cards built at %s, kept because a later run's inputs were behind (%s)", old$generated_at, why)
+  old$generated_at <- format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  old
+}
+
 run_build_player_leaders <- function(season = CURRENT_SEASON, output_json = WEB_JSON_PLAYER_LEADERS,
                                      inputs = NULL, now = Sys.time()) {
   inp <- inputs %||% ldr_load_inputs_pipeline(season)
   built <- ldr_build_cards(inp, season)
   payload <- ldr_build_payload(built$cards, built$diag, ldr_sources(inp, "09:00 pipeline"), now, season)
+  old <- if (file.exists(output_json)) {
+    tryCatch(jsonlite::fromJSON(output_json, simplifyVector = FALSE), error = function(e) NULL)
+  }
+  why <- if (is.list(old)) ldr_step_back(old, payload)
+  if (!is.null(why)) {
+    payload <- ldr_keep_published(old, now, why)
+    pipeline_warn(sprintf("Kept the published league leaders (through %s): this run's %s", payload$through_date, why),
+                  call = "run_build_player_leaders()")
+  }
   ldr_write_payload(payload, output_json)
   st <- vapply(payload$cards, `[[`, "", "status")
   cat(sprintf(">>> [LEADERS] Wrote %s (through %s): %d of %d cards have qualifiers; not enough games: %s; unavailable: %s\n",
@@ -738,7 +777,7 @@ ldr_load_inputs_release <- function(season = CURRENT_SEASON, fetch = ldr_fetch_r
 #' Never raises: any failure returns a status and leaves the file exactly as it was.
 #' The total EPA card (model-based) is copied through; so is a PFR card whose
 #' current-season fetch failed (it keeps its own through date). Writes only when a
-#' card changed.
+#' card changed, and never when the download holds fewer games than the file.
 #' @return list(status, file)
 ldr_refresh_leaders <- function(path = WEB_JSON_PLAYER_LEADERS, season = CURRENT_SEASON,
                                 fetch = ldr_fetch_release_rds, now = Sys.time()) {
@@ -750,6 +789,11 @@ ldr_refresh_leaders <- function(path = WEB_JSON_PLAYER_LEADERS, season = CURRENT
     if (inherits(inp, "error")) return(list(status = sprintf("fetch_failed: %s", conditionMessage(inp)), file = NULL))
     model_keys <- names(Filter(function(s) s$refresh == "pipeline_only", LDR_STATS))
     built <- ldr_build_cards(inp, season, skip = model_keys)
+    # Compared before the model cards are copied in: those carry the file's own through date.
+    thr <- unlist(lapply(built$cards, `[[`, "through_date"))
+    why <- ldr_step_back(old, list(season = season, methods = list(diagnostics = built$diag),
+                                   through_date = if (length(thr)) max(thr)))
+    if (!is.null(why)) return(list(status = sprintf("kept_published: %s", why), file = NULL))
     # Round-trip new cards through JSON so they compare like the file's cards.
     built_split <- ldr_split_standard_scores(unname(built$cards), old$standard_scores$stats)
     new_cards <- .ldr_cards_by_key(jsonlite::fromJSON(ldr_json_text(built_split$cards), simplifyVector = FALSE))
@@ -763,6 +807,7 @@ ldr_refresh_leaders <- function(path = WEB_JSON_PLAYER_LEADERS, season = CURRENT
       return(list(status = "up_to_date", file = NULL))
     }
     sources <- old$sources %||% list()
+    sources$kept <- NULL
     sources$evening_refresh <- sprintf(paste0(
       "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at %s",
       "; total EPA%s copied from the 09:00 run"), format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),

@@ -294,38 +294,9 @@ run_build_clutch_dataset <- function(force_refresh = FALSE) {
     file.path(CACHE_DIR, sprintf("nfl_pbp_%d.rds", CURRENT_SEASON))
   }
 
-  needs_refresh <- isTRUE(force_refresh) || !file.exists(pbp_file) ||
-    as.numeric(difftime(Sys.time(), file.info(pbp_file)$mtime, units = "hours")) > 12
-
-  if (needs_refresh) {
-    if (!requireNamespace("nflreadr", quietly = TRUE)) {
-      if (!file.exists(pbp_file)) {
-        stop("Package 'nflreadr' unavailable and no single-season PBP cache exists.")
-      }
-      warning("Package 'nflreadr' unavailable; falling back to existing cache.")
-    } else {
-      cat(sprintf(">>> [CLUTCH ENGINE] Pulling CURRENT_SEASON (%d) PBP via nflreadr -> %s...\n",
-                  CURRENT_SEASON, pbp_file))
-      pbp_df <- tryCatch({
-        d <- nflreadr::load_pbp(seasons = CURRENT_SEASON)
-        saveRDS(d, pbp_file)
-        d
-      }, error = function(e) {
-        if (file.exists(pbp_file)) {
-          warning(sprintf("nflreadr::load_pbp failed (%s); falling back to existing cache %s", e$message, pbp_file))
-          readRDS(pbp_file)
-        } else {
-          stop(sprintf("Failed to load CURRENT_SEASON PBP: %s", e$message))
-        }
-      })
-      pbp <- pbp_df
-    }
-  }
-
-  if (!exists("pbp", inherits = FALSE)) {
-    cat(sprintf(">>> [CLUTCH ENGINE] Ingesting play-by-play from %s...\n", pbp_file))
-    pbp <- readRDS(pbp_file)
-  }
+  pbp <- load_season_games(pbp_file, function() nflreadr::load_pbp(seasons = CURRENT_SEASON),
+                           "play-by-play", season = CURRENT_SEASON, max_age_hours = SEASON_COPY_MAX_AGE_HOURS,
+                           force_refresh = force_refresh)
   cat(sprintf(">>> [CLUTCH ENGINE] Loaded %d raw play-by-play events.\n", nrow(pbp)))
 
   # Keep only the current season (front-office#109 / NFL#80)

@@ -67,6 +67,15 @@ if (file.exists(file.path(PROJECT_DIR, "R", "atomic_write.R"))) {
 if (file.exists(file.path(PROJECT_DIR, "R", "rebuild_record.R"))) {
   source(file.path(PROJECT_DIR, "R", "rebuild_record.R"), local = TRUE)
 }
+# When a single-season play-by-play or player-stats copy may be reused (NFL_analytics#555):
+#   load_season_games(), finished_game_ids().
+if (file.exists(file.path(PROJECT_DIR, "R", "season_cache.R"))) {
+  source(file.path(PROJECT_DIR, "R", "season_cache.R"), local = TRUE)
+}
+# Oldest such copy a builder may reuse, in hours, even when it holds every finished game. These are
+# the limits the builders already had as literals: passing, clutch, coaching and league leaders; player DNA.
+SEASON_COPY_MAX_AGE_HOURS     <- 12
+DNA_SEASON_COPY_MAX_AGE_HOURS <- 24
 CACHE_DIR   <- file.path(PROJECT_DIR, "cache")
 if (!dir.exists(CACHE_DIR)) dir.create(CACHE_DIR, recursive = TRUE)
 
