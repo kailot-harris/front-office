@@ -9,7 +9,9 @@
 # the impact (RAPM) cards through, and keeps the file's generated_at and
 # sources, so the only change is the new keys: `key`, percentile_league,
 # z_league, percentile_position and z_position on every leader row, and the
-# top-level `standard_scores` block. Minimums come from
+# top-level `standard_scores` block, plus every qualified player of a ranked
+# card (`views`, `players` and methods$qualified_rows, WNBA_analytics#426).
+# Minimums come from
 # docs/research/leader_reliability_study_results.json (WNBA_analytics#267).
 #
 # Usage: Rscript tools/attach_player_leaders_standard_scores.R [path]
@@ -36,8 +38,7 @@ if (!file.exists(path)) stop("missing ", path, call. = FALSE)
 
 payload <- jsonlite::fromJSON(path, simplifyVector = FALSE)
 tot <- ple$pl_read_totals(payload)
-impact <- Filter(function(cd) identical(cd$group, "impact"), payload$cards)
-names(impact) <- vapply(impact, `[[`, "", "key")
+impact <- ple$pl_copied_impact(payload)
 now <- as.POSIXct(payload$generated_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 season <- suppressWarnings(as.integer(payload$season))
 if (is.na(season)) stop("cannot read the season from ", path, call. = FALSE)
