@@ -1,0 +1,317 @@
+{
+ "study": "live_wp_playoffs",
+ "issue": 516,
+ "seed": 516,
+ "skill": "stat-study v1.3",
+ "base": "4cb2254dfe2b85e45b0f96ea703c4d284e907831",
+ "question": "Does our live win chance work on playoff games, up to the end of the fourth quarter, well enough to drop the note that says it was built on regular-season games only?",
+ "unit": "game (a play is a row, never an independent observation)",
+ "population": "NFL games with a winner, scored seasons 2008 to 2025, regular season and postseason, plays in quarters 1 to 4. Overtime is out of scope. 2026 is neither fitted nor scored.",
+ "answers": [
+  "yes",
+  "no",
+  "cannot tell"
+ ],
+ "what_is_scored": "The shipped specification (family logistic, variant full, with its expected-points table), refitted for each scored season on earlier regular seasons only. The shipped coefficients are not what is scored: they were fitted on 2002-2025.",
+ "seasons": {
+  "scored": [
+   2008,
+   2025
+  ],
+  "train_first": 2003,
+  "why_2003": "the committed pre-game forecasts start in 2003; the shipped model's training starts in 2002",
+  "why_2008": "first season with five earlier seasons to train on. The bake-off scored 2018-2025 only, which holds 100 playoff games; 2008-2025 holds 210."
+ },
+ "folds": "For scored season S: train on regular-season plays, all periods including overtime as the shipped model was, seasons 2003 to S-1. Score the regulation plays of season S, both groups, with that one fit. No playoff play is ever in training. The expected-points table is refitted inside each fold.",
+ "code_used": "lw_fit_ep_table(), lw_features(), lw_fit_family('logistic', 'full'), lw_eval_spec(), lw_sigmoid(), lw_old_wp(), lw_logloss_vec(), lw_brier(), lw_ece() from tools/live_wp_model/, unmodified. lw_build_plays() keeps regular-season rows only, so the study passes it a copy whose playoff rows are relabelled, then restores the label by game id. No file under tools/live_wp_model/ is changed.",
+ "play_filter": {
+  "rule": "lw_build_plays() as it is: possession, down, yards to go of at least 1, yards to the end zone, score difference, quarter clock and result all present; both timeout counts present; no ties; a pre-game margin present. Then period <= 4 for scoring. Kneels, spikes and penalty plays stay in, as in the bake-off.",
+  "state": "score, clock and timeouts as they stood at the snap, never after the play"
+ },
+ "pregame_input": {
+  "file": "docs/research/january_forecast_study_games.csv",
+  "column": "margin_forecast",
+  "label": "backtest",
+  "why": "production's own pre-game model replayed from earlier games only (NFL_analytics#535), one source for training, both groups and both models",
+  "differs_from_shipped": "the bake-off rebuilt margins with starters read from the play data; this file reads them from depth charts. Home term removed at neutral sites, as production does."
+ },
+ "baseline": "the bake-off's score-and-clock model, lw_old_wp(), sigma 12.6, same pre-game margin, nothing fitted",
+ "expected_counts": {
+  "games_regular": 4673,
+  "games_postseason": 210,
+  "plays_regular": 689131,
+  "plays_postseason": 30777,
+  "postseason_by_round": {
+   "WC": 84,
+   "DIV": 72,
+   "CON": 36,
+   "SB": 18
+  },
+  "postseason_neutral": 19,
+  "regular_neutral": 66,
+  "postseason_games_that_reached_overtime": 18,
+  "ties_left_out_2008_2025": 14,
+  "plays_at_zero_clock_both_groups": 41,
+  "duplicate_plays": 0,
+  "plays_dropped_for_missing_fields": 0,
+  "postseason_games_with_backup_qb_shift": 13,
+  "train_plays_first_fold": 189327,
+  "train_plays_last_fold": 844015,
+  "blocks_home_team_season": 576,
+  "blocks_home_team_season_with_a_playoff_game": 146,
+  "blocks_season": 18,
+  "blocks_game": 4883
+ },
+ "counts_note": "Counted before these rules, from the listed files. The script stops if any differs.",
+ "primary": {
+  "name": "playoff_advantage",
+  "what": "playoff regulation plays: mean log loss of the live model minus mean log loss of the score-and-clock baseline, per play",
+  "negative_means": "the live model was more accurate"
+ },
+ "secondary": {
+  "advantage_change": "playoff_advantage minus the same difference on regular-season regulation plays (log loss). Above zero means the model's advantage was smaller in the playoffs.",
+  "own_gap": "playoff minus regular season in the live model's Brier score beyond what its own chances expect: mean of (p - y)^2 - p(1 - p). Takes out how close the games were. Zero on average when the chances are right; above zero is worse.",
+  "playoff_advantage_brier": "the primary in Brier score"
+ },
+ "smallest_difference": {
+  "logloss": 0.005,
+  "brier": 0.002,
+  "why": "the sizes issues 498, 517 and 535 used, kept so the studies can be read together; not chosen for what 210 games can detect"
+ },
+ "pass_mark": {
+  "order": "no is checked first, then yes; everything else is cannot tell",
+  "no": "playoff_advantage, advantage_change or own_gap reads 'worse' (either form)",
+  "yes_needs_all": [
+   "playoff_advantage reads 'better' (either form)",
+   "kept half: with all games, the upper end of the 95% range of advantage_change is below 0.025 in every block choice",
+   "calibration error (lw_ece(), ten equal groups) on playoff regulation plays is no higher for the live model than for the baseline, the shipping gate's own third test",
+   "bake-off seasons agree: on 2018-2025 alone playoff_advantage is below zero and advantage_change is below 0.025 (point figures, no range)"
+  ],
+  "cannot_tell": "neither no nor yes. The write-up names every condition that failed. The note stays.",
+  "why_0.025": "half of 0.04977, the shipped model's log loss advantage over the same baseline in its final regular-season test (2026, 179 games, overtime included). A model that lost more than half of its advantage in the playoffs should not go without a note."
+ },
+ "what_each_result_means": {
+  "yes": "The owner may drop the regular-season note in playoff regulation. The study recommends; the owner decides.",
+  "no": "Keep the note, and tell the owner that the number did worse in the playoffs.",
+  "cannot tell": "Keep the note. It may not be said that the model works as well, or less well, in the playoffs."
+ },
+ "detectable_beforehand": {
+  "playoff_advantage_logloss": 0.0236,
+  "advantage_change_logloss": 0.0241,
+  "own_gap_brier": 0.0161,
+  "how": "no real score was computed. First two: half the width of the bake-off's published 2026 range, (0.07749 - 0.02643) / 2 = 0.02553 on 179 games, times sqrt(179 / 210) = 0.0236; with 4,673 regular-season games added, times sqrt(1 + 210 / 4673) = 0.0241. Third: made-up games with random scoring around the real pre-game margins and chances that are exactly right, 140 plays each, seed 516: 1.96 * sqrt(0.00787^2 + 0.00227^2).",
+  "meaning": "An advantage like the regular season's 0.050 should show on its own. The kept-half test is tight: if the advantage did not change at all in the playoffs, it would pass only about half the time (53%). So 'cannot tell' is a likely answer even for a model that works just as well, and it would not be evidence against the model.",
+  "after": "the write-up reports the detectable size as the half-width of the widest range among the block choices"
+ },
+ "interval_level": 0.95,
+ "n_boot": 2000,
+ "blocks": [
+  "home_team_season",
+  "season",
+  "game"
+ ],
+ "blocks_why": "home_team_season holds several games of one club; season is 18 blocks, labelled optimistic; game is the bake-off's own choice. Whole blocks are resampled, both groups together. A mean is the sum over plays divided by the number of plays, as in the bake-off.",
+ "seed_use": "set.seed(516) before each block choice; the same draws serve every comparison and check",
+ "checks": [
+  "all games",
+  "without 2020",
+  "without neutral-site games",
+  "each scored season left out in turn"
+ ],
+ "digits_for_zero": 5,
+ "verdict_words": "psr_verdict() in R/postseason_ratings.R, unmodified: every block crossed with every check. 'Too few to judge' is added where a comparison reads 'cannot be told apart' and its detectable size is above the smallest difference. Four comparisons at 95%, no correction.",
+ "must_match_first": {
+  "what": "before any playoff score is computed, the same code scores the bake-off's regular-season plays (all periods) for 2018-2025",
+  "published": {
+   "2018": 0.4389,
+   "2019": 0.4244,
+   "2020": 0.4519,
+   "2021": 0.4424,
+   "2022": 0.5407,
+   "2023": 0.472,
+   "2024": 0.4366,
+   "2025": 0.4747
+  },
+  "source": "docs/live_wp_model_bakeoff.md, logistic, full",
+  "tolerance": 0.005,
+  "if_off": "stop and report; playoff scores are not computed",
+  "why_not_exact": "different starters behind the pre-game margin, and training starts in 2003 instead of 2002"
+ },
+ "descriptive_no_verdict": [
+  "log loss, Brier and calibration error of both models in both groups",
+  "by quarter and by round",
+  "each postseason alone",
+  "playoff games that reached overtime, against the rest (what is left out depends on how the game went, so no conclusion)",
+  "calibration table for playoff plays, ten equal groups, with the number of games behind each",
+  "how far the shipped file's chances are from the refitted ones on the same playoff plays (no result used)",
+  "plays snapped with zero on the clock, and the share of each model's log loss they carry"
+ ],
+ "exploratory": [
+  "playoff games with the backup-quarterback shift taken out of the pre-game margin"
+ ],
+ "no_holdout": "No holdout stage. Family and features were picked on 2018-2025 regular seasons, and the production constants behind the margins were set on seasons through 2025, playoffs included, so no season is untouched. The live model has never been fitted to, chosen on or scored on a playoff play. The 2026 postseason, not yet played, is the first fully untouched one.",
+ "known_biases": [
+  "Choosing the model on 2018-2025 regular seasons may flatter the regular-season side, which works against a yes.",
+  "Expected points come from the play data's own model, fitted by its publisher on many seasons, so later seasons may have shaped it. The same holds for the shipped model and for both groups.",
+  "The baseline's sigma of 12.6 was set on seasons that include some scored here, which may help the baseline.",
+  "Early folds train on five to nine seasons, the shipped model on 24.",
+  "The backup-quarterback shift in 13 of the 210 playoff games arose by accident (see the issue 535 write-up)."
+ ],
+ "known_scores": [
+  "No live-model score on any playoff play is known, in this repo or from this session.",
+  "Regular season, all periods: the eight fold log losses in must_match_first, and their mean 0.4602; mean Brier 0.1535.",
+  "2026 regular season, 179 games: log loss 0.47616 against the baseline's 0.52593, difference -0.04977 (-0.07749 to -0.02643); Brier 0.15889 against 0.16984; calibration error 0.04680 against 0.06965; by quarter 0.60211/0.61708, 0.54716/0.56530, 0.47290/0.51863, 0.30448/0.41554.",
+  "The pre-game forecasts alone (issue 535, 2003-2025): Brier 0.22274 on 265 playoff games, 0.22079 on 5,953 regular-season games, difference 0.0020 (-0.0142 to 0.0193); beyond their own expectation about -0.007.",
+  "This session has read those tables, field counts and pre-game margins. It has fitted nothing and scored no play."
+ ],
+ "settings_tried": "one: the shipped specification",
+ "rehearsal": "made-up games only. NFL_LWP_N_BOOT may lower the resamples for a rehearsal; a run with fewer than 2,000 is refused as a result.",
+ "look_ahead_test": "tests/test_live_wp_playoffs_lookahead.R runs the study's own fold function on made-up seasons, changes the results of the last season, and requires every earlier chance to stay the same. The fold function stops if a training row is a playoff play or is from the scored season or later.",
+ "planted_faults": [
+  "Look-ahead: a fold function that lets the scored season into training. The test must fail on it.",
+  "Second derivation: --plant swaps the winner of one playoff game and turns the score round on one season's playoff plays. The check must exit 1.",
+  "Pass mark: in a seeded one in five playoff games (42 of 210) the live model's chance is given to the wrong club. The verdict must not be yes."
+ ],
+ "second_derivation": "tools/live_wp_playoffs_check.py, in Python. From the raw play states the study exports, it works out the features, fits each fold's model with its own solver, and recomputes the baseline, scores, differences, ranges, verdict words and final answer. Shared: the R file reader, the committed pre-game margins and each fold's expected-points table. Tolerances set now: scores and differences 0.00001; range ends 12% of the range's width, because the random draws differ.",
+ "hand_check": "a seeded 30 playoff plays and 30 regular-season plays read field by field against the raw rows, plus the winner of all 210 playoff games against the schedule. Counts and field values only; no play description is copied anywhere.",
+ "independent_review": "one reviewer that did not write the study recomputes the headline figures from the committed per-game file",
+ "stop_and_report": [
+  "a listed file is missing or its md5 differs",
+  "a count differs from expected_counts",
+  "must_match_first fails",
+  "an input turns out to need after-game information"
+ ],
+ "data_dir_env": "NFL_LIVE_WP_DATA_DIR",
+ "data_source": "nflverse play-by-play through nflreadr load_pbp(), fetched 2026-12-04 for issue 281 (fetch.R and fetch.log beside the files). Read only; nothing is downloaded.",
+ "data_files": [
+  {
+   "file": "pbp_2003.rds",
+   "bytes": 2186370,
+   "md5": "0308b13dad0b226102db24efdf99180c"
+  },
+  {
+   "file": "pbp_2004.rds",
+   "bytes": 2186119,
+   "md5": "6a00bc690788c171fd7393d8fff3f052"
+  },
+  {
+   "file": "pbp_2005.rds",
+   "bytes": 2190444,
+   "md5": "df3809cd0b5fa4a8d9dff52724fa9559"
+  },
+  {
+   "file": "pbp_2006.rds",
+   "bytes": 2189182,
+   "md5": "ad191aac2a5dadbf6c79702f19679b05"
+  },
+  {
+   "file": "pbp_2007.rds",
+   "bytes": 2199809,
+   "md5": "8b5e5cdabbabd9ea5779553e5ab7832b"
+  },
+  {
+   "file": "pbp_2008.rds",
+   "bytes": 2188229,
+   "md5": "53f983ffa7d1286744f7dd63fb06ea1e"
+  },
+  {
+   "file": "pbp_2009.rds",
+   "bytes": 2223820,
+   "md5": "c4224c0f34debdb4a07714661b6274f1"
+  },
+  {
+   "file": "pbp_2010.rds",
+   "bytes": 2237955,
+   "md5": "b1346f8a2771e8011c3309740658008d"
+  },
+  {
+   "file": "pbp_2011.rds",
+   "bytes": 2249799,
+   "md5": "935b4c31c73c61d62263777eac60a40d"
+  },
+  {
+   "file": "pbp_2012.rds",
+   "bytes": 2258389,
+   "md5": "a0ecc6b9637cbc37ef833c1ada3aea13"
+  },
+  {
+   "file": "pbp_2013.rds",
+   "bytes": 2273916,
+   "md5": "4e138f810ee5f4436298bbb55c17b47c"
+  },
+  {
+   "file": "pbp_2014.rds",
+   "bytes": 2258540,
+   "md5": "64f296e022505bb581476228020e76a6"
+  },
+  {
+   "file": "pbp_2015.rds",
+   "bytes": 2285008,
+   "md5": "ce8a67f951e6cbd89ba7d86c39b2c0a0"
+  },
+  {
+   "file": "pbp_2016.rds",
+   "bytes": 2248392,
+   "md5": "5713a2ec08bb1d14ad70e82d5a9b853b"
+  },
+  {
+   "file": "pbp_2017.rds",
+   "bytes": 2226440,
+   "md5": "c5dc9f6dad088ef7eae801403695056b"
+  },
+  {
+   "file": "pbp_2018.rds",
+   "bytes": 2216033,
+   "md5": "08bc8c674bad4a8fe4fb27a0e992b67f"
+  },
+  {
+   "file": "pbp_2019.rds",
+   "bytes": 2223895,
+   "md5": "f763bacc6eabe38c2acbf4c3994ea5d8"
+  },
+  {
+   "file": "pbp_2020.rds",
+   "bytes": 2213087,
+   "md5": "badd3ff1d27aa5f34ab95fa1ea1c7f52"
+  },
+  {
+   "file": "pbp_2021.rds",
+   "bytes": 2330275,
+   "md5": "2683881744e05396f2c744b0019ac4c0"
+  },
+  {
+   "file": "pbp_2022.rds",
+   "bytes": 2300923,
+   "md5": "a0038b6fa00ebfc68b90884fae88afcd"
+  },
+  {
+   "file": "pbp_2023.rds",
+   "bytes": 2296323,
+   "md5": "e2552db583fbb7d37c9860456ee473cc"
+  },
+  {
+   "file": "pbp_2024.rds",
+   "bytes": 2313606,
+   "md5": "6c1134a067cc0d9287930331ed7f3020"
+  },
+  {
+   "file": "pbp_2025.rds",
+   "bytes": 2319006,
+   "md5": "63ecd456180728a28113fd5e52f37bb2"
+  },
+  {
+   "file": "docs/research/january_forecast_study_games.csv",
+   "bytes": 783109,
+   "md5": "1f9ac1e7f3d0aea6afe06f3dec047105",
+   "hash_of": "committed bytes"
+  },
+  {
+   "file": "web/public/data/live_wp_model.json",
+   "bytes": 63338,
+   "md5": "c1183859c8a1d498e3411a0bd838262c",
+   "hash_of": "committed bytes",
+   "use": "descriptive distance only"
+  }
+ ],
+ "amendments": []
+}

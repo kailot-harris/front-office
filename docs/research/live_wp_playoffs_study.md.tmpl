@@ -1,0 +1,164 @@
+# The live win chance on playoff games (kailot-harris/NFL_analytics#516)
+
+Skill: {{ ru$skill }}. Source commit: `{{ r$audit$source_commit }}`. Rules commit: `{{ r$audit$rules_commit }}`. Script: `tools/live_wp_playoffs_study.R`.
+Base: `main` at `{{ ru$base }}`.
+Rules: `docs/research/live_wp_playoffs_rules.md` and `.json`, with four amendments (listed in the `.md` only). The first came before any playoff score was seen and lets the code run on early seasons. The other three came after the results: the second changed only the checking script, the third and fourth record wording, labelling and rendering changes.
+Research only: nothing here changes the site, the shipped model file or the pipeline.
+
+## Answer
+**{{ if (an$answer == "yes") "Yes" else stop("the answer changed: rewrite this page") }}.** By the pass mark set beforehand, the live win chance can be shown on playoff games, up to the end of the fourth quarter, without the "regular-season games only" note. Overtime was not studied.
+
+| What was asked | Result, with 95% range | Detectable | Verdict |
+|---|---|---|---|
+{{ first_rows() }}
+
+- **Primary result.** On {{ n(cn$games_postseason) }} past playoff games ({{ n(cn$plays_postseason) }} plays, {{ min(r$settings$seasons) }} to {{ max(r$settings$seasons) }}) the live model was better than a simple score-and-clock model. Log loss, which punishes confident misses harder and is lower for better forecasts, was {{ n(lv$postseason$logloss_model, 3) }} against {{ n(lv$postseason$logloss_baseline, 3) }}.
+- **Compared with the regular season.** The size of that advantage cannot be told apart from its size on {{ n(cn$games_regular) }} regular-season games. This is not proof that the two are equal: a change smaller than about {{ n(cmp$advantage_change$detectable, 3) }} would not show.
+- **What the yes rests on.** The model had to keep at least half of its advantage. The range allows a loss of up to {{ if (isTRUE(all.equal(an$kept_half_top, pick("advantage_change", "all games", "game")$hi))) n(an$kept_half_top, 3) else stop("the widest range end is no longer from single-game blocks: rewrite") }}, under the limit of {{ n(kept_limit, 3) }} but not far under. Without the {{ n(cn$postseason_neutral) }} playoff and {{ n(cn$regular_neutral) }} regular-season games at neutral sites, a check the pass mark does not count, the range reaches {{ n(pick("advantage_change", "without neutral-site games", "game")$hi, 3) }}, just past the limit, and the estimate itself moves from {{ n(cmp$advantage_change$estimate, 4) }} to {{ n(pick("advantage_change", "without neutral-site games")$estimate, 4) }}. Both ends come from single-game blocks, the furthest of the three block choices; with home-club season blocks they are {{ n(pick("advantage_change")$hi, 3) }} and {{ n(pick("advantage_change", "without neutral-site games")$hi, 3) }}. {{ n(neutral_sb) }} of those {{ n(cn$postseason_neutral) }} playoff games are Super Bowls. The first comparison stays "better" without them.
+- **Where the advantage comes from.** The {{ n(r$descriptive$overtime$reached$games) }} playoff games that went to overtime supply {{ n(ot_part, 4) }} of the {{ n(cmp$playoff_advantage$estimate, 4) }}. Over the other {{ n(r$descriptive$overtime$rest$games) }} games the difference is {{ n(with(r$descriptive$overtime$rest, logloss_model - logloss_baseline), 4) }} (no verdict).
+- **Backtest.** The model was refitted for each season on earlier regular seasons, and the pre-game margins are rebuilt forecasts. None of these chances was shown to anyone during those games.
+
+### Pass mark
+| Condition, set before any score | Found | Met |
+|---|---|---|
+| None of the first three comparisons in the table above reads "worse" | {{ n(sum(unlist(an$worse))) }} of 3 do | {{ met(!any(unlist(an$worse))) }} |
+| The live model is "better" than the baseline on playoff plays | "{{ verdict("playoff_advantage") }}" | {{ met(an$yes$advantage_better) }} |
+| It kept at least half of its advantage: the range of the change ends below {{ n(kept_limit, 3) }} for every block choice, all games in | highest end {{ n(an$kept_half_top, 4) }} | {{ met(an$yes$kept_half) }} |
+| Its calibration error on playoff plays is no higher than the baseline's | {{ n(an$calibration_error$model, 3) }} against {{ n(an$calibration_error$baseline, 3) }} | {{ met(an$yes$calibration) }} |
+| On 2018 to 2025 alone ({{ n(an$recent$games) }} games) the advantage is below zero and the change below {{ n(kept_limit, 3) }} | {{ n(an$recent$playoff_advantage, 4) }} and {{ n(an$recent$advantage_change, 4) }} | {{ met(an$yes$recent_seasons) }} |
+
+The last two conditions compare single figures, as the rules set them; neither carries a range.
+
+## Question
+{{ ru$question }}
+
+- Unit: {{ ru$unit }}. Population: {{ ru$population }}
+- Primary comparison: {{ ru$primary$what }}. Below zero means the live model was more accurate.
+- Secondary: the change in that advantage from the regular season to the playoffs; the Brier score (squared miss) beyond what the model's own chances expect, playoffs minus regular season; and the primary in Brier score.
+- Smallest difference that matters: {{ n(ru$smallest_difference$logloss, 3) }} log loss, {{ n(ru$smallest_difference$brier, 3) }} Brier: {{ ru$smallest_difference$why }}.
+- Blocks: the home club's season, the season and the single game. Checks: all games; without 2020; without neutral-site games; each season left out in turn.
+- The rehearsal used made-up data only.
+- Settings tried: {{ ru$settings_tried }}. Four comparisons are tested at 95% with no correction; the answer rests on the pass mark above.
+
+## Data
+- nflverse play-by-play, from an existing local copy, and the pre-game margins of the issue 535 study: the {{ n(nrow(ru$data_files)) }} files listed with size and md5 in the rules JSON. The script stops if one is missing or different. Nothing was downloaded, and no Pro Football Reference figure is used.
+- Playoff games: {{ round_n("WC") }} wild-card, {{ round_n("DIV") }} divisional, {{ round_n("CON") }} conference championship games and {{ round_n("SB") }} Super Bowls. {{ n(cn$postseason_neutral) }} were at neutral sites.
+- Quarters one to four only. {{ n(cn$postseason_games_that_reached_overtime) }} of the {{ n(cn$games_postseason) }} went on to overtime and keep their first four quarters.
+- The {{ n(cn$ties_left_out_2008_2025) }} ties of 2008 to 2025 are left out. 2026 is neither fitted nor scored.
+- Clubs that moved keep one identity, through the club codes the pre-game file carries. The 2020 season, played mostly without crowds, stays in, with a check that leaves it out.
+
+## Method
+- **Live model.** The shipped specification, a logistic model with timeouts and an expected-points table, built with the repo's own `lw_*` functions. For each scored season it is fitted on the regular seasons from 2003 to the year before: {{ n(cn$train_plays_first_fold) }} plays for 2008, {{ n(cn$train_plays_last_fold) }} for 2025. No playoff play is ever trained on.
+- **The shipped coefficients are not scored.** They were fitted on 2002 to 2025, so they have seen those seasons. On the same playoff plays the shipped file's chances differ from the refitted ones by {{ n(100 * r$descriptive$shipped_distance$mean, 1) }} percentage points on average and {{ n(100 * r$descriptive$shipped_distance$largest, 1) }} at most.
+- **Baseline:** {{ ru$baseline }}.
+- **Pre-game margin.** `margin_forecast` from `docs/research/january_forecast_study_games.csv`: a **backtest**, production's pre-game model replayed from earlier games only. Training, both groups and both models use it.
+- **One coefficient set to zero.** In the fits for 2008 to 2012 every training play in overtime was tied, so the overtime lead term had nothing to learn from. It is zero on every regulation play, so no scored chance depends on it (Amendment 1).
+- **Ranges.** 95%, from {{ n(ru$n_boot) }} resamples of whole blocks, both groups together, seed {{ ru$seed }}. Under thirty blocks a range is labelled optimistic. Verdict words follow section 11 of the skill and need every block choice and check to agree.
+- **No untouched season.** The model family was picked on the 2018 to 2025 regular seasons, and production's constants were set on seasons through 2025. There is no holdout. No live-model score on a playoff play existed before this study.
+
+## Verification
+- **Same model as the bake-off.** Before any playoff score, the same code scored the bake-off's regular-season plays for 2018 to 2025. Each season had to be within 0.005 log loss of the published figure. The largest gap is {{ n(max(abs(r$audit$bakeoff_match$gap)), 4) }}.
+- **Second derivation.** `tools/live_wp_playoffs_check.py` works out the play list, features, fits, baseline, scores, differences, ranges, verdict words and answer again, in Python with its own solver and random numbers. It shares no function with the R code except the file reader. It takes from the study the exported raw rows, the pre-game margins and the expected-points tables. All 1,397 comparisons agree: scores to 0.00001, range ends to 12% of the range's width, both limits set in the rules (the largest range-end gap was 7.7%). With one swapped winner and one season of turned-round scores planted, 759 fail.
+- **A fault in that check.** Its first run stopped on the 2013 fit, before it had compared anything. In the 2012 season whoever led in overtime won, on every training play, so one weight has no finite answer. Its stopping rule was changed after the study's results had been seen (Amendment 2). The study's code and results were not changed.
+- **Planted wrong club.** With the live chance given to the wrong club in {{ n(r$planted_wrong_club$games) }} of the {{ n(cn$games_postseason) }} playoff games, the answer is "{{ r$planted_wrong_club$answer }}", as it should be.
+- **Automated check of single plays; no hand check was made.** {{ n(sum(hand$group == "playoff")) }} playoff and {{ n(sum(hand$group == "regular season")) }} regular-season plays, drawn at random, were compared field by field with the raw rows by a script that the study's author (an agent) ran: {{ n(sum(hand$verdict != "matches")) }} of {{ n(nrow(hand)) }} wrong (`live_wp_playoffs_handcheck.csv`; the name is the skill's, the content is an automated check). The rules planned a hand check. A second automated check, of all {{ n(cn$games_postseason) }} playoff winners against the schedule's scores, is part of the second derivation and found none wrong.
+- **Look-ahead test.** `tests/test_live_wp_playoffs_lookahead.R` (LWP-01 to LWP-21) runs the study's own fold function on made-up seasons, changes the last season's results, and requires every chance to stay the same. With the guard off and the scored season let into training, it fails, as it should.
+- **Rendering.** Every figure in this page and in the pull request text (`live_wp_playoffs_pr_body.md`) comes from the results JSON, the rules JSON, the single-play check file or the short list of typed literals; `Rscript tools/live_wp_playoffs_render.R --check` compares both. It was seen to fail on a changed figure in each page and on a number typed into a template.
+- **Independent review.** `docs/research/live_wp_playoffs_review.md`.
+- **Fabrication guard: pass, 0 violations.** It scanned 74 files, among them `tools/live_wp_playoffs_study.R`. `R/live_wp_playoffs.R`, the render script, the test and the Python check are **not scanned** by it.
+  - History: the first run gave 2 hits, both on the seeded random draw of the 60 single plays in `tools/live_wp_playoffs_study.R`. The draw picks which plays to compare and feeds no figure. After the study was finished the owner approved an entry for it in the guard's list of reviewed exceptions (kailot-harris/front-office#544, merged). The study script was not changed.
+
+## Data quality
+- Duplicate plays: {{ n(cn$duplicate_plays) }}. Plays dropped for a missing field: {{ n(cn$plays_dropped_for_missing_fields) }}, after the bake-off's own play filter.
+- {{ n(cn$postseason_games_with_backup_qb_shift) }} of the {{ n(cn$games_postseason) }} playoff margins carry a backup-quarterback adjustment that arose by accident (see the issue 535 study). Exploratory: without it the playoff log loss is {{ n(r$exploratory$without_qb_shift$logloss_model, 4) }} for the live model and {{ n(r$exploratory$without_qb_shift$logloss_baseline, 4) }} for the baseline, against {{ n(lv$postseason$logloss_model, 4) }} and {{ n(lv$postseason$logloss_baseline, 4) }} with it.
+- {{ n(cn$plays_at_zero_clock_both_groups) }} regular-season plays and no playoff play were snapped with zero on the clock. They carry {{ n(100 * r$descriptive$zero_clock$regular$share_baseline, 2) }}% of the baseline's regular-season log loss.
+
+## Findings
+
+### The four comparisons
+| Comparison | Home-club season blocks | Season blocks | Single-game blocks | Detectable | Verdict |
+|---|---|---|---|---|---|
+{{ cmp_rows() }}
+
+Across every block choice and check:
+
+| Comparison | Lowest end | Highest end | Ranges that hold zero |
+|---|---|---|---|
+{{ touch_rows() }}
+
+**A check that the pass mark does not count.** The kept-half condition was set on all games. {{ over_text() }}
+
+### Scores by group (no verdict)
+Calibration error is the average gap between the chance shown and how often the home club won, over ten equal groups of plays.
+
+| Group | Games | Plays | Live, log loss | Baseline, log loss | Difference | Calibration error, live / baseline |
+|---|---|---|---|---|---|---|
+{{ level_rows(lv$postseason, "Playoffs") }}
+{{ level_rows(lv$regular, "Regular season") }}
+{{ level_rows(r$descriptive$by_quarter$postseason, paste("Playoffs, quarter", 1:4)) }}
+{{ level_rows(r$descriptive$by_round, round_name[r$descriptive$by_round$game_type]) }}
+{{ level_rows(r$descriptive$overtime$reached, "Playoffs, went to overtime") }}
+{{ level_rows(r$descriptive$overtime$rest, "Playoffs, decided in regulation") }}
+
+- Calibration error of the live model is {{ n(lv$postseason$calibration_error_model, 3) }} on playoff plays and {{ n(lv$regular$calibration_error_model, 3) }} in the regular season. A sample this small gives a figure of this size by chance: the reviewer scored random sets of regular-season games of the same number, and the middle set came out no lower. The two figures do not show that the model is less exact in the playoffs.
+- Games that went to overtime are close by nature, and which games those are is known only afterwards. No conclusion follows from those rows. But a large part of the overall advantage comes from them: those {{ n(r$descriptive$overtime$reached$games) }} games supply {{ n(ot_part, 4) }} of the {{ n(cmp$playoff_advantage$estimate, 4) }}, and the other {{ n(r$descriptive$overtime$rest$games) }} games supply the rest.
+
+### Neutral sites and the Super Bowl (no verdict)
+At a neutral site only the pre-game margin leaves out the home advantage. The live model itself has no term for a neutral site: its constant (the intercept) and its weights are fitted on all regular-season games together, nearly all played at a club's home, and are used unchanged. Whether that constant is right for neutral sites was not tested.
+
+**What this means for the last playoff game: the yes is weakest there.** {{ if (which.max(sb_all$calibration_error_model) == which(sb_all$game_type == "SB")) "Super Bowls have the highest calibration error of any round" else stop("rewrite the Super Bowl text") }}: the live model's chance and how often the listed home club won were {{ n(sb$calibration_error_model, 3) }} apart on average, about {{ n(100 * sb$calibration_error_model) }} percentage points, against {{ n(sb$calibration_error_baseline, 3) }} for the baseline. That is only {{ n(sb$games) }} games, too few to tell a fault in the model from chance. The overall yes includes these games, but it is not evidence that the chance shown in a Super Bowl is accurate.
+
+### Is a shown chance about right? (no verdict)
+Playoff plays in ten equal groups, by the live model's chance for the home club. Many plays in a group come from the same games, so these shares are rough. In the lowest two groups the home club won more often than the chance shown; those groups hold {{ n(r$descriptive$calibration$model$games[1]) }} and {{ n(r$descriptive$calibration$model$games[2]) }} games, partly the same ones, and no conclusion follows.
+
+| Group | Plays | Games | Average chance shown | Home club won |
+|---|---|---|---|---|
+{{ bin_rows() }}
+
+### Each postseason (no verdict)
+| Season | Games | Plays | Live, log loss | Baseline, log loss | Difference | Calibration error, live / baseline |
+|---|---|---|---|---|---|---|
+{{ level_rows(r$descriptive$by_season, r$descriptive$by_season$season) }}
+
+The live model had a higher log loss than the baseline in {{ n(sum(with(r$descriptive$by_season, logloss_model > logloss_baseline))) }} of the {{ n(nrow(r$descriptive$by_season)) }} postseasons. One postseason is {{ n(min(r$descriptive$by_season$games)) }} or {{ n(max(r$descriptive$by_season$games)) }} games, so January alone will say little. Scores differ widely between them.
+
+### Bake-off match
+| Season | Here | Published | Gap |
+|---|---|---|---|
+{{ match_rows() }}
+
+## What could be shown
+The live win chance on playoff games, quarters one to four, without the note. A recommendation for the owner, not a change.
+
+| May say | May not say |
+|---|---|
+| In a backtest on {{ n(cn$games_postseason) }} past playoff games, the live model was better than a simple score-and-clock model | That it is as accurate in the playoffs as in the regular season |
+| That the playoff check covers the first four quarters | Anything about playoff overtime |
+
+## Limits
+- {{ n(cn$games_postseason) }} games are few. Changes smaller than the detectable sizes above would not show.
+- "Detectable" is half the width of the widest range, not a power calculation.
+- The yes means better than a simple baseline, with at least half of the advantage kept. It does not mean that each chance is exact.
+- The scored model is the shipped recipe refitted each season, not the shipped file itself. Early fits had fewer seasons to learn from.
+- The model family was picked on regular seasons that are scored here. That may flatter the regular-season side, which works against a yes.
+- The expected-points figures come from the play data's own model, fitted by its publisher on many seasons, so later seasons may have shaped it. The same holds for both groups.
+- The baseline's sigma constant was set on seasons that include some scored here, which may help the baseline.
+- "Without 2020" and "without season 2020" are the same check, listed twice.
+- The issue 535 study asked whether pre-game forecasts hold up in the playoffs and answered "cannot tell". This study asks about the chance during a game, so the two do not conflict.
+
+## Not checked
+- Playoff overtime.
+- The live feed: whether the site reads score, clock, down and timeouts correctly during a playoff game.
+- The site's JavaScript scorer on playoff plays; only the R functions were run.
+- No person read the {{ n(nrow(hand)) }} single plays, and nobody but the author's script and the independent reviewer's script compared them. Neither is a reading. The check cannot be repeated from this repo: `tools/live_wp_playoffs_study.R` only draws the plays into a work folder, and neither the author's script, which wrote the verdicts, nor the reviewer's is committed.
+- That the pre-game margins are free of later games is taken over from the study of kailot-harris/NFL_analytics#535. It was not proven again here.
+- The raw rows the study exports, which the second derivation reads, were not compared with the original play files.
+- The second derivation takes the expected-points tables and the pre-game margins from the study's own code. The independent reviewer rebuilt the tables for 3 of the {{ n(nrow(r$descriptive$by_season)) }} seasons only (2010, 2016 and 2023); the margins were not rebuilt.
+- Whether the live model's constant suits neutral sites.
+- Quarterback changes and injuries in the playoffs were not looked up.
+- The play data was not compared with a second source.
+- The full R suite, the production build, the browser suite and the live pipeline were not run by the author.
+- Changes made after the independent review were not reviewed again by that reviewer.
+
+## Reproduce
+`Rscript tools/live_wp_playoffs_study.R` from the repo root on a clean tree, with `NFL_LIVE_WP_DATA_DIR` naming the folder that holds the play files and `NFL_LWP_WORK_DIR` naming a scratch folder. Then `python tools/live_wp_playoffs_check.py <scratch folder>` and `Rscript tools/live_wp_playoffs_render.R`. `NFL_LWP_N_BOOT` shrinks the resamples for a smoke run.
