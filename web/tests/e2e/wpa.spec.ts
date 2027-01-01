@@ -14,7 +14,7 @@ import { DEEP_LINK_TEST_TIMEOUT_MS, gotoPlayerDeepLink } from './playerDeepLink'
 const dataFile = (f: string) => JSON.parse(readFileSync(path.join(__dirname, '..', '..', 'public', 'data', f), 'utf8'));
 const wpa = dataFile('player_wpa.json') as { players: { player_id: string; sample_count: number | null; top_games: unknown[] }[] };
 const meth = dataFile('wpa_methodology.json') as { minimums: { ranked: number | null; early_read: number | null } };
-const shownMin = meth.minimums.ranked ?? meth.minimums.early_read;
+const shownMin = meth.minimums.early_read ?? meth.minimums.ranked;
 const shown = shownMin === null ? undefined : wpa.players.find((p) => (p.sample_count ?? 0) >= shownMin && p.top_games.length > 0);
 const withheld = wpa.players.find((p) => shownMin === null || (p.sample_count ?? 0) < shownMin);
 const CAUSAL = /\b(caused|causes|won the game for)\b/i;
