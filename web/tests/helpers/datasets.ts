@@ -108,6 +108,7 @@ export const EXPECTED_DATA_FILES = [
   'offseason_draft.json',
   'offseason_teams.json',
   'offseason_transactions.json',
+  'trade_catalog.json',
   'playoff_series_matchups.json',
   'matchups_slates.json',
   'shots_index.json',

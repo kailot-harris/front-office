@@ -2560,3 +2560,56 @@ export const HalftimeComebacksSchema = z
     teams: z.array(z.unknown()),
   })
   .strict();
+
+// trade_catalog.json (NBA_analytics#690): in-season moves, one record per deal.
+// Cross-record rules (duplicate ids, sent/received balance, known player ids) are
+// in R/trade_catalog.R.
+const tcDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((s) => new Date(`${s}T00:00:00Z`).toJSON()?.startsWith(s) === true, 'not a real date');
+const tcPlayer = z.object({ player_id: z.string().regex(/^\d+$/), player_name: z.string().min(1) }).strict();
+const tcPick = z
+  .object({
+    year: z.number().int().min(2000).max(2100),
+    round: z.union([z.literal(1), z.literal(2)]),
+    original_team: teamEnum,
+    terms: z.string().min(1).nullable(),
+  })
+  .strict();
+const tcTeam = z
+  .object({
+    team: teamEnum,
+    players_received: z.array(tcPlayer),
+    players_sent: z.array(tcPlayer),
+    picks_received: z.array(tcPick),
+    picks_sent: z.array(tcPick),
+    other_received: z.array(z.string().min(1)),
+    other_sent: z.array(z.string().min(1)),
+  })
+  .strict();
+const tcDeal = z
+  .object({
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+    kind: z.enum(['trade', 'signing', 'waiver_claim']),
+    status: z.enum(['pending', 'confirmed']),
+    source: z.enum(['detected', 'backfill']),
+    move_date: tcDate,
+    detected_date: tcDate,
+    confirmed_by: z.string().min(1).nullable(),
+    confirmed_at: z.string().datetime({ precision: 0 }).nullable(),
+    issue_url: z.string().regex(/^https:\/\/github\.com\/kailot-harris\/NBA_analytics\/issues\/[1-9]\d*$/).nullable(),
+    teams: z.array(tcTeam).min(1),
+  })
+  .strict()
+  .superRefine((d, ctx) => {
+    const fail = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+    if (d.status === 'confirmed' && (!d.confirmed_by || !d.confirmed_at || !d.issue_url)) {
+      fail('confirmed deal needs confirmed_by, confirmed_at and issue_url');
+    }
+    if (d.status === 'pending' && (d.confirmed_by || d.confirmed_at)) fail('pending deal names a confirmer');
+    if (d.kind === 'trade' && d.teams.length < 2) fail('a trade needs two or more teams');
+    if (d.kind !== 'trade' && d.teams.every((t) => t.players_received.length === 0)) {
+      fail('a signing or claim needs a player received');
+    }
+  });
+
+export const TradeCatalogSchema = z.object({ schema_version: z.literal(1), deals: z.array(tcDeal) }).strict();

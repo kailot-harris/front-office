@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "deals": [
+    {
+      "id": "fx-player-swap", "kind": "trade", "status": "confirmed", "source": "detected",
+      "move_date": "2027-01-14", "detected_date": "2027-01-15",
+      "confirmed_by": "Fixture Owner", "confirmed_at": "2027-01-15T14:00:00Z",
+      "issue_url": "https://github.com/kailot-harris/NBA_analytics/issues/1",
+      "teams": [
+        {"team": "NYK", "players_received": [{"player_id": "900002", "player_name": "Fixture Two"}],
+         "players_sent": [{"player_id": "900001", "player_name": "Fixture One"}],
+         "picks_received": [], "picks_sent": [], "other_received": [], "other_sent": []},
+        {"team": "BOS", "players_received": [{"player_id": "900001", "player_name": "Fixture One"}],
+         "players_sent": [{"player_id": "900002", "player_name": "Fixture Two"}],
+         "picks_received": [], "picks_sent": [], "other_received": [], "other_sent": []}
+      ]
+    },
+    {
+      "id": "fx-player-for-picks", "kind": "trade", "status": "confirmed", "source": "backfill",
+      "move_date": "2026-11-03", "detected_date": "2026-12-31",
+      "confirmed_by": "Fixture Owner", "confirmed_at": "2026-12-31T15:30:00Z",
+      "issue_url": "https://github.com/kailot-harris/NBA_analytics/issues/2",
+      "teams": [
+        {"team": "LAL", "players_received": [{"player_id": "900003", "player_name": "Fixture Three"}],
+         "players_sent": [], "picks_received": [],
+         "picks_sent": [
+           {"year": 2027, "round": 1, "original_team": "LAL", "terms": "Protected 1-4"},
+           {"year": 2029, "round": 2, "original_team": "MIA", "terms": null}
+         ],
+         "other_received": [], "other_sent": ["Cash"]},
+        {"team": "UTA", "players_received": [],
+         "players_sent": [{"player_id": "900003", "player_name": "Fixture Three"}],
+         "picks_received": [
+           {"year": 2027, "round": 1, "original_team": "LAL", "terms": "Protected 1-4"},
+           {"year": 2029, "round": 2, "original_team": "MIA", "terms": null}
+         ],
+         "picks_sent": [], "other_received": ["Cash"], "other_sent": []}
+      ]
+    },
+    {
+      "id": "fx-three-team", "kind": "trade", "status": "pending", "source": "detected",
+      "move_date": "2027-02-04", "detected_date": "2027-02-05",
+      "confirmed_by": null, "confirmed_at": null,
+      "issue_url": "https://github.com/kailot-harris/NBA_analytics/issues/3",
+      "teams": [
+        {"team": "CHI", "players_received": [{"player_id": "900005", "player_name": "Fixture Five"}],
+         "players_sent": [{"player_id": "900004", "player_name": "Fixture Four"}],
+         "picks_received": [], "picks_sent": [], "other_received": [], "other_sent": []},
+        {"team": "DEN", "players_received": [{"player_id": "900004", "player_name": "Fixture Four"}],
+         "players_sent": [],
+         "picks_received": [],
+         "picks_sent": [{"year": 2028, "round": 1, "original_team": "DEN", "terms": "Swap right"}],
+         "other_received": [], "other_sent": []},
+        {"team": "PHX", "players_received": [],
+         "players_sent": [{"player_id": "900005", "player_name": "Fixture Five"}],
+         "picks_received": [{"year": 2028, "round": 1, "original_team": "DEN", "terms": "Swap right"}],
+         "picks_sent": [], "other_received": [], "other_sent": []}
+      ]
+    },
+    {
+      "id": "fx-signing", "kind": "signing", "status": "pending", "source": "detected",
+      "move_date": "2027-01-06", "detected_date": "2027-01-06",
+      "confirmed_by": null, "confirmed_at": null, "issue_url": null,
+      "teams": [
+        {"team": "SAS", "players_received": [{"player_id": "900006", "player_name": "Fixture Six"}],
+         "players_sent": [], "picks_received": [], "picks_sent": [], "other_received": [], "other_sent": []}
+      ]
+    },
+    {
+      "id": "fx-waiver-claim", "kind": "waiver_claim", "status": "confirmed", "source": "detected",
+      "move_date": "2027-01-08", "detected_date": "2027-01-09",
+      "confirmed_by": "Fixture Owner", "confirmed_at": "2027-01-09T12:00:00Z",
+      "issue_url": "https://github.com/kailot-harris/NBA_analytics/issues/4",
+      "teams": [
+        {"team": "POR", "players_received": [{"player_id": "900001", "player_name": "Fixture One"}],
+         "players_sent": [], "picks_received": [], "picks_sent": [], "other_received": [], "other_sent": []}
+      ]
+    }
+  ]
+}

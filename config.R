@@ -232,6 +232,8 @@ MAX_RETRIES          <- 3
 #     build_offseason_dataset.R reads and validates (and refuses to shrink,
 #     build_offseason_dataset.R:70). Asserting that a run rewrites it would be
 #     asserting the opposite of the contract.
+#   * trade_catalog.json -- an INPUT: the in-season move catalog (#690), changed
+#     only when a move is recorded and checked by tools/validate_trade_catalog.R.
 #   * shots_index.json, shots_metadata.json and the shots/ tree -- written by
 #     build_shot_chart_dataset.R, which is NOT one of run_full_pipeline.R's
 #     stages. They are refreshed out of band, so a run-start mtime assertion
@@ -305,6 +307,7 @@ MOMENTUM_RANK_HISTORY <- file.path(PROJECT_DIR, "data", "history", "momentum_ran
 MOMENTUM_FORWARD_LOG <- file.path(PROJECT_DIR, "data", "history", "momentum_forward_log.csv")
 # Non-members (see above), named so no caller re-types them.
 WEB_JSON_OFFSEASON_TRANSACTIONS      <- file.path(WEB_DATA_DIR, "offseason_transactions.json")
+WEB_JSON_TRADE_CATALOG               <- file.path(WEB_DATA_DIR, "trade_catalog.json")
 WEB_JSON_SHOTS_INDEX                 <- file.path(WEB_DATA_DIR, "shots_index.json")
 WEB_JSON_SHOTS_METADATA              <- file.path(WEB_DATA_DIR, "shots_metadata.json")
 WEB_JSON_MOMENTUM_METHODOLOGY        <- file.path(WEB_DATA_DIR, "momentum_methodology.json")

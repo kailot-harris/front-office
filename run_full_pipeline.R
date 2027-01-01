@@ -399,6 +399,12 @@ if (!run_stage("tools/export_teams_index.R", "Export My Teams Index",
                output = WEB_JSON_TEAMS_INDEX,
                strict_output = TRUE)) strict_failures <- c(strict_failures, "tools/export_teams_index.R")
 
+# In-season move catalog (NBA_analytics#690): a hand-committed input, checked only.
+# A bad record is reported below like any strict failure; a non-zero exit here would
+# stop every board from publishing.
+if (!run_stage("tools/validate_trade_catalog.R", "Validate In-Season Trade Catalog",
+               call_fn = "run_validate_trade_catalog")) strict_failures <- c(strict_failures, "tools/validate_trade_catalog.R")
+
 # 10. Front-Office Operations Alert Dispatcher (Issue #18)
 run_stage("notify_pipeline_ops.R", "Dispatch Front-Office Operations & Calibration Telemetry",
           call_fn = "run_notify_pipeline_ops")
