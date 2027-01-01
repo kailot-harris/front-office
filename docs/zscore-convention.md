@@ -38,7 +38,7 @@ open.
   hidden. Minimums come from the existing study method (NBA_analytics#253,
   `leader_methodology.json`) in shots, attempts, minutes or possessions, not
   picked by hand. **One exception since:** `wpa_total` early reads are ranked
-  (owner, 2026-12-30 and 2026-12-31; section 8).
+  (owner, 2026-12-30; section 8).
 - **Seasons:** every displayed number is for the current or most recently
   completed season. Earlier seasons may only be a starting estimate inside a
   calculation, explained on the methodology page.
@@ -323,8 +323,9 @@ four keys "pending #344". This convention fills them:
 - The neutral values (`wpa_neutral_*`), the parts and the per-game file get
   no percentile or z (no keys exist for them in the contract).
 - The reliability gate in #342 already nulls these four keys when the rule
-  says unranked; that matches section 3.4. The exception in section 8 is for
-  leader cards and does not change these keys.
+  says unranked; that matches section 3.4. By convention these keys stay null for
+  early reads: only the leaders card is meant to use the exception in section
+  8. The deploy check does not enforce that (section 8).
 - The outlier marker (3.5) uses `wpa_total_z_position`.
 
 ## 4. Shared display spec
@@ -508,8 +509,10 @@ sample); the `standard_scores` entry carries `"basis": "projection"` and the
 tooltip says the value is a projection. Observed stats carry
 `"basis": "observed"` (the default).
 
-Later owner decision (2026-12-30 and 2026-12-31): **Early reads of win
-probability added.** On a leader card, players at or above the early-read
+Later owner decision: **Early reads of win probability added.** On
+2026-12-30 the owner decided to rank them, with percentile and z; on
+2026-12-31, to let the deploy check and this document allow it. On the
+leaders card, players at or above the early-read
 minimum for `wpa_total` are ranked, with percentile and z, even while the
 stat's split-half agreement is between 0.5 and 0.7. This replaces the
 2026-12-09 reliability rule for this one stat; every other stat keeps it.
@@ -523,8 +526,9 @@ stat's split-half agreement is between 0.5 and 0.7. This replaces the
 - The deploy check (`scripts/standard_scores_check.mjs`) accepts non-null
   scores for the stat key `wpa_total` with status `early_read`, and for no
   other key or status. Below 0.5 (`hidden`) it still requires `null`.
-  The check goes by stat key, not by sport, so the same rule holds in any
-  sport that publishes a `wpa_total` block.
+  The check goes by stat key, not by file or sport: it would pass such scores
+  in any file with a `standard_scores` block, `player_wpa.json` included.
+  Only the leaders card is meant to carry them; no other file should.
 - Early reads get no outlier marker (4.3).
 
 Still open, outside this list: whether the rescaled DNA/coaching display ranges stay (#378); the
