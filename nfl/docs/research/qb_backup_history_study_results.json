@@ -1,0 +1,2178 @@
+{
+  "settings": {
+    "issue": 490,
+    "seed": 490,
+    "level": 95,
+    "smallest_difference": {
+      "brier": 0.0002,
+      "why": "same bar as the 2026 study and NFL_analytics#484"
+    },
+    "penalty_pts": 1.6,
+    "n_boot": 2000
+  },
+  "audit": {
+    "skill_version": "v1.3",
+    "source_commit": "8d920f31c358d27c1dfbe37b87a28a88201029f0",
+    "rules_commit": "2d1fd316",
+    "data_files": {
+      "ratings": {
+        "file": "history/team_epa_metrics.rds",
+        "bytes": 3011358,
+        "md5": "90eeb094ba325d73c2c86e6acda6286c"
+      },
+      "schedules": {
+        "file": "history/schedules_cache.rds",
+        "bytes": 397198,
+        "md5": "965e6b402a6a43256bdf07280289075b"
+      },
+      "harness": {
+        "file": "history/model_comparison_pergame.rds",
+        "bytes": 1432615,
+        "md5": "06628de15e66a9759b1d95297c0977be"
+      },
+      "depth_2025": {
+        "file": "depth_charts_2025.rds",
+        "bytes": 7970199,
+        "md5": "2cc0bf5e5e59408b4b12f862fac29c41"
+      }
+    }
+  },
+  "harness": {
+    "games": 5548,
+    "harness_games": 5548,
+    "same_games": true,
+    "brier": 0.222289,
+    "harness_brier": 0.222289,
+    "largest_gap": 0.000038,
+    "adjusted": 1267
+  },
+  "population": {
+    "regular": 5967,
+    "no_rating": 0,
+    "ties": 14,
+    "scored": 5953,
+    "added_to_harness": 669,
+    "blocks": {
+      "season_week": 396,
+      "team_season": 736
+    },
+    "unknown_sides": {
+      "live": 0,
+      "backtest": 0,
+      "starters": 0
+    },
+    "seasons_live_lower": 9,
+    "seasons": 23
+  },
+  "versions": {
+    "removed": {
+      "brier": {
+        "mean": 0.221365,
+        "ci": {
+          "season_week": [0.217472, 0.225033],
+          "team_season": [0.214349, 0.228401]
+        }
+      },
+      "logloss": {
+        "mean": 0.633234,
+        "ci": {
+          "season_week": [0.624625, 0.641527],
+          "team_season": [0.617883, 0.64869]
+        }
+      },
+      "games": {
+        "adjusted": 0,
+        "pct": 0
+      }
+    },
+    "live": {
+      "brier": {
+        "mean": 0.220288,
+        "ci": {
+          "season_week": [0.216167, 0.224134],
+          "team_season": [0.213227, 0.227711]
+        }
+      },
+      "logloss": {
+        "mean": 0.630781,
+        "ci": {
+          "season_week": [0.621571, 0.639395],
+          "team_season": [0.615085, 0.647085]
+        }
+      },
+      "games": {
+        "adjusted": 2854,
+        "pct": 47.942214
+      }
+    },
+    "backtest": {
+      "brier": {
+        "mean": 0.21968,
+        "ci": {
+          "season_week": [0.215786, 0.223514],
+          "team_season": [0.212588, 0.227014]
+        }
+      },
+      "logloss": {
+        "mean": 0.629454,
+        "ci": {
+          "season_week": [0.620519, 0.638239],
+          "team_season": [0.613758, 0.645688]
+        }
+      },
+      "games": {
+        "adjusted": 1790,
+        "pct": 30.068873
+      }
+    }
+  },
+  "pairs": {
+    "live_vs_backtest": {
+      "brier": {
+        "diff": 0.000608,
+        "ci": {
+          "season_week": [-0.000094, 0.001357],
+          "team_season": [-0.000622, 0.001937]
+        },
+        "sd": 0.028225,
+        "changed_games": 2309,
+        "detectable": 0.001279,
+        "checks": {
+          "tie_reversed": {
+            "diff": 0.000184,
+            "ci": {
+              "season_week": [-0.000525, 0.000888],
+              "team_season": [-0.001035, 0.00149]
+            }
+          },
+          "harness_games": {
+            "diff": 0.000417,
+            "ci": {
+              "season_week": [-0.00034, 0.001207],
+              "team_season": [-0.000909, 0.001796]
+            }
+          }
+        },
+        "each_season_out": [
+          {
+            "dropped": 2003,
+            "diff": 0.000653,
+            "ci": {
+              "season_week": [-0.000071, 0.001407],
+              "team_season": [-0.000609, 0.002022]
+            }
+          },
+          {
+            "dropped": 2004,
+            "diff": 0.000625,
+            "ci": {
+              "season_week": [-0.000081, 0.001371],
+              "team_season": [-0.000662, 0.002021]
+            }
+          },
+          {
+            "dropped": 2005,
+            "diff": 0.000602,
+            "ci": {
+              "season_week": [-0.000131, 0.001362],
+              "team_season": [-0.000647, 0.001965]
+            }
+          },
+          {
+            "dropped": 2006,
+            "diff": 0.000454,
+            "ci": {
+              "season_week": [-0.000265, 0.001228],
+              "team_season": [-0.000793, 0.00178]
+            }
+          },
+          {
+            "dropped": 2007,
+            "diff": 0.000636,
+            "ci": {
+              "season_week": [-0.000072, 0.00139],
+              "team_season": [-0.000603, 0.00197]
+            }
+          },
+          {
+            "dropped": 2008,
+            "diff": 0.000413,
+            "ci": {
+              "season_week": [-0.000316, 0.001166],
+              "team_season": [-0.000796, 0.001733]
+            }
+          },
+          {
+            "dropped": 2009,
+            "diff": 0.000621,
+            "ci": {
+              "season_week": [-0.000091, 0.001393],
+              "team_season": [-0.000621, 0.001998]
+            }
+          },
+          {
+            "dropped": 2010,
+            "diff": 0.000666,
+            "ci": {
+              "season_week": [-0.000069, 0.001428],
+              "team_season": [-0.000628, 0.001979]
+            }
+          },
+          {
+            "dropped": 2011,
+            "diff": 0.000681,
+            "ci": {
+              "season_week": [-0.000041, 0.001447],
+              "team_season": [-0.000586, 0.002015]
+            }
+          },
+          {
+            "dropped": 2012,
+            "diff": 0.000455,
+            "ci": {
+              "season_week": [-0.000277, 0.001213],
+              "team_season": [-0.000805, 0.00183]
+            }
+          },
+          {
+            "dropped": 2013,
+            "diff": 0.00041,
+            "ci": {
+              "season_week": [-0.000312, 0.001175],
+              "team_season": [-0.000802, 0.001708]
+            }
+          },
+          {
+            "dropped": 2014,
+            "diff": 0.0007,
+            "ci": {
+              "season_week": [-0.000022, 0.001468],
+              "team_season": [-0.000581, 0.00207]
+            }
+          },
+          {
+            "dropped": 2015,
+            "diff": 0.000555,
+            "ci": {
+              "season_week": [-0.000161, 0.001328],
+              "team_season": [-0.000703, 0.00188]
+            }
+          },
+          {
+            "dropped": 2016,
+            "diff": 0.000606,
+            "ci": {
+              "season_week": [-0.000111, 0.001326],
+              "team_season": [-0.000661, 0.001913]
+            }
+          },
+          {
+            "dropped": 2017,
+            "diff": 0.000694,
+            "ci": {
+              "season_week": [-0.000049, 0.001446],
+              "team_season": [-0.000544, 0.002023]
+            }
+          },
+          {
+            "dropped": 2018,
+            "diff": 0.000571,
+            "ci": {
+              "season_week": [-0.00014, 0.001305],
+              "team_season": [-0.000661, 0.001937]
+            }
+          },
+          {
+            "dropped": 2019,
+            "diff": 0.000583,
+            "ci": {
+              "season_week": [-0.00012, 0.001342],
+              "team_season": [-0.000682, 0.001945]
+            }
+          },
+          {
+            "dropped": 2020,
+            "diff": 0.000579,
+            "ci": {
+              "season_week": [-0.000155, 0.001345],
+              "team_season": [-0.000672, 0.001901]
+            }
+          },
+          {
+            "dropped": 2021,
+            "diff": 0.000624,
+            "ci": {
+              "season_week": [-0.000128, 0.00139],
+              "team_season": [-0.000609, 0.001956]
+            }
+          },
+          {
+            "dropped": 2022,
+            "diff": 0.000813,
+            "ci": {
+              "season_week": [0.000101, 0.001549],
+              "team_season": [-0.000441, 0.002111]
+            }
+          },
+          {
+            "dropped": 2023,
+            "diff": 0.000688,
+            "ci": {
+              "season_week": [-0.000034, 0.00145],
+              "team_season": [-0.000588, 0.002023]
+            }
+          },
+          {
+            "dropped": 2024,
+            "diff": 0.000602,
+            "ci": {
+              "season_week": [-0.000112, 0.001357],
+              "team_season": [-0.000657, 0.001958]
+            }
+          },
+          {
+            "dropped": 2025,
+            "diff": 0.000752,
+            "ci": {
+              "season_week": [0.000035, 0.001515],
+              "team_season": [-0.00048, 0.002038]
+            }
+          }
+        ],
+        "season_out": {
+          "intervals": 46,
+          "exclude_zero": 1,
+          "min_diff": 0.00041,
+          "max_diff": 0.000813,
+          "seasons": "2022"
+        },
+        "all_intervals": 52,
+        "all_exclude_zero": 1,
+        "verdict": "cannot be told apart (checks disagree)"
+      },
+      "logloss": {
+        "diff": 0.001326,
+        "ci": {
+          "season_week": [-0.000254, 0.002921],
+          "team_season": [-0.001392, 0.0042]
+        },
+        "sd": 0.062926,
+        "changed_games": 2309,
+        "detectable": 0.002796,
+        "checks": {
+          "tie_reversed": {
+            "diff": 0.000409,
+            "ci": {
+              "season_week": [-0.001162, 0.00197],
+              "team_season": [-0.002304, 0.003266]
+            }
+          },
+          "harness_games": {
+            "diff": 0.000873,
+            "ci": {
+              "season_week": [-0.000797, 0.002602],
+              "team_season": [-0.002112, 0.003997]
+            }
+          }
+        },
+        "each_season_out": [
+          {
+            "dropped": 2003,
+            "diff": 0.001381,
+            "ci": {
+              "season_week": [-0.000264, 0.003047],
+              "team_season": [-0.001448, 0.004321]
+            }
+          },
+          {
+            "dropped": 2004,
+            "diff": 0.001358,
+            "ci": {
+              "season_week": [-0.000211, 0.002944],
+              "team_season": [-0.001551, 0.004392]
+            }
+          },
+          {
+            "dropped": 2005,
+            "diff": 0.001286,
+            "ci": {
+              "season_week": [-0.000328, 0.002935],
+              "team_season": [-0.0015, 0.004282]
+            }
+          },
+          {
+            "dropped": 2006,
+            "diff": 0.001008,
+            "ci": {
+              "season_week": [-0.000609, 0.002663],
+              "team_season": [-0.001758, 0.003918]
+            }
+          },
+          {
+            "dropped": 2007,
+            "diff": 0.001416,
+            "ci": {
+              "season_week": [-0.000165, 0.003068],
+              "team_season": [-0.001465, 0.004371]
+            }
+          },
+          {
+            "dropped": 2008,
+            "diff": 0.000872,
+            "ci": {
+              "season_week": [-0.000731, 0.002486],
+              "team_season": [-0.001875, 0.003768]
+            }
+          },
+          {
+            "dropped": 2009,
+            "diff": 0.001335,
+            "ci": {
+              "season_week": [-0.000292, 0.002981],
+              "team_season": [-0.001465, 0.004353]
+            }
+          },
+          {
+            "dropped": 2010,
+            "diff": 0.001455,
+            "ci": {
+              "season_week": [-0.000156, 0.003118],
+              "team_season": [-0.001428, 0.004371]
+            }
+          },
+          {
+            "dropped": 2011,
+            "diff": 0.00149,
+            "ci": {
+              "season_week": [-0.000153, 0.003167],
+              "team_season": [-0.001368, 0.004492]
+            }
+          },
+          {
+            "dropped": 2012,
+            "diff": 0.001039,
+            "ci": {
+              "season_week": [-0.000596, 0.002654],
+              "team_season": [-0.001778, 0.004069]
+            }
+          },
+          {
+            "dropped": 2013,
+            "diff": 0.000904,
+            "ci": {
+              "season_week": [-0.000732, 0.00254],
+              "team_season": [-0.001849, 0.003758]
+            }
+          },
+          {
+            "dropped": 2014,
+            "diff": 0.001549,
+            "ci": {
+              "season_week": [-0.000076, 0.003212],
+              "team_season": [-0.001291, 0.004569]
+            }
+          },
+          {
+            "dropped": 2015,
+            "diff": 0.001182,
+            "ci": {
+              "season_week": [-0.000431, 0.002852],
+              "team_season": [-0.001603, 0.004138]
+            }
+          },
+          {
+            "dropped": 2016,
+            "diff": 0.001333,
+            "ci": {
+              "season_week": [-0.000238, 0.002917],
+              "team_season": [-0.001554, 0.004328]
+            }
+          },
+          {
+            "dropped": 2017,
+            "diff": 0.001494,
+            "ci": {
+              "season_week": [-0.000142, 0.003165],
+              "team_season": [-0.001338, 0.00449]
+            }
+          },
+          {
+            "dropped": 2018,
+            "diff": 0.001256,
+            "ci": {
+              "season_week": [-0.000336, 0.002824],
+              "team_season": [-0.001527, 0.004254]
+            }
+          },
+          {
+            "dropped": 2019,
+            "diff": 0.001253,
+            "ci": {
+              "season_week": [-0.000333, 0.002912],
+              "team_season": [-0.001613, 0.004319]
+            }
+          },
+          {
+            "dropped": 2020,
+            "diff": 0.00126,
+            "ci": {
+              "season_week": [-0.000371, 0.00294],
+              "team_season": [-0.001558, 0.004276]
+            }
+          },
+          {
+            "dropped": 2021,
+            "diff": 0.001364,
+            "ci": {
+              "season_week": [-0.000235, 0.00301],
+              "team_season": [-0.001379, 0.004328]
+            }
+          },
+          {
+            "dropped": 2022,
+            "diff": 0.0018,
+            "ci": {
+              "season_week": [0.000227, 0.003384],
+              "team_season": [-0.001003, 0.004717]
+            }
+          },
+          {
+            "dropped": 2023,
+            "diff": 0.00151,
+            "ci": {
+              "season_week": [-0.000096, 0.003215],
+              "team_season": [-0.001323, 0.004455]
+            }
+          },
+          {
+            "dropped": 2024,
+            "diff": 0.0013,
+            "ci": {
+              "season_week": [-0.000313, 0.002896],
+              "team_season": [-0.001548, 0.004304]
+            }
+          },
+          {
+            "dropped": 2025,
+            "diff": 0.001665,
+            "ci": {
+              "season_week": [0.000083, 0.003303],
+              "team_season": [-0.001071, 0.004581]
+            }
+          }
+        ],
+        "season_out": {
+          "intervals": 46,
+          "exclude_zero": 2,
+          "min_diff": 0.000872,
+          "max_diff": 0.0018,
+          "seasons": "2022, 2025"
+        },
+        "all_intervals": 52,
+        "all_exclude_zero": 2,
+        "verdict": "cannot be told apart (checks disagree)"
+      }
+    },
+    "live_vs_removed": {
+      "brier": {
+        "diff": -0.001078,
+        "ci": {
+          "season_week": [-0.001849, -0.000267],
+          "team_season": [-0.002426, 0.000305]
+        },
+        "sd": 0.0298,
+        "changed_games": 2854,
+        "detectable": 0.001365,
+        "checks": {
+          "tie_reversed": {
+            "diff": -0.001151,
+            "ci": {
+              "season_week": [-0.001911, -0.000341],
+              "team_season": [-0.002513, 0.000239]
+            }
+          },
+          "harness_games": {
+            "diff": -0.001182,
+            "ci": {
+              "season_week": [-0.002002, -0.000284],
+              "team_season": [-0.00263, 0.000358]
+            }
+          }
+        },
+        "each_season_out": [
+          {
+            "dropped": 2003,
+            "diff": -0.001108,
+            "ci": {
+              "season_week": [-0.001907, -0.000284],
+              "team_season": [-0.002512, 0.000323]
+            }
+          },
+          {
+            "dropped": 2004,
+            "diff": -0.000986,
+            "ci": {
+              "season_week": [-0.00177, -0.000157],
+              "team_season": [-0.002406, 0.000461]
+            }
+          },
+          {
+            "dropped": 2005,
+            "diff": -0.001073,
+            "ci": {
+              "season_week": [-0.00187, -0.000237],
+              "team_season": [-0.002426, 0.000329]
+            }
+          },
+          {
+            "dropped": 2006,
+            "diff": -0.001223,
+            "ci": {
+              "season_week": [-0.00198, -0.000422],
+              "team_season": [-0.002587, 0.000144]
+            }
+          },
+          {
+            "dropped": 2007,
+            "diff": -0.001044,
+            "ci": {
+              "season_week": [-0.001824, -0.000199],
+              "team_season": [-0.002453, 0.000371]
+            }
+          },
+          {
+            "dropped": 2008,
+            "diff": -0.001293,
+            "ci": {
+              "season_week": [-0.002089, -0.000486],
+              "team_season": [-0.002681, 0.000123]
+            }
+          },
+          {
+            "dropped": 2009,
+            "diff": -0.001128,
+            "ci": {
+              "season_week": [-0.001911, -0.000293],
+              "team_season": [-0.00254, 0.000276]
+            }
+          },
+          {
+            "dropped": 2010,
+            "diff": -0.001009,
+            "ci": {
+              "season_week": [-0.001785, -0.000182],
+              "team_season": [-0.002455, 0.000423]
+            }
+          },
+          {
+            "dropped": 2011,
+            "diff": -0.001011,
+            "ci": {
+              "season_week": [-0.001782, -0.000208],
+              "team_season": [-0.002384, 0.000416]
+            }
+          },
+          {
+            "dropped": 2012,
+            "diff": -0.001202,
+            "ci": {
+              "season_week": [-0.001986, -0.000349],
+              "team_season": [-0.002588, 0.000175]
+            }
+          },
+          {
+            "dropped": 2013,
+            "diff": -0.001216,
+            "ci": {
+              "season_week": [-0.001994, -0.000394],
+              "team_season": [-0.002622, 0.000219]
+            }
+          },
+          {
+            "dropped": 2014,
+            "diff": -0.000986,
+            "ci": {
+              "season_week": [-0.001769, -0.000146],
+              "team_season": [-0.002395, 0.000449]
+            }
+          },
+          {
+            "dropped": 2015,
+            "diff": -0.001164,
+            "ci": {
+              "season_week": [-0.001966, -0.000327],
+              "team_season": [-0.002574, 0.000238]
+            }
+          },
+          {
+            "dropped": 2016,
+            "diff": -0.001049,
+            "ci": {
+              "season_week": [-0.001842, -0.000243],
+              "team_season": [-0.002407, 0.000344]
+            }
+          },
+          {
+            "dropped": 2017,
+            "diff": -0.000999,
+            "ci": {
+              "season_week": [-0.0018, -0.000158],
+              "team_season": [-0.0024, 0.000433]
+            }
+          },
+          {
+            "dropped": 2018,
+            "diff": -0.001139,
+            "ci": {
+              "season_week": [-0.001946, -0.000311],
+              "team_season": [-0.002514, 0.0003]
+            }
+          },
+          {
+            "dropped": 2019,
+            "diff": -0.001121,
+            "ci": {
+              "season_week": [-0.001911, -0.000302],
+              "team_season": [-0.002509, 0.000278]
+            }
+          },
+          {
+            "dropped": 2020,
+            "diff": -0.001087,
+            "ci": {
+              "season_week": [-0.001872, -0.000255],
+              "team_season": [-0.002482, 0.000344]
+            }
+          },
+          {
+            "dropped": 2021,
+            "diff": -0.000967,
+            "ci": {
+              "season_week": [-0.001736, -0.000151],
+              "team_season": [-0.00232, 0.00048]
+            }
+          },
+          {
+            "dropped": 2022,
+            "diff": -0.000923,
+            "ci": {
+              "season_week": [-0.001729, -0.000104],
+              "team_season": [-0.002344, 0.000482]
+            }
+          },
+          {
+            "dropped": 2023,
+            "diff": -0.001077,
+            "ci": {
+              "season_week": [-0.001865, -0.000268],
+              "team_season": [-0.002472, 0.000326]
+            }
+          },
+          {
+            "dropped": 2024,
+            "diff": -0.001008,
+            "ci": {
+              "season_week": [-0.001775, -0.000157],
+              "team_season": [-0.002404, 0.000442]
+            }
+          },
+          {
+            "dropped": 2025,
+            "diff": -0.00097,
+            "ci": {
+              "season_week": [-0.001746, -0.000162],
+              "team_season": [-0.002397, 0.000438]
+            }
+          }
+        ],
+        "season_out": {
+          "intervals": 46,
+          "exclude_zero": 23,
+          "min_diff": -0.001293,
+          "max_diff": -0.000923,
+          "seasons": "2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025"
+        },
+        "all_intervals": 52,
+        "all_exclude_zero": 26,
+        "verdict": "cannot be told apart (checks disagree)"
+      },
+      "logloss": {
+        "diff": -0.002453,
+        "ci": {
+          "season_week": [-0.004195, -0.000665],
+          "team_season": [-0.005436, 0.000605]
+        },
+        "sd": 0.066683,
+        "changed_games": 2854,
+        "detectable": 0.00302,
+        "checks": {
+          "tie_reversed": {
+            "diff": -0.002601,
+            "ci": {
+              "season_week": [-0.0043, -0.000823],
+              "team_season": [-0.005594, 0.000517]
+            }
+          },
+          "harness_games": {
+            "diff": -0.00273,
+            "ci": {
+              "season_week": [-0.004616, -0.000826],
+              "team_season": [-0.005928, 0.000618]
+            }
+          }
+        },
+        "each_season_out": [
+          {
+            "dropped": 2003,
+            "diff": -0.002625,
+            "ci": {
+              "season_week": [-0.004403, -0.00079],
+              "team_season": [-0.005777, 0.000527]
+            }
+          },
+          {
+            "dropped": 2004,
+            "diff": -0.002267,
+            "ci": {
+              "season_week": [-0.004054, -0.000426],
+              "team_season": [-0.005474, 0.000821]
+            }
+          },
+          {
+            "dropped": 2005,
+            "diff": -0.002462,
+            "ci": {
+              "season_week": [-0.004256, -0.000627],
+              "team_season": [-0.005429, 0.000618]
+            }
+          },
+          {
+            "dropped": 2006,
+            "diff": -0.002748,
+            "ci": {
+              "season_week": [-0.00447, -0.000986],
+              "team_season": [-0.005745, 0.000324]
+            }
+          },
+          {
+            "dropped": 2007,
+            "diff": -0.002335,
+            "ci": {
+              "season_week": [-0.004093, -0.000501],
+              "team_season": [-0.005382, 0.000853]
+            }
+          },
+          {
+            "dropped": 2008,
+            "diff": -0.002887,
+            "ci": {
+              "season_week": [-0.004653, -0.001082],
+              "team_season": [-0.005984, 0.000248]
+            }
+          },
+          {
+            "dropped": 2009,
+            "diff": -0.002569,
+            "ci": {
+              "season_week": [-0.00433, -0.000766],
+              "team_season": [-0.005674, 0.000593]
+            }
+          },
+          {
+            "dropped": 2010,
+            "diff": -0.002354,
+            "ci": {
+              "season_week": [-0.004108, -0.00055],
+              "team_season": [-0.005461, 0.000761]
+            }
+          },
+          {
+            "dropped": 2011,
+            "diff": -0.002295,
+            "ci": {
+              "season_week": [-0.004066, -0.000507],
+              "team_season": [-0.005319, 0.000836]
+            }
+          },
+          {
+            "dropped": 2012,
+            "diff": -0.0027,
+            "ci": {
+              "season_week": [-0.004489, -0.000822],
+              "team_season": [-0.005778, 0.000416]
+            }
+          },
+          {
+            "dropped": 2013,
+            "diff": -0.002723,
+            "ci": {
+              "season_week": [-0.004501, -0.000917],
+              "team_season": [-0.005815, 0.00041]
+            }
+          },
+          {
+            "dropped": 2014,
+            "diff": -0.00225,
+            "ci": {
+              "season_week": [-0.004036, -0.000439],
+              "team_season": [-0.005334, 0.000956]
+            }
+          },
+          {
+            "dropped": 2015,
+            "diff": -0.002671,
+            "ci": {
+              "season_week": [-0.004443, -0.000898],
+              "team_season": [-0.005721, 0.000481]
+            }
+          },
+          {
+            "dropped": 2016,
+            "diff": -0.002365,
+            "ci": {
+              "season_week": [-0.0041, -0.000593],
+              "team_season": [-0.005358, 0.00072]
+            }
+          },
+          {
+            "dropped": 2017,
+            "diff": -0.002279,
+            "ci": {
+              "season_week": [-0.004026, -0.000424],
+              "team_season": [-0.005385, 0.00091]
+            }
+          },
+          {
+            "dropped": 2018,
+            "diff": -0.002586,
+            "ci": {
+              "season_week": [-0.004397, -0.000754],
+              "team_season": [-0.005657, 0.000627]
+            }
+          },
+          {
+            "dropped": 2019,
+            "diff": -0.002519,
+            "ci": {
+              "season_week": [-0.004301, -0.000693],
+              "team_season": [-0.005604, 0.000604]
+            }
+          },
+          {
+            "dropped": 2020,
+            "diff": -0.002464,
+            "ci": {
+              "season_week": [-0.004252, -0.000618],
+              "team_season": [-0.005507, 0.000698]
+            }
+          },
+          {
+            "dropped": 2021,
+            "diff": -0.002247,
+            "ci": {
+              "season_week": [-0.003991, -0.000491],
+              "team_season": [-0.005171, 0.001042]
+            }
+          },
+          {
+            "dropped": 2022,
+            "diff": -0.002099,
+            "ci": {
+              "season_week": [-0.003934, -0.000297],
+              "team_season": [-0.005202, 0.001004]
+            }
+          },
+          {
+            "dropped": 2023,
+            "diff": -0.002465,
+            "ci": {
+              "season_week": [-0.00423, -0.000657],
+              "team_season": [-0.005589, 0.000626]
+            }
+          },
+          {
+            "dropped": 2024,
+            "diff": -0.002321,
+            "ci": {
+              "season_week": [-0.004067, -0.000457],
+              "team_season": [-0.005383, 0.000852]
+            }
+          },
+          {
+            "dropped": 2025,
+            "diff": -0.002189,
+            "ci": {
+              "season_week": [-0.003949, -0.000414],
+              "team_season": [-0.005345, 0.00094]
+            }
+          }
+        ],
+        "season_out": {
+          "intervals": 46,
+          "exclude_zero": 23,
+          "min_diff": -0.002887,
+          "max_diff": -0.002099,
+          "seasons": "2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025"
+        },
+        "all_intervals": 52,
+        "all_exclude_zero": 26,
+        "verdict": "cannot be told apart (checks disagree)"
+      }
+    },
+    "backtest_vs_removed": {
+      "brier": {
+        "diff": -0.001686,
+        "ci": {
+          "season_week": [-0.002286, -0.001075],
+          "team_season": [-0.002719, -0.000686]
+        },
+        "sd": 0.023394,
+        "changed_games": 1790,
+        "detectable": 0.001017,
+        "checks": {
+          "tie_reversed": {
+            "diff": -0.001335,
+            "ci": {
+              "season_week": [-0.001933, -0.000707],
+              "team_season": [-0.002372, -0.000349]
+            }
+          },
+          "harness_games": {
+            "diff": -0.001599,
+            "ci": {
+              "season_week": [-0.002254, -0.000947],
+              "team_season": [-0.002689, -0.000548]
+            }
+          }
+        },
+        "each_season_out": [
+          {
+            "dropped": 2003,
+            "diff": -0.001761,
+            "ci": {
+              "season_week": [-0.002386, -0.001131],
+              "team_season": [-0.002777, -0.000739]
+            }
+          },
+          {
+            "dropped": 2004,
+            "diff": -0.001611,
+            "ci": {
+              "season_week": [-0.002232, -0.000969],
+              "team_season": [-0.002641, -0.000588]
+            }
+          },
+          {
+            "dropped": 2005,
+            "diff": -0.001676,
+            "ci": {
+              "season_week": [-0.002299, -0.001042],
+              "team_season": [-0.002693, -0.000651]
+            }
+          },
+          {
+            "dropped": 2006,
+            "diff": -0.001678,
+            "ci": {
+              "season_week": [-0.002272, -0.001062],
+              "team_season": [-0.002716, -0.000646]
+            }
+          },
+          {
+            "dropped": 2007,
+            "diff": -0.001679,
+            "ci": {
+              "season_week": [-0.002306, -0.00105],
+              "team_season": [-0.002659, -0.000663]
+            }
+          },
+          {
+            "dropped": 2008,
+            "diff": -0.001707,
+            "ci": {
+              "season_week": [-0.002316, -0.001069],
+              "team_season": [-0.002753, -0.000665]
+            }
+          },
+          {
+            "dropped": 2009,
+            "diff": -0.001749,
+            "ci": {
+              "season_week": [-0.00237, -0.00112],
+              "team_season": [-0.002801, -0.000741]
+            }
+          },
+          {
+            "dropped": 2010,
+            "diff": -0.001675,
+            "ci": {
+              "season_week": [-0.002291, -0.001036],
+              "team_season": [-0.0027, -0.00067]
+            }
+          },
+          {
+            "dropped": 2011,
+            "diff": -0.001693,
+            "ci": {
+              "season_week": [-0.002304, -0.001047],
+              "team_season": [-0.002759, -0.000687]
+            }
+          },
+          {
+            "dropped": 2012,
+            "diff": -0.001657,
+            "ci": {
+              "season_week": [-0.002281, -0.001039],
+              "team_season": [-0.002741, -0.000659]
+            }
+          },
+          {
+            "dropped": 2013,
+            "diff": -0.001626,
+            "ci": {
+              "season_week": [-0.00225, -0.000998],
+              "team_season": [-0.002645, -0.000634]
+            }
+          },
+          {
+            "dropped": 2014,
+            "diff": -0.001686,
+            "ci": {
+              "season_week": [-0.002303, -0.001048],
+              "team_season": [-0.00275, -0.00065]
+            }
+          },
+          {
+            "dropped": 2015,
+            "diff": -0.001719,
+            "ci": {
+              "season_week": [-0.002338, -0.001078],
+              "team_season": [-0.002741, -0.000705]
+            }
+          },
+          {
+            "dropped": 2016,
+            "diff": -0.001655,
+            "ci": {
+              "season_week": [-0.002264, -0.001021],
+              "team_season": [-0.002695, -0.000633]
+            }
+          },
+          {
+            "dropped": 2017,
+            "diff": -0.001693,
+            "ci": {
+              "season_week": [-0.002303, -0.001061],
+              "team_season": [-0.00275, -0.000681]
+            }
+          },
+          {
+            "dropped": 2018,
+            "diff": -0.00171,
+            "ci": {
+              "season_week": [-0.002319, -0.001077],
+              "team_season": [-0.002741, -0.000689]
+            }
+          },
+          {
+            "dropped": 2019,
+            "diff": -0.001704,
+            "ci": {
+              "season_week": [-0.00232, -0.001086],
+              "team_season": [-0.002764, -0.000716]
+            }
+          },
+          {
+            "dropped": 2020,
+            "diff": -0.001666,
+            "ci": {
+              "season_week": [-0.002286, -0.00102],
+              "team_season": [-0.002718, -0.000652]
+            }
+          },
+          {
+            "dropped": 2021,
+            "diff": -0.001591,
+            "ci": {
+              "season_week": [-0.002207, -0.000988],
+              "team_season": [-0.002605, -0.000588]
+            }
+          },
+          {
+            "dropped": 2022,
+            "diff": -0.001736,
+            "ci": {
+              "season_week": [-0.002336, -0.001117],
+              "team_season": [-0.002767, -0.00073]
+            }
+          },
+          {
+            "dropped": 2023,
+            "diff": -0.001765,
+            "ci": {
+              "season_week": [-0.002373, -0.001155],
+              "team_season": [-0.002818, -0.000714]
+            }
+          },
+          {
+            "dropped": 2024,
+            "diff": -0.00161,
+            "ci": {
+              "season_week": [-0.002196, -0.000986],
+              "team_season": [-0.002665, -0.00058]
+            }
+          },
+          {
+            "dropped": 2025,
+            "diff": -0.001723,
+            "ci": {
+              "season_week": [-0.002323, -0.001087],
+              "team_season": [-0.002797, -0.000702]
+            }
+          }
+        ],
+        "season_out": {
+          "intervals": 46,
+          "exclude_zero": 46,
+          "min_diff": -0.001765,
+          "max_diff": -0.001591,
+          "seasons": "2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025"
+        },
+        "all_intervals": 52,
+        "all_exclude_zero": 52,
+        "verdict": "better"
+      },
+      "logloss": {
+        "diff": -0.00378,
+        "ci": {
+          "season_week": [-0.005132, -0.002401],
+          "team_season": [-0.00611, -0.00152]
+        },
+        "sd": 0.052634,
+        "changed_games": 1790,
+        "detectable": 0.002295,
+        "checks": {
+          "tie_reversed": {
+            "diff": -0.003011,
+            "ci": {
+              "season_week": [-0.00438, -0.001642],
+              "team_season": [-0.005355, -0.000772]
+            }
+          },
+          "harness_games": {
+            "diff": -0.003602,
+            "ci": {
+              "season_week": [-0.005098, -0.002129],
+              "team_season": [-0.006013, -0.001167]
+            }
+          }
+        },
+        "each_season_out": [
+          {
+            "dropped": 2003,
+            "diff": -0.004005,
+            "ci": {
+              "season_week": [-0.005387, -0.002582],
+              "team_season": [-0.006313, -0.001724]
+            }
+          },
+          {
+            "dropped": 2004,
+            "diff": -0.003625,
+            "ci": {
+              "season_week": [-0.005004, -0.002218],
+              "team_season": [-0.005957, -0.001251]
+            }
+          },
+          {
+            "dropped": 2005,
+            "diff": -0.003748,
+            "ci": {
+              "season_week": [-0.00516, -0.002321],
+              "team_season": [-0.006055, -0.001431]
+            }
+          },
+          {
+            "dropped": 2006,
+            "diff": -0.003756,
+            "ci": {
+              "season_week": [-0.005093, -0.002389],
+              "team_season": [-0.006069, -0.001409]
+            }
+          },
+          {
+            "dropped": 2007,
+            "diff": -0.003751,
+            "ci": {
+              "season_week": [-0.005158, -0.002323],
+              "team_season": [-0.005984, -0.001427]
+            }
+          },
+          {
+            "dropped": 2008,
+            "diff": -0.003759,
+            "ci": {
+              "season_week": [-0.005153, -0.002302],
+              "team_season": [-0.006078, -0.001411]
+            }
+          },
+          {
+            "dropped": 2009,
+            "diff": -0.003905,
+            "ci": {
+              "season_week": [-0.005329, -0.002467],
+              "team_season": [-0.006216, -0.001652]
+            }
+          },
+          {
+            "dropped": 2010,
+            "diff": -0.003809,
+            "ci": {
+              "season_week": [-0.005199, -0.00237],
+              "team_season": [-0.006157, -0.00152]
+            }
+          },
+          {
+            "dropped": 2011,
+            "diff": -0.003786,
+            "ci": {
+              "season_week": [-0.005179, -0.002363],
+              "team_season": [-0.00614, -0.001509]
+            }
+          },
+          {
+            "dropped": 2012,
+            "diff": -0.00374,
+            "ci": {
+              "season_week": [-0.005169, -0.002365],
+              "team_season": [-0.006188, -0.001436]
+            }
+          },
+          {
+            "dropped": 2013,
+            "diff": -0.003627,
+            "ci": {
+              "season_week": [-0.005014, -0.002208],
+              "team_season": [-0.005958, -0.001411]
+            }
+          },
+          {
+            "dropped": 2014,
+            "diff": -0.003799,
+            "ci": {
+              "season_week": [-0.005167, -0.002347],
+              "team_season": [-0.006203, -0.001425]
+            }
+          },
+          {
+            "dropped": 2015,
+            "diff": -0.003853,
+            "ci": {
+              "season_week": [-0.005251, -0.002438],
+              "team_season": [-0.006161, -0.001562]
+            }
+          },
+          {
+            "dropped": 2016,
+            "diff": -0.003698,
+            "ci": {
+              "season_week": [-0.005095, -0.002253],
+              "team_season": [-0.006054, -0.001444]
+            }
+          },
+          {
+            "dropped": 2017,
+            "diff": -0.003773,
+            "ci": {
+              "season_week": [-0.00516, -0.00235],
+              "team_season": [-0.006115, -0.001485]
+            }
+          },
+          {
+            "dropped": 2018,
+            "diff": -0.003842,
+            "ci": {
+              "season_week": [-0.005181, -0.002432],
+              "team_season": [-0.006185, -0.00156]
+            }
+          },
+          {
+            "dropped": 2019,
+            "diff": -0.003772,
+            "ci": {
+              "season_week": [-0.005176, -0.002357],
+              "team_season": [-0.006086, -0.001494]
+            }
+          },
+          {
+            "dropped": 2020,
+            "diff": -0.003724,
+            "ci": {
+              "season_week": [-0.005103, -0.002261],
+              "team_season": [-0.006084, -0.001442]
+            }
+          },
+          {
+            "dropped": 2021,
+            "diff": -0.003611,
+            "ci": {
+              "season_week": [-0.004985, -0.00222],
+              "team_season": [-0.005969, -0.001342]
+            }
+          },
+          {
+            "dropped": 2022,
+            "diff": -0.003899,
+            "ci": {
+              "season_week": [-0.005237, -0.002502],
+              "team_season": [-0.006201, -0.001614]
+            }
+          },
+          {
+            "dropped": 2023,
+            "diff": -0.003976,
+            "ci": {
+              "season_week": [-0.005349, -0.002606],
+              "team_season": [-0.006292, -0.001626]
+            }
+          },
+          {
+            "dropped": 2024,
+            "diff": -0.003621,
+            "ci": {
+              "season_week": [-0.004983, -0.00218],
+              "team_season": [-0.00598, -0.001257]
+            }
+          },
+          {
+            "dropped": 2025,
+            "diff": -0.003854,
+            "ci": {
+              "season_week": [-0.005222, -0.002436],
+              "team_season": [-0.006308, -0.001542]
+            }
+          }
+        ],
+        "season_out": {
+          "intervals": 46,
+          "exclude_zero": 46,
+          "min_diff": -0.004005,
+          "max_diff": -0.003611,
+          "seasons": "2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025"
+        },
+        "all_intervals": 52,
+        "all_exclude_zero": 52,
+        "verdict": "better"
+      }
+    }
+  },
+  "own_size": {
+    "games": 4418,
+    "first": 2009,
+    "last": 2025,
+    "by_season": [
+      {
+        "season": 2009,
+        "live": 0.878451,
+        "backtest": 2.941943
+      },
+      {
+        "season": 2010,
+        "live": 0.860646,
+        "backtest": 2.70277
+      },
+      {
+        "season": 2011,
+        "live": 1.116389,
+        "backtest": 2.786395
+      },
+      {
+        "season": 2012,
+        "live": 1.31157,
+        "backtest": 2.830116
+      },
+      {
+        "season": 2013,
+        "live": 1.12376,
+        "backtest": 3.027794
+      },
+      {
+        "season": 2014,
+        "live": 0.946124,
+        "backtest": 3.181639
+      },
+      {
+        "season": 2015,
+        "live": 1.146141,
+        "backtest": 3.173989
+      },
+      {
+        "season": 2016,
+        "live": 1.067312,
+        "backtest": 3.106557
+      },
+      {
+        "season": 2017,
+        "live": 1.147264,
+        "backtest": 3.192101
+      },
+      {
+        "season": 2018,
+        "live": 1.279852,
+        "backtest": 3.183834
+      },
+      {
+        "season": 2019,
+        "live": 1.230853,
+        "backtest": 3.130416
+      },
+      {
+        "season": 2020,
+        "live": 1.208317,
+        "backtest": 3.089307
+      },
+      {
+        "season": 2021,
+        "live": 1.222971,
+        "backtest": 3.132675
+      },
+      {
+        "season": 2022,
+        "live": 1.354742,
+        "backtest": 3.289984
+      },
+      {
+        "season": 2023,
+        "live": 1.514253,
+        "backtest": 3.181282
+      },
+      {
+        "season": 2024,
+        "live": 1.525765,
+        "backtest": 3.040524
+      },
+      {
+        "season": 2025,
+        "live": 1.591174,
+        "backtest": 3.135559
+      }
+    ],
+    "brier": {
+      "diff": 0.000883,
+      "ci": {
+        "season_week": [-0.000268, 0.002164],
+        "team_season": [-0.001046, 0.002926]
+      },
+      "sd": 0.039198,
+      "changed_games": 2522,
+      "detectable": 0.001986,
+      "checks": {
+        "tie_reversed": {
+          "diff": 0.000337,
+          "ci": {
+            "season_week": [-0.000623, 0.001299],
+            "team_season": [-0.001318, 0.002011]
+          }
+        },
+        "harness_games": {
+          "diff": 0.000812,
+          "ci": {
+            "season_week": [-0.000412, 0.00214],
+            "team_season": [-0.001302, 0.002994]
+          }
+        }
+      },
+      "each_season_out": [
+        {
+          "dropped": 2009,
+          "diff": 0.000975,
+          "ci": {
+            "season_week": [-0.000242, 0.002316],
+            "team_season": [-0.000988, 0.003033]
+          }
+        },
+        {
+          "dropped": 2010,
+          "diff": 0.000881,
+          "ci": {
+            "season_week": [-0.000343, 0.002208],
+            "team_season": [-0.0011, 0.003098]
+          }
+        },
+        {
+          "dropped": 2011,
+          "diff": 0.000937,
+          "ci": {
+            "season_week": [-0.000275, 0.00225],
+            "team_season": [-0.001101, 0.003067]
+          }
+        },
+        {
+          "dropped": 2012,
+          "diff": 0.000641,
+          "ci": {
+            "season_week": [-0.000595, 0.001939],
+            "team_season": [-0.001423, 0.002845]
+          }
+        },
+        {
+          "dropped": 2013,
+          "diff": 0.000584,
+          "ci": {
+            "season_week": [-0.000608, 0.00185],
+            "team_season": [-0.001398, 0.002669]
+          }
+        },
+        {
+          "dropped": 2014,
+          "diff": 0.000932,
+          "ci": {
+            "season_week": [-0.000321, 0.002205],
+            "team_season": [-0.001159, 0.00303]
+          }
+        },
+        {
+          "dropped": 2015,
+          "diff": 0.00086,
+          "ci": {
+            "season_week": [-0.000373, 0.002183],
+            "team_season": [-0.001115, 0.002923]
+          }
+        },
+        {
+          "dropped": 2016,
+          "diff": 0.000802,
+          "ci": {
+            "season_week": [-0.000442, 0.002096],
+            "team_season": [-0.001277, 0.002836]
+          }
+        },
+        {
+          "dropped": 2017,
+          "diff": 0.000955,
+          "ci": {
+            "season_week": [-0.000271, 0.002216],
+            "team_season": [-0.001089, 0.003042]
+          }
+        },
+        {
+          "dropped": 2018,
+          "diff": 0.000866,
+          "ci": {
+            "season_week": [-0.000306, 0.002163],
+            "team_season": [-0.001078, 0.002935]
+          }
+        },
+        {
+          "dropped": 2019,
+          "diff": 0.000871,
+          "ci": {
+            "season_week": [-0.000267, 0.002116],
+            "team_season": [-0.001125, 0.003013]
+          }
+        },
+        {
+          "dropped": 2020,
+          "diff": 0.000801,
+          "ci": {
+            "season_week": [-0.000419, 0.00211],
+            "team_season": [-0.00119, 0.002878]
+          }
+        },
+        {
+          "dropped": 2021,
+          "diff": 0.000729,
+          "ci": {
+            "season_week": [-0.000531, 0.002081],
+            "team_season": [-0.001265, 0.00285]
+          }
+        },
+        {
+          "dropped": 2022,
+          "diff": 0.001197,
+          "ci": {
+            "season_week": [0.000029, 0.002426],
+            "team_season": [-0.000843, 0.003247]
+          }
+        },
+        {
+          "dropped": 2023,
+          "diff": 0.001094,
+          "ci": {
+            "season_week": [-0.000124, 0.002387],
+            "team_season": [-0.000896, 0.003221]
+          }
+        },
+        {
+          "dropped": 2024,
+          "diff": 0.000773,
+          "ci": {
+            "season_week": [-0.00044, 0.001992],
+            "team_season": [-0.001187, 0.002866]
+          }
+        },
+        {
+          "dropped": 2025,
+          "diff": 0.001121,
+          "ci": {
+            "season_week": [-0.000094, 0.002361],
+            "team_season": [-0.000853, 0.003171]
+          }
+        }
+      ],
+      "season_out": {
+        "intervals": 34,
+        "exclude_zero": 0,
+        "min_diff": 0.000584,
+        "max_diff": 0.001197,
+        "seasons": ""
+      },
+      "all_intervals": 40,
+      "all_exclude_zero": 0,
+      "verdict": "cannot be told apart"
+    },
+    "logloss": {
+      "diff": 0.001842,
+      "ci": {
+        "season_week": [-0.000835, 0.004698],
+        "team_season": [-0.002668, 0.006437]
+      },
+      "sd": 0.088645,
+      "changed_games": 2522,
+      "detectable": 0.004552,
+      "checks": {
+        "tie_reversed": {
+          "diff": 0.000691,
+          "ci": {
+            "season_week": [-0.001409, 0.002855],
+            "team_season": [-0.002976, 0.00444]
+          }
+        },
+        "harness_games": {
+          "diff": 0.001761,
+          "ci": {
+            "season_week": [-0.001079, 0.004736],
+            "team_season": [-0.003116, 0.006722]
+          }
+        }
+      },
+      "each_season_out": [
+        {
+          "dropped": 2009,
+          "diff": 0.001996,
+          "ci": {
+            "season_week": [-0.000768, 0.004994],
+            "team_season": [-0.002448, 0.006769]
+          }
+        },
+        {
+          "dropped": 2010,
+          "diff": 0.00193,
+          "ci": {
+            "season_week": [-0.000835, 0.004855],
+            "team_season": [-0.002611, 0.00682]
+          }
+        },
+        {
+          "dropped": 2011,
+          "diff": 0.001951,
+          "ci": {
+            "season_week": [-0.000817, 0.004839],
+            "team_season": [-0.002688, 0.006692]
+          }
+        },
+        {
+          "dropped": 2012,
+          "diff": 0.001394,
+          "ci": {
+            "season_week": [-0.001422, 0.004312],
+            "team_season": [-0.003233, 0.006311]
+          }
+        },
+        {
+          "dropped": 2013,
+          "diff": 0.001142,
+          "ci": {
+            "season_week": [-0.001559, 0.003937],
+            "team_season": [-0.003368, 0.005789]
+          }
+        },
+        {
+          "dropped": 2014,
+          "diff": 0.001993,
+          "ci": {
+            "season_week": [-0.0008, 0.004884],
+            "team_season": [-0.002709, 0.006628]
+          }
+        },
+        {
+          "dropped": 2015,
+          "diff": 0.001763,
+          "ci": {
+            "season_week": [-0.001005, 0.004736],
+            "team_season": [-0.002693, 0.00639]
+          }
+        },
+        {
+          "dropped": 2016,
+          "diff": 0.001629,
+          "ci": {
+            "season_week": [-0.001173, 0.004608],
+            "team_season": [-0.003023, 0.006223]
+          }
+        },
+        {
+          "dropped": 2017,
+          "diff": 0.001927,
+          "ci": {
+            "season_week": [-0.0009, 0.004759],
+            "team_season": [-0.00261, 0.00669]
+          }
+        },
+        {
+          "dropped": 2018,
+          "diff": 0.001818,
+          "ci": {
+            "season_week": [-0.000862, 0.004685],
+            "team_season": [-0.002651, 0.00639]
+          }
+        },
+        {
+          "dropped": 2019,
+          "diff": 0.001716,
+          "ci": {
+            "season_week": [-0.000837, 0.004541],
+            "team_season": [-0.00287, 0.006553]
+          }
+        },
+        {
+          "dropped": 2020,
+          "diff": 0.001639,
+          "ci": {
+            "season_week": [-0.001174, 0.004523],
+            "team_season": [-0.002968, 0.00637]
+          }
+        },
+        {
+          "dropped": 2021,
+          "diff": 0.001554,
+          "ci": {
+            "season_week": [-0.001184, 0.004544],
+            "team_season": [-0.002959, 0.006383]
+          }
+        },
+        {
+          "dropped": 2022,
+          "diff": 0.002564,
+          "ci": {
+            "season_week": [-0.000129, 0.005297],
+            "team_season": [-0.001969, 0.007192]
+          }
+        },
+        {
+          "dropped": 2023,
+          "diff": 0.002347,
+          "ci": {
+            "season_week": [-0.000431, 0.005297],
+            "team_season": [-0.002242, 0.007174]
+          }
+        },
+        {
+          "dropped": 2024,
+          "diff": 0.001576,
+          "ci": {
+            "season_week": [-0.001146, 0.00426],
+            "team_season": [-0.002943, 0.006188]
+          }
+        },
+        {
+          "dropped": 2025,
+          "diff": 0.002386,
+          "ci": {
+            "season_week": [-0.000302, 0.00515],
+            "team_season": [-0.002103, 0.007019]
+          }
+        }
+      ],
+      "season_out": {
+        "intervals": 34,
+        "exclude_zero": 0,
+        "min_diff": 0.001142,
+        "max_diff": 0.002564,
+        "seasons": ""
+      },
+      "all_intervals": 40,
+      "all_exclude_zero": 0,
+      "verdict": "cannot be told apart"
+    },
+    "scores": {
+      "live": 0.219334,
+      "backtest": 0.218451,
+      "removed": 0.220602
+    },
+    "all_seasons": {
+      "live": 1.67336,
+      "backtest": 3.073065
+    }
+  },
+  "shortfall": {
+    "both": {
+      "team_games": 2017,
+      "points": 2.808164,
+      "ci": {
+        "season_week": [2.122565, 3.502852],
+        "team_season": [1.684379, 4.015819]
+      }
+    },
+    "live_only": {
+      "team_games": 2929,
+      "points": 0.273035,
+      "ci": {
+        "season_week": [-0.293957, 0.849905],
+        "team_season": [-0.829099, 1.326847]
+      }
+    },
+    "backtest_only": {
+      "team_games": 235,
+      "points": 0.379078,
+      "ci": {
+        "season_week": [-1.464243, 2.10218],
+        "team_season": [-2.441633, 3.374597]
+      }
+    }
+  },
+  "parts": {
+    "all": {
+      "games": 5953,
+      "live_any": 3900,
+      "backtest_any": 2021,
+      "live_sides": 4946,
+      "backtest_sides": 2252,
+      "both_sides": 2017,
+      "changed": 2309,
+      "diff": 0.000608,
+      "ci": {
+        "season_week": [-0.000094, 0.001357],
+        "team_season": [-0.000622, 0.001937]
+      }
+    },
+    "week_1": {
+      "games": 364,
+      "live_any": 189,
+      "backtest_any": 189,
+      "live_sides": 228,
+      "backtest_sides": 228,
+      "both_sides": 228,
+      "changed": 0,
+      "diff": 0,
+      "ci": {}
+    },
+    "weeks_2_6": {
+      "games": 1717,
+      "live_any": 1001,
+      "backtest_any": 338,
+      "live_sides": 1233,
+      "backtest_sides": 355,
+      "both_sides": 298,
+      "changed": 697,
+      "diff": 0.00071,
+      "ci": {
+        "season_week": [-0.000874, 0.002197],
+        "team_season": [-0.001754, 0.003164]
+      }
+    },
+    "weeks_7_12": {
+      "games": 1973,
+      "live_any": 1324,
+      "backtest_any": 665,
+      "live_sides": 1663,
+      "backtest_sides": 731,
+      "both_sides": 651,
+      "changed": 805,
+      "diff": 0.00047,
+      "ci": {
+        "season_week": [-0.00069, 0.001631],
+        "team_season": [-0.001675, 0.002693]
+      }
+    },
+    "weeks_13_on": {
+      "games": 1899,
+      "live_any": 1386,
+      "backtest_any": 829,
+      "live_sides": 1822,
+      "backtest_sides": 938,
+      "both_sides": 840,
+      "changed": 807,
+      "diff": 0.000776,
+      "ci": {
+        "season_week": [-0.000578, 0.002083],
+        "team_season": [-0.001376, 0.002996]
+      }
+    }
+  },
+  "calibration": {
+    "removed": {
+      "home_wins": 3335,
+      "mean_forecast": 56.560895,
+      "pct": 56.022174,
+      "bins": [
+        {
+          "from": 0,
+          "to": 20,
+          "games": 51,
+          "won_pct": 25.490196,
+          "forecast_pct": 16.351167
+        },
+        {
+          "from": 20,
+          "to": 40,
+          "games": 828,
+          "won_pct": 31.15942,
+          "forecast_pct": 32.602329
+        },
+        {
+          "from": 40,
+          "to": 60,
+          "games": 2514,
+          "won_pct": 49.56245,
+          "forecast_pct": 50.857658
+        },
+        {
+          "from": 60,
+          "to": 80,
+          "games": 2209,
+          "won_pct": 68.718877,
+          "forecast_pct": 68.549986
+        },
+        {
+          "from": 80,
+          "to": 100,
+          "games": 351,
+          "won_pct": 85.470085,
+          "forecast_pct": 84.317099
+        }
+      ]
+    },
+    "live": {
+      "home_wins": 3335,
+      "mean_forecast": 56.478213,
+      "pct": 56.022174,
+      "bins": [
+        {
+          "from": 0,
+          "to": 20,
+          "games": 81,
+          "won_pct": 22.222222,
+          "forecast_pct": 16.202772
+        },
+        {
+          "from": 20,
+          "to": 40,
+          "games": 914,
+          "won_pct": 32.275711,
+          "forecast_pct": 32.229047
+        },
+        {
+          "from": 40,
+          "to": 60,
+          "games": 2364,
+          "won_pct": 49.830795,
+          "forecast_pct": 50.620551
+        },
+        {
+          "from": 60,
+          "to": 80,
+          "games": 2155,
+          "won_pct": 67.981439,
+          "forecast_pct": 68.919032
+        },
+        {
+          "from": 80,
+          "to": 100,
+          "games": 439,
+          "won_pct": 86.332574,
+          "forecast_pct": 84.869096
+        }
+      ]
+    },
+    "backtest": {
+      "home_wins": 3335,
+      "mean_forecast": 56.501954,
+      "pct": 56.022174,
+      "bins": [
+        {
+          "from": 0,
+          "to": 20,
+          "games": 76,
+          "won_pct": 19.736842,
+          "forecast_pct": 16.488341
+        },
+        {
+          "from": 20,
+          "to": 40,
+          "games": 874,
+          "won_pct": 32.265446,
+          "forecast_pct": 32.434681
+        },
+        {
+          "from": 40,
+          "to": 60,
+          "games": 2419,
+          "won_pct": 49.276561,
+          "forecast_pct": 50.684629
+        },
+        {
+          "from": 60,
+          "to": 80,
+          "games": 2172,
+          "won_pct": 68.830571,
+          "forecast_pct": 68.720031
+        },
+        {
+          "from": 80,
+          "to": 100,
+          "games": 412,
+          "won_pct": 85.194175,
+          "forecast_pct": 84.682237
+        }
+      ]
+    }
+  },
+  "standin": {
+    "games": 5013,
+    "same_adjustment": 3874,
+    "chart_adjusted": 1249,
+    "listed_adjusted": 1510,
+    "chart_minus_listed": 0.001222,
+    "ci": {
+      "season_week": [0.000662, 0.001796],
+      "team_season": [0.000246, 0.002238]
+    },
+    "established_teams": 32,
+    "established_same": 31,
+    "exploratory": {
+      "chart_minus_removed": {
+        "diff": -0.000414,
+        "ci": {
+          "season_week": [-0.001028, 0.000221],
+          "team_season": [-0.001484, 0.000603]
+        }
+      },
+      "listed_minus_removed": {
+        "diff": -0.001636,
+        "ci": {
+          "season_week": [-0.002294, -0.000979],
+          "team_season": [-0.002757, -0.000554]
+        }
+      },
+      "live_listed_minus_chart": {
+        "diff": -0.000652,
+        "ci": {
+          "season_week": [-0.001532, 0.000273],
+          "team_season": [-0.002203, 0.000868]
+        }
+      }
+    }
+  },
+  "games_needed": 243541
+}

@@ -1,0 +1,81 @@
+{
+  "skill_version": "v1.3",
+  "issue": 490,
+  "seed": 490,
+  "base": "9939f5bd",
+  "question": "On 2026 games, did forecasts made with the live quarterback-backup rule score differently from the same forecasts under the backtested rule?",
+  "unit": "game",
+  "population": "2026 regular season, LOGGED_PREGAME, refreshed before kickoff, final score, ties left out of scoring",
+  "primary": "brier: as_made - backtest_rule",
+  "secondary": [
+    "brier: as_made - removed",
+    "brier: backtest_rule - removed",
+    "log loss: the same three pairs",
+    "brier and log loss: games with an always-flagged offseason-change team vs the rest"
+  ],
+  "smallest_difference": {
+    "brier": 0.0002,
+    "why": "same bar as NFL_analytics#484; about half the gain of the 2026-11-30 sigma change"
+  },
+  "blocks": [
+    "week",
+    "team"
+  ],
+  "checks": [
+    "all",
+    "pregame_starter",
+    "each_week_out"
+  ],
+  "n_boot": 2000,
+  "level": 95,
+  "penalty_pts": 1.6,
+  "known_scores": [
+    "config.R: Brier 0.245644 without, 0.245437 with the adjustment, 2003-2025, backtest rule",
+    "live_qb_rosters.json: in-game model log loss 0.4950 and 0.4958, 30 games of 2026",
+    "config.R, sigma comment (added by amendment 5): all 177 completed 2026 games before 2026-11-30, Brier 0.21911 and 0.21858, log loss 0.62640 and 0.62393; 29 of them are scored here",
+    "published week 1 forecasts and results of NE_SEA, SF_LA, CHI_CAR (outside the population)"
+  ],
+  "data_files": {
+    "log": {
+      "file": "prediction_accuracy_log.rds",
+      "bytes": 37709,
+      "md5": "4d5f60f394a96a1b626ada955090a186"
+    },
+    "schedules": {
+      "file": "schedules_cache.rds",
+      "bytes": 397181,
+      "md5": "91e710ef234af5d17428d0117c938663"
+    },
+    "depth_2025": {
+      "file": "depth_charts_2025.rds",
+      "bytes": 7970199,
+      "md5": "2cc0bf5e5e59408b4b12f862fac29c41"
+    },
+    "pbp_2026": {
+      "file": "nfl_pbp_2026.rds",
+      "bytes": 13591949,
+      "md5": "2caebf8c956da8fb510be8d4d8811490"
+    },
+    "snaps": {
+      "file": "snap_counts_cache.rds",
+      "bytes": 294855,
+      "md5": "04b9b63bd1d621c09eb3bd0f0e4c5a72"
+    }
+  },
+  "rehearsal": "synthetic games only",
+  "upper_bound": "backtest_rule uses the game's own starter as listed after the game",
+  "amendment_3_files": {
+    "rosters": {
+      "file": "rosters_cache.rds",
+      "bytes": 373513,
+      "md5": "44e09c63b3ce62a8df213154b99e2b32"
+    }
+  },
+  "amendment_6_files": {
+    "depth_2026": {
+      "file": "download-2026/depth_charts_2026.rds",
+      "bytes": 14116750,
+      "md5": "58a0330d721a4dbbe80a2f1763d2efee"
+    }
+  }
+}

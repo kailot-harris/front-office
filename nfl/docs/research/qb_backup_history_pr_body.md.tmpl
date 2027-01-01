@@ -1,0 +1,50 @@
+Part of kailot-harris/NFL_analytics#{{settings.issue}}. Research record behind kailot-harris/NFL_analytics#496, which is merged.
+
+## What
+- **Research only.** Two studies of the quarterback-backup adjustment ({{facts.points}} points), with their data tables, scripts, tests and reviews. Nothing in the forecast, pipeline, config or site changes.
+- **The question.** Until kailot-harris/NFL_analytics#496 the live forecast compared this week's starter with last season's usual starter. The backtest compared with this season's earlier games. Did that matter for the scores?
+- **2003 to 2025: the two rules {{pairs.live_vs_backtest.brier.verdict}}.** {{population.scored|big}} games, upper bound, not blind. Brier, live minus backtested: {{pairs.live_vs_backtest.brier.diff|%+.4f}}; {{settings.level}}% interval {{pairs.live_vs_backtest.brier.ci.season_week.1|%+.4f}} to {{pairs.live_vs_backtest.brier.ci.season_week.2|%+.4f}} ({{population.blocks.season_week}} season-week blocks) and {{pairs.live_vs_backtest.brier.ci.team_season.1|%+.4f}} to {{pairs.live_vs_backtest.brier.ci.team_season.2|%+.4f}} ({{population.blocks.team_season}} team-season blocks). Detectable size {{pairs.live_vs_backtest.brier.detectable|%.4f}}; {{pairs.live_vs_backtest.brier.all_exclude_zero}} of {{pairs.live_vs_backtest.brier.all_intervals}} pre-set intervals leaves out zero.
+- **2026: the two rules {{r26.primary.verdict}}, and there are too few games.** {{r26.population.scored}} games, upper bound. Brier, as made minus backtested: {{r26.pairs.made_vs_backtest.brier.diff|%+.4f}}; {{r26.pairs.made_vs_backtest.brier.ci.week.1|%+.4f}} to {{r26.pairs.made_vs_backtest.brier.ci.week.2|%+.4f}} ({{r26.population.weeks}} week blocks, optimistic) and {{r26.pairs.made_vs_backtest.brier.ci.team.1|%+.4f}} to {{r26.pairs.made_vs_backtest.brier.ci.team.2|%+.4f}} ({{r26.population.teams}} team blocks). Detectable size {{r26.pairs.made_vs_backtest.brier.detectable|%.4f}}. With starters from play-by-play (exploratory) the sign changes: {{r26.pbp_starters.brier.diff|%+.4f}}, {{r26.pbp_starters.brier.ci.week.1|%+.4f}} to {{r26.pbp_starters.brier.ci.week.2|%+.4f}} (week blocks, optimistic) and {{r26.pbp_starters.brier.ci.team.1|%+.4f}} to {{r26.pbp_starters.brier.ci.team.2|%+.4f}} (team blocks). On real depth charts (exploratory) it is {{r26.chart_2026.at_forecast.brier.diff|%+.4f}}, {{r26.chart_2026.at_forecast.brier.ci.week.1|%+.4f}} to {{r26.chart_2026.at_forecast.brier.ci.week.2|%+.4f}} (week blocks, optimistic) and {{r26.chart_2026.at_forecast.brier.ci.team.1|%+.4f}} to {{r26.chart_2026.at_forecast.brier.ci.team.2|%+.4f}} (team blocks).
+- **Where to start:** `docs/research/qb_backup_history_study.md`, then `docs/research/qb_backup_rule_study.md`.
+
+Lower is better. Intervals are {{settings.level}}%.
+
+| 2003 to 2025 | Games adjusted | Brier | Season-week blocks | Team-season blocks | Log loss |
+|---|---|---|---|---|---|
+| Live rule | {{versions.live.games.adjusted|big}} of {{population.scored|big}} | {{versions.live.brier.mean|%.4f}} | {{versions.live.brier.ci.season_week.1|%.4f}} to {{versions.live.brier.ci.season_week.2|%.4f}} | {{versions.live.brier.ci.team_season.1|%.4f}} to {{versions.live.brier.ci.team_season.2|%.4f}} | {{versions.live.logloss.mean|%.4f}} |
+| Backtested rule | {{versions.backtest.games.adjusted|big}} of {{population.scored|big}} | {{versions.backtest.brier.mean|%.4f}} | {{versions.backtest.brier.ci.season_week.1|%.4f}} to {{versions.backtest.brier.ci.season_week.2|%.4f}} | {{versions.backtest.brier.ci.team_season.1|%.4f}} to {{versions.backtest.brier.ci.team_season.2|%.4f}} | {{versions.backtest.logloss.mean|%.4f}} |
+| No adjustment | {{versions.removed.games.adjusted|big}} of {{population.scored|big}} | {{versions.removed.brier.mean|%.4f}} | {{versions.removed.brier.ci.season_week.1|%.4f}} to {{versions.removed.brier.ci.season_week.2|%.4f}} | {{versions.removed.brier.ci.team_season.1|%.4f}} to {{versions.removed.brier.ci.team_season.2|%.4f}} | {{versions.removed.logloss.mean|%.4f}} |
+
+| 2026 | Games adjusted | Brier | Week blocks (optimistic) | Team blocks | Log loss |
+|---|---|---|---|---|---|
+| As made (live rule) | {{r26.versions.as_made.games.adjusted|big}} of {{r26.population.scored|big}} | {{r26.versions.as_made.brier.mean|%.4f}} | {{r26.versions.as_made.brier.ci.week.1|%.4f}} to {{r26.versions.as_made.brier.ci.week.2|%.4f}} | {{r26.versions.as_made.brier.ci.team.1|%.4f}} to {{r26.versions.as_made.brier.ci.team.2|%.4f}} | {{r26.versions.as_made.logloss.mean|%.4f}} |
+| Backtested rule, listed starters | {{r26.versions.backtest_rule.games.adjusted|big}} of {{r26.population.scored|big}} | {{r26.versions.backtest_rule.brier.mean|%.4f}} | {{r26.versions.backtest_rule.brier.ci.week.1|%.4f}} to {{r26.versions.backtest_rule.brier.ci.week.2|%.4f}} | {{r26.versions.backtest_rule.brier.ci.team.1|%.4f}} to {{r26.versions.backtest_rule.brier.ci.team.2|%.4f}} | {{r26.versions.backtest_rule.logloss.mean|%.4f}} |
+| No adjustment | {{r26.versions.removed.games.adjusted|big}} of {{r26.population.scored|big}} | {{r26.versions.removed.brier.mean|%.4f}} | {{r26.versions.removed.brier.ci.week.1|%.4f}} to {{r26.versions.removed.brier.ci.week.2|%.4f}} | {{r26.versions.removed.brier.ci.team.1|%.4f}} to {{r26.versions.removed.brier.ci.team.2|%.4f}} | {{r26.versions.removed.logloss.mean|%.4f}} |
+
+## Why
+The live and backtested rules differed, and nobody knew whether it changed the scores. The studies do not show that either rule scores better. The recommendation was to align them for consistency, with no claim about accuracy; the owner accepted it, and that is what kailot-harris/NFL_analytics#496 did. This PR keeps the evidence for that decision on `main`.
+
+## Checks
+- `Rscript tools/qb_backup_history_render.R --check` and `Rscript tools/qb_backup_rule_render.R --check` pass: every result here comes from the studies' JSON files.
+- `tests/test_qb_backup_history.R`, `tests/test_qb_backup_rule.R`, `tests/test_qb_backup_history_render.R` and `tests/test_qb_backup_rule_render.R` pass.
+- The production harness's score was reproduced before anything new was scored, on the code of the source commit. That check uses the harness's own mean of plays and club codes, so its margin differs slightly from the scored one (reason in the write-up).
+- Second derivation in separate Python code: {{v.figures_compared}} figures for 2003 to 2025 and {{v26.figures_compared}} for 2026, {{v.differences}} and {{v26.differences}} differ. It caught all planted errors.
+- Hand-check: {{facts.handcheck.games}} games for 2003 to 2025, all {{v26.handcheck.read}} final games for 2026, read by the session that wrote the study ({{v26.handcheck.read_later}} of them after the pull request review).
+- Independent reviews: `docs/research/qb_backup_history_review.md` and `docs/research/qb_backup_rule_review.md`. A second review read the corrections and this text; its findings and the fixes are at the end of the first file.
+- `cd web && npm run prepush` passes in {{facts.prepush.seconds}} seconds, on `{{facts.prepush.commit}}`: {{facts.prepush.r_files}} selected R test files, types, lint and vitest. It was run again on the pushed commit, which differs only in this Checks section and its records.
+- Fabrication guard (`check_fabrication_idioms.mjs`, aggregator repo): no violation, empty allow-list. Under their real names it selects only `tools/qb_backup_rule_study.R`, so the two functions files and all study, export and render scripts were also scanned as copies under names it selects. The Python scripts and tests were not scanned.
+- **Not checked:** the scores on today's production code, which has changed since; the live rule on depth charts before 2026; how many listed starters are wrong; a hand-check of the 2026 chart and play-by-play versions. The full lists are in the write-ups.
+
+## Merge danger
+**Door:** two-way. It adds files under `docs/research`, `R`, `tools` and `tests`, and two rows in `docs/research/STUDIES.md`; a revert removes them.
+**Blast radius:** none found on the scheduled tasks, published data or web deploy: no production script loads the new files. CI runs the new tests on changes that start its R job. No sibling PR is needed.
+
+## Worth knowing
+- The backtested rule cannot be told apart from no adjustment on real depth charts in {{standin.games|big}} games of 2003 to 2024 (exploratory): {{standin.exploratory.chart_minus_removed.diff|%+.4f}} Brier, {{standin.exploratory.chart_minus_removed.ci.season_week.1|%+.4f}} to {{standin.exploratory.chart_minus_removed.ci.season_week.2|%+.4f}} (season-week blocks) and {{standin.exploratory.chart_minus_removed.ci.team_season.1|%+.4f}} to {{standin.exploratory.chart_minus_removed.ci.team_season.2|%+.4f}} (team-season blocks). With listed starters, over all scored games of 2003 to 2025, it scores {{pairs.backtest_vs_removed.brier.verdict}} than no adjustment: {{pairs.backtest_vs_removed.brier.diff|%+.4f}} Brier, {{pairs.backtest_vs_removed.brier.ci.season_week.1|%+.4f}} to {{pairs.backtest_vs_removed.brier.ci.season_week.2|%+.4f}} (season-week blocks) and {{pairs.backtest_vs_removed.brier.ci.team_season.1|%+.4f}} to {{pairs.backtest_vs_removed.brier.ci.team_season.2|%+.4f}} (team-season blocks); upper bound, not blind.
+- **Two "games needed" figures, not comparable.** About {{games_needed|big}} (2003 to 2025) comes from the widest block interval, which counts games in a block as related. About {{v26.games_needed_rounded|big}} (2026) uses the standard deviation of single-game differences and treats games as independent.
+- The schedule file lists the wrong starter in some games, so the figures for 2003 to 2025 carry errors of unknown number.
+- **Keep the branch `research/490-live-qb-rule` after the squash merge.** The commits the write-ups cite (`{{audit.source_commit}}`, `{{r26.audit.source_commit}}`, `{{r26.audit.rules_commit}}`) live there, not on `main`.
+
+Merge only with `tools/merge_when_green.sh <pr> <reviewed-head-sha>`, after the owner approves.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
