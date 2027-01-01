@@ -868,8 +868,8 @@ CACHE_TURNOVER_HISTORY <- file.path(CACHE_DIR, "turnover_margin_history.rds")
 # WEB_DATA_FILES is the list of published datasets the daily pipeline regenerates on every
 # run. tools/publish_web.R checks each one (Assertion A: mtime after run start; Assertion F:
 # embedded `generated_at` at or after run start), so a member that is not refreshed blocks the
-# publish. run_full_pipeline.R declares these files as stage outputs: the exporter stage
-# declares every member except WEB_JSON_COACHING_PROFILES, which its own stage declares.
+# publish. run_full_pipeline.R declares each of these files as the output of exactly one stage,
+# the one that writes it (tests/test_stage_outputs.R).
 #
 # WEB_JSON_COACHING_PROFILES is a member since NFL_analytics#171. coaching_profiles.json used
 # to be a hand-typed file the exporter republished verbatim; it is now written on every run by

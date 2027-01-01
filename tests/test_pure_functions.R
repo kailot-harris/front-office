@@ -95,7 +95,7 @@ exporter_src <- paste(readLines("export_web_datasets.R", warn = FALSE), collapse
 ok("CFG-6 build_coaching_dataset.R is a pipeline stage and the exporter no longer republishes coaching_profiles.json",
    grepl('run_stage("build_coaching_dataset.R"', pipeline_src, fixed = TRUE) &&
      grepl("output = WEB_JSON_COACHING_PROFILES", pipeline_src, fixed = TRUE) &&
-     grepl("setdiff(WEB_DATA_FILES, c(WEB_JSON_COACHING_PROFILES, WEB_LIVE_LAYER_FILES))", pipeline_src, fixed = TRUE) &&
+     grepl("setdiff(WEB_DATA_FILES, c(WEB_JSON_COACHING_PROFILES,", pipeline_src, fixed = TRUE) &&
      !grepl('republish_json_verbatim("coaching_profiles.json"', exporter_src, fixed = TRUE),
    "stage wired; verbatim republish removed")
 
