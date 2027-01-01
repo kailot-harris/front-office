@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { MatchupGame } from '@/lib/matchupTypes';
 import type { MomentumPayload } from '@/lib/momentumTypes';
 import type { TeamShotDefenceFile } from '@/lib/teamShotDefenceTypes';
@@ -227,6 +227,31 @@ describe('buildTeamReport', () => {
   });
 });
 
+/**
+ * Runs `body` with each file read from disk once. readTeamReport reads its files
+ * again for every team, which over 30 teams can pass the test's time limit on a
+ * busy machine (kailot-harris/NBA_analytics#725). Each call still parses its own
+ * copy, and the site build reads as before.
+ */
+function readingEachFileOnce(body: () => void): void {
+  const read = fs.readFileSync;
+  const seen = new Map<string, ReturnType<typeof read>>();
+  const spy = vi.spyOn(fs, 'readFileSync').mockImplementation((file, options) => {
+    const key = `${String(file)}|${JSON.stringify(options)}`;
+    let content = seen.get(key);
+    if (content === undefined) {
+      content = read(file, options);
+      seen.set(key, content);
+    }
+    return content;
+  });
+  try {
+    body();
+  } finally {
+    spy.mockRestore();
+  }
+}
+
 describe('readTeamReport on the published files', () => {
   const momentum = readData<MomentumPayload>('momentum_board.json');
   const teams = readCrosswalkTeams().map((t) => t.team);
@@ -234,71 +259,73 @@ describe('readTeamReport on the published files', () => {
   const slates = readData<{ matchups: MatchupGame[] }>('matchups_slates.json');
 
   it('matches the source files for every team', () => {
-    expect(teams).toHaveLength(30);
-    for (const team of teams) {
-      const r = readTeamReport(team);
-      expect(r.figures.map((f) => f.key), team).toEqual(KEYS);
+    readingEachFileOnce(() => {
+      expect(teams).toHaveLength(30);
+      for (const team of teams) {
+        const r = readTeamReport(team);
+        expect(r.figures.map((f) => f.key), team).toEqual(KEYS);
 
-      const row = momentum.boards['18'].rows.find((x) => x.team === team);
-      expect(row, team).toBeDefined();
-      if (!row) continue;
-      expect(figure(r, 'ortg').value, team).toBe(row.ratings.ortg.value.toFixed(1));
-      expect(figure(r, 'drtg').value, team).toBe(row.ratings.drtg.value.toFixed(1));
-      const net = row.ratings.net.value;
-      const size = Math.abs(net).toFixed(1);
-      expect(figure(r, 'net').value, team).toBe(Number(size) === 0 ? size : `${net < 0 ? '−' : '+'}${size}`);
+        const row = momentum.boards['18'].rows.find((x) => x.team === team);
+        expect(row, team).toBeDefined();
+        if (!row) continue;
+        expect(figure(r, 'ortg').value, team).toBe(row.ratings.ortg.value.toFixed(1));
+        expect(figure(r, 'drtg').value, team).toBe(row.ratings.drtg.value.toFixed(1));
+        const net = row.ratings.net.value;
+        const size = Math.abs(net).toFixed(1);
+        expect(figure(r, 'net').value, team).toBe(Number(size) === 0 ? size : `${net < 0 ? '−' : '+'}${size}`);
 
-      const { standing } = getTeamPageData(team, []);
-      // A missing projections file would otherwise make every record comparison null against null.
-      expect(standing, team).not.toBeNull();
-      const record = standing?.record ?? null;
-      expect(r.record, team).toEqual(record && { wins: record.wins, losses: record.losses });
-      if (record) {
-        const diff = Number(figure(r, 'point_diff').value?.replace('−', '-'));
-        expect(diff, team).toBe(record.pointsFor - record.pointsAgainst);
+        const { standing } = getTeamPageData(team, []);
+        // A missing projections file would otherwise make every record comparison null against null.
+        expect(standing, team).not.toBeNull();
+        const record = standing?.record ?? null;
+        expect(r.record, team).toEqual(record && { wins: record.wins, losses: record.losses });
+        if (record) {
+          const diff = Number(figure(r, 'point_diff').value?.replace('−', '-'));
+          expect(diff, team).toBe(record.pointsFor - record.pointsAgainst);
+        }
+
+        const clutch = momentum.team_clutch?.by_window.season.rows.find((x) => x.team === team);
+        expect(clutch, team).toBeDefined();
+        if (!clutch) continue;
+        expect(figure(r, 'clutch_record').value, team).toBe(
+          clutch.clutch_games ? `${clutch.clutch_wins}-${clutch.clutch_losses}` : null,
+        );
+        expect(figure(r, 'clutch_games').value, team).toBe(`${clutch.clutch_games} of ${clutch.games_played}`);
+        const uncounted = slates.matchups.some(
+          (g) =>
+            g.counts_in_standings === false &&
+            (g.home_team === team || g.away_team === team) &&
+            g.game_date <= momentum.through_date,
+        );
+        expect(r.uncountedGameNote, team).toBe(!!record && uncounted);
+
+        const file = readData<TeamShotDefenceFile>(`team_shot_defence/${team.toLowerCase()}.json`);
+        for (const [key, zone] of [
+          ['corner3_share', 'corner_3'],
+          ['above_break3_share', 'above_break_3'],
+          ['mid_range_share', 'mid_range'],
+        ] as const) {
+          const value = file.zones.find((z) => z.zone === zone)?.share.value ?? null;
+          expect(figure(r, key).value, `${team} ${zone}`).toBe(value === null ? null : signedPoints(value));
+        }
+
+        const corner = (code: string) =>
+          readData<TeamShotDefenceFile>(`team_shot_defence/${code.toLowerCase()}.json`).zones.find(
+            (z) => z.zone === 'corner_3',
+          )?.share;
+        const ordered = teams.map(corner).flatMap((s) => (s?.tier === 'ranked' && s.value !== null && !s.hold ? [s.value] : []));
+        const own = corner(team);
+        expect(figure(r, 'corner3_share').position, team).toEqual(
+          own?.tier === 'ranked' && own.value !== null && !own.hold
+            ? { position: 1 + ordered.filter((v) => v > (own.value as number)).length, of: ordered.length }
+            : null,
+        );
+
+        expect(figure(r, 'ortg').position?.position ?? null, team).toBe(
+          row.ranked && row.games_in_window >= 18 ? row.ratings.ortg.rank : null,
+        );
+        expect(r.standouts.length, team).toBeLessThanOrEqual(3);
       }
-
-      const clutch = momentum.team_clutch?.by_window.season.rows.find((x) => x.team === team);
-      expect(clutch, team).toBeDefined();
-      if (!clutch) continue;
-      expect(figure(r, 'clutch_record').value, team).toBe(
-        clutch.clutch_games ? `${clutch.clutch_wins}-${clutch.clutch_losses}` : null,
-      );
-      expect(figure(r, 'clutch_games').value, team).toBe(`${clutch.clutch_games} of ${clutch.games_played}`);
-      const uncounted = slates.matchups.some(
-        (g) =>
-          g.counts_in_standings === false &&
-          (g.home_team === team || g.away_team === team) &&
-          g.game_date <= momentum.through_date,
-      );
-      expect(r.uncountedGameNote, team).toBe(!!record && uncounted);
-
-      const file = readData<TeamShotDefenceFile>(`team_shot_defence/${team.toLowerCase()}.json`);
-      for (const [key, zone] of [
-        ['corner3_share', 'corner_3'],
-        ['above_break3_share', 'above_break_3'],
-        ['mid_range_share', 'mid_range'],
-      ] as const) {
-        const value = file.zones.find((z) => z.zone === zone)?.share.value ?? null;
-        expect(figure(r, key).value, `${team} ${zone}`).toBe(value === null ? null : signedPoints(value));
-      }
-
-      const corner = (code: string) =>
-        readData<TeamShotDefenceFile>(`team_shot_defence/${code.toLowerCase()}.json`).zones.find(
-          (z) => z.zone === 'corner_3',
-        )?.share;
-      const ordered = teams.map(corner).flatMap((s) => (s?.tier === 'ranked' && s.value !== null && !s.hold ? [s.value] : []));
-      const own = corner(team);
-      expect(figure(r, 'corner3_share').position, team).toEqual(
-        own?.tier === 'ranked' && own.value !== null && !own.hold
-          ? { position: 1 + ordered.filter((v) => v > (own.value as number)).length, of: ordered.length }
-          : null,
-      );
-
-      expect(figure(r, 'ortg').position?.position ?? null, team).toBe(
-        row.ranked && row.games_in_window >= 18 ? row.ratings.ortg.rank : null,
-      );
-      expect(r.standouts.length, team).toBeLessThanOrEqual(3);
-    }
+    });
   });
 });
