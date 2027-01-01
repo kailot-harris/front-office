@@ -256,7 +256,13 @@ if (node_ok) {
   # and after.
   wk_cand <- fl$build_forecast_ledger_candidates(as.data.frame(existing), sched, 2027L, 0.55,
                                                  utc("2026-12-29 10:45:00"))
-  previous <- fl$merge_forecast_ledger(fl$read_forecast_ledger_rows(committed), wk_cand$rows)$rows
+  # The committed ledger gains rows every game day, and gate 5 refuses a row
+  # made after the fixture file's stamp. So keep only what existed at the
+  # fixture clock: forecast made by run_now, game already started (#730).
+  as_of <- Filter(function(r) fl$.fl_parse_utc(r$forecast_generated_at) <= run_now &&
+                    fl$.fl_parse_utc(r$game_start) < run_now,
+                  fl$read_forecast_ledger_rows(committed))
+  previous <- fl$merge_forecast_ledger(as_of, wk_cand$rows)$rows
   ok("previous ledger holds the weekly-logged cutover row",
      any(vapply(previous, function(r) identical(r$game_id, "401900003"), logical(1))))
   merged <- fl$merge_forecast_ledger(previous, cand$rows)
@@ -290,6 +296,12 @@ if (node_ok) {
   j <- which(vapply(bad, function(r) identical(r$game_id, "401900002"), logical(1)))
   bad[[j]]$forecast_generated_at <- "2027-01-01T21:00:00Z"
   ok("control: gate 5 fails a genuine row stamped after tip-off", gate5(bad)$status != 0L)
+  # Control: stamped after the file's own stamp but still before tip-off.
+  late_stamp <- merged$rows
+  late_stamp[[j]]$forecast_generated_at <- "2027-01-01T14:06:00Z"
+  g_late <- gate5(late_stamp)
+  ok("control: gate 5 fails a row stamped after the file's own stamp",
+     g_late$status != 0L && any(grepl("is after the file's generated_at", g_late$out, fixed = TRUE)))
   # Control: rewriting the weekly cutover row's forecast must fail append-only.
   bad2 <- merged$rows
   k <- which(vapply(bad2, function(r) identical(r$game_id, "401900003"), logical(1)))

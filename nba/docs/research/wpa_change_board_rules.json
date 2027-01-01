@@ -1,0 +1,708 @@
+{
+ "name": "wpa_change_board",
+ "skill": "stat-study v1.3",
+ "issue": 676,
+ "seed": 676,
+ "date": "2026-12-30",
+ "time": "19:40",
+ "follows": "change_board_stats (NBA_analytics#620): same board, test and baseline idea, changed only where this file says so",
+ "status": "Committed before any 2025-26 pregame margin was built for more than one game, and before any win probability added or change-board figure for 2025-26 was computed. The backfill has not run.",
+ "question": "If the Change board tracked win probability added per 36 minutes, would it list players whose level really moved, or mostly chance?",
+ "unit": "one view (stat x window) on one night; a listing is one player listed in one view on one night",
+ "population": "NBA regular season 2025-26 (ESPN season 2026), games that count in the standings: 1,230. The NBA Cup final and the All-Star games are left out. 2026-27 is run separately, labeled a season in progress, and sets nothing.",
+ "answer_forms": "each view is pass, fail or borderline under showing_rule; 'every view fails' is a full answer and is the expected one",
+ "stats": {
+  "wpa_raw": {
+   "num": "wpa_total of the player-game (web build build_wpa_dataset.R, R/wpa.R)",
+   "den": "min",
+   "scale": 36,
+   "better": "up",
+   "min_den": null
+  },
+  "wpa_neutral": {
+   "num": "wpa_neutral_total of the player-game (each play's change divided by how much the moment mattered, floor WPA_NEUTRAL_FLOOR = 0.1)",
+   "den": "min",
+   "scale": 36,
+   "better": "up",
+   "min_den": null
+  },
+  "level": "ratio of sums over a stretch: sum(num) / sum(min) x 36, never a mean of per-game rates",
+  "where": "study-only definitions in tools/change_board_study.R and tools/change_board_study_lib.R; CB_STAT_DEFS, CB_SHOWN_VIEWS and the published board are not changed"
+ },
+ "views": {
+  "stats": [
+   "wpa_raw",
+   "wpa_neutral"
+  ],
+  "windows": [
+   5,
+   9,
+   18
+  ],
+  "exploratory_windows": [
+   25,
+   30
+  ],
+  "count": 10,
+  "confirmatory": 6,
+  "note": "the board has no 25- or 30-game window; a pass there is exploratory and cannot be shown without a separate board change and owner decision"
+ },
+ "eligibility": {
+  "code": "cb_eligible() and cb_usable() in R/change_board.R at base, unchanged",
+  "rules": [
+   "at least window + 10 usable games this season to the night",
+   "15 or more minutes a game over the recent window and, separately, over the earlier games (HP_MIN_MPG)",
+   "a game in the 14 days to the night (HP_ACTIVE_DAYS)",
+   "minutes above 0 in both stretches; no further minimum"
+  ],
+  "missing": "a player-game with minutes but no win probability added figure stays missing: dropped for that stat only, never filled with 0, and counted"
+ },
+ "minutes": {
+  "source": "box scores, column minutes",
+  "loader": "hp_clean_box() in R/hot_players.R on the season's player box file; joined on game id and athlete id; unmatched rows counted both ways"
+ },
+ "test": {
+  "code": "cb_test_view() in R/change_board.R at base, unchanged (tie band as fixed in NBA_analytics#620 amendment 5)",
+  "p": "two-sided shuffle of the player's games, 2,000 shuffles, then 200,000 fresh ones when p < 0.01",
+  "listing": "Benjamini-Hochberg at 10% within a view and night"
+ },
+ "nights": {
+  "which": "every date with a regular-season game, from the first date on which 150 distinct regular-season games have been played (HP_MIN_LEAGUE_GAMES) to the last regular-season date; results of that date included, as the board does the next morning",
+  "nights_tested": "for a view, nights on which at least one player was tested; this is the number in the scaled floor",
+  "difference_from_620": "NBA_analytics#620 read nights 28 days apart (53 over nine seasons). Consecutive nights share almost all their games, so one player can be listed on many nights running. Listings here are therefore not independent: distinct players and first listings are printed beside every listing count, and check every_28_days repeats the rule on nights 28 days apart"
+ },
+ "runs": {
+  "real": "real order",
+  "fixden": "fixed-denominator chance baseline (below), draw 1 decides",
+  "shuffle1": "no change: each player-season's rows (minutes and both figures together) shuffled over the player's dates; 3 draws",
+  "shuffle3": "no change: runs of 3 games shuffled; 1 draw",
+  "planted": "not run: this study asks whether the views list more than chance, not how well a start date is found"
+ },
+ "fixed_denominator": {
+  "idea": "the player's level never changes, while games, dates and minutes keep their real order",
+  "why_adapted": "#620 shares a whole-number total over games with a multinomial draw. Win probability added is signed and not a count, so that draw does not exist for it.",
+  "how": [
+   "per player-season and stat, over usable games: L = sum(num) / sum(min)",
+   "residual e_g = num_g - L x min_g, put on a per-root-minute scale u_g = e_g / sqrt(min_g)",
+   "u is shuffled over the player's games (one draw), giving u*",
+   "num*_g = L x min_g + u*_g x sqrt(min_g)",
+   "num* is then shifted by c x min_g with c = (sum(num) - sum(num*)) / sum(min), so the season total and the level equal the real ones"
+  ],
+  "why_root_minutes": "with the multinomial draw a game's variance grows in proportion to its minutes; the root-minute scale keeps that property",
+  "draws": 5,
+  "decides": "draw 1, as #620 used one draw; draws 2 to 5 are printed and feed the borderline flag",
+  "check": "unscaled residuals (e shuffled directly) as a named check"
+ },
+ "primary": {
+  "what": "per view, real listings against fixed-denominator listings (draw 1) over the same nights, 2025-26, the six views at 5, 9 and 18 games",
+  "read_with": "showing_rule"
+ },
+ "showing_rule": {
+  "owner_rule": "NBA_analytics#620, owner decision 2026-12-24: real listings at least 4 times the fixed-denominator listings (4 times exactly counts) and at least 10 real listings, set on 53 nights",
+  "ratio": 4,
+  "floor_plain": 10,
+  "floor_scaled": "10 x nights tested / 53, not rounded",
+  "pass": "ratio met and real listings at or above the scaled floor",
+  "fail": "otherwise",
+  "reported": "both floors are printed for every view; only the scaled one can pass a view",
+  "floor_status": "confirmed by the owner 2026-12-30 (amendment_4)",
+  "zero_baseline": "with no chance listings the ratio counts as met and the floor decides",
+  "borderline": "printed beside pass or fail when one more or one fewer listing on either side would change the result, or when any of draws 2 to 5 would change it"
+ },
+ "held_up": {
+  "which": "each first listing of a player in a view and direction, with at least 5 later usable games that season",
+  "measure": "level over the next 5 usable games after the night, against the player's earlier level on the listing night; held up = still on the listed side; exactly equal counts as not held",
+  "report": "count of count and share per view, both stats pooled over the three board windows, and by direction",
+  "no_change_comparison": "the same measure on the 3 shuffle1 draws, printed beside it as count of count; about half would hold by luck, less if the listing itself was a high or low run",
+  "interval": "95% bootstrap over players; under 30 players it is labeled optimistic"
+ },
+ "secondary": [
+  "listings, distinct players and first listings per view, real and each run",
+  "players tested per night per view",
+  "held_up",
+  "unverified figures of the first measurement recomputed: regulars, game-to-game swing, how much player averages differ, change needed to be listed"
+ ],
+ "checks": [
+  {
+   "name": "every_28_days",
+   "what": "the rule on nights 28 days apart from the first night, floor scaled by those nights"
+  },
+  {
+   "name": "shuffle_baseline",
+   "what": "the ratio against the mean of the 3 shuffle1 draws"
+  },
+  {
+   "name": "unscaled_residuals",
+   "what": "fixed denominator with e shuffled directly"
+  },
+  {
+   "name": "fixed_home_margins",
+   "what": "win probability added rebuilt from margins.sensitivity_form"
+  },
+  {
+   "name": "from_game_20",
+   "what": "only games in which both teams had played 20 or more, since earlier margins lean on last season"
+  }
+ ],
+ "checks_note": "no check can turn a fail into a pass. A pass that any of the first three checks turns into a fail is reported as 'pass, checks disagree'.",
+ "smallest_difference": "the owner's ratio of 4; for a pregame margin, 1 point (about 3 percentage points of starting probability in an even game)",
+ "blocks": [
+  {
+   "name": "player",
+   "for": "held_up and listings"
+  },
+  {
+   "name": "team, both teams of a game (two-way)",
+   "for": "margins",
+   "count_expected": 30
+  },
+  {
+   "name": "week",
+   "for": "margins",
+   "count_expected": "about 25"
+  }
+ ],
+ "interval": {
+  "level": 95,
+  "resamples": 2000
+ },
+ "margins": {
+  "why": "a win probability curve needs one pregame margin a game. The margins on file for 2025-26 use one fixed rating per team, taken after the season (corrected in amendment_1). In the one game built so far, replacing the margin moved every player's figure.",
+  "season": 2026,
+  "pbp_prior": "pbp_2025.rds",
+  "pbp_season": "nba_pbp_2026.rds",
+  "box_season": "nba_player_box_2026.rds",
+  "hindsight_log": "prediction_accuracy_log.rds",
+  "hindsight_source": "BACKTEST_SEEDED",
+  "production_path_not_used": "This season's logged margins come from build_matchups_dataset.R (ensemble rating gap + 2.40 home points + fatigue). It cannot be run as of 2025-26 dates: rosters, injuries, player ratings and the ensemble weights' inputs are overwritten each day and no dated copies exist for 2025-26, so a re-run would use later knowledge.",
+  "method": "candidate b of the prior-season study (NBA_analytics#563), an existing walk-forward forecast in this repo, with nothing refitted",
+  "code": "R/wpa_pregame_margins.R wpm_margins(), which calls qf_team_games(), qf_prior_sums(), qf_rating() (R/q13_forecast.R) and ps_season_finals(), ps_franchise(), ps_blend() (R/prior_season.R); run by tools/wpa_pregame_margins.R",
+  "constants_file": "docs/research/prior_season_frozen.json",
+  "constants": "constants.b, fitted on seasons to 2023-24 only",
+  "formula": [
+   "r = net points per 100 possessions in this season's games on strictly earlier dates (regulation, as #563), n = how many",
+   "estimate = (n x r + m x rho x last season's final rating) / (n + m)",
+   "p = logistic(intercept + slope x (home estimate - away estimate))",
+   "margin = 11.8 x normal quantile of p, the conversion the win probability code already uses"
+  ],
+  "sigma": 11.8,
+  "production_home_points": 2.4,
+  "min_prior_games": 20,
+  "early_games": 20,
+  "early_weeks": {
+   "decision": "carry last season over; no game is left out",
+   "meaning": "on opening night a team's estimate is about half of last season's final rating; that carry-over counts as much as about 20 games and fades as games are played",
+   "why": [
+    "NBA_analytics#563 found last season's rating says more about the rest of the season than this season's own until about game 8 (95% 5 to 11)",
+    "home advantage only would treat every opening-week game as even teams, which #563 found worse in the first 20 games on its fit seasons",
+    "leaving the first weeks out would remove games from the earlier level that every listing is compared with"
+   ],
+   "decided_before": "any 2025-26 margin, win probability added or change-board figure of this study was seen"
+  },
+  "neutral_sites": "no file here marks neutral-site games, so the listed home team keeps the home term, as in #563. Production gives none at a neutral site. The few such games are not identified; this is a limit.",
+  "excluded_games": [
+   {
+    "game_id": "401809839",
+    "why": "NBA Cup final, does not count in the standings; no margin is needed. It stays among the earlier games of its two teams, as in #563"
+   }
+  ],
+  "missing_play_by_play": "a scheduled game without play-by-play, or dropped by the game checks in qf_team_games(), still gets a margin from earlier games; it is missing from its teams' later ratings. Nothing is fetched.",
+  "sensitivity_form": "estimate gap + 2.40 points (production's assembly), reported beside the margin; it never replaces it",
+  "lookahead": {
+   "every_date": "for each date, all results on that date or later are changed; no margin up to and including that date may move. Any move stops the study",
+   "planted": "the same test on ratings that let same-day results in must fail",
+   "file_cut_date": "2026-02-01",
+   "file_cut": "the play-by-play file cut off before that date, processed from the start, must give the same margins to that date"
+  },
+  "calibration": {
+   "groups": 5,
+   "resamples": 2000,
+   "result": "final home margin from the box scores, overtime included",
+   "intervals": "mean of (result - margin) by both teams' seasons (two-way, 30 blocks) and by week",
+   "slope": "result on margin; 1 is right",
+   "flag": "a fifth is flagged when both intervals leave out 0",
+   "known_tilt": "#563's games file shows a mean home margin of 1.74 in 2025-26, below the home term in the frozen constants (about 2.8 points for equal teams), so a home tilt of about 1 point is expected. It is reported, not tuned away",
+   "no_retuning": "nothing in the method changes because of these checks; a problem goes to the owner"
+  },
+  "comparison": "against the hindsight margins by month: games, mean and largest absolute difference, games over 3 points apart, games where the favorite changes",
+  "data_files": [
+   {
+    "file": "pbp_2025.rds",
+    "bytes": 36927839,
+    "md5": "9817628fb78da4844ae77879bc4eb9a0"
+   },
+   {
+    "file": "nba_pbp_2026.rds",
+    "bytes": 25849897,
+    "md5": "5e9d4f3744a3b98837ae6524172b5621"
+   },
+   {
+    "file": "nba_player_box_2026.rds",
+    "bytes": 988260,
+    "md5": "4583b0cb16d70c7754bbf095ed784b1a"
+   },
+   {
+    "file": "prediction_accuracy_log.rds",
+    "bytes": 94576,
+    "md5": "236ead6566e63d92625e212205b94468"
+   }
+  ]
+ },
+ "known_scores": [
+  {
+   "source": "docs/research/prior_season_holdout_results.json (NBA_analytics#563)",
+   "what": "candidate b was already scored on 2024-25 and 2025-26 together: Brier 0.2094 against 0.2133 for home record; against the version without carry-over -0.0006 (-0.0026 to +0.0014), first 20 games -0.0038 (-0.0105 to +0.0029). Its constants are blind to 2025-26; the choice of candidate b is not"
+  },
+  {
+   "source": "docs/research/prior_season_holdout_games.csv",
+   "what": "2025-26 home teams won 682 of 1,229 games in that file, mean margin 1.74"
+  },
+  {
+   "source": "issue 676, scratch measurement 2026-12-30, 2026-27 only, 48 nights",
+   "what": "real listings at 5/9/18 games: raw 2/10/1, neutral 2/2/2; three-shuffle chance 1.0/2.3/1.3 and 2.0/3.3/0.7; it predicts every view fails"
+  },
+  {
+   "source": "step 0 of this issue",
+   "what": "one 2025-26 game (401810434) built end to end with a hindsight margin and with 2.4"
+  }
+ ],
+ "backfill_checks": [
+  "games built against games scheduled, each skipped game named with the reason",
+  "per game, team win probability change equals the sum of its players plus the unattributed part",
+  "per season: counts of every event type used, missing values in every field matched on or divided by, duplicate and out-of-order plays",
+  "archives and win probability added go to a scratch folder, never web/public/data"
+ ],
+ "season_in_progress": {
+  "season": 2027,
+  "what": "same code and nights rule, labeled in progress, sets nothing",
+  "margins": "the logged pregame margins of the production pipeline, so the two seasons use different margin methods; said beside every comparison"
+ },
+ "data_files_later": "the backfilled win probability added files and the 2026-27 files do not exist or are still growing; their count, size and md5 go in an amendment written after the backfill and before any listing is computed",
+ "fetch": "none without the owner's yes; the play-by-play backfill needs its own go-ahead",
+ "rehearsal": "made-up seasons only (CB_SYNTHETIC=1 for the board, tests/test_wpa_pregame_margins.R for margins)",
+ "compute": "one job at a time under the shared compute lock; no R 17:45-18:45, 01:45-03:00, or 04:00 until the morning pipelines finish (about 09:30)",
+ "seeds": {
+  "night": "676 + days since 2000-01-01, plus the board's player seed",
+  "draws": "676 + 1000 x (season - 2000) + code: shuffle1 1, 11, 12; shuffle3 2; fixden 5, 51, 52, 53, 54",
+  "intervals": "set.seed(676) before each table"
+ },
+ "rederive": "one night and all ten views by separate code (own eligibility, rates, shuffle and Benjamini-Hochberg): the 40th tested night of 2025-26; headline counts recomputed from the listing file; margins recomputed by a plain loop in another language",
+ "handcheck": "every real first listing if 100 or fewer, otherwise 30 drawn with seed 676",
+ "base": "study/676-wpa-change-board on origin/main 08c97307e7ade071bb959f32b5e3eadacc31e59b; not stacked on an unmerged pull request",
+ "pending_owner": [],
+ "outputs": "docs/research/wpa_change_board_*; margins stay in the study's scratch folder until the study is written up",
+ "amendment_1": {
+  "date": "2026-12-30",
+  "time": "19:55",
+  "seen": "the margin checks, run once at commit 3f42af2f; no win probability added or change-board figure",
+  "rules_changed": "none",
+  "code_changed": "none",
+  "correction": "margins.why at 3f42af2f said the margins on file came from full-season ratings and already know the results. They use one fixed rating per team for the whole season, taken after the season from an undated projected-standings file (seed_prediction_log()). Those ratings correlate 0.77 with the final 2025-26 ratings, mean gap 3.1 points per 100 possessions.",
+  "play_by_play_games_to_settle_before_backfill": [
+   {
+    "game_id": "401810469",
+    "problem": "absent"
+   },
+   {
+    "game_id": "401810087",
+    "problem": "score goes backward, 24 rows"
+   },
+   {
+    "game_id": "401810102",
+    "problem": "score ends 6 points short of the box score"
+   }
+  ],
+  "player_box_gap": "the Bulls are short of minutes in 9 games (8 to 17 each); count lost player-games with the results",
+  "calibration_games": 1230
+ },
+ "amendment_2": {
+  "date": "2026-12-30",
+  "time": "20:00",
+  "seen": "cached play-by-play and box scores of all 1,230 games (counts, clocks, scores, players) and the one fetched game; no win probability added, archive or change-board figure for 2025-26 apart from the step 0 game",
+  "rules_changed": "views, chance baseline and showing bar: none",
+  "corrections": [
+   "amendment_1.time is wrong: it was committed at 19:45",
+   "stats.wpa_raw.num named tools/build_wpa_dataset.R; the file is build_wpa_dataset.R at the repository root"
+  ],
+  "built_if": "neither team's score ever falls from one play to the next, and the last play shows the official final score",
+  "games_pass": 1227,
+  "games_scheduled": 1230,
+  "excluded_games": [
+   {
+    "game_id": "401810087",
+    "reason": "score falls at 24 of 506 plays (1 to 4 points, periods 3 and 4); scoring plays add up to 4 too many for each team",
+    "player_games": 18,
+    "player_games_15_min": 14
+   },
+   {
+    "game_id": "401810102",
+    "reason": "plays end 6 points short for OKC, one player's 3 missing shots",
+    "player_games": 22,
+    "player_games_15_min": 17
+   },
+   {
+    "game_id": "401810469",
+    "reason": "fetched plays end 9 points short for CHI and 3 for LAC, all in period 4",
+    "player_games": 24,
+    "player_games_15_min": 15
+   }
+  ],
+  "exclusion_effect": "neither win probability added nor minutes of those games count for either team; margins and calibration keep them; 64 of 26,547 player-games with minutes",
+  "repair_rejected": "401810087: dropping later same-event plays within 2 seconds removes 11 plays and fixes the final score, made shots and free throws, but leaves 1 shot attempt and 4 rebounds too many and an uncertain order; 612 games have such pairs. The other two would need invented plays.",
+  "alternative": {
+   "what": "one new request each for 401810087 and 401810102; a copy that passes built_if is built and an amendment says so",
+   "status": "allowed by the owner 2026-12-30 (amendment_5)"
+  },
+  "fetch": {
+   "game_id": "401810469",
+   "requests": 1,
+   "bytes_received": 35050,
+   "bytes_unpacked": 327308,
+   "plays": 426
+  },
+  "unlisted_player": {
+   "id": "5107156",
+   "team": "CHI",
+   "games_with_empty_box_row": 22,
+   "games_with_cached_plays": 21,
+   "side_rule": "an id missing from the box score that takes part in that game's substitutions, always for one team, is that team's player, named unlisted <id>",
+   "board_rule": "no minutes, so no rate: left out and counted, never filled in"
+  },
+  "other_player_games_without_a_rate": {
+   "minutes_0": 80,
+   "id_but_no_minutes": 13,
+   "of_those_in_a_play": 2
+  },
+  "dropped_plays": {
+   "cause": "cache writes 0:8.5 and 0:38.5 where the provider sends 8.5 and 38.5; the builder skips the first and loses the tenth of the second",
+   "plays_skipped_without_fix": 25931,
+   "plays_losing_a_tenth": 42216,
+   "plays": 596774,
+   "check": "tools/wpa_backfill_archives.mjs fails if plays out differ from plays in for any game"
+  },
+  "kept_point_mismatches": {
+   "games": 10,
+   "what": "some players' points in the plays differ from the box score; the change goes to whoever the plays name"
+  }
+ },
+ "amendment_3": {
+  "date": "2026-12-30",
+  "time": "20:23",
+  "seen": "the backfill checks, run once on archives built at commit f756a40d: team totals of the 8 team-games with the largest unattributed value, no player's value. The season player table and reliability curve the build writes were not opened. No listing or chance baseline exists.",
+  "rules_changed": "none",
+  "files": [
+   {
+    "folder": "flow",
+    "files": 1227,
+    "bytes": 207596824,
+    "md5_of_md5_list": "f532dfeeb17569cfdc52a77202d38df7"
+   },
+   {
+    "folder": "games",
+    "files": 1227,
+    "bytes": 2799899,
+    "md5_of_md5_list": "523c2f5f4e8e5aeb13f18eddc014b4d5"
+   },
+   {
+    "folder": "wpa_games",
+    "files": 1227,
+    "bytes": 55844784,
+    "md5_of_md5_list": "b82bc2d56ced1ce6bcfbfc4fa4d3803e"
+   }
+  ],
+  "games_built": 1227,
+  "games_scheduled": 1230,
+  "plays_in": 595787,
+  "plays_out": 595787,
+  "balance": {
+   "team_games": 2454,
+   "equal": 2454,
+   "largest_gap_full_precision": 3.33e-16,
+   "largest_gap_written_files": 0.0003
+  },
+  "player_games": {
+   "with_minutes": 26483,
+   "of_those_with_wpa": 26483,
+   "wpa_without_minutes": 96,
+   "unlisted_id": 21,
+   "minutes_0": 73,
+   "minutes_missing": 2
+  },
+  "floor_five_unknown": {
+   "team_games": 9,
+   "largest": {
+    "game_id": "401809947",
+    "team": "HOU",
+    "period": 4,
+    "unattributed": -0.8034
+   },
+   "handling": "kept as the current-season build does; changes nobody is named for stay with the team"
+  },
+  "provider_comparison": {
+   "plays_compared_games": [
+    "401810434"
+   ],
+   "plays": 544,
+   "fields": 11,
+   "differences": 0,
+   "box_and_final_only": [
+    "401810469"
+   ],
+   "unchecked_games": 1228,
+   "overtime_games_unchecked": 54
+  }
+ },
+ "amendment_4": {
+  "date": "2026-12-30",
+  "time": "20:24",
+  "seen": "nothing beyond amendment 3; no change-board listing or chance baseline exists for any season",
+  "owner_decision": {
+   "asked": "Should a view need the scaled minimum of about 27 listings to pass, or the plain 10?",
+   "answer": "Use the scaled minimum, about 27",
+   "when": "2026-12-30 20:23 EST"
+  },
+  "floor": "10 x nights tested / 53, nights tested being the view's own count",
+  "rounding": "not rounded before the comparison; real listings at or above the exact figure, the same as rounding the floor up to a whole listing; printed to 1 decimal beside the whole number needed",
+  "examples": [
+   {
+    "nights": 47,
+    "floor": 8.87,
+    "listings_needed": 9
+   },
+   {
+    "nights": 48,
+    "floor": 9.06,
+    "listings_needed": 10
+   },
+   {
+    "nights": 143,
+    "floor": 26.98,
+    "listings_needed": 27
+   },
+   {
+    "nights": 144,
+    "floor": 27.17,
+    "listings_needed": 28
+   }
+  ],
+  "season_2026_27": "same formula and rounding with that run's own nights tested; no separate minimum of 10 when it has under 53 nights",
+  "unchanged": "ratio of at least 4; both floors printed for every view; only the scaled one can pass a view",
+  "replaces": {
+   "showing_rule.floor_status": "pending owner confirmation",
+   "pending_owner": [
+    "the scaled floor (showing_rule.floor_scaled)"
+   ]
+  }
+ },
+ "amendment_5": {
+  "date": "2026-12-30",
+  "time": "20:33",
+  "seen": "nothing beyond amendment 4; the two games not yet asked for again; no change-board listing or chance baseline exists for any season",
+  "rules_changed": "views, chance baseline and showing bar: none",
+  "owner_decision": {
+   "asked": "Should the 676 session fetch the two faulty 2025-26 games again, or leave both out?",
+   "answer": "Yes all the above",
+   "when": "2026-12-30, about 20:40 EST by the asker's note",
+   "note": "one answer to this and one other question; read as fetch both"
+  },
+  "refetched_games": [
+   "401810087",
+   "401810102"
+  ],
+  "requests": "one each, never repeated",
+  "checks": {
+   "A": "status 200, same game id and home and away teams, completed, has plays, final score equal to the cached box score for both teams",
+   "B": "neither team's score ever falls over the plays in the order sent",
+   "C": "the last play shows the final score for both teams",
+   "D": "points of scoring plays add up to the final score for each team"
+  },
+  "if_all_pass": "fresh plays replace the cached plays for that game and it is built; names, sides and minutes stay from the cached box score, differences reported",
+  "if_any_fails": "left out and counted, failed check named; no repair and no mixing of copies; each game decided on its own",
+  "reported_only": [
+   "player points in plays against box score",
+   "plays that look doubled",
+   "fresh plays against cached plays"
+  ],
+  "after_build": "plays in equal plays out, no missing win probability, team change equals players plus unattributed; a failure stops the run",
+  "rebuild": "archives for the two games only; the win probability added step on the whole season, since importance is measured against the season average; plain figures of other games must not move; amendment 3's file list is replaced if any game comes in"
+ },
+ "amendment_6": {
+  "date": "2026-12-30",
+  "time": "20:43",
+  "seen": "the two fresh copies and amendment 5's checks on them; no change-board listing or chance baseline exists",
+  "rules_changed": "none",
+  "results": [
+   {
+    "game_id": "401810087",
+    "requests": 1,
+    "bytes_received": 40324,
+    "bytes_unpacked": 420934,
+    "plays": 506,
+    "failed": {
+     "B": "score falls at 24 plays",
+     "D": "scoring plays add to DEN 127, MIN 116; final 123, 112"
+    },
+    "outcome": "left out",
+    "ids_shared_with_cache": 506,
+    "plays_with_other_players_named": 1
+   },
+   {
+    "game_id": "401810102",
+    "requests": 1,
+    "bytes_received": 39391,
+    "bytes_unpacked": 390268,
+    "plays": 481,
+    "failed": {
+     "C": "last play 6 short for OKC",
+     "D": "scoring plays add to OKC 120; final 126"
+    },
+    "outcome": "left out",
+    "ids_shared_with_cache": 481,
+    "plays_with_other_players_named": 0
+   }
+  ],
+  "box_figures_compared": 408,
+  "box_figures_differing": 0,
+  "games_built": 1227,
+  "games_scheduled": 1230,
+  "left_out": [
+   "401810087",
+   "401810102",
+   "401810469"
+  ],
+  "rebuilt": "nothing; amendment 3's file list holds, md5s taken again and equal; 2,454 of 2,454 team-games balance in the written files",
+  "provider_comparison": {
+   "plays_compared_games": [
+    "401810434",
+    "401810087",
+    "401810102"
+   ],
+   "box_and_final_only": [
+    "401810469"
+   ],
+   "unchecked_built_games": 1226,
+   "overtime_games_unchecked": 54
+  }
+ },
+ "amendment_7": {
+  "date": "2026-12-30",
+  "time": "23:16",
+  "seen": "nothing beyond amendment 6, plus the model constants read from the code and the written files' headers; the floor count is not computed; no change-board listing or chance baseline exists for 2025-26",
+  "rules_changed": "none",
+  "corrections": [
+   "amendment_5.owner_decision.when: the owner's answer came at about 20:31 EST on 2026-12-30, not about 20:40 (the asker's error)",
+   "showing_rule.zero_baseline was missing from the .md; copied there, already in force"
+  ],
+  "hindsight": {
+   "label": "hindsight reconstruction",
+   "2025-26": {
+    "importance_reference": 0.0109696,
+    "seconds_per_play": 5.962,
+    "basis": "whole season",
+    "enters": "neutral figure only; sets where the 0.1 floor falls, so neutral p values and listings near the cutoff can move slightly"
+   },
+   "sigma": {
+    "value": 11.8,
+    "basis": "published work, config.R; not fitted on a season here"
+   },
+   "possession_term": {
+    "points_per_possession": 1.117,
+    "offensive_rebound_rate": 0.305,
+    "derived_from": "2025-26",
+    "enters": "plain and neutral figures"
+   },
+   "claim": "same treatment of early and late games, fixed before any shuffle; not 'cannot move the test'",
+   "not_tested": "a nightly board would have had only to-date constants"
+  },
+  "floor_count": {
+   "what": "2025-26, season-wide: number and share of plays at the 0.1 floor, and their share of neutral value (sum of absolute neutral changes)",
+   "status": "reported, deciding nothing; seen before any listing; changes no rule"
+  },
+  "2026-27": {
+   "importance_reference": 0.0110757,
+   "seconds_per_play": 5.866,
+   "basis": "season to 2026-12-29, one pair for all nights",
+   "possession_term": "derived from 2025-26, the season before",
+   "sigma": 11.8,
+   "margins": "logged by the production pipeline",
+   "same_method_as_2025-26": false
+  },
+  "files_2026-27": [
+   {
+    "folder": "web/public/data/wpa_games",
+    "commit": "08c97307",
+    "files": 491,
+    "bytes": 22728311,
+    "md5_of_md5_list": "205a96bb0f56511eb62170bc1dd15dba",
+    "from": "2026-10-20",
+    "to": "2026-12-29"
+   },
+   {
+    "file": "nba_player_box_2027.rds",
+    "bytes": 430409,
+    "md5": "48128498d4f6d1c22501912494e60926"
+   }
+  ]
+ },
+ "amendment_8": {
+  "date": "2026-12-30",
+  "time": "23:32",
+  "seen": "beyond amendment 7 only the floor count declared there (133,700 of 595,787 plays, 22.4%, carrying 7.5% of neutral value); the study code ran on made-up seasons only; no 2025-26 listing or chance baseline exists",
+  "rules_changed": "none",
+  "faster_code": "tools/wpa_change_board_shuffle.cpp: same seed, random numbers, subsets and tie rule as cb_shuffle_p(); tests/test_wpa_change_board.R requires identical p values to cb_test_view() on a made-up season; repeated on real nights after the results exist",
+  "draws": "one order per player and draw for both figures; unscaled_residuals uses the order of draw 1; fixed_home_margins and from_game_20 are compared with their own fixed-denominator draw 1",
+  "cup_final_2026_27": "401909456",
+  "cup_finals": "left out as games in both seasons; a date whose only game is the Cup final is not a night",
+  "every_28_days": "the first night and every 28th day after it; if that date had no game, the next night",
+  "first_listing": "a player's first listed night in a view and direction; a return after a gap is not a new one",
+  "rederive_night": "the 40th night on which the 5-game views test at least one player",
+  "season_2026_27": "main runs, every_28_days, shuffle_baseline and unscaled_residuals; not fixed_home_margins or from_game_20",
+  "first_measurement_figures": {
+   "regulars": "20 or more usable games and 15 or more minutes a game",
+   "swing": "median regular's standard deviation of the single-game figure",
+   "averages_differ_by": "standard deviation of the regulars' season averages",
+   "change_needed": "z(1 - 0.1 / 2m) x swing x sqrt(1/n + 1/(k - n)); m = players tested on an average night, k = their median games",
+   "units": "per game and per 36 minutes",
+   "use": "describe only"
+  }
+ },
+ "amendment_9": {
+  "date": "2026-12-31",
+  "time": "01:19",
+  "seen": "all results of both seasons, the second derivation and the games behind every first listing",
+  "rules_changed": "none",
+  "not_tested": {
+   "what": "a view with 0 nights tested is labeled 'not tested'",
+   "views": [
+    "2026-27 wpa_raw 30",
+    "2026-27 wpa_neutral 30"
+   ],
+   "old_result": "pass",
+   "new_result": "not tested",
+   "commit": "a4e9c6aa"
+  },
+  "rederive_standard_error": {
+   "what": "each side uses its own number of shuffles",
+   "old_largest_gap": 13.7,
+   "new_largest_gap": "in wpa_change_board_rederive.json"
+  }
+ },
+ "amendment_10": {
+  "date": "2026-12-31",
+  "time": "01:26",
+  "seen": "all results and the independent review",
+  "rules_changed": "none",
+  "swing_per_36": {
+   "what": "plain standard deviation of the single-game figure, as amendment 8 point 7 defines it",
+   "old_2025_26": {
+    "wpa_raw": 0.177704,
+    "wpa_neutral": 0.158267
+   },
+   "new": "in wpa_change_board_results.json"
+  },
+  "added_after_results": [
+   "tools/wpa_change_board_extra.py",
+   "tools/wpa_change_board_same_code.R"
+  ]
+ }
+}
