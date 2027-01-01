@@ -549,6 +549,24 @@
       "justification": "Reads the Commissioner's Cup Championship event title from the schedule notes to cross-check the rule-based cup finals; an event title, not a player name (front-office#493)."
     },
     {
+      "file": "wnba/tools/clutch_defense_reliability_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "^W <- matrix\\(0, n_ps, N_BOOT\\); for \\(b in seq_len\\(N_BOOT\\)\\) W\\[, b\\] <- tabulate\\(sample\\.int\\(n_ps, n_ps, TRUE\\), n_ps\\)$",
+      "justification": "Seeded (set.seed(RULES$seed), 384) bootstrap of players for the intervals of split-half curves; resamples real players, never generates values; the script writes only docs/research/clutch_defense_reliability_* and a scratch folder outside the repo (front-office#384)."
+    },
+    {
+      "file": "wnba/tools/clutch_defense_reliability_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "^pick <- function\\(z, n\\) z\\[sample\\(nrow\\(z\\), n\\), \\]$",
+      "justification": "Seeded (384) pick of plays and shots to read in the hand check; feeds no figure; the script writes only docs/research/clutch_defense_reliability_* and a scratch folder outside the repo (front-office#384)."
+    },
+    {
+      "file": "wnba/tools/clutch_defense_reliability_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "^(?:B\\[\\[t\\]\\]\\[\\[v\\]\\] <- abs\\(rnorm\\(nrow\\(B\\[\\[t\\]\\]\\)\\)\\) \\+ 1|B\\$defense\\$t_rim <- B\\$defense\\$rim \\+ 10 \\* abs\\(rnorm\\(nrow\\(B\\$defense\\)\\)\\); B\\$defense\\$n_all <- B\\$defense\\$shot; real_fit <- fit_drapm; fit_drapm <- function\\(p\\) \\{ f <- real_fit\\(p\\); f\\$drapm <- rnorm\\(nrow\\(f\\)\\); f \\} \\})$",
+      "justification": "Rehearsal switch only (CDR_REHEARSAL=1, off in the committed run): replaces every outcome with seeded noise to try the script before the rules commit, and then writes only to the scratch folder (CDR_CACHE/rehearsal); the script writes only docs/research/clutch_defense_reliability_* and a scratch folder outside the repo (front-office#384)."
+    },
+    {
       "file": "nfl/tools/home_advantage_study.R",
       "rule": "unreviewed_rng",
       "pattern": "^(?:sample\\.int\\(nrow\\((st|pairs|ts)\\), nrow\\(\\1\\), TRUE\\)|sample\\(ub, length\\(ub\\), TRUE\\))$",

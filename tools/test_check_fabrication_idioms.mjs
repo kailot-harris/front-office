@@ -668,6 +668,7 @@ const STUDY_FILES = new Set([
   'nba/tools/absence_forecast_study.R',
   'mlb/tools/home_advantage_study.R',
   'nfl/tools/live_wp_playoffs_study.R',
+  'wnba/tools/clutch_defense_reliability_study.R',
 ]);
 const STUDY_FILE_RE = { test: (file) => STUDY_FILES.has(file) };
 const GENERIC_REASONS = /^(research( only)?|research study|study script|not published|reviewed|safe|ok|n\/a)\.?$/i;
