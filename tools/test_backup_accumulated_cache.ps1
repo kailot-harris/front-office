@@ -200,6 +200,29 @@ try {
     Assert-That 'images: good .gif copied' (Test-Path -LiteralPath (Join-Path $d4 'nba_predictions_2026-12-02.gif'))
     Assert-That 'images: good log and csv copied too, 4 files counted' ((Get-CopiedCount $r 'append-only') -eq 4)
 
+    # The weekly-against-daily shadow file (#699) is copied whether or not the
+    # game-day shadow folder exists, and a cut-off file never replaces a good copy.
+    $timing = Join-Path $scratch 'timing'
+    New-Item -ItemType Directory -Path $timing | Out-Null
+    $tFile = Join-Path $timing 'forecast_timing_shadow.csv'
+    Set-Content -LiteralPath $tFile -Value "game_id,timing`r`n101,weekly`r`n102,weekly" -Encoding ASCII
+    $root6 = Join-Path $scratch 'bk6'
+    $tCopy = Join-Path (Join-Path (Join-Path $root6 'nba') $today) 'shadow_forecast\nba_timing\forecast_timing_shadow.csv'
+    $oldTiming = $env:NBA_TIMING_SHADOW_DIR; $oldShadow = $env:NBA_SHADOW_DIR
+    try {
+        $env:NBA_TIMING_SHADOW_DIR = $timing
+        $env:NBA_SHADOW_DIR = Join-Path $scratch 'no-game-day-shadow'
+        $r = Invoke-Backup $cache $root6 $hist
+        Assert-That 'timing shadow: copied unchanged, without a game-day shadow folder' (
+            $r.Code -eq 0 -and (Test-Path -LiteralPath $tCopy) -and ((Get-Hash $tCopy) -eq (Get-Hash $tFile)))
+        $good = Get-Hash $tFile
+        Set-Content -LiteralPath $tFile -Value 'game_id' -Encoding ASCII
+        $r = Invoke-Backup $cache $root6 $hist
+        Assert-That 'timing shadow: a cut-off file does not replace the good copy' (
+            $r.Code -eq 0 -and (Test-Path -LiteralPath $tCopy) -and ((Get-Hash $tCopy) -eq $good) -and (Test-Warned $r 'forecast_timing_shadow.csv' 'smaller'))
+    }
+    finally { $env:NBA_TIMING_SHADOW_DIR = $oldTiming; $env:NBA_SHADOW_DIR = $oldShadow }
+
     # Log rows (NBA_analytics#514): readability and row count decide, not bytes;
     # the .rds and .csv go together. Each case: fresh cache and backup root,
     # yesterday's folder holds a WIDE 10-row log (more bytes per row).

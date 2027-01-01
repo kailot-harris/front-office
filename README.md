@@ -39,3 +39,8 @@ The front-office site's deploy runs two checks over every sport: the forecast-le
 - **CI:** the `fo-contract-checks` job in `.github/workflows/ci.yml` runs both on the committed files (with 30 commits of history for the ledger's git comparison).
 - **Run by hand:** `node tools/fo-contract-checks/scripts/forecast_ledger_check.mjs --sport nba --repo .` and `node tools/fo-contract-checks/scripts/wpa_check.mjs --sport nba --repo .` (exit 0 ok, 1 failure, 2 bad arguments).
 - **Updating the pin:** never edit the copies. Change the files in front-office, then run `node tools/fo-contract-checks/sync.mjs <40-character front-office commit>`. It downloads the six files at that commit and rewrites `manifest.json`. Commit the result on its own.
+
+## Published and shadow forecasts
+
+- **Published:** `web/public/data/forecast_ledger.json` and the prediction log. Only these forecasts are graded on the site.
+- **Shadow:** forecasts that are saved for comparison and never published. They are kept outside the repository, and nothing on the site reads them. The headers of `tools/shadow_timing_log.R` and `tools/weekly_shadow_forecast.R` say how they are made.

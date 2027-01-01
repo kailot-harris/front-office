@@ -341,9 +341,20 @@ try {
     $shadowRoot = if ($ShadowDir) { $ShadowDir }
                   elseif ($env:NBA_SHADOW_DIR) { $env:NBA_SHADOW_DIR }
                   else { Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'shadow_forecast\nba' }
-    if ($shadowRoot -and (Test-Path -LiteralPath $shadowRoot -PathType Container)) {
+    # The weekly-against-daily record (#699) lives beside it, in its own folder.
+    $timingRoot = if ($env:NBA_TIMING_SHADOW_DIR) { $env:NBA_TIMING_SHADOW_DIR }
+                  else { Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'shadow_forecast\nba_timing' }
+    $timingCsv = Join-Path $timingRoot 'forecast_timing_shadow.csv'
+    $hasTiming = Test-Path -LiteralPath $timingCsv -PathType Leaf
+    if ($hasTiming -or ($shadowRoot -and (Test-Path -LiteralPath $shadowRoot -PathType Container))) {
         try {
             $shadowSrc = @()
+            if ($hasTiming) {
+                $tItem = Get-Item -LiteralPath $timingCsv -Force
+                if (-not ($tItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+                    $shadowSrc += [pscustomobject]@{ File = $tItem; Rel = 'nba_timing\forecast_timing_shadow.csv' }
+                }
+            }
             $gamesCsv = Join-Path $shadowRoot 'games.csv'
             if (Test-Path -LiteralPath $gamesCsv -PathType Leaf) {
                 $gItem = Get-Item -LiteralPath $gamesCsv -Force
