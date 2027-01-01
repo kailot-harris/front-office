@@ -20,7 +20,7 @@ import { SPORT_CONFIG } from '@/lib/foSportConfig';
 // set here: this layout wraps every route, and both would point them all at home.
 const SOCIAL_TITLE = 'MLB Analytics: Sabermetric Projections & Postseason Simulator';
 const SOCIAL_DESCRIPTION =
-  '162-game projections for all 30 MLB clubs, 1,279 player forecasts, luxury tax sheets, spatial analytics and a 10,000-run postseason simulator.';
+  '162-game projections for all 30 MLB clubs, 1,279 player forecasts, spatial analytics and a 10,000-run postseason simulator.';
 const SOCIAL_IMAGE = `${BASE_PATH}/social/og-card.png`;
 
 export const metadata: Metadata = {

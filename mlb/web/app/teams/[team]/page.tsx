@@ -1,3 +1,4 @@
+import { PayrollUnderConstruction } from '@/components/PayrollUnderConstruction';
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -38,12 +39,11 @@ export function generateMetadata({ params }: { params: { team: string } }) {
   const name = teamFullName(params.team);
   return {
     title: `${name}: Team Page`,
-    description: `${name}: projected wins and standing, schedule and results, roster projections and payroll, from the site's published MLB data.`,
+    description: `${name}: projected wins and standing, schedule and results and roster projections, from the site's published MLB data.`,
   };
 }
 
 const pct = (x: number): string => `${(x * 100).toFixed(1)}%`;
-const money = (x: number | null): string => (x === null ? '—' : `$${x.toFixed(1)}M`);
 const ordinal = (n: number): string => {
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;
@@ -157,57 +157,6 @@ function RosterSection({ roster }: { roster: NonNullable<TeamPageData['roster']>
   );
 }
 
-function CapSection({ cap, generatedAt }: { cap: NonNullable<TeamPageData['cap']>; generatedAt: string | undefined }) {
-  const top = [...cap.contracts].sort((a, b) => (b.salary2026 ?? 0) - (a.salary2026 ?? 0));
-  return (
-    <div className="space-y-3">
-      <DataFreshness generatedAt={generatedAt} />
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <Stat label="Payroll 2026" value={money(cap.payroll2026)} />
-        <Stat label="Payroll 2027" value={money(cap.payroll2027)} />
-        <Stat label="CBT tier" value={<span className="font-sans text-sm">{cap.cbtTier}</span>} />
-        <Stat label="Room under CBT threshold" value={money(cap.cbtSpace2026)} />
-        <Stat label="CBT tax bill" value={money(cap.cbtTaxBill)} note={cap.isRepeater ? 'Repeater rates' : undefined} />
-      </dl>
-      {top.length > 0 ? (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <caption className="text-left text-xs font-semibold uppercase tracking-wide text-slate-400 pb-1">
-              Contracts listed ({top.length})
-            </caption>
-            <thead>
-              <tr className="text-left text-xs text-slate-400">
-                <th scope="col" className="py-1.5 pr-3 font-semibold">Player</th>
-                <th scope="col" className="py-1.5 pr-3 font-semibold">Pos</th>
-                <th scope="col" className="py-1.5 pr-3 font-semibold">Type</th>
-                <th scope="col" className="py-1.5 text-right font-semibold">2026 salary</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-200">
-              {top.map((c, i) => (
-                <tr key={`${c.playerId}-${i}`} data-testid="team-cap-contract">
-                  <td className="py-1.5 pr-3">
-                    <span data-player-id={c.playerId}>
-                      <PlayerName id={c.playerId} name={c.playerName} />
-                    </span>
-                  </td>
-                  <td className="py-1.5 pr-3 text-slate-300">{c.position}</td>
-                  <td className="py-1.5 pr-3 text-slate-300">{c.contractType}</td>
-                  <td className="py-1.5 text-right font-mono">{money(c.salary2026)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : null}
-      <p className="text-sm">
-        <Link href="/cap-sheet" className="font-medium text-indigo-400 hover:underline">
-          Payroll sheet for every team
-        </Link>
-      </p>
-    </div>
-  );
-}
 
 // Coaching (front-office#291): manager and records from coaching_staffs.json, linking to
 // the club's entry on /coaches.
@@ -244,7 +193,7 @@ function CoachingSection({ entry, season, staffAsOf }: { entry: CoachingTeam; se
 export default function TeamPage({ params }: { params: { team: string } }) {
   const team = params.team;
   if (!getTeamCodes().includes(team)) notFound();
-  const { data, standingGeneratedAt, scheduleGeneratedAt, capGeneratedAt } = getTeamPageData(team);
+  const { data, standingGeneratedAt, scheduleGeneratedAt } = getTeamPageData(team);
   const name = data.standing?.projection.full_name ?? teamFullName(team);
   const p = data.standing?.projection;
 
@@ -262,9 +211,7 @@ export default function TeamPage({ params }: { params: { team: string } }) {
   if (data.roster) {
     sections.push({ id: 'roster', title: 'Roster', content: <RosterSection roster={data.roster} /> });
   }
-  if (data.cap) {
-    sections.push({ id: 'cap', title: 'Payroll and CBT', content: <CapSection cap={data.cap} generatedAt={capGeneratedAt} /> });
-  }
+  sections.push({ id: 'cap', title: 'Payroll and CBT', content: <PayrollUnderConstruction /> });
 
   const coaching = getCoachingStaffs();
   const coachEntry = coaching?.teams.find((t) => t.team === team);
