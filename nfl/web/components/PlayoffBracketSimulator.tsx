@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { PlayoffDataset } from '@/lib/types';
 import type { PostseasonDataset } from '@/lib/postseason/types';
-import { simulateBracket } from '@/lib/postseason/simulateBracket';
+import { simulateBracket, type BracketResult } from '@/lib/postseason/simulateBracket';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { FollowedTeamMark, followedRow, useNflFollowed } from '@/components/myTeams/NflMyTeams';
@@ -15,6 +15,13 @@ interface PlayoffBracketSimulatorProps {
   /** The real bracket. Its finished games keep their results; the rest is simulated. */
   postseason?: PostseasonDataset | null;
 }
+
+/** Why the tool is turned off. */
+const OFF_REASON: Record<Exclude<BracketResult['status'], 'ok'>, string> = {
+  no_field: 'the projected field is incomplete.',
+  unreadable: 'the playoff results could not be read.',
+  mismatch: 'the finished playoff games do not match the projected field on this page.',
+};
 
 export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = ({ dataset, postseason }) => {
   // Null until the reader runs the bracket. Bumped on every "Re-roll" click so a fresh seed
@@ -51,10 +58,8 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
               </p>
             )
           )}
-          {preview.status === 'mismatch' && (
-            <p className="text-xs text-slate-300 mt-1">
-              Not available right now: the finished playoff games do not match the projected field on this page.
-            </p>
+          {preview.status !== 'ok' && (
+            <p className="text-xs text-slate-300 mt-1">{`Not available right now: ${OFF_REASON[preview.status]}`}</p>
           )}
         </div>
 
@@ -105,7 +110,7 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
               </span>
               <h3 className="text-lg font-black text-white"><TeamLink team={champion.team}>{champion.team_name}</TeamLink></h3>
               <p className="text-xs text-slate-300">
-                {`Defeated ${(shown.afc.team === champion.team ? shown.nfc : shown.afc).team_name} in the Super Bowl by ${isOver ? '' : 'a simulated '}${shown.margin} pts!`}
+                {`Defeated ${(shown.afc.team === champion.team ? shown.nfc : shown.afc).team_name} in the Super Bowl${shown.margin === null ? '' : ` by ${isOver ? '' : 'a simulated '}${shown.margin} pts`}!`}
               </p>
             </div>
           </div>

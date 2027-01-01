@@ -58,6 +58,22 @@ describe('simulateBracket', () => {
     expect(simulateBracket(field, post, 0).status).toBe('mismatch');
   });
 
+  it('refuses a results file it cannot read, instead of replaying finished games', () => {
+    const post = finishedPlayoffs(field, 'WC');
+    const noRounds = { ...post, rounds: undefined } as unknown as typeof post;
+    const noGames = { ...post, rounds: [{ ...post.rounds[0], games: undefined }] } as unknown as typeof post;
+    expect(simulateBracket(field, noRounds, 0).status).toBe('unreadable');
+    expect(simulateBracket(field, noGames, 0).status).toBe('unreadable');
+  });
+
+  it('gives no margin for a finished game without scores', () => {
+    for (const side of ['home_score', 'away_score'] as const) {
+      const post = finishedPlayoffs(field, 'SB');
+      post.rounds[3].games[0][side] = null;
+      expect(simulateBracket(field, post, 0)).toMatchObject({ status: 'ok', superBowlFinal: true, margin: null });
+    }
+  });
+
   it('refuses a field without seven seeds a side', () => {
     expect(simulateBracket({ ...field, afc_seeds: [] }, null, 0).status).toBe('no_field');
   });
