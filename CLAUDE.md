@@ -118,7 +118,8 @@ still run these checks before pushing:
   skipped): block schema; new `<key>_percentile_<peer>` / `<key>_z_<peer>`
   fields (camelCase `<key>PercentileLeague`, nested `percentile_league`
   beside `value`) are null or a percentile in (0, 100) to 1 dp / a z to
-  2 dp; null unless the stat's status is `ranked` and its peer group has 10
+  2 dp; null unless the stat's status is `ranked` (`wpa_total` alone may also
+  be `early_read`, owner decision 2026-12-31) and its peer group has 10
   or more members; each field's stat is listed in `standard_scores.stats`;
   key names follow the pattern (legacy `*_zscore` keys are untouched).
   Tests: `node tools/test_standard_scores.mjs`.

@@ -87,7 +87,7 @@
           "maximum": 1
         },
         "status": {
-          "description": "Reliability status. Percentile and z fields are non-null only when ranked.",
+          "description": "Reliability status. Percentile and z fields are non-null only when ranked; wpa_total alone may also carry them as early_read (owner decision 2026-12-31, docs/zscore-convention.md section 8).",
           "enum": ["ranked", "early_read", "hidden", "pending_335"]
         },
         "basis": {

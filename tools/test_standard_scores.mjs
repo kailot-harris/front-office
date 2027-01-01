@@ -168,6 +168,29 @@ test('reliability rule: early_read and hidden stats publish null; null always pa
   failsWith(errorsOf('valid_nested', (d) => { d.teams[0].share.z_league = 0.4; }), '$.teams[0].share.z_league', '"early_read"');
 });
 
+/** The valid snake_case fixture with its stat renamed: block key and row keys. */
+const renamedStat = (key, status) => {
+  const d = JSON.parse(JSON.stringify(load('valid_snake')).replaceAll('proj_pts', key));
+  d.standard_scores.stats[key].status = status;
+  delete d.standard_scores.stats[key].basis;
+  return d;
+};
+
+test('early-read scores: wpa_total early reads may carry scores; no other stat or status may', () => {
+  assert.deepEqual(check(renamedStat('wpa_total', 'early_read')).errors, []);
+  for (const [key, status] of [['wpa_total', 'hidden'], ['wpa_total', 'pending_335'], ['wpa_neutral_total', 'early_read'], ['off_wpa_total', 'early_read']]) {
+    const errs = check(renamedStat(key, status)).errors;
+    assert.ok(errs.some((e) => e.includes(`"${status}"`)), `${key} ${status}: ${errs.join(' | ')}`);
+  }
+});
+
+test('early-read scores: wpa_total still publishes null in a peer group under 10', () => {
+  const d = renamedStat('wpa_total', 'early_read');
+  d.standard_scores.stats.wpa_total.peer_groups.league = 9;
+  const errs = check(d).errors;
+  assert.ok(errs.length >= 1 && errs.every((e) => e.includes('fewer than 10')), errs.join(' | '));
+});
+
 test('basis: observed and projection pass; any other value fails the schema', () => {
   for (const basis of ['observed', 'projection']) {
     assert.deepEqual(errorsOf('valid_snake', (d) => { d.standard_scores.stats.proj_pts.basis = basis; }), []);

@@ -83,7 +83,8 @@
  *      that carries a `standard_scores` block (ZS-1 convention, section 3.6
  *      of docs/zscore-convention.md): block schema
  *      (schemas/standard_scores.schema.json), percentile in (0, 100) to 1 dp,
- *      z finite to 2 dp, null unless the stat is ranked, null for peer groups
+ *      z finite to 2 dp, null unless the stat is ranked (one exception: early
+ *      reads of wpa_total, section 8 there), null for peer groups
  *      under 10, every new field's stat listed in the block, key names.
  *      Files without the block are skipped.
  *

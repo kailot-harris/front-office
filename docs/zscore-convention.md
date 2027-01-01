@@ -37,7 +37,8 @@ open.
   unranked, labelled "early read", with its sample count. Below 0.5 it is
   hidden. Minimums come from the existing study method (NBA_analytics#253,
   `leader_methodology.json`) in shots, attempts, minutes or possessions, not
-  picked by hand.
+  picked by hand. **One exception since:** `wpa_total` early reads are ranked
+  (owner, 2026-12-30; section 8).
 - **Seasons:** every displayed number is for the current or most recently
   completed season. Earlier seasons may only be a starting estimate inside a
   calculation, explained on the methodology page.
@@ -220,7 +221,8 @@ published in two peer groups, as fixed by the #342 contract:
   the stat's split-half agreement is 0.7 or higher and the player's sample
   is at or above the minimum. From 0.5 to 0.7: percentile and z are `null`,
   the page shows the raw value greyed, labelled "early read", with the
-  sample count. Below 0.5: hidden.
+  sample count. Below 0.5: hidden. The one exception is `wpa_total`
+  (section 8, "Early reads of win probability added").
 - **Peer-group size:** **Proposed:** a peer group with fewer than 10
   qualified members publishes `null` for that group (reusing the NFL
   momentum board's existing `MOMENTUM_BOARD_MIN_Z_TEAMS = 10`,
@@ -294,6 +296,8 @@ Rules:
 ```
 
   `status` is one of `ranked`, `early_read`, `hidden`, `pending_335`.
+  Percentile and z are `null` unless it is `ranked`; `wpa_total` alone may
+  also carry them as `early_read` (section 8).
   Counts in `peer_groups` are the qualified members actually used. The
   numbers above are an illustration of the shape, not values.
 - All new key names pass the banned-word gate (gate 4 of
@@ -319,7 +323,9 @@ four keys "pending #344". This convention fills them:
 - The neutral values (`wpa_neutral_*`), the parts and the per-game file get
   no percentile or z (no keys exist for them in the contract).
 - The reliability gate in #342 already nulls these four keys when the rule
-  says unranked; that matches section 3.4.
+  says unranked; that matches section 3.4. The exception in section 8 does not
+  change these keys: the win probability check (`scripts/wpa_check.mjs`) still
+  requires them to be null below 0.7.
 - The outlier marker (3.5) uses `wpa_total_z_position`.
 
 ## 4. Shared display spec
@@ -385,7 +391,7 @@ One marker, used everywhere a ranked stat is an outlier:
 - **Early read** (split-half 0.5 to 0.7): raw value in the muted text token,
   the label "early read" in text, the sample count, no percentile, no z,
   no marker. The tooltip says why: "Not ranked yet: this stat needs more
-  minutes to be stable."
+  minutes to be stable." For `wpa_total` see the exception in section 8.
 - **Hidden** (below 0.5): not rendered; the methodology page lists the stat
   and why.
 
@@ -436,7 +442,8 @@ argues for):
 
 Also: no page or number used in the 2026-12-16 presentation changes before
 that date. Every phase waits for the stat's #335 minimum; a stat whose
-reliability is below 0.7 ships as "early read" with no percentile.
+reliability is below 0.7 ships as "early read" with no percentile (except
+`wpa_total`, section 8).
 
 ## 6. What each sport can fill today
 
@@ -501,6 +508,29 @@ like observed stats, with no split-half gate (a projection has no observed
 sample); the `standard_scores` entry carries `"basis": "projection"` and the
 tooltip says the value is a projection. Observed stats carry
 `"basis": "observed"` (the default).
+
+Later owner decision: **Early reads of win probability added.** On
+2026-12-30 the owner decided to rank them, with percentile and z; on
+2026-12-31, to let the deploy check and this document allow it. On the
+leaders card, players at or above the early-read
+minimum for `wpa_total` are ranked, with percentile and z, even while the
+stat's split-half agreement is between 0.5 and 0.7. This replaces the
+2026-12-09 reliability rule for this one stat; every other stat keeps it.
+
+- The peer group is the players at or above the early-read minimum, and a
+  group with fewer than 10 of them still publishes `null`.
+- A player below the ranked minimum is greyed and labelled "early read" with
+  the sample count; a player at or above it is shown as ranked. While no
+  ranked minimum is met, every player is an early read.
+- The block keeps the honest status: `"status": "early_read"`, not `ranked`.
+- The deploy check (`scripts/standard_scores_check.mjs`) accepts non-null
+  scores for the stat key `wpa_total` with status `early_read`, and for no
+  other key or status. Below 0.5 (`hidden`) it still requires `null`.
+  This check goes by stat key, not by file or sport, so it would pass such
+  scores in any file with a `standard_scores` block. Only the leaders card is
+  meant to carry them. In `player_wpa.json` a second check
+  (`scripts/wpa_check.mjs`) still rejects them; for other files nothing does.
+- Early reads get no outlier marker (4.3).
 
 Still open, outside this list: whether the rescaled DNA/coaching display ranges stay (#378); the
 MLB "Pythagorean Outliers & Luck" tab name (#379).
