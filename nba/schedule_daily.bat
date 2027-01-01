@@ -421,7 +421,7 @@ REM daily backup below. Its PUB_HEAD values above are already captured, so
 REM a history-only commit does not dispatch the aggregator sync.
 REM ------------------------------------------------------------------
 if "%HISTORY_LIVE%"=="1" %RSCRIPT% "%PROJECT_DIR%\tools\commit_history.R" >> "%LOG_FILE%" 2>&1
-if "%HISTORY_LIVE%"=="1" echo. >> "%LOG_FILE%"
+echo. >> "%LOG_FILE%"
 
 REM ------------------------------------------------------------------
 REM Dispatch the aggregator sync right after a publish that pushed.
@@ -480,6 +480,17 @@ REM one [BACKUP] line. It always exits 0: a failed copy is a [WARN] line and
 REM never changes this run's exit code.
 REM ------------------------------------------------------------------
 powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%\tools\backup_accumulated_cache.ps1" -CacheDir "%PROJECT_DIR%\cache" >> "%LOG_FILE%" 2>&1
+echo. >> "%LOG_FILE%"
+
+REM ------------------------------------------------------------------
+REM Weekly shadow forecast (#699). From 2027-01-01 the published forecast is
+REM the game-morning one; on the first day of each week this records what the
+REM weekly forecast would have been, in a file outside every checkout that
+REM nothing published reads. It comes last, stops at its own limit of three
+REM minutes, and always exits 0: a problem is a [WARN] line and never changes
+REM this run's exit code.
+REM ------------------------------------------------------------------
+if "%HISTORY_LIVE%"=="1" powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%\tools\weekly_shadow_step.ps1" -Rscript %RSCRIPT% -ProjectDir "%PROJECT_DIR%" >> "%LOG_FILE%" 2>&1
 echo. >> "%LOG_FILE%"
 
 REM The pipeline's own exit code is what Task Scheduler's "Last Run Result"
