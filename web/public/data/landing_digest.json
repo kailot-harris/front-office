@@ -1,35 +1,35 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-31T23:09:24Z",
-  "slate_date": "2026-12-31",
+  "generated_at": "2027-01-01T07:00:23Z",
+  "slate_date": "2027-01-01",
   "season_state": "regular",
   "next_milestone": {
     "label": "Final regular-season games",
     "date": "2027-01-10"
   },
-  "today": [
+  "today": [],
+  "yesterday": [
     {
       "game_id": "2026_17_BAL_CIN",
       "start_time_utc": "2027-01-01T01:15:00Z",
       "home": "CIN",
       "away": "BAL",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.695,
       "away_win_prob": 0.305,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 37,
+      "away_score": 30,
+      "final": true,
       "predicted_winner": "CIN",
-      "hit": null
+      "hit": true
     }
   ],
-  "yesterday": [],
   "record": {
     "season": {
-      "hits": 149,
-      "games": 236,
+      "hits": 150,
+      "games": 237,
       "excluded": 4
     },
     "last_7": {
@@ -49,9 +49,9 @@
     {
       "lo": 0.6,
       "hi": 0.7,
-      "predicted_mean": 0.644,
-      "actual_rate": 0.584,
-      "games": 89
+      "predicted_mean": 0.645,
+      "actual_rate": 0.589,
+      "games": 90
     },
     {
       "lo": 0.7,
@@ -184,5 +184,6 @@
         ]
       }
     }
-  }
+  },
+  "today_pending": true
 }
