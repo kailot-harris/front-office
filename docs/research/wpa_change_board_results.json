@@ -1,0 +1,2946 @@
+{
+  "skill": "stat-study v1.3",
+  "issue": 676,
+  "settings": {
+    "seed": 676,
+    "boot": 2000,
+    "windows": [5, 9, 18, 25, 30],
+    "stats": ["wpa_raw", "wpa_neutral"]
+  },
+  "seasons": {
+    "2025-26": {
+      "views": [
+        {
+          "stat": "wpa_raw",
+          "window": 5,
+          "exploratory": false,
+          "nights_tested": 138,
+          "players_per_night": 246.268116,
+          "players_tested": 362,
+          "floor_plain": 10,
+          "floor_scaled": 26.037736,
+          "floor_listings_needed": 27,
+          "real": 25,
+          "chance": 12,
+          "ratio": 2.083333,
+          "ratio_met": false,
+          "plain_floor_met": true,
+          "scaled_floor_met": false,
+          "chance_other_draws": [37, 14, 11, 14],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [6, 51],
+          "chance_interval": [1, 27],
+          "smallest_p": 0.00005,
+          "runs": {
+            "real": {
+              "listings": 25,
+              "players": 6,
+              "first_listings": 7
+            },
+            "fixden": {
+              "listings": 12,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_2": {
+              "listings": 37,
+              "players": 7,
+              "first_listings": 7
+            },
+            "fixden_3": {
+              "listings": 14,
+              "players": 6,
+              "first_listings": 6
+            },
+            "fixden_4": {
+              "listings": 11,
+              "players": 6,
+              "first_listings": 6
+            },
+            "fixden_5": {
+              "listings": 14,
+              "players": 5,
+              "first_listings": 5
+            },
+            "shuffle1": {
+              "listings": 8,
+              "players": 4,
+              "first_listings": 4
+            },
+            "shuffle1_2": {
+              "listings": 5,
+              "players": 3,
+              "first_listings": 3
+            },
+            "shuffle1_3": {
+              "listings": 28,
+              "players": 8,
+              "first_listings": 8
+            },
+            "shuffle3": {
+              "listings": 28,
+              "players": 16,
+              "first_listings": 16
+            },
+            "unscaled": {
+              "listings": 14,
+              "players": 4,
+              "first_listings": 4
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 5,
+              "real": 1,
+              "chance": 0,
+              "floor": 0.943396,
+              "pass": true
+            },
+            "shuffle_baseline": {
+              "chance": 13.666667,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 14,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_raw",
+          "window": 9,
+          "exploratory": false,
+          "nights_tested": 130,
+          "players_per_night": 240.323077,
+          "players_tested": 346,
+          "floor_plain": 10,
+          "floor_scaled": 24.528302,
+          "floor_listings_needed": 25,
+          "real": 50,
+          "chance": 34,
+          "ratio": 1.470588,
+          "ratio_met": false,
+          "plain_floor_met": true,
+          "scaled_floor_met": true,
+          "chance_other_draws": [24, 37, 15, 28],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [9, 108.025],
+          "chance_interval": [11, 63],
+          "smallest_p": 0.000035,
+          "runs": {
+            "real": {
+              "listings": 50,
+              "players": 7,
+              "first_listings": 8
+            },
+            "fixden": {
+              "listings": 34,
+              "players": 10,
+              "first_listings": 10
+            },
+            "fixden_2": {
+              "listings": 24,
+              "players": 8,
+              "first_listings": 8
+            },
+            "fixden_3": {
+              "listings": 37,
+              "players": 11,
+              "first_listings": 12
+            },
+            "fixden_4": {
+              "listings": 15,
+              "players": 5,
+              "first_listings": 5
+            },
+            "fixden_5": {
+              "listings": 28,
+              "players": 9,
+              "first_listings": 9
+            },
+            "shuffle1": {
+              "listings": 4,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_2": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_3": {
+              "listings": 25,
+              "players": 6,
+              "first_listings": 6
+            },
+            "shuffle3": {
+              "listings": 17,
+              "players": 8,
+              "first_listings": 8
+            },
+            "unscaled": {
+              "listings": 23,
+              "players": 6,
+              "first_listings": 6
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 5,
+              "real": 1,
+              "chance": 0,
+              "floor": 0.943396,
+              "pass": true
+            },
+            "shuffle_baseline": {
+              "chance": 10.333333,
+              "pass": true
+            },
+            "unscaled_residuals": {
+              "chance": 23,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_raw",
+          "window": 18,
+          "exploratory": false,
+          "nights_tested": 108,
+          "players_per_night": 225.453704,
+          "players_tested": 322,
+          "floor_plain": 10,
+          "floor_scaled": 20.377358,
+          "floor_listings_needed": 21,
+          "real": 11,
+          "chance": 2,
+          "ratio": 5.5,
+          "ratio_met": true,
+          "plain_floor_met": true,
+          "scaled_floor_met": false,
+          "chance_other_draws": [19, 14, 5, 52],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [0, 29],
+          "chance_interval": [0, 6],
+          "smallest_p": 9.99995e-06,
+          "runs": {
+            "real": {
+              "listings": 11,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_2": {
+              "listings": 19,
+              "players": 6,
+              "first_listings": 6
+            },
+            "fixden_3": {
+              "listings": 14,
+              "players": 3,
+              "first_listings": 3
+            },
+            "fixden_4": {
+              "listings": 5,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_5": {
+              "listings": 52,
+              "players": 6,
+              "first_listings": 6
+            },
+            "shuffle1": {
+              "listings": 20,
+              "players": 3,
+              "first_listings": 3
+            },
+            "shuffle1_2": {
+              "listings": 4,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_3": {
+              "listings": 31,
+              "players": 4,
+              "first_listings": 4
+            },
+            "shuffle3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "unscaled": {
+              "listings": 8,
+              "players": 1,
+              "first_listings": 1
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 4,
+              "real": 0,
+              "chance": 0,
+              "floor": 0.754717,
+              "pass": false
+            },
+            "shuffle_baseline": {
+              "chance": 18.333333,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 8,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_raw",
+          "window": 25,
+          "exploratory": true,
+          "nights_tested": 96,
+          "players_per_night": 204.291667,
+          "players_tested": 305,
+          "floor_plain": 10,
+          "floor_scaled": 18.113208,
+          "floor_listings_needed": 19,
+          "real": 0,
+          "chance": 14,
+          "ratio": 0,
+          "ratio_met": false,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [11, 4, 4, 37],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [0, 0],
+          "chance_interval": [1, 34],
+          "smallest_p": 0.000655,
+          "runs": {
+            "real": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden": {
+              "listings": 14,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_2": {
+              "listings": 11,
+              "players": 3,
+              "first_listings": 3
+            },
+            "fixden_3": {
+              "listings": 4,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_4": {
+              "listings": 4,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_5": {
+              "listings": 37,
+              "players": 6,
+              "first_listings": 6
+            },
+            "shuffle1": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_2": {
+              "listings": 17,
+              "players": 4,
+              "first_listings": 4
+            },
+            "shuffle1_3": {
+              "listings": 27,
+              "players": 3,
+              "first_listings": 3
+            },
+            "shuffle3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "unscaled": {
+              "listings": 15,
+              "players": 3,
+              "first_listings": 3
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 4,
+              "real": 0,
+              "chance": 0,
+              "floor": 0.754717,
+              "pass": false
+            },
+            "shuffle_baseline": {
+              "chance": 15.333333,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 15,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_raw",
+          "window": 30,
+          "exploratory": true,
+          "nights_tested": 85,
+          "players_per_night": 194.129412,
+          "players_tested": 287,
+          "floor_plain": 10,
+          "floor_scaled": 16.037736,
+          "floor_listings_needed": 17,
+          "real": 0,
+          "chance": 8,
+          "ratio": 0,
+          "ratio_met": false,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [15, 7, 4, 23],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [0, 0],
+          "chance_interval": [1, 17],
+          "smallest_p": 0.00069,
+          "runs": {
+            "real": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden": {
+              "listings": 8,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_2": {
+              "listings": 15,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_3": {
+              "listings": 7,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_4": {
+              "listings": 4,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_5": {
+              "listings": 23,
+              "players": 6,
+              "first_listings": 6
+            },
+            "shuffle1": {
+              "listings": 4,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_2": {
+              "listings": 1,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_3": {
+              "listings": 16,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "unscaled": {
+              "listings": 11,
+              "players": 3,
+              "first_listings": 3
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 3,
+              "real": 0,
+              "chance": 0,
+              "floor": 0.566038,
+              "pass": false
+            },
+            "shuffle_baseline": {
+              "chance": 7,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 11,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_neutral",
+          "window": 5,
+          "exploratory": false,
+          "nights_tested": 138,
+          "players_per_night": 246.268116,
+          "players_tested": 362,
+          "floor_plain": 10,
+          "floor_scaled": 26.037736,
+          "floor_listings_needed": 27,
+          "real": 35,
+          "chance": 35,
+          "ratio": 1,
+          "ratio_met": false,
+          "plain_floor_met": true,
+          "scaled_floor_met": true,
+          "chance_other_draws": [43, 9, 20, 21],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [4, 86],
+          "chance_interval": [16, 57],
+          "smallest_p": 0.00004,
+          "runs": {
+            "real": {
+              "listings": 35,
+              "players": 6,
+              "first_listings": 6
+            },
+            "fixden": {
+              "listings": 35,
+              "players": 13,
+              "first_listings": 13
+            },
+            "fixden_2": {
+              "listings": 43,
+              "players": 7,
+              "first_listings": 7
+            },
+            "fixden_3": {
+              "listings": 9,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_4": {
+              "listings": 20,
+              "players": 10,
+              "first_listings": 10
+            },
+            "fixden_5": {
+              "listings": 21,
+              "players": 7,
+              "first_listings": 7
+            },
+            "shuffle1": {
+              "listings": 5,
+              "players": 3,
+              "first_listings": 3
+            },
+            "shuffle1_2": {
+              "listings": 4,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1_3": {
+              "listings": 26,
+              "players": 10,
+              "first_listings": 10
+            },
+            "shuffle3": {
+              "listings": 32,
+              "players": 14,
+              "first_listings": 14
+            },
+            "unscaled": {
+              "listings": 42,
+              "players": 14,
+              "first_listings": 14
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 5,
+              "real": 2,
+              "chance": 2,
+              "floor": 0.943396,
+              "pass": false
+            },
+            "shuffle_baseline": {
+              "chance": 11.666667,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 42,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_neutral",
+          "window": 9,
+          "exploratory": false,
+          "nights_tested": 130,
+          "players_per_night": 240.323077,
+          "players_tested": 346,
+          "floor_plain": 10,
+          "floor_scaled": 24.528302,
+          "floor_listings_needed": 25,
+          "real": 27,
+          "chance": 31,
+          "ratio": 0.870968,
+          "ratio_met": false,
+          "plain_floor_met": true,
+          "scaled_floor_met": true,
+          "chance_other_draws": [15, 14, 51, 12],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [5, 55],
+          "chance_interval": [13, 53],
+          "smallest_p": 0.000025,
+          "runs": {
+            "real": {
+              "listings": 27,
+              "players": 5,
+              "first_listings": 5
+            },
+            "fixden": {
+              "listings": 31,
+              "players": 11,
+              "first_listings": 11
+            },
+            "fixden_2": {
+              "listings": 15,
+              "players": 3,
+              "first_listings": 3
+            },
+            "fixden_3": {
+              "listings": 14,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_4": {
+              "listings": 51,
+              "players": 13,
+              "first_listings": 13
+            },
+            "fixden_5": {
+              "listings": 12,
+              "players": 4,
+              "first_listings": 4
+            },
+            "shuffle1": {
+              "listings": 6,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1_2": {
+              "listings": 4,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_3": {
+              "listings": 15,
+              "players": 9,
+              "first_listings": 9
+            },
+            "shuffle3": {
+              "listings": 23,
+              "players": 6,
+              "first_listings": 6
+            },
+            "unscaled": {
+              "listings": 33,
+              "players": 12,
+              "first_listings": 12
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 5,
+              "real": 2,
+              "chance": 1,
+              "floor": 0.943396,
+              "pass": false
+            },
+            "shuffle_baseline": {
+              "chance": 8.333333,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 33,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_neutral",
+          "window": 18,
+          "exploratory": false,
+          "nights_tested": 108,
+          "players_per_night": 225.453704,
+          "players_tested": 322,
+          "floor_plain": 10,
+          "floor_scaled": 20.377358,
+          "floor_listings_needed": 21,
+          "real": 2,
+          "chance": 26,
+          "ratio": 0.076923,
+          "ratio_met": false,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [0, 3, 44, 4],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [0, 6],
+          "chance_interval": [2, 60],
+          "smallest_p": 0.000045,
+          "runs": {
+            "real": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden": {
+              "listings": 26,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_3": {
+              "listings": 3,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_4": {
+              "listings": 44,
+              "players": 6,
+              "first_listings": 6
+            },
+            "fixden_5": {
+              "listings": 4,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1": {
+              "listings": 1,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_2": {
+              "listings": 5,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1_3": {
+              "listings": 27,
+              "players": 4,
+              "first_listings": 4
+            },
+            "shuffle3": {
+              "listings": 14,
+              "players": 3,
+              "first_listings": 3
+            },
+            "unscaled": {
+              "listings": 29,
+              "players": 5,
+              "first_listings": 5
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 4,
+              "real": 0,
+              "chance": 2,
+              "floor": 0.754717,
+              "pass": false
+            },
+            "shuffle_baseline": {
+              "chance": 11,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 29,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_neutral",
+          "window": 25,
+          "exploratory": true,
+          "nights_tested": 96,
+          "players_per_night": 204.291667,
+          "players_tested": 305,
+          "floor_plain": 10,
+          "floor_scaled": 18.113208,
+          "floor_listings_needed": 19,
+          "real": 0,
+          "chance": 37,
+          "ratio": 0,
+          "ratio_met": false,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [8, 2, 7, 7],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [0, 0],
+          "chance_interval": [1, 84],
+          "smallest_p": 0.00051,
+          "runs": {
+            "real": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden": {
+              "listings": 37,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_2": {
+              "listings": 8,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_3": {
+              "listings": 2,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_4": {
+              "listings": 7,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_5": {
+              "listings": 7,
+              "players": 4,
+              "first_listings": 4
+            },
+            "shuffle1": {
+              "listings": 5,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1_2": {
+              "listings": 10,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1_3": {
+              "listings": 4,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle3": {
+              "listings": 30,
+              "players": 5,
+              "first_listings": 5
+            },
+            "unscaled": {
+              "listings": 40,
+              "players": 5,
+              "first_listings": 5
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 4,
+              "real": 0,
+              "chance": 1,
+              "floor": 0.754717,
+              "pass": false
+            },
+            "shuffle_baseline": {
+              "chance": 6.333333,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 40,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_neutral",
+          "window": 30,
+          "exploratory": true,
+          "nights_tested": 85,
+          "players_per_night": 194.129412,
+          "players_tested": 287,
+          "floor_plain": 10,
+          "floor_scaled": 16.037736,
+          "floor_listings_needed": 17,
+          "real": 4,
+          "chance": 28,
+          "ratio": 0.142857,
+          "ratio_met": false,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [15, 15, 2, 7],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [0, 10],
+          "chance_interval": [2, 70],
+          "smallest_p": 0.000125,
+          "runs": {
+            "real": {
+              "listings": 4,
+              "players": 3,
+              "first_listings": 3
+            },
+            "fixden": {
+              "listings": 28,
+              "players": 5,
+              "first_listings": 5
+            },
+            "fixden_2": {
+              "listings": 15,
+              "players": 3,
+              "first_listings": 3
+            },
+            "fixden_3": {
+              "listings": 15,
+              "players": 3,
+              "first_listings": 3
+            },
+            "fixden_4": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_5": {
+              "listings": 7,
+              "players": 3,
+              "first_listings": 3
+            },
+            "shuffle1": {
+              "listings": 8,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_3": {
+              "listings": 7,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle3": {
+              "listings": 5,
+              "players": 2,
+              "first_listings": 2
+            },
+            "unscaled": {
+              "listings": 36,
+              "players": 3,
+              "first_listings": 3
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 3,
+              "real": 0,
+              "chance": 1,
+              "floor": 0.566038,
+              "pass": false
+            },
+            "shuffle_baseline": {
+              "chance": 5,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 36,
+              "pass": false
+            }
+          }
+        }
+      ],
+      "held": {
+        "per_view": [
+          {
+            "stat": "wpa_raw",
+            "n": 5,
+            "real": {
+              "held": 5,
+              "of": 7,
+              "share": 0.714286,
+              "interval": [0.333333, 1],
+              "players": 6,
+              "optimistic": true
+            },
+            "no_change": {
+              "held": 10,
+              "of": 13,
+              "share": 0.769231,
+              "interval": [0.538462, 1],
+              "players": 13,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_raw",
+            "n": 9,
+            "real": {
+              "held": 6,
+              "of": 8,
+              "share": 0.75,
+              "interval": [0.428571, 1],
+              "players": 7,
+              "optimistic": true
+            },
+            "no_change": {
+              "held": 3,
+              "of": 5,
+              "share": 0.6,
+              "interval": [0.2, 1],
+              "players": 5,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_raw",
+            "n": 18,
+            "real": {
+              "held": 2,
+              "of": 2,
+              "share": 1,
+              "interval": [1, 1],
+              "players": 2,
+              "optimistic": true
+            },
+            "no_change": {
+              "held": 8,
+              "of": 8,
+              "share": 1,
+              "interval": [1, 1],
+              "players": 8,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_raw",
+            "n": 25,
+            "real": {
+              "held": 0,
+              "of": 0
+            },
+            "no_change": {
+              "held": 5,
+              "of": 6,
+              "share": 0.833333,
+              "interval": [0.5, 1],
+              "players": 6,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_raw",
+            "n": 30,
+            "real": {
+              "held": 0,
+              "of": 0
+            },
+            "no_change": {
+              "held": 3,
+              "of": 4,
+              "share": 0.75,
+              "interval": [0.25, 1],
+              "players": 4,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_neutral",
+            "n": 5,
+            "real": {
+              "held": 3,
+              "of": 5,
+              "share": 0.6,
+              "interval": [0.2, 1],
+              "players": 5,
+              "optimistic": true
+            },
+            "no_change": {
+              "held": 8,
+              "of": 13,
+              "share": 0.615385,
+              "interval": [0.307692, 0.846154],
+              "players": 13,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 1
+          },
+          {
+            "stat": "wpa_neutral",
+            "n": 9,
+            "real": {
+              "held": 4,
+              "of": 4,
+              "share": 1,
+              "interval": [1, 1],
+              "players": 4,
+              "optimistic": true
+            },
+            "no_change": {
+              "held": 8,
+              "of": 9,
+              "share": 0.888889,
+              "interval": [0.666667, 1],
+              "players": 9,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 1
+          },
+          {
+            "stat": "wpa_neutral",
+            "n": 18,
+            "real": {
+              "held": 1,
+              "of": 1,
+              "share": 1,
+              "interval": [1, 1],
+              "players": 1,
+              "optimistic": true
+            },
+            "no_change": {
+              "held": 3,
+              "of": 4,
+              "share": 0.75,
+              "interval": [0.25, 1],
+              "players": 4,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_neutral",
+            "n": 25,
+            "real": {
+              "held": 0,
+              "of": 0
+            },
+            "no_change": {
+              "held": 5,
+              "of": 6,
+              "share": 0.833333,
+              "interval": [0.5, 1],
+              "players": 6,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_neutral",
+            "n": 30,
+            "real": {
+              "held": 2,
+              "of": 2,
+              "share": 1,
+              "interval": [1, 1],
+              "players": 2,
+              "optimistic": true
+            },
+            "no_change": {
+              "held": 1,
+              "of": 1,
+              "share": 1,
+              "interval": [1, 1],
+              "players": 1,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 1
+          }
+        ],
+        "pooled": [
+          {
+            "stat": "wpa_raw",
+            "all": {
+              "real": {
+                "held": 13,
+                "of": 17,
+                "share": 0.764706,
+                "interval": [0.461364, 0.952381],
+                "players": 11,
+                "optimistic": true
+              },
+              "no_change": {
+                "held": 21,
+                "of": 26,
+                "share": 0.807692,
+                "interval": [0.64, 0.933913],
+                "players": 22,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 0
+            },
+            "up": {
+              "real": {
+                "held": 7,
+                "of": 9,
+                "share": 0.777778,
+                "interval": [0.428571, 1],
+                "players": 6,
+                "optimistic": true
+              },
+              "no_change": {
+                "held": 10,
+                "of": 12,
+                "share": 0.833333,
+                "interval": [0.545455, 1],
+                "players": 9,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 0
+            },
+            "down": {
+              "real": {
+                "held": 6,
+                "of": 8,
+                "share": 0.75,
+                "interval": [0.333333, 1],
+                "players": 6,
+                "optimistic": true
+              },
+              "no_change": {
+                "held": 11,
+                "of": 14,
+                "share": 0.785714,
+                "interval": [0.6, 1],
+                "players": 13,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 0
+            }
+          },
+          {
+            "stat": "wpa_neutral",
+            "all": {
+              "real": {
+                "held": 8,
+                "of": 10,
+                "share": 0.8,
+                "interval": [0.555556, 1],
+                "players": 7,
+                "optimistic": true
+              },
+              "no_change": {
+                "held": 19,
+                "of": 26,
+                "share": 0.730769,
+                "interval": [0.521739, 0.892857],
+                "players": 20,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 2
+            },
+            "up": {
+              "real": {
+                "held": 2,
+                "of": 2,
+                "share": 1,
+                "interval": [1, 1],
+                "players": 2,
+                "optimistic": true
+              },
+              "no_change": {
+                "held": 7,
+                "of": 10,
+                "share": 0.7,
+                "interval": [0.285714, 0.933437],
+                "players": 7,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 1
+            },
+            "down": {
+              "real": {
+                "held": 6,
+                "of": 8,
+                "share": 0.75,
+                "interval": [0.444444, 1],
+                "players": 6,
+                "optimistic": true
+              },
+              "no_change": {
+                "held": 12,
+                "of": 16,
+                "share": 0.75,
+                "interval": [0.533333, 0.9375],
+                "players": 13,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 1
+            }
+          }
+        ]
+      },
+      "swing": {
+        "regulars": 349,
+        "stats": [
+          {
+            "stat": "wpa_raw",
+            "per_game": {
+              "swing": 0.122782,
+              "averages_sd": 0.041765
+            },
+            "per_36": {
+              "swing": 0.185259,
+              "averages_sd": 0.058451
+            },
+            "need_per_36": {
+              "5": {
+                "tests": 246.268116,
+                "games": 38,
+                "change": 0.31438
+              },
+              "9": {
+                "tests": 240.323077,
+                "games": 41,
+                "change": 0.246721
+              },
+              "18": {
+                "tests": 225.453704,
+                "games": 46,
+                "change": 0.196601
+              }
+            },
+            "need_per_game_18": {
+              "tests": 225.453704,
+              "games": 46,
+              "change": 0.130299
+            },
+            "smallest_listed_change_per_36": 0.172805
+          },
+          {
+            "stat": "wpa_neutral",
+            "per_game": {
+              "swing": 0.109573,
+              "averages_sd": 0.042319
+            },
+            "per_36": {
+              "swing": 0.165191,
+              "averages_sd": 0.058923
+            },
+            "need_per_36": {
+              "5": {
+                "tests": 246.268116,
+                "games": 38,
+                "change": 0.280326
+              },
+              "9": {
+                "tests": 240.323077,
+                "games": 41,
+                "change": 0.219996
+              },
+              "18": {
+                "tests": 225.453704,
+                "games": 46,
+                "change": 0.175305
+              }
+            },
+            "need_per_game_18": {
+              "tests": 225.453704,
+              "games": 46,
+              "change": 0.116282
+            },
+            "smallest_listed_change_per_36": 0.10413
+          }
+        ]
+      },
+      "counts": {
+        "games_box": 1230,
+        "games_with_figures": 1227,
+        "games_without": ["401810087", "401810469", "401810102"],
+        "player_games_minutes": 26547,
+        "with_figure": 26483,
+        "dropped_no_figure": 64,
+        "figure_without_minutes": 96
+      },
+      "nights": 144,
+      "first_night": "2025-11-10",
+      "last_night": "2026-04-12",
+      "player_games": 26483,
+      "players": 582,
+      "commit": "6e8fcd3ab9c123a652735f3edcd83be5d0ce3fce",
+      "wpa_md5": "b82bc2d56ced1ce6bcfbfc4fa4d3803e"
+    },
+    "2026-27": {
+      "views": [
+        {
+          "stat": "wpa_raw",
+          "window": 5,
+          "exploratory": false,
+          "nights_tested": 40,
+          "players_per_night": 205.3,
+          "players_tested": 286,
+          "floor_plain": 10,
+          "floor_scaled": 7.54717,
+          "floor_listings_needed": 8,
+          "real": 4,
+          "chance": 0,
+          "ratio": null,
+          "ratio_met": true,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [7, 11, 5, 0],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [0, 12],
+          "chance_interval": [0, 0],
+          "smallest_p": 0.000285,
+          "runs": {
+            "real": {
+              "listings": 4,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_2": {
+              "listings": 7,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_3": {
+              "listings": 11,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_4": {
+              "listings": 5,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_5": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1": {
+              "listings": 6,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1_2": {
+              "listings": 10,
+              "players": 4,
+              "first_listings": 4
+            },
+            "shuffle1_3": {
+              "listings": 3,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle3": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "unscaled": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 1,
+              "real": 1,
+              "chance": 0,
+              "floor": 0.188679,
+              "pass": true
+            },
+            "shuffle_baseline": {
+              "chance": 6.333333,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 0,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_raw",
+          "window": 9,
+          "exploratory": false,
+          "nights_tested": 33,
+          "players_per_night": 177.545455,
+          "players_tested": 263,
+          "floor_plain": 10,
+          "floor_scaled": 6.226415,
+          "floor_listings_needed": 7,
+          "real": 9,
+          "chance": 0,
+          "ratio": null,
+          "ratio_met": true,
+          "plain_floor_met": false,
+          "scaled_floor_met": true,
+          "chance_other_draws": [10, 13, 3, 8],
+          "result": "pass, checks disagree",
+          "borderline": true,
+          "real_interval": [2, 19],
+          "chance_interval": [0, 0],
+          "smallest_p": 0.00006,
+          "runs": {
+            "real": {
+              "listings": 9,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_2": {
+              "listings": 10,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_3": {
+              "listings": 13,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_4": {
+              "listings": 3,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_5": {
+              "listings": 8,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_2": {
+              "listings": 4,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1_3": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle3": {
+              "listings": 7,
+              "players": 1,
+              "first_listings": 1
+            },
+            "unscaled": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 1,
+              "real": 0,
+              "chance": 0,
+              "floor": 0.188679,
+              "pass": false
+            },
+            "shuffle_baseline": {
+              "chance": 2,
+              "pass": true
+            },
+            "unscaled_residuals": {
+              "chance": 0,
+              "pass": true
+            }
+          }
+        },
+        {
+          "stat": "wpa_raw",
+          "window": 18,
+          "exploratory": false,
+          "nights_tested": 13,
+          "players_per_night": 90.153846,
+          "players_tested": 168,
+          "floor_plain": 10,
+          "floor_scaled": 2.45283,
+          "floor_listings_needed": 3,
+          "real": 1,
+          "chance": 0,
+          "ratio": null,
+          "ratio_met": true,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [3, 0, 0, 4],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [0, 3],
+          "chance_interval": [0, 0],
+          "smallest_p": 0.000615,
+          "runs": {
+            "real": {
+              "listings": 1,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_2": {
+              "listings": 3,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_4": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_5": {
+              "listings": 4,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_2": {
+              "listings": 4,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "unscaled": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 0,
+              "real": 0,
+              "chance": 0,
+              "floor": 0,
+              "pass": true
+            },
+            "shuffle_baseline": {
+              "chance": 2,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 0,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_raw",
+          "window": 25,
+          "exploratory": true,
+          "nights_tested": 1,
+          "players_per_night": 3,
+          "players_tested": 3,
+          "floor_plain": 10,
+          "floor_scaled": 0.188679,
+          "floor_listings_needed": 1,
+          "real": 0,
+          "chance": 0,
+          "ratio": null,
+          "ratio_met": true,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [0, 1, 0, 0],
+          "result": "fail",
+          "borderline": true,
+          "real_interval": [0, 0],
+          "chance_interval": [0, 0],
+          "smallest_p": 0.432284,
+          "runs": {
+            "real": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_3": {
+              "listings": 1,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_4": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_5": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "unscaled": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 0,
+              "real": 0,
+              "chance": 0,
+              "floor": 0,
+              "pass": true
+            },
+            "shuffle_baseline": {
+              "chance": 0,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 0,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_raw",
+          "window": 30,
+          "exploratory": true,
+          "nights_tested": 0,
+          "players_per_night": 0,
+          "players_tested": 0,
+          "floor_plain": 10,
+          "floor_scaled": 0,
+          "floor_listings_needed": -0,
+          "real": 0,
+          "chance": 0,
+          "ratio": null,
+          "ratio_met": true,
+          "plain_floor_met": false,
+          "scaled_floor_met": true,
+          "chance_other_draws": [0, 0, 0, 0],
+          "result": "not tested",
+          "borderline": false,
+          "real_interval": [null, null],
+          "chance_interval": [null, null],
+          "smallest_p": null,
+          "runs": {
+            "real": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_4": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_5": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "unscaled": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 0,
+              "real": 0,
+              "chance": 0,
+              "floor": 0,
+              "pass": true
+            },
+            "shuffle_baseline": {
+              "chance": 0,
+              "pass": true
+            },
+            "unscaled_residuals": {
+              "chance": 0,
+              "pass": true
+            }
+          }
+        },
+        {
+          "stat": "wpa_neutral",
+          "window": 5,
+          "exploratory": false,
+          "nights_tested": 40,
+          "players_per_night": 205.3,
+          "players_tested": 286,
+          "floor_plain": 10,
+          "floor_scaled": 7.54717,
+          "floor_listings_needed": 8,
+          "real": 8,
+          "chance": 4,
+          "ratio": 2,
+          "ratio_met": false,
+          "plain_floor_met": false,
+          "scaled_floor_met": true,
+          "chance_other_draws": [6, 12, 3, 0],
+          "result": "fail",
+          "borderline": true,
+          "real_interval": [0, 20],
+          "chance_interval": [0, 10],
+          "smallest_p": 0.000125,
+          "runs": {
+            "real": {
+              "listings": 8,
+              "players": 3,
+              "first_listings": 3
+            },
+            "fixden": {
+              "listings": 4,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_2": {
+              "listings": 6,
+              "players": 4,
+              "first_listings": 4
+            },
+            "fixden_3": {
+              "listings": 12,
+              "players": 5,
+              "first_listings": 5
+            },
+            "fixden_4": {
+              "listings": 3,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_5": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1": {
+              "listings": 5,
+              "players": 2,
+              "first_listings": 2
+            },
+            "shuffle1_2": {
+              "listings": 5,
+              "players": 4,
+              "first_listings": 4
+            },
+            "shuffle1_3": {
+              "listings": 7,
+              "players": 5,
+              "first_listings": 5
+            },
+            "shuffle3": {
+              "listings": 3,
+              "players": 2,
+              "first_listings": 2
+            },
+            "unscaled": {
+              "listings": 5,
+              "players": 3,
+              "first_listings": 3
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 1,
+              "real": 1,
+              "chance": 0,
+              "floor": 0.188679,
+              "pass": true
+            },
+            "shuffle_baseline": {
+              "chance": 5.666667,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 5,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_neutral",
+          "window": 9,
+          "exploratory": false,
+          "nights_tested": 33,
+          "players_per_night": 177.545455,
+          "players_tested": 263,
+          "floor_plain": 10,
+          "floor_scaled": 6.226415,
+          "floor_listings_needed": 7,
+          "real": 4,
+          "chance": 1,
+          "ratio": 4,
+          "ratio_met": true,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [7, 0, 2, 3],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [0, 12],
+          "chance_interval": [0, 3],
+          "smallest_p": 0.000485,
+          "runs": {
+            "real": {
+              "listings": 4,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden": {
+              "listings": 1,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_2": {
+              "listings": 7,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_4": {
+              "listings": 2,
+              "players": 2,
+              "first_listings": 2
+            },
+            "fixden_5": {
+              "listings": 3,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1": {
+              "listings": 7,
+              "players": 3,
+              "first_listings": 3
+            },
+            "shuffle1_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle3": {
+              "listings": 5,
+              "players": 2,
+              "first_listings": 2
+            },
+            "unscaled": {
+              "listings": 1,
+              "players": 1,
+              "first_listings": 1
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 1,
+              "real": 0,
+              "chance": 0,
+              "floor": 0.188679,
+              "pass": false
+            },
+            "shuffle_baseline": {
+              "chance": 2.333333,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 1,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_neutral",
+          "window": 18,
+          "exploratory": false,
+          "nights_tested": 13,
+          "players_per_night": 90.153846,
+          "players_tested": 168,
+          "floor_plain": 10,
+          "floor_scaled": 2.45283,
+          "floor_listings_needed": 3,
+          "real": 2,
+          "chance": 9,
+          "ratio": 0.222222,
+          "ratio_met": false,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [0, 2, 1, 2],
+          "result": "fail",
+          "borderline": false,
+          "real_interval": [0, 6],
+          "chance_interval": [0, 27],
+          "smallest_p": 0.00164,
+          "runs": {
+            "real": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden": {
+              "listings": 9,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_3": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_4": {
+              "listings": 1,
+              "players": 1,
+              "first_listings": 1
+            },
+            "fixden_5": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_2": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle1_3": {
+              "listings": 2,
+              "players": 1,
+              "first_listings": 1
+            },
+            "shuffle3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "unscaled": {
+              "listings": 8,
+              "players": 1,
+              "first_listings": 1
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 0,
+              "real": 0,
+              "chance": 0,
+              "floor": 0,
+              "pass": true
+            },
+            "shuffle_baseline": {
+              "chance": 1.333333,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 8,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_neutral",
+          "window": 25,
+          "exploratory": true,
+          "nights_tested": 1,
+          "players_per_night": 3,
+          "players_tested": 3,
+          "floor_plain": 10,
+          "floor_scaled": 0.188679,
+          "floor_listings_needed": 1,
+          "real": 0,
+          "chance": 0,
+          "ratio": null,
+          "ratio_met": true,
+          "plain_floor_met": false,
+          "scaled_floor_met": false,
+          "chance_other_draws": [0, 0, 0, 0],
+          "result": "fail",
+          "borderline": true,
+          "real_interval": [0, 0],
+          "chance_interval": [0, 0],
+          "smallest_p": 0.305347,
+          "runs": {
+            "real": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_4": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_5": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "unscaled": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 0,
+              "real": 0,
+              "chance": 0,
+              "floor": 0,
+              "pass": true
+            },
+            "shuffle_baseline": {
+              "chance": 0,
+              "pass": false
+            },
+            "unscaled_residuals": {
+              "chance": 0,
+              "pass": false
+            }
+          }
+        },
+        {
+          "stat": "wpa_neutral",
+          "window": 30,
+          "exploratory": true,
+          "nights_tested": 0,
+          "players_per_night": 0,
+          "players_tested": 0,
+          "floor_plain": 10,
+          "floor_scaled": 0,
+          "floor_listings_needed": -0,
+          "real": 0,
+          "chance": 0,
+          "ratio": null,
+          "ratio_met": true,
+          "plain_floor_met": false,
+          "scaled_floor_met": true,
+          "chance_other_draws": [0, 0, 0, 0],
+          "result": "not tested",
+          "borderline": false,
+          "real_interval": [null, null],
+          "chance_interval": [null, null],
+          "smallest_p": null,
+          "runs": {
+            "real": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_4": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "fixden_5": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_2": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle1_3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "shuffle3": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            },
+            "unscaled": {
+              "listings": 0,
+              "players": 0,
+              "first_listings": 0
+            }
+          },
+          "checks": {
+            "every_28_days": {
+              "nights": 0,
+              "real": 0,
+              "chance": 0,
+              "floor": 0,
+              "pass": true
+            },
+            "shuffle_baseline": {
+              "chance": 0,
+              "pass": true
+            },
+            "unscaled_residuals": {
+              "chance": 0,
+              "pass": true
+            }
+          }
+        }
+      ],
+      "held": {
+        "per_view": [
+          {
+            "stat": "wpa_raw",
+            "n": 5,
+            "real": {
+              "held": 0,
+              "of": 0
+            },
+            "no_change": {
+              "held": 5,
+              "of": 7,
+              "share": 0.714286,
+              "interval": [0.428571, 1],
+              "players": 7,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 1
+          },
+          {
+            "stat": "wpa_raw",
+            "n": 9,
+            "real": {
+              "held": 1,
+              "of": 1,
+              "share": 1,
+              "interval": [1, 1],
+              "players": 1,
+              "optimistic": true
+            },
+            "no_change": {
+              "held": 1,
+              "of": 2,
+              "share": 0.5,
+              "interval": [0, 1],
+              "players": 2,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 3
+          },
+          {
+            "stat": "wpa_raw",
+            "n": 18,
+            "real": {
+              "held": 0,
+              "of": 0
+            },
+            "no_change": {
+              "held": 0,
+              "of": 1,
+              "share": 0,
+              "interval": [0, 0],
+              "players": 1,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 1
+          },
+          {
+            "stat": "wpa_raw",
+            "n": 25,
+            "real": {
+              "held": 0,
+              "of": 0
+            },
+            "no_change": {
+              "held": 0,
+              "of": 0
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_raw",
+            "n": 30,
+            "real": {
+              "held": 0,
+              "of": 0
+            },
+            "no_change": {
+              "held": 0,
+              "of": 0
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_neutral",
+            "n": 5,
+            "real": {
+              "held": 1,
+              "of": 1,
+              "share": 1,
+              "interval": [1, 1],
+              "players": 1,
+              "optimistic": true
+            },
+            "no_change": {
+              "held": 6,
+              "of": 9,
+              "share": 0.666667,
+              "interval": [0.333333, 1],
+              "players": 9,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 2
+          },
+          {
+            "stat": "wpa_neutral",
+            "n": 9,
+            "real": {
+              "held": 1,
+              "of": 1,
+              "share": 1,
+              "interval": [1, 1],
+              "players": 1,
+              "optimistic": true
+            },
+            "no_change": {
+              "held": 1,
+              "of": 1,
+              "share": 1,
+              "interval": [1, 1],
+              "players": 1,
+              "optimistic": true
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_neutral",
+            "n": 18,
+            "real": {
+              "held": 0,
+              "of": 0
+            },
+            "no_change": {
+              "held": 0,
+              "of": 0
+            },
+            "real_too_few_later_games": 1
+          },
+          {
+            "stat": "wpa_neutral",
+            "n": 25,
+            "real": {
+              "held": 0,
+              "of": 0
+            },
+            "no_change": {
+              "held": 0,
+              "of": 0
+            },
+            "real_too_few_later_games": 0
+          },
+          {
+            "stat": "wpa_neutral",
+            "n": 30,
+            "real": {
+              "held": 0,
+              "of": 0
+            },
+            "no_change": {
+              "held": 0,
+              "of": 0
+            },
+            "real_too_few_later_games": 0
+          }
+        ],
+        "pooled": [
+          {
+            "stat": "wpa_raw",
+            "all": {
+              "real": {
+                "held": 1,
+                "of": 1,
+                "share": 1,
+                "interval": [1, 1],
+                "players": 1,
+                "optimistic": true
+              },
+              "no_change": {
+                "held": 6,
+                "of": 10,
+                "share": 0.6,
+                "interval": [0.3325, 0.888889],
+                "players": 9,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 5
+            },
+            "up": {
+              "real": {
+                "held": 1,
+                "of": 1,
+                "share": 1,
+                "interval": [1, 1],
+                "players": 1,
+                "optimistic": true
+              },
+              "no_change": {
+                "held": 1,
+                "of": 2,
+                "share": 0.5,
+                "interval": [0, 1],
+                "players": 2,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 1
+            },
+            "down": {
+              "real": {
+                "held": 0,
+                "of": 0
+              },
+              "no_change": {
+                "held": 5,
+                "of": 8,
+                "share": 0.625,
+                "interval": [0.333333, 0.875],
+                "players": 7,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 4
+            }
+          },
+          {
+            "stat": "wpa_neutral",
+            "all": {
+              "real": {
+                "held": 2,
+                "of": 2,
+                "share": 1,
+                "interval": [1, 1],
+                "players": 1,
+                "optimistic": true
+              },
+              "no_change": {
+                "held": 7,
+                "of": 10,
+                "share": 0.7,
+                "interval": [0.4, 0.9],
+                "players": 10,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 3
+            },
+            "up": {
+              "real": {
+                "held": 0,
+                "of": 0
+              },
+              "no_change": {
+                "held": 3,
+                "of": 4,
+                "share": 0.75,
+                "interval": [0.25, 1],
+                "players": 4,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 0
+            },
+            "down": {
+              "real": {
+                "held": 2,
+                "of": 2,
+                "share": 1,
+                "interval": [1, 1],
+                "players": 1,
+                "optimistic": true
+              },
+              "no_change": {
+                "held": 4,
+                "of": 6,
+                "share": 0.666667,
+                "interval": [0.333333, 1],
+                "players": 6,
+                "optimistic": true
+              },
+              "real_too_few_later_games": 3
+            }
+          }
+        ]
+      },
+      "swing": {
+        "regulars": 266,
+        "stats": [
+          {
+            "stat": "wpa_raw",
+            "per_game": {
+              "swing": 0.122527,
+              "averages_sd": 0.047962
+            },
+            "per_36": {
+              "swing": 0.181309,
+              "averages_sd": 0.064081
+            },
+            "need_per_36": {
+              "5": {
+                "tests": 205.3,
+                "games": 21,
+                "change": 0.323988
+              },
+              "9": {
+                "tests": 177.545455,
+                "games": 23,
+                "change": 0.26715
+              },
+              "18": {
+                "tests": 90.153846,
+                "games": 30,
+                "change": 0.220362
+              }
+            },
+            "need_per_game_18": {
+              "tests": 90.153846,
+              "games": 30,
+              "change": 0.148919
+            },
+            "smallest_listed_change_per_36": 0.236304
+          },
+          {
+            "stat": "wpa_neutral",
+            "per_game": {
+              "swing": 0.094713,
+              "averages_sd": 0.057736
+            },
+            "per_36": {
+              "swing": 0.143066,
+              "averages_sd": 0.073536
+            },
+            "need_per_36": {
+              "5": {
+                "tests": 205.3,
+                "games": 21,
+                "change": 0.255651
+              },
+              "9": {
+                "tests": 177.545455,
+                "games": 23,
+                "change": 0.210802
+              },
+              "18": {
+                "tests": 90.153846,
+                "games": 30,
+                "change": 0.173882
+              }
+            },
+            "need_per_game_18": {
+              "tests": 90.153846,
+              "games": 30,
+              "change": 0.115114
+            },
+            "smallest_listed_change_per_36": 0.107563
+          }
+        ]
+      },
+      "counts": {
+        "games_box": 490,
+        "games_with_figures": 491,
+        "games_without": [],
+        "player_games_minutes": 10767,
+        "with_figure": 10766,
+        "dropped_no_figure": 1,
+        "figure_without_minutes": 51
+      },
+      "nights": 47,
+      "first_night": "2026-11-09",
+      "last_night": "2026-12-29",
+      "player_games": 10766,
+      "players": 506,
+      "commit": "43f1c3ffc8e4b3ccbfaecff64ee6490270d8c1b9",
+      "wpa_md5": "205a96bb0f56511eb62170bc1dd15dba"
+    }
+  },
+  "checks_2025_26": {
+    "fixed_home_margins": [
+      {
+        "stat": "wpa_raw",
+        "window": 5,
+        "nights_tested": 138,
+        "real": 25,
+        "chance": 14,
+        "floor_scaled": 26.037736,
+        "pass": false
+      },
+      {
+        "stat": "wpa_raw",
+        "window": 9,
+        "nights_tested": 130,
+        "real": 50,
+        "chance": 29,
+        "floor_scaled": 24.528302,
+        "pass": false
+      },
+      {
+        "stat": "wpa_raw",
+        "window": 18,
+        "nights_tested": 108,
+        "real": 11,
+        "chance": 2,
+        "floor_scaled": 20.377358,
+        "pass": false
+      },
+      {
+        "stat": "wpa_raw",
+        "window": 25,
+        "nights_tested": 96,
+        "real": 0,
+        "chance": 14,
+        "floor_scaled": 18.113208,
+        "pass": false
+      },
+      {
+        "stat": "wpa_raw",
+        "window": 30,
+        "nights_tested": 85,
+        "real": 0,
+        "chance": 7,
+        "floor_scaled": 16.037736,
+        "pass": false
+      },
+      {
+        "stat": "wpa_neutral",
+        "window": 5,
+        "nights_tested": 138,
+        "real": 37,
+        "chance": 45,
+        "floor_scaled": 26.037736,
+        "pass": false
+      },
+      {
+        "stat": "wpa_neutral",
+        "window": 9,
+        "nights_tested": 130,
+        "real": 26,
+        "chance": 30,
+        "floor_scaled": 24.528302,
+        "pass": false
+      },
+      {
+        "stat": "wpa_neutral",
+        "window": 18,
+        "nights_tested": 108,
+        "real": 2,
+        "chance": 25,
+        "floor_scaled": 20.377358,
+        "pass": false
+      },
+      {
+        "stat": "wpa_neutral",
+        "window": 25,
+        "nights_tested": 96,
+        "real": 0,
+        "chance": 38,
+        "floor_scaled": 18.113208,
+        "pass": false
+      },
+      {
+        "stat": "wpa_neutral",
+        "window": 30,
+        "nights_tested": 85,
+        "real": 4,
+        "chance": 28,
+        "floor_scaled": 16.037736,
+        "pass": false
+      }
+    ],
+    "from_game_20": [
+      {
+        "stat": "wpa_raw",
+        "window": 5,
+        "nights_tested": 94,
+        "real": 16,
+        "chance": 9,
+        "floor_scaled": 17.735849,
+        "pass": false
+      },
+      {
+        "stat": "wpa_raw",
+        "window": 9,
+        "nights_tested": 87,
+        "real": 8,
+        "chance": 8,
+        "floor_scaled": 16.415094,
+        "pass": false
+      },
+      {
+        "stat": "wpa_raw",
+        "window": 18,
+        "nights_tested": 69,
+        "real": 11,
+        "chance": 25,
+        "floor_scaled": 13.018868,
+        "pass": false
+      },
+      {
+        "stat": "wpa_raw",
+        "window": 25,
+        "nights_tested": 54,
+        "real": 15,
+        "chance": 25,
+        "floor_scaled": 10.188679,
+        "pass": false
+      },
+      {
+        "stat": "wpa_raw",
+        "window": 30,
+        "nights_tested": 45,
+        "real": 11,
+        "chance": 21,
+        "floor_scaled": 8.490566,
+        "pass": false
+      },
+      {
+        "stat": "wpa_neutral",
+        "window": 5,
+        "nights_tested": 94,
+        "real": 29,
+        "chance": 16,
+        "floor_scaled": 17.735849,
+        "pass": false
+      },
+      {
+        "stat": "wpa_neutral",
+        "window": 9,
+        "nights_tested": 87,
+        "real": 9,
+        "chance": 25,
+        "floor_scaled": 16.415094,
+        "pass": false
+      },
+      {
+        "stat": "wpa_neutral",
+        "window": 18,
+        "nights_tested": 69,
+        "real": 14,
+        "chance": 14,
+        "floor_scaled": 13.018868,
+        "pass": false
+      },
+      {
+        "stat": "wpa_neutral",
+        "window": 25,
+        "nights_tested": 54,
+        "real": 8,
+        "chance": 3,
+        "floor_scaled": 10.188679,
+        "pass": false
+      },
+      {
+        "stat": "wpa_neutral",
+        "window": 30,
+        "nights_tested": 45,
+        "real": 0,
+        "chance": 0,
+        "floor_scaled": 8.490566,
+        "pass": false
+      }
+    ]
+  },
+  "floor_count": {
+    "plays": 595787,
+    "plays_at_floor": 133700,
+    "share_of_plays": 0.224409,
+    "share_of_neutral": 0.075328,
+    "share_of_plain": 0.006431,
+    "games": 1227,
+    "games_with_floored_play": 1227,
+    "per_game_neutral_share": {
+      "median": 0.030491,
+      "p90": 0.181575,
+      "max": 0.720758
+    }
+  },
+  "audit": {
+    "source_commit": "322c07de5c915bf3f6f8a6f7797720d9ecb8d57d",
+    "dirty": false
+  }
+}
