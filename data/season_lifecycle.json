@@ -57,14 +57,20 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-09-27",
-      "frozen_sha256": "59b28102f497e3d614a19a1cefc64471def6314e32727b3eb4ec0fcd1c369b0c",
-      "frozen_at": "2026-12-10T23:15:28Z",
+      "frozen_sha256": "be6824a0546b62312fcbb71475a8d52f230b31c3ce93f3290b6ffbd2ea51c2fc",
+      "frozen_at": "2027-01-01T22:28:40Z",
       "replacements": [
         {
           "frozen_sha256": "3e7b3b05dcf7acea6ae8277a3052e7dd7834962f049d9e3d4e4a2f827e8e7ee8",
           "frozen_at": "2026-11-26T21:42:40Z",
           "replaced_at": "2026-12-10T23:15:28Z",
           "reason": "front-office#385: added ZS-1 percentile and z-score keys (no existing key or value changed)"
+        },
+        {
+          "frozen_sha256": "59b28102f497e3d614a19a1cefc64471def6314e32727b3eb4ec0fcd1c369b0c",
+          "frozen_at": "2026-12-10T23:15:28Z",
+          "replaced_at": "2027-01-01T22:28:40Z",
+          "reason": "Add every qualified player's row to each ranked card (MLB-Analytics#329); only keys added, every existing value unchanged (checked by stripping the new keys and comparing with the frozen file)"
         }
       ]
     },

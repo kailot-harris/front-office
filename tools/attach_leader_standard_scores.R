@@ -1,15 +1,17 @@
 # ==============================================================================
 # tools/attach_leader_standard_scores.R - add the ZS-1 percentile and z-score
-# fields to an already-published player_leaders.json without refetching any
-# game log (kailot-harris/front-office#385)
+# fields and every qualified player's row to an already-published
+# player_leaders.json without refetching any game log
+# (kailot-harris/front-office#385, kailot-harris/MLB-Analytics#329)
 #
 # Rebuilds the cards from the file's own `season_totals` (the same path the
 # evening refresh uses, build_player_leaders.R pl_build_payload()), keeping the
 # file's generated_at, season and sources, so the only change is the new keys:
 # `key`, percentile_league, z_league, percentile_position, z_position on every
-# leader row and the top-level `standard_scores` block. The script refuses to
-# write if any existing value would change (it compares the rebuilt payload,
-# with the new keys removed, with the published one).
+# leader row, the top-level `standard_scores` block, `views` on ranked cards, the
+# `players` table and methods$qualified_rows. The script refuses to write if any
+# other value would change (it compares the rebuilt and the published payload,
+# both with these keys removed).
 #
 # Usage: Rscript --vanilla tools/attach_leader_standard_scores.R [path]
 #        (path defaults to web/public/data/player_leaders.json under the repo)
@@ -47,16 +49,19 @@ out <- env$pl_build_payload(tot$batters, tot$pitchers, tot$team_games, tot$game_
 new_doc <- fromJSON(env$pl_json_text(out), simplifyVector = FALSE)
 strip <- function(d) {
   d$standard_scores <- NULL
+  d$players <- NULL
+  d$methods$qualified_rows <- NULL
   d$cards <- lapply(d$cards, function(cd) {
     cd$leaders <- lapply(cd$leaders, function(rows) lapply(rows, function(r) {
       r[c("key", env$PL_SS_ROW_FIELDS)] <- NULL
       r
     }))
+    cd$views <- NULL
     cd
   })
   d
 }
-if (!identical(strip(new_doc), old)) {
+if (!identical(strip(new_doc), strip(old))) {
   stop("rebuilt payload differs from the published file beyond the new keys; nothing written",
        call. = FALSE)
 }

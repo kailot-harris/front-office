@@ -12,6 +12,7 @@ import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { DATA_DIR } from '../helpers/datasets';
 import { StandardScoresBlockSchema, ssPercentile, ssZ } from './schemas';
+import { LEADER_VIEW_ROW_FIELDS, type LeaderCard, type PlayerLeadersPayload } from '../../lib/playerLeadersTypes';
 
 const FILE = path.join(DATA_DIR, 'player_leaders.json');
 const RAW = fs.readFileSync(FILE, 'utf-8');
@@ -71,6 +72,43 @@ const RowSchema = z
   })
   .strict();
 
+// Every qualified player of a ranked card (MLB-Analytics#329), in LEADER_VIEW_ROW_FIELDS order.
+const ViewRowSchema = z.tuple([
+  z.number().int().min(0),
+  z.number().int().min(1),
+  z.number().finite(),
+  z.number().nonnegative(),
+  z.number().nonnegative(),
+  ssPercentile,
+  ssZ,
+  ssPercentile,
+  ssZ,
+]);
+const ViewsSchema = z
+  .object({ 'all.all.all': z.object({ count: z.number().int().min(0), rows: z.array(ViewRowSchema) }).strict() })
+  .strict();
+// One row per player and group: a player who bats and pitches has two, on the same MLBAM id.
+const PlayerTableSchema = z
+  .object({
+    fields: z.tuple([
+      z.literal('player_id'),
+      z.literal('player'),
+      z.literal('team'),
+      z.literal('position'),
+      z.literal('position_group'),
+    ]),
+    rows: z.array(
+      z.tuple([
+        z.string().regex(/^\d+$/),
+        z.string().min(1),
+        z.string().min(2),
+        z.string().nullable(),
+        z.enum(['IF', 'OF', 'C_DH', 'SP', 'RP']).nullable(),
+      ]),
+    ),
+  })
+  .strict();
+
 const CardSchema = z
   .object({
     key: z.string(),
@@ -111,6 +149,7 @@ const CardSchema = z
         RP: z.array(RowSchema),
       })
       .strict(),
+    views: ViewsSchema.optional(),
   })
   .strict();
 
@@ -131,6 +170,7 @@ const PayloadSchema = z
         position_note: z.string().min(1),
         study_source_commit: z.string().regex(/^[0-9a-f]{40}$/),
         base_games: z.number().int(),
+        qualified_rows: z.string().min(1),
         minimums: z.array(
           z.object({ key: z.string(), minimum_full_season: z.number(), constant: z.string() }).passthrough(),
         ),
@@ -149,6 +189,7 @@ const PayloadSchema = z
         pitchers: z.record(z.array(z.union([z.string(), z.number(), z.null()]))),
       })
       .strict(),
+    players: PlayerTableSchema,
     standard_scores: StandardScoresBlockSchema.optional(),
   })
   .strict();
@@ -190,5 +231,85 @@ describe('player_leaders.json', () => {
 
   it('contains zero betting vocabulary', () => {
     expect(FORBIDDEN_BETTING_RE.test(RAW)).toBe(false);
+  });
+});
+
+describe('every qualified player of a ranked card (MLB-Analytics#329)', () => {
+  const data = DATA as PlayerLeadersPayload;
+  const stats = data.standard_scores!.stats;
+  const ranked = data.cards.filter((c) => stats[c.key].status === 'ranked');
+  const table = data.players?.rows ?? [];
+  const rowsOf = (c: LeaderCard) => c.views?.['all.all.all'].rows ?? [];
+  const col = (name: (typeof LEADER_VIEW_ROW_FIELDS)[number]) => LEADER_VIEW_ROW_FIELDS.indexOf(name);
+
+  it('ranked cards have one row per qualified player, overall and per position; no other card has rows', () => {
+    expect(ranked.length).toBeGreaterThan(0);
+    for (const c of ranked) {
+      const rows = rowsOf(c);
+      expect(c.views?.['all.all.all'].count, c.key).toBe(c.qualified_count.all);
+      expect(new Set(rows.map((r) => r[0])).size, c.key).toBe(rows.length);
+      const count = (g: string) => rows.filter((r) => table[r[0]]?.[4] === g).length;
+      const counts = Object.fromEntries(POSITIONS.map((p) => [p, p === 'all' ? rows.length : count(p)]));
+      expect(counts, c.key).toEqual(c.qualified_count);
+    }
+    for (const c of data.cards) if (!ranked.includes(c)) expect(c.views, c.key).toBeUndefined();
+  });
+
+  it('the first ten rows, overall and per position, are the top 10 the card already shows', () => {
+    for (const c of ranked) {
+      for (const p of POSITIONS) {
+        const inList = rowsOf(c).filter((r) => p === 'all' || table[r[0]]?.[4] === p);
+        // Ranks inside a position list start again at 1, so they are compared in `all` only.
+        const fields = LEADER_VIEW_ROW_FIELDS.slice(p === 'all' ? 1 : 2);
+        const first = inList.slice(0, 10).map((r) => {
+          const [player_id, player, team, position, position_group] = table[r[0]] ?? [];
+          return { player_id, player, team, position: position ?? null, position_group: position_group ?? null, ...Object.fromEntries(fields.map((f) => [f, r[col(f)]])) };
+        });
+        const shown = c.leaders[p].map((r) => {
+          const { team_games_played, key, rank, ...rest } = r;
+          void team_games_played;
+          void key;
+          const row = { ...rest, position: rest.position ?? null, position_group: rest.position_group ?? null };
+          return p === 'all' ? { ...row, rank } : row;
+        });
+        expect(first, `${c.key}/${p}`).toEqual(shown);
+      }
+    }
+  });
+
+  it('a position figure is there exactly when the group has 10 or more', () => {
+    for (const c of ranked) {
+      const sizes = stats[c.key].peer_groups.position as Record<string, number>;
+      expect(rowsOf(c).length, c.key).toBeGreaterThan(0);
+      for (const r of rowsOf(c)) {
+        const [, name, , , group] = table[r[0]] ?? [];
+        const big = group != null && (sizes[group] ?? 0) >= 10;
+        expect(r[col('percentile_position')] !== null, `${c.key} ${name}`).toBe(big);
+        expect(r[col('z_position')] !== null, `${c.key} ${name}`).toBe(big);
+        expect(r[col('percentile_league')], `${c.key} ${name}`).not.toBeNull();
+      }
+    }
+  });
+
+  it('the player table has each player and group once, sorted by id, and nobody without a row', () => {
+    const ids = table.map((r) => r[0]);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids).toEqual([...ids].sort());
+    expect(new Set(table.map((r) => `${r[0]}|${r[4]}`)).size).toBe(table.length);
+    const used = new Set(ranked.flatMap((c) => rowsOf(c).map((r) => r[0])));
+    expect(used.size).toBe(table.length);
+  });
+
+  it('every row joins to the season totals on the MLBAM id, in the role the card is about', () => {
+    const totals = { batting: data.season_totals.batters, pitching: data.season_totals.pitchers };
+    for (const c of ranked) {
+      const known = new Set(totals[c.group].player_id);
+      expect(rowsOf(c).length, c.key).toBeGreaterThan(0);
+      expect(rowsOf(c).filter((r) => !known.has(table[r[0]]?.[0])), c.key).toEqual([]);
+      for (const r of rowsOf(c)) {
+        const pitcher = ['SP', 'RP'].includes(table[r[0]]?.[4] ?? '');
+        expect(pitcher, `${c.key} ${table[r[0]]?.[1]}`).toBe(c.group === 'pitching');
+      }
+    }
   });
 });

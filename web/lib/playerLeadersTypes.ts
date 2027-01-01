@@ -45,6 +45,47 @@ export interface LeaderRow {
   z_position?: number | null;
 }
 
+/**
+ * Order of one row of a card's `views` (PL_VIEW_ROW_FIELDS in build_player_leaders.R,
+ * the same nine as NBA's). `p` counts from 0 in the payload's `players.rows`.
+ */
+export const LEADER_VIEW_ROW_FIELDS = [
+  'p',
+  'rank',
+  'value',
+  'sample',
+  'required',
+  'percentile_position',
+  'z_position',
+  'percentile_league',
+  'z_league',
+] as const;
+
+export type LeaderViewRow = [
+  p: number,
+  rank: number,
+  value: number,
+  sample: number,
+  required: number,
+  percentile_position: number | null,
+  z_position: number | null,
+  percentile_league: number | null,
+  z_league: number | null,
+];
+
+/** Every qualified player of a ranked card, in rank order (MLB-Analytics#329). */
+export interface LeaderView {
+  /** Equals the card's qualified_count.all. */
+  count: number;
+  rows: LeaderViewRow[];
+}
+
+/** The players the rows point at, sorted by id; one who bats and pitches has a row per role. */
+export interface LeaderPlayerTable {
+  fields: ['player_id', 'player', 'team', 'position', 'position_group'];
+  rows: [string, string, string, string | null, string | null][];
+}
+
 export interface LeaderCard {
   key: string;
   label: string;
@@ -66,6 +107,8 @@ export interface LeaderCard {
   candidates: number;
   qualified_count: Record<LeaderPositionKey, number>;
   leaders: Record<LeaderPositionKey, LeaderRow[]>;
+  /** Ranked cards only. */
+  views?: { 'all.all.all': LeaderView };
 }
 
 export interface LeaderMinimum {
@@ -92,6 +135,7 @@ export interface LeaderMethods {
   base_games: number;
   minimums: LeaderMinimum[];
   nulls: string;
+  qualified_rows?: string;
 }
 
 export interface PlayerLeadersPayload {
@@ -112,6 +156,23 @@ export interface PlayerLeadersPayload {
     batters: Record<string, (string | number | null)[]>;
     pitchers: Record<string, (string | number | null)[]>;
   };
+  players?: LeaderPlayerTable;
   /** ZS-1 block for the leader rows' percentile and z fields (front-office#385). */
   standard_scores?: StandardScoresBlock;
+}
+
+/**
+ * The payload without the player table and the rows behind it, for a page that
+ * shows only the top 10: client component props are written into the page's HTML.
+ */
+export function topTenOnly(payload: PlayerLeadersPayload): PlayerLeadersPayload {
+  const { players, ...rest } = payload;
+  void players;
+  return {
+    ...rest,
+    cards: payload.cards.map(({ views, ...card }) => {
+      void views;
+      return card;
+    }),
+  };
 }

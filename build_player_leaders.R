@@ -4,7 +4,9 @@
 # Writes web/public/data/player_leaders.json, read by the leaders panel at the
 # top of /players. One card per stat, grouped as batting and pitching; each
 # card carries the top 10 for All, IF, OF, C / DH, Starters and Relievers,
-# its own through date and a noise-note flag where applicable.
+# its own through date and a noise-note flag where applicable. A ranked card also
+# lists every qualified player in `views`, by place in the shared `players` table
+# (MLB-Analytics#329).
 #
 # INPUTS (real data only; no synthetic fill-ins or prior-season fallback):
 #   - MLB Stats API regular-season player game logs (statsapi.mlb.com,
@@ -437,6 +439,62 @@ pl_rank_rows <- function(df, lower_is_better) {
   ))
 }
 
+# ------------------------------------------------------------------------------
+# Every qualified player of a ranked card (MLB-Analytics#329)
+# ------------------------------------------------------------------------------
+# One view is enough: the position lists use the same minimum and percentile pool
+# as the overall list, so a page filters the rows by position_group.
+PL_VIEW_KEY <- "all.all.all"
+PL_PLAYER_FIELDS <- c("player_id", "player", "team", "position", "position_group")
+PL_VIEW_ROW_FIELDS <- c("p", "rank", "value", "sample", "required",
+                        "percentile_position", "z_position", "percentile_league", "z_league")
+
+# A card's qualified players, rounded as in the top 10 (.pl_leader_list).
+.pl_qualified <- function(q) {
+  out <- data.frame(q[PL_PLAYER_FIELDS], rank = as.numeric(q$rank), value = .pl_round(q$value),
+                    sample = .pl_round(q$sample, 1L), required = .pl_round(q$required, 1L), stringsAsFactors = FALSE)
+  out[PL_SS_ROW_FIELDS] <- q[PL_SS_ROW_FIELDS]
+  out
+}
+
+# Move each card's `qualified` frame into `views`, with one shared player table.
+pl_pack_views <- function(cards) {
+  # A player who bats and pitches has one table row per role (MLBAM id + group).
+  role <- function(d) paste(d$player_id, d$position_group)
+  all_rows <- do.call(rbind, lapply(unname(cards), function(cd) cd[["qualified"]][PL_PLAYER_FIELDS]))
+  tab <- NULL  # no ranked card: an empty table
+  if (!is.null(all_rows)) {
+    tab <- all_rows[!duplicated(role(all_rows)), , drop = FALSE]
+    tab <- tab[order(tab$player_id, tab$position_group, method = "radix"), , drop = FALSE]
+  }
+  for (i in seq_along(cards)) {
+    q <- cards[[i]][["qualified"]]  # [[ ]]: $ would also match qualified_count
+    cards[[i]]$qualified <- NULL
+    if (is.null(q)) next
+    q$p <- match(role(q), role(tab)) - 1
+    m <- as.matrix(q[PL_VIEW_ROW_FIELDS])
+    cards[[i]]$views <- stats::setNames(
+      list(list(count = nrow(q), rows = lapply(seq_len(nrow(q)), function(r) unname(m[r, ])))), PL_VIEW_KEY)
+  }
+  list(cards = cards, players = list(fields = PL_PLAYER_FIELDS,
+    rows = lapply(seq_len(NROW(tab)), function(r) unlist(tab[r, ], use.names = FALSE))))
+}
+
+# Turn a published card's rows back into `qualified`, so a copied card is packed
+# again with the new player table.
+pl_unpack_views <- function(card, players) {
+  rows <- card$views[[PL_VIEW_KEY]]$rows
+  if (is.null(rows)) return(card)
+  card$views <- NULL
+  num <- function(i) vapply(rows, function(r) if (is.null(r[[i]])) NA_real_ else as.numeric(r[[i]]), NA_real_)
+  m <- lapply(seq_along(PL_VIEW_ROW_FIELDS), num)
+  who <- players$rows[m[[1]] + 1]
+  txt <- function(i) vapply(who, function(r) if (is.null(r[[i]])) NA_character_ else as.character(r[[i]]), NA_character_)
+  q <- c(lapply(seq_along(PL_PLAYER_FIELDS), txt), m[-1])
+  card$qualified <- as.data.frame(stats::setNames(q, c(PL_PLAYER_FIELDS, PL_VIEW_ROW_FIELDS[-1])), stringsAsFactors = FALSE)
+  card
+}
+
 pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
                     unavailable_reason = NULL, ss_minimums = pl_ss_minimums()) {
   minimum <- pl_minimum(st)
@@ -482,6 +540,8 @@ pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
     candidates = nrow(cand),
     qualified_count = counts,
     leaders = leaders,
+    # Internal: every qualified player; pl_pack_views() turns it into `views`.
+    qualified = if (identical(ss$meta$status, "ranked")) .pl_qualified(q),
     # Internal: this card's standard_scores block entry; pl_build_payload moves
     # it into the block and drops it from the card.
     ss_meta = ss$meta
@@ -588,7 +648,12 @@ pl_methods <- function() {
     study_source_commit = LEADERS_STUDY_SOURCE_COMMIT,
     base_games = LEADERS_FULL_SEASON_GAMES,
     minimums = unname(mins),
-    nulls = "Values that cannot be supported are null with a reason; nothing is imputed or synthesised."
+    nulls = "Values that cannot be supported are null with a reason; nothing is imputed or synthesised.",
+    qualified_rows = paste0("Each ranked card also lists every player who meets the card's own minimum, not only the top 10 ",
+      "(MLB-Analytics#329): views, one array per player in the order ", paste(PL_VIEW_ROW_FIELDS, collapse = ", "),
+      ", where p is the player's place in the players table, counted from 0. A player who bats and pitches has one place ",
+      "per role, on the same MLBAM id. A player past the percentile minimum ",
+      "but short of the card's own minimum counts in the percentiles and has no row.")
   )
 }
 
@@ -608,6 +673,7 @@ pl_build_payload <- function(bat_totals, pit_totals, team_games, game_ids, guts,
   cards <- unname(cards_map[order_keys[order_keys %in% names(cards_map)]])
   ss_block <- pl_standard_scores_block(cards, as.character(season), prev_standard_scores)
   cards <- lapply(cards, function(cd) { cd$ss_meta <- NULL; cd })
+  packed <- pl_pack_views(cards)
   tg <- team_games[order(team_games$team), , drop = FALSE]
   list(
     schema_version = PL_SCHEMA_VERSION,
@@ -616,7 +682,7 @@ pl_build_payload <- function(bat_totals, pit_totals, team_games, game_ids, guts,
     through_date = through,
     position_filters = lapply(PL_POSITIONS, function(p) list(key = p, label = PL_POSITION_LABELS[[p]])),
     groups = PL_GROUPS,
-    cards = cards,
+    cards = packed$cards,
     methods = pl_methods(),
     sources = sources,
     season_totals = list(
@@ -629,6 +695,7 @@ pl_build_payload <- function(bat_totals, pit_totals, team_games, game_ids, guts,
       batters = .pl_cols(bat_totals[order(bat_totals$player_id), , drop = FALSE]),
       pitchers = .pl_cols(pit_totals[order(pit_totals$player_id), , drop = FALSE])
     ),
+    players = packed$players,
     standard_scores = ss_block
   )
 }
@@ -815,7 +882,7 @@ pl_refresh_leaders <- function(path, games, fetch_boxscore = pl_mlb_fetch_boxsco
   team_games <- pl_add_team_games(tot$team_games, do.call(rbind, teams))
   # Preserve Statcast Barrel% card (updates in daily pipeline run)
   sc_card <- Filter(function(cd) identical(cd$key, "barrel_pct"), payload$cards)
-  override <- if (length(sc_card)) list(barrel_pct = sc_card[[1]]) else NULL
+  override <- if (length(sc_card)) list(barrel_pct = pl_unpack_views(sc_card[[1]], payload$players)) else NULL
   sources <- payload$sources
   sources$evening_refresh <- sprintf("%d regular-season game(s) added from MLB Stats API by tools/refresh_live_results.R",
                                      sum(new))

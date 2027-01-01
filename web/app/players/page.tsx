@@ -7,7 +7,7 @@ import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
-import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
+import { topTenOnly, type PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
@@ -73,7 +73,7 @@ export default function PlayersPage() {
       <ScoreViewProvider>
         <ScoreViewSwitcher />
         <PlayerDetailProvider>
-          <LeagueLeadersPanel data={leaders} />
+          <LeagueLeadersPanel data={leaders && topTenOnly(leaders)} />
 
           <PlayersClient players={players} />
         </PlayerDetailProvider>
