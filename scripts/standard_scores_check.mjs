@@ -25,7 +25,8 @@
  *   - percentile: null, or a number strictly between 0 and 100, 1 dp at most;
  *   - z: null, or a finite number, 2 dp at most;
  *   - reliability rule (owner, 2026-12-09): non-null only when the stat's
- *     status is `ranked`;
+ *     status is `ranked`. `wpa_total` alone may also be `early_read` (owner,
+ *     2026-12-31; docs/zscore-convention.md section 8);
  *   - a peer group with fewer than 10 qualified members publishes null
  *     (league: `peer_groups.league`; position: the row's group in
  *     `peer_groups.position`, read from the nearest `position_group` / `positionGroup`,
@@ -37,6 +38,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+/** Stats whose early reads may carry percentiles and z-scores (docs/zscore-convention.md section 8). */
+const EARLY_READ_SCORED_STATS = new Set(['wpa_total']);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SCHEMA_PATH = path.join(HERE, '..', 'schemas', 'standard_scores.schema.json');
@@ -281,7 +285,8 @@ export function checkStandardScoresContent(doc, { schema = loadSchema() } = {}) 
     const bad = checkValue(v, score);
     if (bad) { errors.push(`${where}: ${bad}`); return; }
     if (v === null) return;
-    if (s.status !== 'ranked') {
+    const scored = s.status === 'ranked' || (s.status === 'early_read' && EARLY_READ_SCORED_STATS.has(statKey));
+    if (!scored) {
       errors.push(`${where}: is ${v} but stat "${statKey}" has status "${s.status}" (reliability rule: null unless ranked)`);
       return;
     }
