@@ -27,6 +27,7 @@ build <- function(jersey, headshot) {
   CACHE_DIR <<- file.path(d, "cache")
   CACHE_ROSTERS <<- file.path(CACHE_DIR, "rosters_cache.rds")
   CACHE_DNA_PBP <<- file.path(CACHE_DIR, "pbp.rds")
+  CACHE_SCHEDULES <<- file.path(CACHE_DIR, "schedules.rds")  # absent: no finished game to look for, no download
   WEB_JSON_PASSING_INDEX <<- file.path(d, "passing_index.json")
   WEB_JSON_PASSING_METADATA <<- file.path(d, "passing_metadata.json")
   WEB_JSON_PLAYER_QB_PROFILES <<- file.path(d, "player_qb_profiles.json")

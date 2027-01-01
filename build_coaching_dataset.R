@@ -83,8 +83,6 @@ COACHING_NEUTRAL_WP_HIGH <- 0.80
 COACHING_PACE_MAX_SCORE_MARGIN <- 7
 # Largest final losing margin counted as a close loss for unused timeouts.
 COACHING_CLOSE_LOSS_MAX_MARGIN <- 8
-# Refresh the shared single-season play-by-play cache when it is older than this.
-COACHING_PBP_MAX_AGE_HOURS <- 12
 
 # The minimum-sample table, assembled from the constants above. Order is the
 # order the page lists the figures in.
@@ -447,16 +445,8 @@ coaching_to_json <- function(dataset) {
 # ------------------------------------------------------------------------------
 coaching_load_pbp <- function(season) {
   pbp_file <- if (exists("CACHE_DNA_PBP")) CACHE_DNA_PBP else file.path(CACHE_DIR, sprintf("nfl_pbp_%d.rds", season))
-  needs_refresh <- !file.exists(pbp_file) ||
-    as.numeric(difftime(Sys.time(), file.info(pbp_file)$mtime, units = "hours")) > COACHING_PBP_MAX_AGE_HOURS
-  if (needs_refresh) {
-    cat(sprintf(">>> [COACHING] Pulling %d play-by-play via nflreadr -> %s...\n", season, pbp_file))
-    pbp <- nflreadr::load_pbp(seasons = season)
-    saveRDS(pbp, pbp_file)
-  } else {
-    cat(sprintf(">>> [COACHING] Reading play-by-play from %s...\n", pbp_file))
-    pbp <- readRDS(pbp_file)
-  }
+  pbp <- load_season_games(pbp_file, function() nflreadr::load_pbp(seasons = season),
+                           "play-by-play", season = season, max_age_hours = SEASON_COPY_MAX_AGE_HOURS)
   pbp <- as.data.frame(pbp)
   pbp <- pbp[!is.na(pbp$season) & pbp$season == season, , drop = FALSE]
   needed <- c("game_id", "play_id", "posteam", "home_team", "away_team", "down", "play_type", "desc",

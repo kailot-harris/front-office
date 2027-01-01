@@ -75,7 +75,7 @@ run_build_passing_dataset <- function(force_refresh = FALSE) {
   PASSING_SEASON <- as.integer(Sys.getenv("NFL_PASSING_SEASON", default_season))
   cat(sprintf(">>> [PASSING CHARTS] Building passing dataset for season %d...\n", PASSING_SEASON))
 
-  # 1. Load PBP data from exact single-season cache (refresh if missing or >12h old)
+  # 1. Load PBP data from exact single-season cache (refreshed by R/season_cache.R)
   cache_dir <- if (exists("CACHE_DIR")) CACHE_DIR else "cache"
   if (!dir.exists(cache_dir)) dir.create(cache_dir, recursive = TRUE)
   pbp_cache_path <- if (exists("CACHE_DNA_PBP") && exists("CURRENT_SEASON") &&
@@ -85,38 +85,9 @@ run_build_passing_dataset <- function(force_refresh = FALSE) {
     file.path(cache_dir, sprintf("nfl_pbp_%d.rds", PASSING_SEASON))
   }
 
-  needs_refresh <- isTRUE(force_refresh) || !file.exists(pbp_cache_path) ||
-    as.numeric(difftime(Sys.time(), file.info(pbp_cache_path)$mtime, units = "hours")) > 12
-
-  raw_pbp <- NULL
-  if (needs_refresh) {
-    if (!requireNamespace("nflreadr", quietly = TRUE)) {
-      if (file.exists(pbp_cache_path)) {
-        warning("Package 'nflreadr' unavailable; falling back to existing cache.")
-        raw_pbp <- readRDS(pbp_cache_path)
-      } else {
-        stop("Package 'nflreadr' required to fetch PBP data when cache is missing.")
-      }
-    } else {
-      cat(sprintf(">>> Fetching season %d PBP via nflreadr -> %s...\n", PASSING_SEASON, pbp_cache_path))
-      raw_pbp <- tryCatch({
-        p <- nflreadr::load_pbp(seasons = PASSING_SEASON)
-        saveRDS(p, pbp_cache_path)
-        cat(sprintf(">>> Cached raw PBP to %s (%d rows).\n", pbp_cache_path, nrow(p)))
-        p
-      }, error = function(e) {
-        if (file.exists(pbp_cache_path)) {
-          warning(sprintf("nflreadr::load_pbp failed (%s); falling back to existing cache %s", e$message, pbp_cache_path))
-          readRDS(pbp_cache_path)
-        } else {
-          stop(sprintf("Failed to load PBP: %s", e$message))
-        }
-      })
-    }
-  } else {
-    cat(sprintf(">>> Loading PBP data from local cache (%s)...\n", pbp_cache_path))
-    raw_pbp <- readRDS(pbp_cache_path)
-  }
+  raw_pbp <- load_season_games(pbp_cache_path, function() nflreadr::load_pbp(seasons = PASSING_SEASON),
+                               "play-by-play", season = PASSING_SEASON, max_age_hours = SEASON_COPY_MAX_AGE_HOURS,
+                               force_refresh = force_refresh)
 
   if (is.null(raw_pbp) || nrow(raw_pbp) == 0 || !"season" %in% names(raw_pbp)) {
     stop("Could not obtain valid play-by-play data.")
