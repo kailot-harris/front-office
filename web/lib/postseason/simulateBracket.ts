@@ -12,8 +12,8 @@ export interface BracketRun {
   champion: PlayoffSeed;
   afc: PlayoffSeed;
   nfc: PlayoffSeed;
-  /** The champion's winning margin: real when `superBowlFinal`, otherwise simulated. */
-  margin: number;
+  /** The champion's winning margin: real when `superBowlFinal` (null without scores), otherwise simulated. */
+  margin: number | null;
   superBowlFinal: boolean;
   /** How many real results this run kept. */
   finishedGames: number;
@@ -21,13 +21,14 @@ export interface BracketRun {
 
 /**
  * no_field: the projected field does not have seven seeds a side.
+ * unreadable: the results file has no list of games, so finished games could be missed.
  * mismatch: a finished game is not a matchup this field produces, so the run would contradict it.
  */
-export type BracketResult = BracketRun | { status: 'no_field' } | { status: 'mismatch' };
+export type BracketResult = BracketRun | { status: 'no_field' | 'unreadable' | 'mismatch' };
 
 interface GameResult {
   winner: PlayoffSeed;
-  margin: number;
+  margin: number | null;
   final: boolean;
 }
 
@@ -88,7 +89,9 @@ export function simulateBracket(
   const teams = (seeds: PlayoffSeed[]) => seeds.map((s) => s.team).join(',');
   const rng = mulberry32(hashStringToSeed(`${teams(field.afc_seeds)}|${teams(field.nfc_seeds)}|roll:${rollNumber}`));
 
-  const finished = (postseason?.season === field.season ? postseason.rounds : []).flatMap((r) =>
+  const rounds = postseason?.season === field.season ? postseason.rounds : [];
+  if (!Array.isArray(rounds) || !rounds.every((r) => Array.isArray(r?.games))) return { status: 'unreadable' };
+  const finished = rounds.flatMap((r) =>
     r.games.filter((g) => g.state === 'final').map((game) => ({ round: r.code, game })),
   );
   let kept = 0;
@@ -105,7 +108,8 @@ export function simulateBracket(
     const winner = [home, away].find((s) => s.team === real?.winner);
     if (real && winner) {
       kept += 1;
-      return { winner, margin: Math.abs((real.home_score ?? 0) - (real.away_score ?? 0)), final: true };
+      const scored = real.home_score != null && real.away_score != null;
+      return { winner, margin: scored ? Math.abs(real.home_score! - real.away_score!) : null, final: true };
     }
     return simulateGame(home, away, rng, round === 'SB');
   };

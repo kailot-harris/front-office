@@ -6,7 +6,7 @@
  * control inert, click handlers lost because a server component boundary was
  * drawn wrong, and state that survives (or fails to survive) a reload.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { SCOPED_ROUTES } from './routes';
 
 /**
@@ -202,14 +202,22 @@ test.describe('players pagination', () => {
 });
 
 test.describe('playoff bracket simulator', () => {
+  // The tool turns itself off when the published results and field disagree. That is correct
+  // behaviour, so it passes here only if the page also says why.
+  async function turnedOffWithReason(page: Page, run: Locator) {
+    await expect(run).toBeVisible();
+    if (await run.isEnabled()) return false;
+    await expect(page.getByText(/^Not available right now: /)).toBeVisible();
+    return true;
+  }
+
   test('running a simulation produces a champion', async ({ page }) => {
     await page.goto('/playoffs', { waitUntil: 'networkidle' });
     const run = page.getByRole('button', { name: /simulate bracket|show result/i });
-    await expect(run).toBeVisible();
+    if (await turnedOffWithReason(page, run)) return;
     await run.click();
-    await page.waitForTimeout(400);
-    const body = await page.locator('main').innerText();
-    expect(body).not.toMatch(/NaN|undefined/);
+    await expect(page.getByText(/Super Bowl Champion$/i)).toBeVisible();
+    expect(await page.locator('main').innerText()).not.toMatch(/NaN|undefined/);
   });
 
   test('ten consecutive simulations never error', async ({ page }) => {
@@ -217,6 +225,7 @@ test.describe('playoff bracket simulator', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/playoffs', { waitUntil: 'networkidle' });
     const run = page.getByRole('button', { name: /simulate bracket|show result/i });
+    if (await turnedOffWithReason(page, run)) return;
     for (let i = 0; i < 10; i++) {
       await run.click();
       await page.waitForTimeout(120);

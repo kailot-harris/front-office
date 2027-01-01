@@ -55,6 +55,7 @@ describe('margin sigma is not duplicated in the UI', () => {
     const sources: Array<[string, string]> = [
       ['app/page.tsx', read('app', 'page.tsx')],
       ['components/Sidebar.tsx', read('components', 'Sidebar.tsx')],
+      ['components/PlayoffBracketSimulator.tsx', read('components', 'PlayoffBracketSimulator.tsx')],
       ['lib/postseason/simulateBracket.ts', read('lib', 'postseason', 'simulateBracket.ts')],
       ['components/gameDetail/GamePanel.tsx', read('components', 'gameDetail', 'GamePanel.tsx')],
     ];

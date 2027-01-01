@@ -104,7 +104,28 @@ describe('PlayoffBracketSimulator once playoff games are finished', () => {
     post.rounds[0].games[0].home.team = dataset.afc_seeds[2].team;
     render(<PlayoffBracketSimulator dataset={dataset} postseason={post} />);
     expect(screen.getByRole('button', { name: /simulate bracket/i })).toBeDisabled();
-    expect(screen.getByText(/do not match the projected field/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Not available right now: .*do not match the projected field/i)).toBeInTheDocument();
+  });
+
+  it('says why it cannot be run when the field is incomplete', () => {
+    render(<PlayoffBracketSimulator dataset={{ ...dataset, nfc_seeds: dataset.nfc_seeds.slice(0, 6) }} />);
+    expect(screen.getByRole('button', { name: /simulate bracket/i })).toBeDisabled();
+    expect(screen.getByText(/^Not available right now: .*projected field is incomplete/i)).toBeInTheDocument();
+  });
+
+  it('says why it cannot be run when the results file cannot be read', () => {
+    const post = { ...finishedPlayoffs(dataset, 'WC'), rounds: undefined } as unknown as ReturnType<typeof finishedPlayoffs>;
+    render(<PlayoffBracketSimulator dataset={dataset} postseason={post} />);
+    expect(screen.getByRole('button', { name: /simulate bracket/i })).toBeDisabled();
+    expect(screen.getByText(/^Not available right now: .*results could not be read/i)).toBeInTheDocument();
+  });
+
+  it('leaves the margin out when the finished Super Bowl has no scores', () => {
+    const post = finishedPlayoffs(dataset, 'SB');
+    Object.assign(post.rounds[3].games[0], { home_score: null, away_score: null });
+    render(<PlayoffBracketSimulator dataset={dataset} postseason={post} />);
+    fireEvent.click(screen.getByRole('button', { name: /show result/i }));
+    expect(screen.getByText(/^Defeated/).textContent).toBe(`Defeated ${dataset.nfc_seeds[6].team_name} in the Super Bowl!`);
   });
 
   it('the page itself hands the finished games to the tool', () => {
