@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2027-01-01T05:15:46Z",
+  "generated_at": "2027-01-01T14:17:19Z",
   "slate_date": "2027-01-01",
   "season_state": "regular",
   "next_milestone": {
@@ -12,97 +12,97 @@
     {
       "game_id": "401910235",
       "game_date": "2027-01-01",
-      "start_time_utc": null,
+      "start_time_utc": "2027-01-01T22:00:00Z",
       "home": "WAS",
       "away": "SAS",
       "status": "scheduled",
-      "home_win_prob": null,
-      "away_win_prob": null,
-      "prediction_status": "not_yet_run",
+      "home_win_prob": 0.232,
+      "away_win_prob": 0.768,
+      "prediction_status": "available",
       "home_score": null,
       "away_score": null,
       "final": false,
-      "predicted_winner": null,
+      "predicted_winner": "SAS",
       "hit": null
     },
     {
       "game_id": "401910236",
       "game_date": "2027-01-01",
-      "start_time_utc": null,
+      "start_time_utc": "2027-01-02T00:30:00Z",
       "home": "DET",
       "away": "ORL",
       "status": "scheduled",
-      "home_win_prob": null,
-      "away_win_prob": null,
-      "prediction_status": "not_yet_run",
+      "home_win_prob": 0.7395,
+      "away_win_prob": 0.2605,
+      "prediction_status": "available",
       "home_score": null,
       "away_score": null,
       "final": false,
-      "predicted_winner": null,
+      "predicted_winner": "DET",
       "hit": null
     },
     {
       "game_id": "401910237",
       "game_date": "2027-01-01",
-      "start_time_utc": null,
+      "start_time_utc": "2027-01-02T00:30:00Z",
       "home": "TOR",
       "away": "LAC",
       "status": "scheduled",
-      "home_win_prob": null,
-      "away_win_prob": null,
-      "prediction_status": "not_yet_run",
+      "home_win_prob": 0.8154,
+      "away_win_prob": 0.1846,
+      "prediction_status": "available",
       "home_score": null,
       "away_score": null,
       "final": false,
-      "predicted_winner": null,
+      "predicted_winner": "TOR",
       "hit": null
     },
     {
       "game_id": "401910238",
       "game_date": "2027-01-01",
-      "start_time_utc": null,
+      "start_time_utc": "2027-01-02T01:00:00Z",
       "home": "MIL",
       "away": "PHI",
       "status": "scheduled",
-      "home_win_prob": null,
-      "away_win_prob": null,
-      "prediction_status": "not_yet_run",
+      "home_win_prob": 0.3185,
+      "away_win_prob": 0.6815,
+      "prediction_status": "available",
       "home_score": null,
       "away_score": null,
       "final": false,
-      "predicted_winner": null,
+      "predicted_winner": "PHI",
       "hit": null
     },
     {
       "game_id": "401910239",
       "game_date": "2027-01-01",
-      "start_time_utc": null,
+      "start_time_utc": "2027-01-02T01:30:00Z",
       "home": "HOU",
       "away": "DAL",
       "status": "scheduled",
-      "home_win_prob": null,
-      "away_win_prob": null,
-      "prediction_status": "not_yet_run",
+      "home_win_prob": 0.7978,
+      "away_win_prob": 0.2022,
+      "prediction_status": "available",
       "home_score": null,
       "away_score": null,
       "final": false,
-      "predicted_winner": null,
+      "predicted_winner": "HOU",
       "hit": null
     },
     {
       "game_id": "401910240",
       "game_date": "2027-01-01",
-      "start_time_utc": null,
+      "start_time_utc": "2027-01-02T02:30:00Z",
       "home": "UTA",
       "away": "BOS",
       "status": "scheduled",
-      "home_win_prob": null,
-      "away_win_prob": null,
-      "prediction_status": "not_yet_run",
+      "home_win_prob": 0.1977,
+      "away_win_prob": 0.8023,
+      "prediction_status": "available",
       "home_score": null,
       "away_score": null,
       "final": false,
-      "predicted_winner": null,
+      "predicted_winner": "BOS",
       "hit": null
     }
   ],
@@ -303,110 +303,110 @@
   ],
   "movers": {
     "metric": "ensemble_net_rating",
-    "as_of": "2026-12-31",
+    "as_of": "2027-01-01",
     "windows": {
       "1": {
-        "compared_to": "2026-12-30",
+        "compared_to": "2026-12-31",
         "items": [
           {
-            "team": "WAS",
-            "previous": -6.06,
-            "current": -5.87,
-            "delta": 0.19
+            "team": "MIN",
+            "previous": -0.04,
+            "current": 0.17,
+            "delta": 0.21
           },
           {
-            "team": "CHI",
-            "previous": -5.45,
-            "current": -5.29,
-            "delta": 0.16
+            "team": "LAL",
+            "previous": -0.83,
+            "current": -0.98,
+            "delta": -0.15
           },
           {
-            "team": "HOU",
-            "previous": 5.09,
-            "current": 5.24,
-            "delta": 0.15
+            "team": "CLE",
+            "previous": 6.62,
+            "current": 6.5,
+            "delta": -0.12
           },
           {
-            "team": "PHX",
-            "previous": -3.35,
-            "current": -3.49,
-            "delta": -0.14
+            "team": "DEN",
+            "previous": 2.68,
+            "current": 2.56,
+            "delta": -0.12
           },
           {
-            "team": "UTA",
-            "previous": -7.46,
-            "current": -7.36,
-            "delta": 0.1
+            "team": "MIL",
+            "previous": -5.06,
+            "current": -4.94,
+            "delta": 0.12
           }
         ]
       },
       "7": {
-        "compared_to": "2026-12-24",
+        "compared_to": "2026-12-25",
         "items": [
           {
             "team": "WAS",
             "previous": -7.75,
-            "current": -5.87,
-            "delta": 1.88
+            "current": -5.84,
+            "delta": 1.91
           },
           {
             "team": "IND",
             "previous": -0.18,
-            "current": -0.78,
-            "delta": -0.6
+            "current": -0.84,
+            "delta": -0.66
           },
           {
             "team": "CHA",
             "previous": -3.6,
-            "current": -4.17,
-            "delta": -0.57
-          },
-          {
-            "team": "DAL",
-            "previous": -3.02,
-            "current": -3.52,
-            "delta": -0.5
+            "current": -4.12,
+            "delta": -0.52
           },
           {
             "team": "CHI",
             "previous": -5.77,
-            "current": -5.29,
-            "delta": 0.48
+            "current": -5.27,
+            "delta": 0.5
+          },
+          {
+            "team": "CLE",
+            "previous": 6.99,
+            "current": 6.5,
+            "delta": -0.49
           }
         ]
       },
       "21": {
-        "compared_to": "2026-12-10",
+        "compared_to": "2026-12-11",
         "items": [
           {
             "team": "LAC",
-            "previous": -5.32,
-            "current": -2.93,
-            "delta": 2.39
+            "previous": -5.42,
+            "current": -2.89,
+            "delta": 2.53
           },
           {
             "team": "WAS",
-            "previous": -7.62,
-            "current": -5.87,
-            "delta": 1.75
-          },
-          {
-            "team": "CHI",
-            "previous": -4,
-            "current": -5.29,
-            "delta": -1.29
+            "previous": -7.55,
+            "current": -5.84,
+            "delta": 1.71
           },
           {
             "team": "DEN",
             "previous": 3.92,
-            "current": 2.68,
-            "delta": -1.24
+            "current": 2.56,
+            "delta": -1.36
           },
           {
-            "team": "CHA",
-            "previous": -3.19,
-            "current": -4.17,
-            "delta": -0.98
+            "team": "CHI",
+            "previous": -4.12,
+            "current": -5.27,
+            "delta": -1.15
+          },
+          {
+            "team": "IND",
+            "previous": 0.17,
+            "current": -0.84,
+            "delta": -1.01
           }
         ]
       }
