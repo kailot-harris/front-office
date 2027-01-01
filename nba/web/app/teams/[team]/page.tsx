@@ -353,8 +353,15 @@ export default async function TeamPage({ params }: { params: { team: string } })
             ) : null}
             <DataFreshness generatedAt={data.standingGeneratedAt} source={DATA_SOURCES.standings} className="mt-1" />
             {/* My Teams (front-office#313): the shared Follow button, mounted after hydration (see NbaFollowButton). */}
-            <div className="mt-2">
+            <div className="mt-2 flex flex-wrap items-center gap-3">
               <NbaFollowButton team={team} teamName={name} />
+              <Link
+                href={`/teams/${team}/report`}
+                className="text-sm font-medium text-indigo-400 hover:underline"
+                data-testid="team-report-link"
+              >
+                Printable report
+              </Link>
             </div>
           </>
         }

@@ -261,6 +261,7 @@ export const OTHER_PAGE_PATHS: string[] = [
   '/rotations',
   '/rotations/methodology',
   '/rotations/nyk',
+  '/teams/BOS/report',
 ];
 
 export const ALL_PAGE_PATHS: string[] = [...ROUTE_PATHS, ...OTHER_PAGE_PATHS];
@@ -477,6 +478,7 @@ export const FEATURE_SPEC_ROUTES: Record<string, string[]> = {
   'momentum-schedule.spec.ts': ['/momentum'],
   'momentum-shot-quality.spec.ts': ['/momentum'],
   'my-teams.spec.ts': ['/', '/momentum', '/teams'],
+  'team-report.spec.ts': ['/teams'],
   'player-panel.spec.ts': ['/players', '/matchups', '/rotations', '/teams'],
   'players-standard-scores.spec.ts': ['/players'],
   'rotations.spec.ts': ['/rotations', '/clutch'],
