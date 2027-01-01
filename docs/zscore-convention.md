@@ -323,9 +323,9 @@ four keys "pending #344". This convention fills them:
 - The neutral values (`wpa_neutral_*`), the parts and the per-game file get
   no percentile or z (no keys exist for them in the contract).
 - The reliability gate in #342 already nulls these four keys when the rule
-  says unranked; that matches section 3.4. By convention these keys stay null for
-  early reads: only the leaders card is meant to use the exception in section
-  8. The deploy check does not enforce that (section 8).
+  says unranked; that matches section 3.4. The exception in section 8 does not
+  change these keys: the win probability check (`scripts/wpa_check.mjs`) still
+  requires them to be null below 0.7.
 - The outlier marker (3.5) uses `wpa_total_z_position`.
 
 ## 4. Shared display spec
@@ -526,9 +526,10 @@ stat's split-half agreement is between 0.5 and 0.7. This replaces the
 - The deploy check (`scripts/standard_scores_check.mjs`) accepts non-null
   scores for the stat key `wpa_total` with status `early_read`, and for no
   other key or status. Below 0.5 (`hidden`) it still requires `null`.
-  The check goes by stat key, not by file or sport: it would pass such scores
-  in any file with a `standard_scores` block, `player_wpa.json` included.
-  Only the leaders card is meant to carry them; no other file should.
+  This check goes by stat key, not by file or sport, so it would pass such
+  scores in any file with a `standard_scores` block. Only the leaders card is
+  meant to carry them. In `player_wpa.json` a second check
+  (`scripts/wpa_check.mjs`) still rejects them; for other files nothing does.
 - Early reads get no outlier marker (4.3).
 
 Still open, outside this list: whether the rescaled DNA/coaching display ranges stay (#378); the
