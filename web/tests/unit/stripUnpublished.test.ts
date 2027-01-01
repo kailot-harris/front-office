@@ -1,5 +1,5 @@
-// front-office payroll pull (#351): the static export must not carry the payroll sheet or the
-// payroll chart, and must not list them in the data manifest llms.txt is built from.
+// The static export must not carry the payroll sheet or chart (MLB-Analytics#351) or the raw clutch
+// and spatial files (front-office#334), nor list them in the data manifest llms.txt is built from.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,9 +21,13 @@ afterEach(() => {
 });
 
 describe('stripUnpublished', () => {
-  it('names the payroll sheet and both payroll chart files', () => {
+  it('names the payroll, clutch and spatial files', () => {
     expect([...UNPUBLISHED].sort()).toEqual([
       'data/cbt_payroll_sheet.json',
+      'data/clutch_leverage_metrics.json',
+      'data/spatial',
+      'data/spatial_index.json',
+      'data/statcast_spatial_analytics.json',
       'media/gif_payroll_efficiency_bubble.gif',
       'media/gif_payroll_efficiency_bubble.png',
     ]);
@@ -37,10 +41,17 @@ describe('stripUnpublished', () => {
     expect(fs.existsSync(path.join(out, 'data/offseason_monitor.json'))).toBe(true);
   });
 
+  it('removes the whole player map folder', () => {
+    put('data/spatial/10155.json', '{}');
+    put('data/spatial/10950.json', '{}');
+    stripUnpublished(out);
+    expect(fs.existsSync(path.join(out, 'data/spatial'))).toBe(false);
+  });
+
   it('drops their data manifest entries and keeps the other entries and fields', () => {
     put(
       'data/data_manifest.json',
-      JSON.stringify({ sport: 'mlb', datasets: [{ file: 'cbt_payroll_sheet.json' }, { file: 'offseason_monitor.json' }] }),
+      JSON.stringify({ sport: 'mlb', datasets: [...UNPUBLISHED.filter((rel) => rel.startsWith('data/')).map((rel) => ({ file: rel.slice(5) })), { file: 'offseason_monitor.json' }] }),
     );
     stripUnpublished(out);
     const manifest = JSON.parse(fs.readFileSync(path.join(out, 'data/data_manifest.json'), 'utf-8'));

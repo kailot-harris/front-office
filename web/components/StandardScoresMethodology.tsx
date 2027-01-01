@@ -3,8 +3,8 @@
  * convention docs/zscore-convention.md on front-office#344). Server component: the
  * per-stat table is read at build time from the two published blocks
  * (player_leaders.json and projections_season_players.standard_scores.json);
- * nothing here is computed. The clutch and spatial stats have no reliability curve
- * yet (front-office#335) and are listed as pending in prose.
+ * nothing here is computed. The clutch and spatial stats are under construction and have
+ * no reliability curve yet (front-office#335); prose says so.
  */
 import React from 'react';
 import fs from 'fs';
@@ -92,9 +92,9 @@ export function StandardScoresMethodology() {
             remembered in this browser.
           </li>
           <li>
-            <strong className="text-slate-100">Not ranked yet:</strong> clutch splits (high-leverage and RISP wOBA,
-            strand rate from inherited runners) and Statcast summaries (exit velocity, velocity, whiff and zone rates)
-            have no reliability study yet, so they publish no percentile until one exists.
+            <strong className="text-slate-100">Not ranked yet:</strong> clutch splits and the Statcast summaries on
+            each player&rsquo;s spray chart or strike zone map. Both are under construction, and have no reliability
+            study yet.
           </li>
         </ul>
       </div>

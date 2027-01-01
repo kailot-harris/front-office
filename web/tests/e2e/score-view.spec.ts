@@ -74,7 +74,7 @@ test.describe('Players score view switcher', () => {
     await expect(switcher(page).getByRole('radio', { name: 'Raw' })).toBeChecked();
     const headers = await playersTable(page).locator('thead th').allTextContents();
     expect(headers.map((h) => h.trim())).toEqual([
-      'Player', 'Spatial Map', 'Club / Role', 'Proj PA', 'Park Factor', 'Raw wOBA', 'Pooled wOBA', 'Pooled ISO',
+      'Player', 'Club / Role', 'Proj PA', 'Park Factor', 'Raw wOBA', 'Pooled wOBA', 'Pooled ISO',
       'K% / BB%', 'Bayes Shrink', 'Z-Score / Outlier',
     ]);
     await expect(page.locator('.fo-ss-cell')).toHaveCount(0);

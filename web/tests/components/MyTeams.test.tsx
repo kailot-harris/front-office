@@ -101,7 +101,7 @@ const store = (list: FollowedTeam[]) => window.localStorage.setItem(FO_TEAMS_KEY
 const NYY: FollowedTeam = { sport: 'mlb', team: 'NYY' };
 
 beforeEach(() => {
-  // PlayersClient fetches the spatial index on mount; no network in these tests.
+  // PlayersClient fetches its roster and score block on mount; no network in these tests.
   vi.stubGlobal('fetch', () => Promise.resolve(new Response('[]', { status: 404 })));
   window.localStorage.clear();
   host = document.createElement('div');
