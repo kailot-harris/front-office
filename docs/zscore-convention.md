@@ -520,8 +520,14 @@ stat's split-half agreement is between 0.5 and 0.7. This replaces the
 - The peer group is the players at or above the early-read minimum, and a
   group with fewer than 10 of them still publishes `null`.
 - A player below the ranked minimum is greyed and labelled "early read" with
-  the sample count; a player at or above it is shown as ranked. While no
-  ranked minimum is met, every player is an early read.
+  the sample count; a player at or above it is shown as ranked. The change
+  between the two is held until it is stable: ranked starts after 7 finished
+  game dates in a row with a ranked minimum, and ends after 3 in a row without
+  one. Until ranked starts, every player is an early read. While it lasts, the
+  latest ranked minimum stays in use, so for up to 3 game dates in a row
+  players can show as ranked while that day's split-half agreement is under
+  0.70. That is an exception to the 0.70 bar, for this stat only (owner
+  decision, 2026-12-31).
 - The block keeps the honest status: `"status": "early_read"`, not `ranked`.
 - The deploy check (`scripts/standard_scores_check.mjs`) accepts non-null
   scores for the stat key `wpa_total` with status `early_read`, and for no
