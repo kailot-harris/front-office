@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { getPlayoffPicture } from '@/lib/data';
+import { getPlayoffPicture, getPostseason } from '@/lib/data';
 import { PlayoffsClient } from '@/components/PlayoffsClient';
 import { GlossaryTerm } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
@@ -69,7 +69,7 @@ export default function PlayoffsPage() {
       </HowToRead>
 
       {/* Main Interactive Client */}
-      <PlayoffsClient dataset={dataset} />
+      <PlayoffsClient dataset={dataset} postseason={getPostseason()} />
     </div>
   );
 }

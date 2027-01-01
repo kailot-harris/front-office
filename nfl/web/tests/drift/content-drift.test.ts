@@ -34,19 +34,19 @@ describe('margin sigma is not duplicated in the UI', () => {
     expect(src, 'app/page.tsx should read margin_sigma from model_diagnostics').toContain('modelDiagnostics.margin_sigma');
   });
 
-  it('PlayoffBracketSimulator simulates with model_diagnostics.margin_sigma, not a literal', () => {
-    const src = read('components', 'PlayoffBracketSimulator.tsx');
-    expect(src, 'PlayoffBracketSimulator should read margin_sigma from model_diagnostics').toContain('modelDiagnostics.margin_sigma');
+  it('simulateBracket simulates with model_diagnostics.margin_sigma, not a literal', () => {
+    const src = read('lib', 'postseason', 'simulateBracket.ts');
+    expect(src, 'simulateBracket should read margin_sigma from model_diagnostics').toContain('modelDiagnostics.margin_sigma');
   });
 
-  it('PlayoffBracketSimulator uses the real home-field advantage', () => {
-    const src = read('components', 'PlayoffBracketSimulator.tsx');
+  it('simulateBracket uses the real home-field advantage', () => {
+    const src = read('lib', 'postseason', 'simulateBracket.ts');
     const hca = src.match(/hca\s*=\s*isNeutral\s*\?\s*0\s*:\s*([\d.]+)/);
-    expect(hca, 'PlayoffBracketSimulator no longer assigns an hca literal').not.toBeNull();
+    expect(hca, 'simulateBracket no longer assigns an hca literal').not.toBeNull();
     const shown = Number(hca![1]);
     expect(
       shown,
-      `PlayoffBracketSimulator applies a hardcoded ${shown}-point home-field edge while ` +
+      `simulateBracket applies a hardcoded ${shown}-point home-field edge while ` +
         `model_diagnostics.json reports home_field_adv=${d.home_field_adv}.`,
     ).toBeCloseTo(d.home_field_adv, 1);
   });
@@ -55,7 +55,7 @@ describe('margin sigma is not duplicated in the UI', () => {
     const sources: Array<[string, string]> = [
       ['app/page.tsx', read('app', 'page.tsx')],
       ['components/Sidebar.tsx', read('components', 'Sidebar.tsx')],
-      ['components/PlayoffBracketSimulator.tsx', read('components', 'PlayoffBracketSimulator.tsx')],
+      ['lib/postseason/simulateBracket.ts', read('lib', 'postseason', 'simulateBracket.ts')],
       ['components/gameDetail/GamePanel.tsx', read('components', 'gameDetail', 'GamePanel.tsx')],
     ];
     const found: string[] = [];

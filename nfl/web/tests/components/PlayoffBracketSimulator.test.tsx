@@ -8,12 +8,20 @@
  *
  * These tests render against the real playoff dataset, same bet the page itself makes.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { PlayoffBracketSimulator } from '../../components/PlayoffBracketSimulator';
 import { playoffs } from '../helpers/datasets';
+import { finishedPlayoffs } from '../helpers/finishedPlayoffs';
+import PlayoffsPage from '@/app/playoffs/page';
 
 const dataset = playoffs();
+const mocked = vi.hoisted(() => ({ postseason: null as unknown }));
+
+vi.mock('@/lib/data', async (original) => ({
+  ...(await original<typeof import('@/lib/data')>()),
+  getPostseason: () => mocked.postseason,
+}));
 
 function simulateAndReadChampionLine(): string {
   const { unmount } = render(<PlayoffBracketSimulator dataset={dataset} />);
@@ -65,5 +73,45 @@ describe('PlayoffBracketSimulator', () => {
     if (/pts/.test(defeatedLine.textContent ?? '')) {
       expect(defeatedLine.textContent).toMatch(/simulated \d+ pts/i);
     }
+  });
+});
+
+describe('PlayoffBracketSimulator once playoff games are finished', () => {
+  const simulate = () => fireEvent.click(screen.getByRole('button', { name: /simulate bracket/i }));
+
+  it('says how many real results it keeps', () => {
+    render(<PlayoffBracketSimulator dataset={dataset} postseason={finishedPlayoffs(dataset, 'WC')} />);
+    expect(screen.getByText(/keeps the 6 finished playoff games and simulates the rest/i)).toBeInTheDocument();
+  });
+
+  it('says nothing about finished games before the playoffs', () => {
+    render(<PlayoffBracketSimulator dataset={dataset} postseason={finishedPlayoffs(dataset, 'none')} />);
+    expect(screen.queryByText(/finished playoff game/i)).not.toBeInTheDocument();
+  });
+
+  it('names the real champion without calling anything simulated, and has nothing to re-roll', () => {
+    render(<PlayoffBracketSimulator dataset={dataset} postseason={finishedPlayoffs(dataset, 'SB')} />);
+    fireEvent.click(screen.getByRole('button', { name: /show result/i }));
+    expect(screen.getByText('Super Bowl Champion')).toBeInTheDocument();
+    expect(screen.getByText(/^Defeated/).textContent).toBe(
+      `Defeated ${dataset.nfc_seeds[6].team_name} in the Super Bowl by 17 pts!`,
+    );
+    expect(screen.queryByRole('button', { name: /re-roll/i })).not.toBeInTheDocument();
+  });
+
+  it('cannot be run when the finished games do not fit the field', () => {
+    const post = finishedPlayoffs(dataset, 'WC');
+    post.rounds[0].games[0].home.team = dataset.afc_seeds[2].team;
+    render(<PlayoffBracketSimulator dataset={dataset} postseason={post} />);
+    expect(screen.getByRole('button', { name: /simulate bracket/i })).toBeDisabled();
+    expect(screen.getByText(/do not match the projected field/i)).toBeInTheDocument();
+  });
+
+  it('the page itself hands the finished games to the tool', () => {
+    mocked.postseason = finishedPlayoffs(dataset, 'CON');
+    render(<PlayoffsPage />);
+    expect(screen.getByText(/keeps the 12 finished playoff games/i)).toBeInTheDocument();
+    simulate();
+    expect(screen.getByText(/Simulated Super Bowl Champion/i)).toBeInTheDocument();
   });
 });

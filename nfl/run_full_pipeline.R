@@ -105,13 +105,22 @@ log_info(sprintf("Pipeline run started."), script = "run_full_pipeline.R")
 #   by any stage in this skeleton (see above), kept for parity with the WNBA original's contract
 #   so a future stage script that DOES self-run can opt into it without changing run_stage().
 #
+# TRUE when R/rebuild_record.R holds a note for `path` made at or after `start`. A missing or
+# unreadable record is FALSE. The record keeps whole seconds, hence the same 1 s tolerance.
+.noted_since <- function(path, start) {
+  stamp <- rebuild_record_read()$files[[basename(path)]]
+  if (!is.character(stamp) || length(stamp) != 1L) return(FALSE)
+  at <- as.POSIXct(stamp, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  !is.na(at) && as.numeric(difftime(at, start, units = "secs")) > -1
+}
+
 # FINDING C-2 (docs/SECURITY_TECHNICAL_REVIEW.md, WNBA Analytics repo), staleness detector.
 # Asserts that every output a stage DECLARES it produces has an mtime at or after that stage's
 # own start time. A stage that no-ops (broken auto-run guard), or whose writer silently errored
 # inside its own tryCatch, will leave a stale file behind and is reported here instead of being
 # indistinguishable from success. WARN, never stop() — the repo's fail-safe principle is that the
 # pipeline reports and continues. A 1-second tolerance absorbs filesystem mtime granularity.
-.check_stage_output <- function(script_name, description, output, start) {
+.check_stage_output <- function(script_name, description, output, start, unchanged_ok = character(0)) {
   all_fresh <- TRUE
   if (is.null(output) || length(output) == 0) return(invisible(all_fresh))
   for (path in output) {
@@ -127,6 +136,14 @@ log_info(sprintf("Pipeline run started."), script = "run_full_pipeline.R")
     mt <- tryCatch(file.info(path)$mtime, error = function(e) NA)
     if (length(mt) != 1 || is.na(mt)) next
     if (as.numeric(difftime(mt, start, units = "secs")) < -1) {
+      # NFL_analytics#554: a write-on-change output is proved by this run's note instead.
+      if (path %in% unchanged_ok && .noted_since(path, start)) {
+        message(sprintf(">>> [UNCHANGED] %s -> %s (content unchanged, rebuild noted this run)",
+                        script_name, path))
+        log_info(sprintf("Stage output unchanged, rebuild noted this run: %s", path),
+                 script = "run_full_pipeline.R", stage = script_name, output = path)
+        next
+      }
       age_h <- as.numeric(difftime(Sys.time(), mt, units = "hours"))
       message(sprintf(
         ">>> [WARN] %s reported success but its declared output %s was NOT rewritten (mtime %s, %.1f hours old). Possible silent no-op — see finding C-2.",
@@ -145,10 +162,13 @@ log_info(sprintf("Pipeline run started."), script = "run_full_pipeline.R")
   invisible(all_fresh)
 }
 
+# `unchanged_ok` (NFL_analytics#554): outputs whose writer leaves an identical file alone and calls
+#   rebuild_record_note() after it. Such a file may keep its old mtime only if that note is from
+#   this run; a stage that does nothing leaves no new note and still warns.
 # `strict_output` (front-office#210 / weekly GIF render): when TRUE, a missing or not-rewritten
 #   declared output makes the stage FAIL (">>> [FAIL]", returns FALSE). Still never stop()s.
 run_stage <- function(script_name, description, call_fn = NULL, entry_fn = NULL, output = NULL,
-                      strict_output = FALSE) {
+                      strict_output = FALSE, unchanged_ok = character(0)) {
   message(sprintf("\n>>> [STAGE] %s (%s)...", description, script_name))
   if (!is.null(call_fn) && !is.null(entry_fn)) {
     stop("run_stage(): pass either call_fn (invoke) or entry_fn (verify), not both.")
@@ -182,7 +202,7 @@ run_stage <- function(script_name, description, call_fn = NULL, entry_fn = NULL,
                  script = "run_full_pipeline.R", stage = script_name, entry_fn = entry_fn)
       }
       # C-2: declared-output freshness check.
-      fresh <- .check_stage_output(script_name, description, output, start)
+      fresh <- .check_stage_output(script_name, description, output, start, unchanged_ok)
       if (strict_output && !isTRUE(fresh)) {
         message(sprintf(">>> [FAIL] %s: declared output missing or not rewritten (strict_output).", script_name))
         log_error(sprintf("Stage failed strict output check: %s", script_name),
@@ -346,9 +366,10 @@ run_stage("accuracy_governance.R", "Compute Forecast Accuracy Governance & Calib
 #
 # Unlike notify_bets.R / accuracy_tracker.R / bet_tracker.r above (which deliberately omit
 # `output` because a day with nothing new is a legitimate no-op), this stage rewrites every
-# file in WEB_DATA_FILES except coaching_profiles.json on every run, so declaring them is
-# right. WEB_DATA_FILES is config.R's single source of truth for that list - do not restate
-# the paths here. coaching_profiles.json is declared by its own builder, Stage 14.4 below.
+# file it declares on every run, so declaring them is right. WEB_DATA_FILES is config.R's
+# single source of truth for that list - do not restate the paths here. Members written by a
+# later stage (coaching, league leaders, momentum board, live layer) are excluded and declared
+# by that stage alone: checked here they are still last run's file (NFL_analytics#554).
 #
 # Scope of the C-2 guarantee, stated precisely so nobody over-trusts it: .check_stage_output()
 # compares mtimes only. It will WARN if a declared file is not touched at all - e.g. the
@@ -374,7 +395,8 @@ run_stage("render_weekly_gifs.R", "Re-render Weekly GIFs (tools/gif_*.R, in seas
 
 run_stage("export_web_datasets.R", "Export Web Application JSON Datasets (web/public/data)",
           call_fn = "run_export_web_datasets",
-          output = setdiff(WEB_DATA_FILES, c(WEB_JSON_COACHING_PROFILES, WEB_LIVE_LAYER_FILES)))
+          output = setdiff(WEB_DATA_FILES, c(WEB_JSON_COACHING_PROFILES, WEB_JSON_PLAYER_LEADERS,
+                                             WEB_JSON_MOMENTUM_BOARD, WEB_LIVE_LAYER_FILES)))
 
 # Stage 14.0b: In-game companion live parameters + ESPN <-> nflverse team crosswalk
 # (export_live_params.R, NFL_analytics#268). Must run after daily_ingest.R (CACHE_SCHEDULES).
@@ -559,7 +581,7 @@ run_stage("build_coverage_defenders.R", "Build Coverage Defenders (coverage/ + c
 # WEB_DATA_FILES member), both checked by the deploy's gate 6.
 run_stage("build_wpa_dataset.R", "Build Season Win Probability Added (player_wpa.json + wpa_games/)",
           call_fn = "run_build_wpa_dataset",
-          output = WEB_JSON_PLAYER_WPA)
+          output = WEB_JSON_PLAYER_WPA, unchanged_ok = WEB_JSON_PLAYER_WPA)
 
 # Stage 14.5: Landing digest (tools/build_landing_digest.R, NFL_analytics#182-#185)
 # Must run after Stage 14 (reads matchups_current_week.json). Also appends today's

@@ -204,7 +204,7 @@ test.describe('players pagination', () => {
 test.describe('playoff bracket simulator', () => {
   test('running a simulation produces a champion', async ({ page }) => {
     await page.goto('/playoffs', { waitUntil: 'networkidle' });
-    const run = page.getByRole('button', { name: /simulate bracket/i });
+    const run = page.getByRole('button', { name: /simulate bracket|show result/i });
     await expect(run).toBeVisible();
     await run.click();
     await page.waitForTimeout(400);
@@ -216,7 +216,7 @@ test.describe('playoff bracket simulator', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/playoffs', { waitUntil: 'networkidle' });
-    const run = page.getByRole('button', { name: /simulate bracket/i });
+    const run = page.getByRole('button', { name: /simulate bracket|show result/i });
     for (let i = 0; i < 10; i++) {
       await run.click();
       await page.waitForTimeout(120);
