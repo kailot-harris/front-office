@@ -70,7 +70,8 @@
 
     STILL OWED. A model refresh that is due leaves a marker file,
     <workspace>\.model-refresh-owed-<sport>, which is removed only after a
-    model refresh that succeeded. While it is there, every slot runs that
+    model refresh that succeeded, here or in a good morning run
+    (run_slot_a.ps1). While it is there, every slot B or C runs that
     sport's model refresh even with no new final. Without it a failed refresh
     would not be retried: its finals are already pushed, so the next slot
     counts none. The marker sits beside .slot-running, outside every repo, so
