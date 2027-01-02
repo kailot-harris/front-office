@@ -8,10 +8,11 @@
 # (R/clutch_defense_standard_scores.R), and writes each file back with the
 # builders' own write_json() settings. No existing value changes; only the four
 # fields per stat on every profile and one top-level standard_scores block are
-# added. Minimums come from leader_methodology.json (and
-# docs/research/defensive_reliability_study_results.json when present); season
-# minutes for the Defense rim stats come from player_leaders.json
-# season_totals.players.
+# added. On the Defense file only poaNavigation and versatilityScore are
+# scored here; its other entries are kept as published. Minimums come from
+# leader_methodology.json and, when present, docs/research/
+# clutch_reliability_study_results.json and
+# defensive_reliability_study_results.json.
 #
 # Usage: Rscript tools/attach_clutch_defense_standard_scores.R [data_dir]
 #        (data_dir defaults to web/public/data under the repo root)
@@ -36,6 +37,7 @@ defense_json <- file.path(data_dir, "defensive_metrics.json")
 method_json  <- file.path(data_dir, "leader_methodology.json")
 leaders_json <- file.path(data_dir, "player_leaders.json")
 dres_json    <- file.path(REPO_ROOT, "docs", "research", "defensive_reliability_study_results.json")
+cres_json    <- file.path(REPO_ROOT, "docs", "research", "clutch_reliability_study_results.json")
 for (f in c(clutch_json, defense_json, method_json)) if (!file.exists(f)) stop("missing ", f, call. = FALSE)
 
 report <- function(label, out) {
@@ -45,9 +47,15 @@ report <- function(label, out) {
 }
 
 for (job in list(list(path = clutch_json, specs = CD_SS_CLUTCH_STATS, label = "clutch"),
-                 list(path = defense_json, specs = CD_SS_DEFENSE_STATS, label = "defense"))) {
+                 list(path = defense_json, label = "defense",
+                      specs = CD_SS_DEFENSE_STATS[c("poaNavigation", "versatilityScore")]))) {
   payload <- cd_ss_read_json(job$path)
-  out <- cd_ss_attach_from_files(payload, job$specs, method_json, dres_json, leaders_json)
+  prev <- payload$standard_scores$stats
+  out <- cd_ss_attach_from_files(payload, job$specs, method_json, dres_json, leaders_json, cres_json)
+  # Stats this tool does not score keep their published entry. The rim and
+  # D-RAPM specs are set inside build_defense_dataset.R, from inputs not
+  # published, so only the pipeline can score them.
+  out$standard_scores$stats <- utils::modifyList(as.list(prev), out$standard_scores$stats, keep.null = TRUE)
   report(job$label, out)
   attr(out, "cd_sources") <- NULL
   # Same settings as build_clutch_dataset.R / build_defense_dataset.R.

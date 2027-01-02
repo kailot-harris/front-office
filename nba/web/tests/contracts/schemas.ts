@@ -756,6 +756,9 @@ export const DefensiveProfileSchema = z
     dRapm: num.nullable(),
     dRapmStatus: z.enum(['ranked', 'early_read', 'hidden']),
     dRapmSample: z.number().int().nonnegative(),
+    // Sample of versatilityScore and poaNavigation (front-office#383); files
+    // built before it was added do not carry it.
+    matchupEvents: z.number().int().nonnegative().optional(),
     matchupDist: z
       .object({ pgPct: pct, sgPct: pct, sfPct: pct, pfPct: pct, cPct: pct })
       .strict()
@@ -2041,6 +2044,114 @@ const lmDefensive = z
   })
   .strict();
 
+// The clutch and matchup study (front-office#383), copied from
+// docs/research/clutch_reliability_study_results.json.
+const lmClutchTier = z
+  .object({
+    status: z.enum(['ranked', 'early_read', 'hidden']),
+    max_r: num,
+    ranked_n: num.nullable(),
+    early_n: num.nullable(),
+  })
+  .strict();
+
+const lmClutchStat = z
+  .object({
+    label: z.string().min(1),
+    group: z.enum(['Clutch', 'Defense']),
+    unit: z.string().min(1),
+    unit_label: z.string().min(1),
+    grid_setting: z.string().regex(/^grid_/),
+    level: z.string().min(1),
+    status: z.literal('measured'),
+    split_half: z
+      .array(
+        lmSplitHalfPoint
+          .omit({ r_sb_lo: true, r_sb_hi: true })
+          .extend({ r_within_position: num.optional(), r_sb: num.optional() }) // absent where too few players
+          .strict(),
+      )
+      .min(1),
+    rest_of_season: z.array(lmRestOfSeasonPoint).min(1),
+    crossings: z
+      .object({ split_half: z.array(lmCrossing).length(2), rest_of_season: z.array(lmCrossing).length(2) })
+      .strict(),
+    verdict: z.enum(['ranked', 'early_read', 'hidden']),
+    ranked_minimum: num.nullable(),
+    early_read_minimum: num.nullable(),
+    stays_above_ranked: z.boolean().nullable(),
+    stays_above_early: z.boolean().nullable(),
+    max_r: num,
+    max_r_n: num,
+    last_n: num,
+    last_n_players: z.number().int().positive(),
+    checks: z
+      .object({
+        rest_of_season: lmClutchTier,
+        within_position: lmClutchTier,
+        with_2020: lmClutchTier,
+        leave_one_season_out: z.array(lmClutchTier.extend({ left_out: z.number().int() }).strict()).min(1),
+        leave_one_statuses: z.string().min(1),
+      })
+      .strict(),
+  })
+  .strict();
+
+const lmGrid = z.array(z.number().int().positive()).min(1);
+const lmClutchDecision = z
+  .object({
+    key: z.string().min(1),
+    figure: z.string().min(1),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    study_status: z.enum(['ranked', 'early_read']),
+    study_minimum: z.number().int().positive(),
+    status: z.enum(['ranked', 'early_read', 'hidden']),
+    minimum: z.number().int().positive().nullable(),
+    reason: z.string().min(1),
+  })
+  .strict()
+  .refine((d) => (d.status === 'hidden') === (d.minimum === null), { message: 'only a hidden stat has no minimum' });
+
+const lmClutch = z
+  .object({
+    issue: z.string().min(1),
+    run: z.literal('full'),
+    run_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    n_boot: z.number().int().positive(),
+    source_path: z.string().min(1),
+    source_sha256: z.string().regex(/^[0-9a-f]{64}$/),
+    settings: z
+      .object({
+        seasons: lmGrid,
+        seasons_sensitivity: z.number().int(),
+        seed: z.number().int(),
+        n_boot: z.number().int().positive(),
+        reference_bars: z.array(num).length(2),
+        min_players_per_point: z.number().int().positive(),
+        skill: z.string().min(1),
+        n_stats: z.number().int().positive(),
+        grid_clutch_fga: lmGrid,
+        grid_clutch_games: lmGrid,
+        grid_clutch_fgm: lmGrid,
+        grid_matchup_events: lmGrid,
+      })
+      .strict(),
+    halving_method: z.string().min(1),
+    stats: z.record(z.string(), lmClutchStat),
+    owner_decisions: z.array(lmClutchDecision).min(1),
+  })
+  .strict()
+  // A decision names a measured stat and the study verdict it was made on.
+  .superRefine((study, ctx) => {
+    study.owner_decisions.forEach((d, i) => {
+      const s = study.stats[d.key];
+      const min = s && (s.verdict === 'ranked' ? s.ranked_minimum : s.early_read_minimum);
+      if (!s || s.verdict !== d.study_status || min !== d.study_minimum) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['owner_decisions', i], message: `${d.key} does not match the study` });
+      }
+    });
+  });
+
 export const LeaderMethodologySchema = z
   .object({
     schema_version: z.literal(1),
@@ -2132,6 +2243,7 @@ export const LeaderMethodologySchema = z
       })
       .strict(),
     defensive: lmDefensive.optional(),
+    clutch: lmClutch.optional(),
   })
   .strict();
 

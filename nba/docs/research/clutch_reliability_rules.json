@@ -1,0 +1,443 @@
+{
+ "name": "clutch_reliability",
+ "skill": "stat-study v1.3",
+ "issue": 383,
+ "issue_repo": "kailot-harris/front-office",
+ "seed": 383,
+ "date": "2027-01-01",
+ "base": "origin/main 507ae73e",
+ "question": "Are a player's clutch and matchup-defence figures steady enough within a season to rank him on them?",
+ "unit": "player-season",
+ "population": "NBA regular season, ESPN play-by-play and player box scores",
+ "seasons": [
+  2018,
+  2019,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "seasons_sensitivity": [
+  2020
+ ],
+ "season_in_progress": "2026-27, not read",
+ "halves": "Every game the player played (box-score minutes above 0), in date then game id order; odd = half A, even = half B. Each half is walked in whole games until its cumulative units reach n. Every figure, including the player's own season baseline in tsDelta and tovFragility, is computed from that half's games only.",
+ "n_boot": 1000,
+ "min_players_per_point": 30,
+ "grids": {
+  "fga": [
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60,
+   65,
+   70,
+   75,
+   80,
+   85,
+   90,
+   95,
+   100,
+   105,
+   110,
+   115,
+   120,
+   125,
+   130,
+   135,
+   140,
+   145,
+   150
+  ],
+  "fgm": [
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60
+  ],
+  "games": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30
+  ],
+  "events": [
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100,
+   110,
+   120,
+   130,
+   140,
+   150,
+   160,
+   170,
+   180,
+   190,
+   200,
+   210,
+   220,
+   230,
+   240,
+   250,
+   260,
+   270,
+   280,
+   290,
+   300,
+   310,
+   320,
+   330,
+   340,
+   350,
+   360,
+   370,
+   380,
+   390,
+   400
+  ]
+ },
+ "bars": {
+  "ranked": 0.7,
+  "early_read": 0.5,
+  "rule": "first grid value of n per half at which the plain split-half Pearson r reaches the bar; below 0.5 everywhere = hidden"
+ },
+ "stats": [
+  {
+   "key": "clutchTsPct",
+   "label": "Clutch true shooting",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "clutch_fga",
+   "grid": "fga",
+   "published_sample": "clutchFga",
+   "definition": "points / (2 x (FGA + 0.44 FTA)) x 100, clutch plays"
+  },
+  {
+   "key": "tsDelta",
+   "label": "Clutch true shooting minus own true shooting",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "clutch_fga",
+   "grid": "fga",
+   "published_sample": "clutchFga",
+   "definition": "clutchTsPct minus box-score true shooting in the same half's games"
+  },
+  {
+   "key": "clutchPpp",
+   "label": "Clutch points per possession",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "clutch_fga",
+   "grid": "fga",
+   "published_sample": "clutchFga",
+   "definition": "points / (FGA + 0.44 FTA); twice clutchTsPct / 100, so the same curve"
+  },
+  {
+   "key": "usciScore",
+   "label": "Unassisted shot creation index",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "clutch_fga",
+   "grid": "fga",
+   "published_sample": "clutchFga",
+   "definition": "unassisted share of makes x clutchPpp x 100, limited to 0-150"
+  },
+  {
+   "key": "tovFragility",
+   "label": "Clutch turnover rate minus own turnover rate",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "clutch_fga",
+   "grid": "fga",
+   "published_sample": "clutchFga",
+   "definition": "TOV / (FGA + 0.44 FTA + TOV) x 100, clutch minus box score in the same half's games"
+  },
+  {
+   "key": "clutchUsgPct",
+   "label": "Clutch usage",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "clutch_games",
+   "grid": "games",
+   "published_sample": "clutchGames",
+   "definition": "player (FGA + 0.44 FTA + TOV) / team's, clutch plays, over games with a clutch play of his"
+  },
+  {
+   "key": "unassistedFgmPct",
+   "label": "Unassisted share of clutch makes",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "clutch_fgm",
+   "grid": "fgm",
+   "published_sample": "shotBreakdown fgm, summed",
+   "definition": "makes with no second player listed / makes x 100"
+  },
+  {
+   "key": "shotBreakdownRimPct",
+   "label": "Clutch rim accuracy",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "zone_fga",
+   "grid": "fga",
+   "published_sample": "shotBreakdown.rim.fga",
+   "definition": "makes / attempts x 100"
+  },
+  {
+   "key": "shotBreakdownMidPct",
+   "label": "Clutch mid-range accuracy",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "zone_fga",
+   "grid": "fga",
+   "published_sample": "shotBreakdown.mid.fga",
+   "definition": "makes / attempts x 100"
+  },
+  {
+   "key": "shotBreakdownThreePct",
+   "label": "Clutch three-point accuracy",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "zone_fga",
+   "grid": "fga",
+   "published_sample": "shotBreakdown.three.fga",
+   "definition": "makes / attempts x 100"
+  },
+  {
+   "key": "cDwpaHybrid",
+   "label": "Clutch defensive win probability added, hybrid",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "clutch_games",
+   "grid": "games",
+   "published_sample": "clutchGames",
+   "definition": "sum of the game figures / games with the lens"
+  },
+  {
+   "key": "cDwpaOnCourt",
+   "label": "Clutch defensive win probability added, on court",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "clutch_games",
+   "grid": "games",
+   "published_sample": "clutchGames",
+   "definition": "as above"
+  },
+  {
+   "key": "cDwpaEvent",
+   "label": "Clutch defensive win probability added, events",
+   "file": "clutch_leverage_metrics.json",
+   "unit": "clutch_games",
+   "grid": "games",
+   "published_sample": "clutchGames",
+   "definition": "as above"
+  },
+  {
+   "key": "versatilityScore",
+   "label": "Matchup versatility",
+   "file": "defensive_metrics.json",
+   "unit": "matchup_events",
+   "grid": "events",
+   "published_sample": "number of matchup events (added to the builder)",
+   "definition": "entropy of the shares of blocks, steals and shooting fouls against PG, SG, SF, PF and C / log 5 x 100, no prior"
+  },
+  {
+   "key": "poaNavigation",
+   "label": "Point-of-attack navigation",
+   "file": "defensive_metrics.json",
+   "unit": "matchup_events",
+   "grid": "events",
+   "published_sample": "number of matchup events (added to the builder)",
+   "definition": "45 + 52 x (steals per 36 / season maximum x 0.45 + share of events against PG and SG x 0.35), no prior, without the 0.20-weight defensive plus-minus term"
+  }
+ ],
+ "primary": {
+  "what": "for each of the 15 statistics: the plain split-half r at n units per half, and the first n at which it reaches 0.7 and 0.5",
+  "statistic_count": 15,
+  "curve_count": 18
+ },
+ "aliases": {
+  "cDwpa": "cDwpaHybrid: the published cDwpa is the hybrid lens where line-ups exist"
+ },
+ "secondary": [
+  "rest of season: first n units against the remaining games (at least n units)",
+  "within position: both halves centred on the season and G/F/C group mean",
+  "Spearman-Brown figure at 2n",
+  "versatilityScore and poaNavigation with the 15-event prior that production adds"
+ ],
+ "smallest_difference": "n/a (reliability study): minimums are read in units of n on the grids above",
+ "blocks": [
+  "player-season (the unit)"
+ ],
+ "checks": [
+  "with 2019-20 added",
+  "each season left out in turn (status only)",
+  "rest of season",
+  "within position"
+ ],
+ "status_rule": "The status is the one the primary curve gives. A check that gives another status is reported beside it, for the owner, and does not change it.",
+ "known_scores": {
+  "note": "No split-half or other reliability figure for any of the 15 statistics had been seen. Known from earlier studies of other statistics: NBA_analytics#253 and front-office#335 curves (usage, true shooting and other full-game box figures; defensive plus-minus; rim measures).",
+  "scores": []
+ },
+ "rehearsal": "synthetic play-by-play made by tests/test_clutch_reliability.R only",
+ "three_point_rule": "Makes: score_value 3. Misses: the text says three-point, or the shot is from behind the line (23.7 ft from the hoop, or 21.9 ft from the middle line; hoop at 41.75 ft from centre court). Used in every season because the recorded attempt value is complete only from 2024-25, where the rule disagrees with it on 110 of 125,562 misses (2024-25) and 527 of 125,747 (2025-26).",
+ "zones": "As production: three; else rim if sqrt(x^2 + y^2) is 4.5 or less or the play type is a layup, dunk, tip, hook or putback; else mid-range.",
+ "data_root": "the workspace folder that holds the checkouts",
+ "data_files": [
+  {
+   "file": "backtest_637/data/pbp/pbp_2018.rds",
+   "bytes": 34357205,
+   "md5": "0529b6e662a094d4eb82a7a7acf8a6b3"
+  },
+  {
+   "file": "backtest_637/data/box/player_box_2018.rds",
+   "bytes": 839113,
+   "md5": "8565404249665dc7386951e9c29e7e22"
+  },
+  {
+   "file": "backtest_637/data/pbp/pbp_2019.rds",
+   "bytes": 35866387,
+   "md5": "07b60c1e2a0bc785d9b464ffb5833a70"
+  },
+  {
+   "file": "backtest_637/data/box/player_box_2019.rds",
+   "bytes": 843840,
+   "md5": "8561fc3222f3c8e7935d257bd2727dbe"
+  },
+  {
+   "file": "backtest_637/data/pbp/pbp_2020.rds",
+   "bytes": 28633168,
+   "md5": "18d56baaf5301a0adb288d0c10a84405"
+  },
+  {
+   "file": "backtest_637/data/box/player_box_2020.rds",
+   "bytes": 744290,
+   "md5": "faaaafd55b7e89e8ee85d9059c65a3b4"
+  },
+  {
+   "file": "backtest_637/data/pbp/pbp_2021.rds",
+   "bytes": 31844222,
+   "md5": "a52b9b7db47aac4216239444ab9585b1"
+  },
+  {
+   "file": "backtest_637/data/box/player_box_2021.rds",
+   "bytes": 806635,
+   "md5": "2776f2fa0a9f681c6dce8bb423188de7"
+  },
+  {
+   "file": "backtest_637/data/pbp/pbp_2022.rds",
+   "bytes": 35967766,
+   "md5": "d6ebb38ea237567aff7acb611d5f56f6"
+  },
+  {
+   "file": "backtest_637/data/box/player_box_2022.rds",
+   "bytes": 887048,
+   "md5": "7197f956ef5b56d01d8edc488e30c447"
+  },
+  {
+   "file": "backtest_637/data/pbp/pbp_2023.rds",
+   "bytes": 35904962,
+   "md5": "381f724a7e546ad3e7e14e991bfa2d9e"
+  },
+  {
+   "file": "backtest_637/data/box/player_box_2023.rds",
+   "bytes": 884216,
+   "md5": "2e6a05d81acdc882a96ac8c3e68b446b"
+  },
+  {
+   "file": "backtest_637/data/pbp/pbp_2024.rds",
+   "bytes": 35650853,
+   "md5": "3ce76b3f17b9de86159486f9e3a7f4b6"
+  },
+  {
+   "file": "backtest_637/data/box/player_box_2024.rds",
+   "bytes": 994453,
+   "md5": "607d8b1cd9e1a822a7e85f0045e2d120"
+  },
+  {
+   "file": "backtest_637/data/pbp/pbp_2025.rds",
+   "bytes": 33335734,
+   "md5": "b5a36c8fff52ba40c71b76da56901b7a"
+  },
+  {
+   "file": "backtest_637/data/box/player_box_2025.rds",
+   "bytes": 913886,
+   "md5": "ec2514c4a1a68b7ebe353eca5bd6032f"
+  },
+  {
+   "file": "backtest_637/data/pbp/pbp_2026.rds",
+   "bytes": 34555363,
+   "md5": "d8aa937a598c9bd948c029f9c292d413"
+  },
+  {
+   "file": "backtest_637/data/box/player_box_2026.rds",
+   "bytes": 908868,
+   "md5": "49f449583663bb3b0adfd62c7db6987c"
+  },
+  {
+   "file": "audit/clutch-rel-383/stints_2026_production.rds",
+   "bytes": 2231954,
+   "md5": "950efe0a783a18329010b01370825002",
+   "use": "cross-check of rebuilt 2025-26 line-ups only"
+  }
+ ],
+ "amendments": [
+  {
+   "n": 1,
+   "date": "2027-01-01",
+   "seen": "no player or reliability figure; swing sizes on 60 games of 2025-26 by sign of margin",
+   "change": "c-dWPA lenses measured with the signed margin (primary) and as published (suffix _as_published); status hidden only if both curves stay below 0.5, otherwise pending until production is fixed"
+  },
+  {
+   "n": 2,
+   "date": "2027-01-01",
+   "seen": "row counts of the per-game tables and their agreement with production's season totals; no statistic and no reliability figure",
+   "change": "play-by-play put in the feed's play order with pbp_apply_play_order() before use; 2025-26 line-up check compares the feed as it was when the production file was built, and stops under 99.9% agreement"
+  },
+  {
+   "n": 5,
+   "date": "2027-01-01",
+   "seen": "every result of the study, both win probability versions included; signed-margin curves all below 0.5",
+   "change": "whole study re-run with the production fix of NBA_analytics#739; primary win probability curves come from the production function and set the status under the original bars (the left-out rule of amendment 4 ends); _as_published curves rebuild the figures before the fix, as a record only"
+  }
+ ]
+}

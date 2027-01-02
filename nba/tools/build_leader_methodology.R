@@ -46,6 +46,9 @@ LM_STUDY_REPO_PATH <- "docs/research/leader_reliability_study_results.json"
 
 LM_DEF_STUDY_REPO_PATH <- "docs/research/defensive_reliability_study_results.json"
 
+LM_CLUTCH_STUDY_REPO_PATH <- "docs/research/clutch_reliability_study_results.json"
+LM_CLUTCH_DECISIONS_REPO_PATH <- "docs/research/clutch_reliability_owner_decisions.json"
+
 lm_fail <- function(...) stop(sprintf(...), call. = FALSE)
 
 # ------------------------------------------------------------------------------
@@ -92,6 +95,32 @@ lm_def_recommend <- function(key, st, prior) {
   }
   list(key = key, label = st$label, unit = st$unit, unit_label = st$unit_label,
        early_read = tier(0.5, "early_read"), ranked = tier(0.7, "ranked"))
+}
+
+# Clutch and matchup measures (front-office#383). Curves and verdicts come from
+# tools/clutch_reliability_study.R as they are; nothing is recomputed here. The
+# `_as_published` curves are left out: they measure the clutch defensive win
+# probability figures from before NBA_analytics#739, which the site no longer shows.
+LM_CLUTCH_LEFT_OUT <- "_as_published$"
+# The owner's stricter choices go beside the study's stats as `owner_decisions`;
+# the stats keep the study's own verdicts and minimums.
+lm_build_clutch <- function(clutch_path, sha_fun,
+                            decisions_path = file.path(dirname(clutch_path), basename(LM_CLUTCH_DECISIONS_REPO_PATH))) {
+  cl <- jsonlite::fromJSON(clutch_path, simplifyVector = FALSE)
+  req <- c("issue", "run", "run_date", "settings", "halving_method", "stats")
+  miss <- setdiff(req, names(cl))
+  if (length(miss)) lm_fail("clutch study JSON missing keys: %s", paste(miss, collapse = ", "))
+  if (!file.exists(decisions_path)) lm_fail("clutch owner decisions missing: %s", decisions_path)
+  od <- jsonlite::fromJSON(decisions_path, simplifyVector = FALSE)$decisions
+  lost <- setdiff(vapply(od, `[[`, "", "key"), names(cl$stats))
+  if (!length(od) || length(lost)) lm_fail("clutch owner decisions: none listed, or not in the study: %s", paste(lost, collapse = ", "))
+  list(
+    issue = cl$issue, run = cl$run, run_date = cl$run_date, n_boot = cl$settings$n_boot,
+    source_path = LM_CLUTCH_STUDY_REPO_PATH, source_sha256 = sha_fun(clutch_path),
+    settings = cl$settings, halving_method = cl$halving_method,
+    stats = cl$stats[!grepl(LM_CLUTCH_LEFT_OUT, names(cl$stats))],
+    owner_decisions = od
+  )
 }
 
 lm_build_defensive <- function(def_path, sha_fun) {
@@ -305,6 +334,7 @@ build_leader_methodology <- function(
   out_path = WEB_JSON_LEADER_METHODOLOGY,
   cfg_env = NULL,
   defensive_path = file.path(.LM_DIR, LM_DEF_STUDY_REPO_PATH),
+  clutch_path = file.path(.LM_DIR, LM_CLUTCH_STUDY_REPO_PATH),
   now = Sys.time()
 ) {
   if (!file.exists(study_path)) lm_fail("study JSON missing: %s", study_path)
@@ -367,6 +397,10 @@ build_leader_methodology <- function(
   if (!is.null(defensive_path) && file.exists(defensive_path)) {
     payload$defensive <- lm_build_defensive(
       defensive_path, get("nba_lifecycle_sha256", envir = cfg_env, inherits = TRUE))
+  }
+  if (!is.null(clutch_path) && file.exists(clutch_path)) {
+    payload$clutch <- lm_build_clutch(
+      clutch_path, get("nba_lifecycle_sha256", envir = cfg_env, inherits = TRUE))
   }
 
   txt <- jsonlite::toJSON(payload, auto_unbox = TRUE, null = "null", na = "null", digits = 6, pretty = FALSE)

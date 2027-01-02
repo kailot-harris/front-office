@@ -424,6 +424,19 @@ if "%HISTORY_LIVE%"=="1" %RSCRIPT% "%PROJECT_DIR%\tools\commit_history.R" >> "%L
 echo. >> "%LOG_FILE%"
 
 REM ------------------------------------------------------------------
+REM Save a dated copy of the published season projections (#726).
+REM tools\save_snapshot.R copies them from origin/main's history into
+REM data/snapshots once opening night, or the 1st of a month from November
+REM to June, is over, in its own commit pushed to main. On most days it says
+REM there is nothing to save. It never touches the working tree, and a
+REM problem is an [ERROR] line: it always exits 0, and the next live run
+REM makes up a missed date. Like the history commit above, it does not
+REM dispatch the aggregator sync.
+REM ------------------------------------------------------------------
+if "%HISTORY_LIVE%"=="1" %RSCRIPT% "%PROJECT_DIR%\tools\save_snapshot.R" >> "%LOG_FILE%" 2>&1
+echo. >> "%LOG_FILE%"
+
+REM ------------------------------------------------------------------
 REM Dispatch the aggregator sync right after a publish that pushed.
 REM Pushing NBA_analytics deploys nothing; the site changes only when the
 REM aggregator's sync-sports.yml runs, and its 13:30 UTC cron has been

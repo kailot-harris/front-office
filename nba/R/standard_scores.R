@@ -31,6 +31,9 @@
 #                            per stat, the smallest study grid sample where the
 #                            split-half r reaches 0.7 (ranked) and 0.5 (early
 #                            read), in the stat's own unit; NA if never reached.
+#   ss_apply_owner_decisions()
+#                            the owner's stricter choices, read from a file,
+#                            on top of the derived minimums.
 #   standard_score_stat_meta() / build_standard_scores_block()
 #                            the `standard_scores` metadata block (spec 3.6).
 #
@@ -308,15 +311,17 @@ ss_check_grid <- function(n, grid, where) {
 }
 
 # Derive ranked (0.7) and early-read (0.5) minimums for every stat in the
-# leader study (`stats`), the RAPM part (`rapm$thresholds`) and the defensive
-# study (`defensive$stats`, or the separate results file if given). Inputs are
-# lists parsed with jsonlite::fromJSON(simplifyVector = FALSE).
+# leader study (`stats`), the RAPM part (`rapm$thresholds`), the defensive
+# study (`defensive$stats`, or the separate results file if given) and the
+# clutch and matchup study (`clutch$stats`, or its results file if given).
+# Inputs are lists parsed with jsonlite::fromJSON(simplifyVector = FALSE).
 #
 # The grid sample n is the study's own: units per half (odd/even games), the
 # same n the study's `crossings` and the defensive `recommended_minimums`
 # report. `published_*` columns repeat the study's own crossing point so the
 # two can be compared; `matches_published` is TRUE when both agree.
 derive_reliability_minimums <- function(methodology, defensive_results = NULL,
+                                        clutch_results = NULL,
                                         bars = c(ranked = SS_BAR_RANKED,
                                                  early_read = SS_BAR_EARLY_READ)) {
   st <- methodology$settings
@@ -390,9 +395,83 @@ derive_reliability_minimums <- function(methodology, defensive_results = NULL,
               s$unit, s$unit_label, cv$n, cv$r, s$crossings$split_half)
     }
   }
+
+  # Clutch and matchup-defence study (front-office#383)
+  cls <- if (!is.null(clutch_results)) clutch_results else methodology$clutch
+  for (key in names(cls$stats)) {
+    s <- cls$stats[[key]]
+    where <- sprintf("clutch$stats$%s", key)
+    cv <- ss_curve_df(s$split_half, where)
+    ss_check_grid(cv$n, cls$settings[[s$grid_setting]], where)
+    add_row(key, s$label, "clutch_study", s$level, s$unit, s$unit_label,
+            cv$n, cv$r, s$crossings$split_half)
+  }
   out <- do.call(rbind, rows)
   rownames(out) <- NULL
   out
+}
+
+# ---- Owner decisions on top of a study --------------------------------------
+
+# The owner can show a stat more strictly than its study allows (hide it, or ask
+# for a larger sample). Those decisions live in their own JSON file beside the
+# study's results, so the study's verdict stays as measured. This applies them
+# to the rows of derive_reliability_minimums().
+#   mins       rows of derive_reliability_minimums()
+#   curves     named list "<source>:<key>" of data.frame(n, r)
+#   decisions  parsed decisions file: list(decisions = list(list(key, date,
+#              reason, study_status, study_minimum, status, minimum), ...))
+#   source     the study's source name in `mins`
+# Stops when a decision names a stat the study does not have, was made on a
+# different verdict than the study now holds, is looser than the study, or asks
+# for a minimum where the curve is not measured at or above the bar.
+ss_apply_owner_decisions <- function(mins, curves, decisions, source,
+                                     bars = c(ranked = SS_BAR_RANKED,
+                                              early_read = SS_BAR_EARLY_READ)) {
+  strictness <- c(ranked = 1L, early_read = 2L, hidden = 3L)
+  num <- function(v) if (is.null(v) || !length(v) || is.na(v)) NA_real_ else as.numeric(v)
+  if (!is.list(decisions) || !length(decisions$decisions)) {
+    stop("owner decisions: the file holds no decisions")
+  }
+  seen <- character(0)
+  for (d in decisions$decisions) {
+    key <- d$key
+    fail <- function(...) stop(sprintf("owner decision %s: %s", key, sprintf(...)), call. = FALSE)
+    if (key %in% seen) fail("listed twice")
+    seen <- c(seen, key)
+    i <- which(mins$key == key & mins$source == source)
+    if (length(i) != 1L) fail("the study has no such stat")
+    if (!isTRUE(nzchar(d$reason)) || !isTRUE(grepl("^\\d{4}-\\d{2}-\\d{2}$", d$date))) {
+      fail("needs a date and a reason")
+    }
+    if (!isTRUE(d$status %in% names(strictness))) fail("unknown status")
+    was <- if (!is.na(mins$ranked_minimum[i])) "ranked"
+           else if (!is.na(mins$early_read_minimum[i])) "early_read" else "hidden"
+    was_min <- switch(was, ranked = mins$ranked_minimum[i],
+                      early_read = mins$early_read_minimum[i], hidden = NA_real_)
+    if (!identical(d$study_status, was) || !identical(num(d$study_minimum), as.numeric(was_min))) {
+      fail("made on %s from %s, but the study now says %s from %s", d$study_status,
+           num(d$study_minimum), was, was_min)
+    }
+    new_min <- num(d$minimum)
+    if (d$status == "hidden") {
+      if (!is.na(new_min)) fail("a hidden stat has no minimum")
+      if (was == "hidden") fail("the study already hides it")
+    } else {
+      if (is.na(new_min)) fail("%s needs a minimum", d$status)
+      if (strictness[[d$status]] < strictness[[was]] ||
+          (d$status == was && new_min <= was_min)) fail("not stricter than the study")
+      cv <- curves[[paste0(source, ":", key)]]
+      r <- cv$r[cv$n == new_min]
+      if (length(r) != 1L || is.na(r) || r < bars[[d$status]]) {
+        fail("the curve is not at the %s bar at %s", d$status, new_min)
+      }
+    }
+    mins$ranked_minimum[i] <- if (d$status == "ranked") new_min else NA_real_
+    if (d$status == "hidden") mins$early_read_minimum[i] <- NA_real_
+    if (d$status == "early_read") mins$early_read_minimum[i] <- new_min
+  }
+  mins
 }
 
 # ---- 3.6 standard_scores metadata block -------------------------------------

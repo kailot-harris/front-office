@@ -26,6 +26,7 @@ import {
 } from '@/components/fo-shared/standardScores';
 // Moved to the shared standardScores.ts with the score-view switcher; re-exported so callers keep this path.
 export { compareNullsLast, leaderCardStatus } from '@/components/fo-shared/standardScores';
+import type { ClutchReliabilityStudy } from '@/lib/leaderMethodologyTypes';
 import type { PlayerProjection } from '@/lib/types';
 import type { LeaderCard, LeaderRow, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 
@@ -403,13 +404,33 @@ export function pageStatusGroups(
   return out;
 }
 
-/** Methodology rows for one page's block, in the page's stat order (labels from the page). */
+/** Status of a stat whose study is done but whose per-player sample counts are not in the published file yet. */
+export const AWAITING_SAMPLES_TEXT = 'Pending: player sample counts not published yet';
+
+/**
+ * Methodology rows for one page's block, in the page's stat order (labels from the page).
+ * A pending stat the study did settle shows the minimum it will use (the owner's, when
+ * one is recorded) instead of "no reliability curve yet".
+ */
 export function pageStandardScoreMethodRows(
   stats: PageScoreStat[],
   block: StandardScoresBlock | null | undefined,
+  study?: ClutchReliabilityStudy | null,
 ): StandardScoreMethodRow[] {
   if (!block?.stats) return [];
   return stats
     .filter((s) => s.key in block.stats)
-    .map((s) => methodRow(s.key, s.label, block.stats[s.key], 'page', null));
+    .map((s) => {
+      const row = methodRow(s.key, s.label, block.stats[s.key], 'page', null);
+      const curve = study?.stats[s.key];
+      if (row.status !== 'pending_335' || !curve) return row;
+      const decision = study?.owner_decisions.find((d) => d.key === s.key);
+      const minimum = decision ? decision.minimum : (curve.ranked_minimum ?? curve.early_read_minimum);
+      if (minimum === null) return row;
+      return {
+        ...row,
+        statusText: AWAITING_SAMPLES_TEXT,
+        minimumText: `${minimum.toLocaleString('en-US')} ${curve.unit_label}`,
+      };
+    });
 }

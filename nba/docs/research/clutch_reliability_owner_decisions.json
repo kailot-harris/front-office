@@ -1,0 +1,27 @@
+{
+  "issue": "kailot-harris/front-office#383",
+  "study": "docs/research/clutch_reliability_study_results.json",
+  "note": "Owner decisions about what the site shows, kept apart from the study's own verdicts. A decision can only be stricter than the study. The builders read this file through ss_apply_owner_decisions() in R/standard_scores.R.",
+  "decisions": [
+    {
+      "key": "clutchUsgPct",
+      "figure": "Clutch usage",
+      "date": "2027-01-01",
+      "study_status": "ranked",
+      "study_minimum": 6,
+      "status": "ranked",
+      "minimum": 7,
+      "reason": "The site scores only players with enough clutch shots, and among them agreement first reaches the ranking level at this minimum."
+    },
+    {
+      "key": "poaNavigation",
+      "figure": "Point-of-attack navigation",
+      "date": "2027-01-01",
+      "study_status": "ranked",
+      "study_minimum": 60,
+      "status": "ranked",
+      "minimum": 100,
+      "reason": "Among players at the same position, agreement first reaches the ranking level at this minimum, and one minimum serves both the league and the position percentile."
+    }
+  ]
+}
