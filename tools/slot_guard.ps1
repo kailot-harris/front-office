@@ -65,16 +65,30 @@ function Clear-SlotGuardStamp {
 
 function Set-SlotGuardStamp {
     <# Records that $Key just completed successfully. Never throws: a stamp
-       that cannot be written must not turn a good run into a failed one. #>
-    param([string] $Root, [string] $Key, [string] $LogName = '')
+       that cannot be written must not turn a good run into a failed one.
+       $StartedUtc is when the run started, for callers that need it later. #>
+    param([string] $Root, [string] $Key, [string] $LogName = '', [Nullable[DateTime]] $StartedUtc = $null)
     try {
         $path = Get-SlotGuardPath -Root $Root -Key $Key
         New-Item -ItemType Directory -Path (Split-Path -Parent $path) -Force -ErrorAction Stop | Out-Null
-        Set-Content -LiteralPath $path -Encoding utf8 -ErrorAction Stop -Value @(
-            "completed_utc=$([DateTime]::UtcNow.ToString('o'))"
-            "log=$LogName")
+        $lines = @("completed_utc=$([DateTime]::UtcNow.ToString('o'))", "log=$LogName")
+        if ($StartedUtc) { $lines += "started_utc=$($StartedUtc.ToString('o'))" }
+        Set-Content -LiteralPath $path -Encoding utf8 -ErrorAction Stop -Value $lines
     }
     catch { Write-Host "slot guard: WARNING could not record the stamp for $Key ($($_.Exception.Message))" }
+}
+
+function Get-SlotGuardStarted {
+    <# When the last successful run of $Key started (UTC), or $null when there
+       is no stamp, it does not say, or it cannot be read. #>
+    param([string] $Root, [string] $Key)
+    try {
+        $text = [System.IO.File]::ReadAllText((Get-SlotGuardPath -Root $Root -Key $Key))
+        if ($text -notmatch '(?m)^started_utc=(\S+)') { return $null }
+        return [DateTime]::ParseExact($Matches[1], 'o', [Globalization.CultureInfo]::InvariantCulture,
+            [Globalization.DateTimeStyles]::RoundtripKind).ToUniversalTime()
+    }
+    catch { return $null }
 }
 
 function Enter-SlotGuard {

@@ -26,6 +26,9 @@
        the lines NBA prints, and end to end on Windows, both as a dry run and
        through the real posting path with the posting command replaced.
 
+    6. The owed model refresh (NFL_analytics#547), Windows only: a good
+       morning run clears the marker slots B and C leave, and only then.
+
     No alert can leave this test. From section 3 on, the webhook variables are
     cleared, HOME points at an empty folder (so ~/.Renviron is not read) and
     Invoke-RestMethod is replaced by a counter. A forced slot failure shows it.
@@ -246,6 +249,73 @@ try {
             $script:A.Sport = 'nba'; $script:A.DryRun = $true; $script:A.GuardHours = -1
         }
 
+        # --- 6. A good morning run settles an owed model refresh (NFL_analytics#547).
+        # Real Invoke-SlotA with stand-in .bat files; the marker's age is set by hand.
+        $nflDir = Join-Path $scratch 'NFL Analytics'
+        New-Item -ItemType Directory -Path (Join-Path $nflDir 'logs') -Force | Out-Null
+        $WORKSPACE_ROOT = $scratch
+        function Invoke-OwedCase {
+            # Runs one morning script and says whether the marker is still there.
+            param([string] $Sport, [string] $Script, [string[]] $ScriptArgs = @(), [string[]] $Lines, [double] $MarkerHoursOld = 7, [switch] $DryRun, [switch] $KeepMarker)
+            $log = if ($Sport -eq 'nfl') { 'logs\pipeline_execution.log' } else { 'pipeline_execution.log' }
+            $bat = @('@echo off', "set LOG_FILE=%~dp0$log") + $Lines
+            Set-Content -LiteralPath (Join-Path $scratch (Join-Path $SLOT_A[$Sport].Dir $Script)) -Value $bat -Encoding ascii
+            $path = Get-OwedMarkerPath -Sport $Sport
+            if (-not $KeepMarker) {
+                Set-OwedModelRefresh -Sport $Sport -SlotName C -Reason test
+                [System.IO.File]::SetLastWriteTimeUtc($path, [DateTime]::UtcNow.AddHours(-$MarkerHoursOld))
+            }
+            $script:A.Sport = $Sport; $script:A.Script = $Script; $script:A.ScriptArgs = $ScriptArgs
+            $script:A.DryRun = [bool] $DryRun; $script:A.GuardHours = 0
+            $script:owedOut = (Invoke-SlotA 6>&1 | Out-String)
+            return (Test-Path -LiteralPath $path)
+        }
+        $nbaDone = 'echo NBA WEB PUBLISH GATE COMPLETED: now>> "%LOG_FILE%"'
+        $nflDone = 'echo NFL WEB PUBLISH GATE COMPLETED: now>> "%LOG_FILE%"'
+        $remark = 'echo again> "%~dp0..\.model-refresh-owed-{0}"'
+        try {
+            $left = Invoke-OwedCase nba schedule_daily.bat -Lines $nbaDone, 'exit /b 0'
+            Assert-That 'owed: a good NBA morning run clears the marker and says so' (-not $left -and $script:owedOut -match 'nba: this run covers the model refresh that was still owed') $script:owedOut
+            [void] (Invoke-OwedCase nba schedule_daily.bat -Lines $nbaDone, 'exit /b 0' -KeepMarker)
+            Assert-That 'owed: with no marker nothing is said' ($script:owedOut -match 'healthy' -and $script:owedOut -notmatch 'still owed') $script:owedOut
+            $left = Invoke-OwedCase nba schedule_daily.bat -Lines $nbaDone, 'exit /b 0' -DryRun
+            Assert-That 'owed: a dry run keeps the marker' $left $script:owedOut
+            $left = Invoke-OwedCase nba schedule_daily.bat -Lines $nbaDone, 'exit /b 4'
+            Assert-That 'owed: a failed run keeps the marker' $left $script:owedOut
+            $left = Invoke-OwedCase nba schedule_daily.bat -Lines 'echo NBA WEB PUBLISH GATE BLOCKED: now>> "%LOG_FILE%"', 'exit /b 0'
+            Assert-That 'owed: a blocked publish with exit 0 keeps the marker' $left $script:owedOut
+            $left = Invoke-OwedCase nba schedule_daily.bat -Lines 'echo [SKIPPED] outside the season>> "%LOG_FILE%"', 'exit /b 0'
+            Assert-That 'owed: a run that published nothing (off-season, exit 0) keeps the marker' $left $script:owedOut
+            $left = Invoke-OwedCase nba schedule_daily.bat -Lines ($remark -f 'nba'), $nbaDone, 'exit /b 0'
+            Assert-That 'owed: a marker written while the run was going is kept' $left $script:owedOut
+            $left = Invoke-OwedCase nba other.bat -Lines $nbaDone, 'exit /b 0'
+            Assert-That 'owed: another script keeps the marker' $left $script:owedOut
+
+            # NFL's model refresh is two morning tasks: both have to succeed.
+            $left = Invoke-OwedCase nfl schedule_publish.bat publish -Lines $nflDone, 'exit /b 0'
+            Assert-That 'owed: NFL publish with no daily run on record keeps the marker' $left $script:owedOut
+            $left = Invoke-OwedCase nfl schedule_daily.bat -Lines 'exit /b 0'
+            Assert-That 'owed: the NFL daily run alone keeps the marker' $left $script:owedOut
+            $left = Invoke-OwedCase nfl schedule_publish.bat -Lines $nflDone, 'exit /b 0' -KeepMarker
+            Assert-That 'owed: NFL publish without its "publish" argument keeps the marker' $left $script:owedOut
+            $left = Invoke-OwedCase nfl schedule_publish.bat publish -Lines $nflDone, 'exit /b 0' -KeepMarker
+            Assert-That 'owed: a good NFL daily run and then a good publish clear the marker' (-not $left) $script:owedOut
+            $left = Invoke-OwedCase nfl schedule_publish.bat publish -Lines $nflDone, 'exit /b 0' -MarkerHoursOld 0
+            Assert-That 'owed: an NFL daily run from before the marker does not count' $left $script:owedOut
+            [void] (Invoke-OwedCase nfl schedule_daily.bat -Lines ($remark -f 'nfl'), 'exit /b 0')
+            $left = Invoke-OwedCase nfl schedule_publish.bat publish -Lines $nflDone, 'exit /b 0' -KeepMarker
+            Assert-That 'owed: a marker written while the NFL daily run was going is kept' $left $script:owedOut
+            [void] (Invoke-OwedCase nfl schedule_daily.bat -Lines 'exit /b 0')
+            [void] (Invoke-OwedCase nfl schedule_daily.bat -Lines 'exit /b 1' -KeepMarker)
+            $left = Invoke-OwedCase nfl schedule_publish.bat publish -Lines $nflDone, 'exit /b 0' -KeepMarker
+            Assert-That 'owed: a failed NFL daily run keeps the marker through a good publish' $left $script:owedOut
+        }
+        finally {
+            Remove-Item -Path (Join-Path $scratch '.model-refresh-owed-*') -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath (Join-Path $scratch '.slot-stamps') -Recurse -Force -ErrorAction SilentlyContinue
+            $script:A.Sport = 'nba'; $script:A.Script = ''; $script:A.ScriptArgs = @(); $script:A.DryRun = $true; $script:A.GuardHours = -1
+        }
+
         # --- 4. Slot marker. The stand-in schedule_daily.bat writes down the
         # marker it was given. Invoke-ModelRefresh is the function slots B and C
         # start it through; it needs a clean checkout with an origin.
@@ -292,7 +362,7 @@ try {
             # own letter on.
             $realRefresh = ${function:Invoke-LocalRefresh}
             $realGuard = ${function:Assert-ScheduledCheckoutSafety}
-            ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $true; Committed = $true } }
+            ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $true; Committed = $true; ModelReason = '1 newly final game(s)' } }
             ${function:Assert-ScheduledCheckoutSafety} = { }
             try {
                 foreach ($s in 'B', 'C') {
@@ -334,7 +404,7 @@ try {
                 Assert-That 'slot C, failed pipeline: still reported as the model refresh' ($out -match 'finished WITH FAILURES: nba-model-refresh\s') $out
 
                 # A slot that fails takes the real alert path and finds no webhook.
-                ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $false; Committed = $false } }
+                ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $false; Committed = $false; ModelReason = '' } }
                 $out = (Invoke-RefreshSlot -Slot B -Sports nba -SkipSync 6>&1 | Out-String)
                 Assert-That 'alerts: a forced slot failure finds no webhook to post to' ($out -match 'finished WITH FAILURES: nba' -and $out -match 'no Discord webhook configured') $out
                 Assert-That 'alerts: nothing was posted' ($script:posts -eq 0) "$script:posts post(s)"

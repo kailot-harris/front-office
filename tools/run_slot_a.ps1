@@ -57,6 +57,14 @@
     0 for no guard) is skipped with exit 0 and no alert. -Force runs anyway. A
     failed run records nothing. -DryRun is never skipped and records nothing.
 
+    Owed model refresh (NFL_analytics#547). Slots B and C leave a marker,
+    <workspace>\.model-refresh-owed-<sport>, while a model refresh is due. A
+    healthy run here clears it when it did that same work: it was the last of
+    the sport's $MODEL_REFRESH steps, its log says the publish gate completed,
+    and it and every earlier step (NFL's 04:15 daily run) succeeded and started
+    after the marker was written. In any doubt the marker stays and the next
+    slot B or C refreshes.
+
     -DryRun still runs the sport script (pass the script's own dry-run mode in
     -ScriptArgs if you want that too) but only prints the alert it would post.
     For a forced-failure check, point -Script at a stand-in .bat that writes a
@@ -192,6 +200,37 @@ function Get-MissedForecasts {
     return $out.ToArray()
 }
 
+function Get-SlotAGuardKey {
+    # Script and arguments are part of the key: NFL has two slot A tasks.
+    param([string] $Sport, [string] $ScriptName, [string[]] $ScriptArgs = @())
+    return ((@('A', $Sport, $ScriptName) + @($ScriptArgs) | Where-Object { $_ }) -join '-')
+}
+
+function Clear-OwedAfterSlotA {
+    <#
+        Clears the sport's owed marker when this healthy run did the work it
+        stands for; see "Owed model refresh" in the header. The log line is
+        needed because an off-season run also exits 0, having done nothing.
+    #>
+    param([string] $Sport, [string] $ScriptName, [string[]] $ScriptArgs = @(), [string] $LogText, [DateTime] $StartedUtc)
+    if (-not $MODEL_REFRESH.Contains($Sport)) { return }
+    $marker = Get-OwedMarkerPath -Sport $Sport
+    if (-not [System.IO.File]::Exists($marker)) { return }
+    $owedSince = [System.IO.File]::GetLastWriteTimeUtc($marker)
+
+    $steps = @($MODEL_REFRESH[$Sport].Steps)
+    if ((@($ScriptName) + @($ScriptArgs) -join ' ') -ne ($steps[-1] -join ' ')) { return }
+    if ($LogText -notmatch "(?m)^$Sport WEB PUBLISH GATE COMPLETED:") { return }
+    if ($StartedUtc -le $owedSince) { return }
+    foreach ($step in @($steps | Select-Object -SkipLast 1)) {
+        $key = Get-SlotAGuardKey -Sport $Sport -ScriptName $step[0] -ScriptArgs @($step | Select-Object -Skip 1)
+        $started = Get-SlotGuardStarted -Root $WORKSPACE_ROOT -Key $key
+        if (-not $started -or $started -le $owedSince) { return }
+    }
+    Write-Step "  ${Sport}: this run covers the model refresh that was still owed; clearing its marker"
+    Clear-OwedModelRefresh -Sport $Sport
+}
+
 function Invoke-SlotA {
     $cfg = $SLOT_A[$script:A.Sport]
     $sportDir = Join-Path $WORKSPACE_ROOT $cfg.Dir
@@ -200,8 +239,7 @@ function Invoke-SlotA {
     $logRel = if ($script:A.SportLog.Count -gt 0) { $script:A.SportLog } else { $cfg.Logs }
     $logs = @($logRel | ForEach-Object { Resolve-SportPath $sportDir $_ })
 
-    # Script and arguments are part of the key: NFL has two slot A tasks.
-    $guardKey = (@('A', $script:A.Sport, $scriptName) + @($script:A.ScriptArgs) | Where-Object { $_ }) -join '-'
+    $guardKey = Get-SlotAGuardKey -Sport $script:A.Sport -ScriptName $scriptName -ScriptArgs $script:A.ScriptArgs
     if (-not $script:A.DryRun) {
         $hours = Resolve-SlotGuardHours -Slot 'A' -Hours $script:A.GuardHours
         if (Enter-SlotGuard -Root $WORKSPACE_ROOT -Key $guardKey -WindowHours $hours -Force:$script:A.Force) { return 0 }
@@ -221,6 +259,7 @@ function Invoke-SlotA {
     # cmd /c ""<path with spaces>" args": the outer quotes are cmd's.
     $argLine = ($script:A.ScriptArgs | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } }) -join ' '
     $cmdLine = "/d /c `"`"$scriptPath`" $argLine`""
+    $startedUtc = [DateTime]::UtcNow
     $slotBefore = $env:FRONT_OFFICE_SLOT
     $env:FRONT_OFFICE_SLOT = 'A'
     try {
@@ -256,7 +295,9 @@ function Invoke-SlotA {
                 -FailedSteps $missed -LogFileName $logNote -WhatIfOnly:$script:A.DryRun
         }
         if (-not $script:A.DryRun -and $rc -eq 0) {
-            Set-SlotGuardStamp -Root $WORKSPACE_ROOT -Key $guardKey -LogName $script:CurrentLogFileName
+            Set-SlotGuardStamp -Root $WORKSPACE_ROOT -Key $guardKey -LogName $script:CurrentLogFileName -StartedUtc $startedUtc
+            Clear-OwedAfterSlotA -Sport $script:A.Sport -ScriptName $scriptName -ScriptArgs $script:A.ScriptArgs `
+                -LogText $text -StartedUtc $startedUtc
         }
     }
     return $rc
