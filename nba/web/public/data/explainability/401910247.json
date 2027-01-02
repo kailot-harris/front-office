@@ -1,52 +1,57 @@
 {
   "schema_version": "1.0",
   "game_id": "401910247",
-  "generated_at": "2027-01-02T07:24:28Z",
+  "generated_at": "2027-01-02T15:19:34Z",
   "data": {
-    "projection_basis": "primary_ensemble",
-    "predicted_margin": 21.33,
-    "predicted_home_win_prob": 0.9547,
-    "sigma_game": 12.6012,
+    "projection_basis": "logged_model_margin",
+    "predicted_margin": 21.48,
+    "predicted_home_win_prob": 0.9552,
+    "sigma_game": 12.6524,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": 6.21,
-        "detail": "35% BPM blend (OKC +8.89 vs UTA -8.84)"
+        "detail": "Logged pregame 35% BPM blend differential"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
         "points": 2.71,
-        "detail": "25% RAPM blend (OKC +10.67 vs UTA -0.19)"
+        "detail": "Logged pregame 25% RAPM blend differential"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 3.94,
-        "detail": "20% Shot/Fatigue blend (OKC +7.65 vs UTA -12.07)"
+        "points": 4.09,
+        "detail": "Logged pregame 20% Shot/Fatigue blend differential"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 3.53,
-        "detail": "20% Embeddings blend (OKC +8.82 vs UTA -8.82)"
+        "detail": "Logged pregame 20% Embeddings blend differential"
       },
       {
         "key": "home_court",
         "label": "Home court advantage",
         "points": 2.4,
-        "detail": "OKC home-court constant (+2.40 pts)"
+        "detail": "Logged pregame home-court constant"
       },
       {
         "key": "schedule",
         "label": "Schedule & travel",
         "points": 2.54,
-        "detail": "UTA fatigue 2.54 minus OKC fatigue 0.00"
+        "detail": "Logged pregame schedule & travel drag differential"
       }
     ],
     "schedule_context_available": true,
-    "logged_forecast": null,
+    "logged_forecast": {
+      "prediction_timestamp": "2027-01-02T14:14:28Z",
+      "log_source": "LOGGED_PREGAME",
+      "brier_component": null,
+      "log_loss_component": null
+    },
     "entering_baselines": null,
     "xgboost_shap": {
       "model_id": "xgboost_feature_fusion_v1",
