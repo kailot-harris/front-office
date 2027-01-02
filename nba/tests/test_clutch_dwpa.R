@@ -6,6 +6,7 @@
 #   - Zero-sum symmetry of wp_home_parametric()
 #   - Normal-Normal Empirical Bayes shrinkage and clustered 95% CI bounds
 #   - Three-lens compute_clutch_defensive_wpa() on synthetic PBP + stints
+#   - Win probability swings use the signed pre-play margin
 # ==============================================================================
 
 suppressPackageStartupMessages({
@@ -117,6 +118,50 @@ p101 <- res$by_player[["101"]]
 ok("Player 101 qualifies defensively at 5 clutch games", isTRUE(p101$qualifiedDef) && p101$clutchGames == 5L)
 ok("All three lenses populate positive dWP for DREB defender", p101$cDwpaEvent$est > 0 && p101$cDwpaOnCourt$est > 0 && p101$cDwpaHybrid$est > 0)
 ok("Event defender 101 has higher Hybrid than teammate 102", p101$cDwpaHybrid$est > res$by_player[["102"]]$cDwpaHybrid$est)
+
+# 5. The pre-play margin keeps its sign: the same play is worth about the same whether
+# the home team trails or leads. `margin` on the play table is absolute (it is the
+# within-5-points filter), so feeding it to the model turned a trailing home team's
+# pre-play score into a lead and made ordinary plays worth 60 to 90 points.
+def_rebound <- function(home_margin, offence = "2") {
+  tibble(
+    game_id = "G", period_number = 4L,
+    clock_minutes = c("2", "1"), clock_seconds = c("00", "55"),
+    end_game_seconds_remaining = c(120, 115), end_quarter_seconds_remaining = c(120, 115),
+    game_play_number = 1:2, sequence_number = 1:2,
+    home_score = 100 + home_margin, away_score = 100,
+    team_id = c(offence, setdiff(c("1", "2"), offence)), home_team_id = "1", away_team_id = "2",
+    shooting_play = c(TRUE, FALSE), scoring_play = FALSE,
+    type_text = c("Jump Shot", "Defensive Rebound"), text = c("Misses jumper", "Defensive rebound"),
+    athlete_id_1 = c("201", "101"), athlete_id_2 = NA_character_
+  )
+}
+swing <- function(home_margin, offence = "2") compute_clutch_pbp_dwp(def_rebound(home_margin, offence))$dwp_def_pp[2]
+for (m in c(-5, -3, -1, 0, 1, 3, 5)) {
+  state <- if (m < 0) "trailing" else if (m > 0) "leading" else "tied"
+  for (offence in c("2", "1")) {
+    v <- swing(m, offence)
+    ok(sprintf("Defensive rebound, home %s (%+d), %s defending: small gain (%.1f)", state, m,
+               if (offence == "2") "home" else "away", v), v > 0 && v < 20)
+  }
+}
+ok("Home down 3 and home up 3 give a home rebound similar value", abs(swing(-3) - swing(3)) < 1)
+
+# A play where nothing changes: same score, same possession, one second off the clock.
+no_change <- function(home_margin) {
+  p <- def_rebound(home_margin)
+  p$team_id <- "2"
+  p$type_text[2] <- "Offensive Rebound"
+  p$text[2] <- "Offensive rebound"
+  p$clock_minutes <- "1"
+  p$clock_seconds <- c("59", "58")
+  p$end_game_seconds_remaining <- p$end_quarter_seconds_remaining <- c(119, 118)
+  compute_clutch_pbp_dwp(p)$dwp_def_pp[2]
+}
+for (m in c(-3, 0, 3)) ok(sprintf("Nothing changes at home %+d: win chance barely moves", m), abs(no_change(m)) < 1)
+
+# The within-5-points filter still reads the absolute margin.
+ok("margin stays absolute for the clutch filter", all(compute_clutch_pbp_dwp(def_rebound(-3))$margin == 3))
 
 cat(sprintf("\n%d checks, %d failure(s).\n", checks, failures))
 if (failures > 0L) stop("test_clutch_dwpa.R failed")
