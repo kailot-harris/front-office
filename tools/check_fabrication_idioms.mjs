@@ -34,6 +34,17 @@
  * Files may be excluded only via explicit reason-annotated entries in
  * `exclusions` inside `tools/fabrication_guard_allowlist.json`.
  *
+ * Skipped files are reported, not hidden (front-office#491 part 1): every R
+ * script under the four sport folders that matched no class gets a
+ * `[SKIPPED] <file> (reason: no class matched)` line (excluded files keep
+ * their `[EXCLUDED]` line), the final OK or FAILED line gives scanned and
+ * skipped counts, and when `GITHUB_STEP_SUMMARY` is set the counts, the
+ * violation count and every skipped path (both reasons) are appended to the
+ * job summary, on passing and failing runs. A summary that cannot be written
+ * is reported on stderr and never changes the exit code. Not listed at all:
+ * files under the skipped directories above, symbolic links, and folders that
+ * cannot be read (the walk drops those silently).
+ *
  * R `#` comments are stripped in-place (preserving line numbers and `#` inside
  * quoted strings) so explanatory comments never false-trigger.
  *
@@ -52,7 +63,7 @@
  *   1 = unreviewed fabrication idiom(s) or malformed configuration/allow-list
  */
 
-import { readFileSync, readdirSync, existsSync, realpathSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, realpathSync, appendFileSync } from 'node:fs';
 import { join, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -90,6 +101,12 @@ const CAT_CALL_RE = /(?<![A-Za-z0-9_.])cat\s*\(/g;
 const IN_MEMORY_TARGET_RE = /^(?:con\s*=\s*)?(?:base::)?(?:raw|rawConnection)\s*\(/;
 export const PUBLISHED_TARGET_RE = /\bWEB_DATA_DIR\b|\bWEB_JSON_[A-Z0-9_]+\b|web[/\\]+public[/\\]+data|file\.path\([^)]*['"]web['"][^)]*['"]public['"][^)]*['"]data['"]/i;
 const R_SCRIPT_REF_RE = /['"]([A-Za-z0-9_./-]+\.R)['"]/g;
+
+/** Why an R script under a sport folder was not scanned (front-office#491 part 1). */
+export const SKIP_REASONS = {
+  NO_CLASS: 'no class matched',
+  EXCLUDED: 'exclusions entry',
+};
 
 export const RULES = {
   UNREVIEWED_RNG: 'unreviewed_rng',
@@ -723,6 +740,7 @@ function collectPipelineStageRefs(rootDir, sport, sportFileSet) {
 
 function collectTargetFiles(rootDir) {
   const collected = [];
+  const unmatched = [];
 
   for (const sport of SPORTS) {
     const sportDir = join(rootDir, sport);
@@ -780,19 +798,22 @@ function collectTargetFiles(rootDir) {
           relPath: file.relPath,
           reasons,
         });
+      } else {
+        unmatched.push(file.relPath);
       }
     }
   }
 
   collected.sort((a, b) => a.relPath.localeCompare(b.relPath));
-  return collected;
+  unmatched.sort((a, b) => a.localeCompare(b));
+  return { collected, unmatched };
 }
 
 /** Scans the target tree and applies the reviewed allow-list. */
 export function scanRepository({ rootDir = DEFAULT_ROOT, allowlistPath = DEFAULT_ALLOWLIST } = {}) {
   const { entries: allowlist, exclusions } = loadAllowlist(allowlistPath);
   const exclusionMap = new Map(exclusions.map((e) => [e.file, e]));
-  const files = collectTargetFiles(rootDir);
+  const { collected: files, unmatched } = collectTargetFiles(rootDir);
 
   if (files.length === 0) {
     throw new Error(`No target R files found under ${SPORTS.join('/, ')}/ in ${rootDir}`);
@@ -839,6 +860,11 @@ export function scanRepository({ rootDir = DEFAULT_ROOT, allowlistPath = DEFAULT
     filesScanned: scannedFiles.length,
     scannedFiles,
     excludedFiles,
+    // front-office#491 part 1: every R script the guard did not scan, with why.
+    skippedFiles: [
+      ...unmatched.map((file) => ({ file, reason: SKIP_REASONS.NO_CLASS })),
+      ...excludedFiles.map((ex) => ({ file: ex.file, reason: SKIP_REASONS.EXCLUDED, justification: ex.justification })),
+    ].sort((a, b) => a.file.localeCompare(b.file)),
     allowlistEntries: allowlist.length,
     allowlistedHits,
     violations,
@@ -864,6 +890,38 @@ function parseCliArgs(argv) {
   return { rootDir, allowlistPath };
 }
 
+function skippedCountText(report) {
+  const noClass = report.skippedFiles.filter((s) => s.reason === SKIP_REASONS.NO_CLASS).length;
+  return `skipped ${report.skippedFiles.length} (${noClass} no class matched, ${report.excludedFiles.length} excluded)`;
+}
+
+/** Appends scanned/skipped counts and the skipped paths to the GitHub job summary, when one is set. */
+function writeJobSummary(report) {
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryPath) return;
+  const noClass = report.skippedFiles.filter((s) => s.reason === SKIP_REASONS.NO_CLASS).length;
+  const lines = [
+    '## Fabrication guard: files scanned and skipped',
+    '',
+    `Scanned: ${report.filesScanned}. Skipped: ${report.skippedFiles.length} ` +
+      `(${noClass} no class matched, ${report.excludedFiles.length} excluded). Violations: ${report.violations.length}.`,
+    '',
+    '<details><summary>Skipped R scripts</summary>',
+    '',
+    '| File | Reason |',
+    '|---|---|',
+    ...report.skippedFiles.map((s) => `| \`${s.file}\` | ${s.reason} |`),
+    '',
+    '</details>',
+    '',
+  ];
+  try {
+    appendFileSync(summaryPath, lines.join('\n'), 'utf8');
+  } catch (err) {
+    console.error(`check_fabrication_idioms: could not write job summary: ${err.message}`);
+  }
+}
+
 function main() {
   let opts;
   try {
@@ -887,10 +945,16 @@ function main() {
   for (const ex of report.excludedFiles) {
     console.log(`  [EXCLUDED] ${ex.file} (reasons: ${ex.reasons.join(', ')}; justification: ${ex.justification})`);
   }
+  // Excluded files already have their [EXCLUDED] line; [SKIPPED] lists the rest.
+  for (const sk of report.skippedFiles) {
+    if (sk.reason !== SKIP_REASONS.NO_CLASS) continue;
+    console.log(`  [SKIPPED] ${sk.file} (reason: ${sk.reason})`);
+  }
+  writeJobSummary(report);
 
   if (report.violations.length > 0) {
     console.error(
-      `check_fabrication_idioms: FAILED -- ${report.violations.length} unreviewed fabrication idiom(s) detected across ${report.filesScanned} file(s):`
+      `check_fabrication_idioms: FAILED -- ${report.violations.length} unreviewed fabrication idiom(s) detected across ${report.filesScanned} file(s), ${skippedCountText(report)}:`
     );
     for (const v of report.violations) {
       const note = v.note ? ` [${v.note}]` : '';
@@ -904,7 +968,7 @@ function main() {
   }
 
   console.log(
-    `check_fabrication_idioms: OK -- scanned ${report.filesScanned} R file(s) across ${SPORTS.length} sports (${report.excludedFiles.length} excluded, ${report.allowlistedHits} allow-listed hit(s), 0 violations)`
+    `check_fabrication_idioms: OK -- scanned ${report.filesScanned} R file(s), ${skippedCountText(report)} across ${SPORTS.length} sports (${report.allowlistedHits} allow-listed hit(s), 0 violations)`
   );
 }
 

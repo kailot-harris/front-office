@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict';
 
-import { gate56Decision, heldBackSports } from '../scripts/predeploy_gate.mjs';
+import { gate56Decision, guardSummaryLines, heldBackSports } from '../scripts/predeploy_gate.mjs';
 
 const r = (sport, status) => ({ sport, status });
 const ok4 = ['mlb', 'nba', 'nfl', 'wnba'].map((s) => r(s, 'ok'));
@@ -52,6 +52,20 @@ test('every sport failing blocks even with hold-back on', () => {
 
 test('three of four failing still deploys the fourth', () => {
   assert.deepEqual(gate56Decision(['mlb', 'nba', 'nfl'], { holdBack: true }), { blocked: false, heldBack: ['mlb', 'nba', 'nfl'] });
+});
+
+test('gate 3 summary drops the guard\'s [SCAN], [EXCLUDED] and [SKIPPED] listings, keeps violations', () => {
+  const out = [
+    '  [SCAN] nba/build_a.R (reasons: build_or_export_floor)',
+    '  [EXCLUDED] nba/tests/build_t.R (reasons: build_or_export_floor; justification: x)',
+    '  [SKIPPED] nba/helper.R (reason: no class matched)',
+    'check_fabrication_idioms: FAILED -- 1 unreviewed fabrication idiom(s) detected across 1 file(s), skipped 1 (1 no class matched, 1 excluded):',
+    '  - nba/build_a.R:1 [unreviewed_rng] runif(1)',
+  ].join('\n');
+  assert.deepEqual(guardSummaryLines(out), [
+    'check_fabrication_idioms: FAILED -- 1 unreviewed fabrication idiom(s) detected across 1 file(s), skipped 1 (1 no class matched, 1 excluded):',
+    '  - nba/build_a.R:1 [unreviewed_rng] runif(1)',
+  ]);
 });
 
 let failed = 0;
