@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
   "game_id": "401910799",
-  "generated_at": "2027-01-01T14:12:47Z",
+  "generated_at": "2027-01-02T07:24:28Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": -9.52,
-    "predicted_home_win_prob": 0.2176,
-    "sigma_game": 12.2003,
+    "predicted_home_win_prob": 0.2175,
+    "sigma_game": 12.1971,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": -4.64,
-        "detail": "35% BPM blend (PHX -4.40 vs OKC +8.86)"
+        "detail": "35% BPM blend (PHX -4.37 vs OKC +8.89)"
       },
       {
         "key": "rapm",
@@ -23,14 +23,14 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -2.89,
-        "detail": "20% Shot/Fatigue blend (PHX -6.80 vs OKC +7.63)"
+        "points": -2.88,
+        "detail": "20% Shot/Fatigue blend (PHX -6.77 vs OKC +7.65)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": -2.7,
-        "detail": "20% Embeddings blend (PHX -4.73 vs OKC +8.79)"
+        "detail": "20% Embeddings blend (PHX -4.70 vs OKC +8.82)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 0.65,
         "detail": "OKC fatigue 0.65 minus PHX fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
