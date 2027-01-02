@@ -184,6 +184,108 @@ ok("1/2. clutch: 14 stats, all pending_335",
    length(cout$standard_scores$stats) == 14L &&
    all(vapply(cout$standard_scores$stats, function(s) s$status == "pending_335", logical(1))))
 
+# 10. clutch study curves (front-office#383): synthetic results file
+ck <- function(r, unit = "fga") list(label = "x", level = "player", unit = unit, unit_label = unit,
+                                     grid_setting = "grid_test", crossings = list(),
+                                     split_half = lapply(seq_along(r), function(i) list(n = 5 * i, r = r[i])))
+low <- c(0.1, 0.2, 0.3); mid <- c(0.3, 0.55, 0.6); high <- c(0.4, 0.6, 0.75)
+study <- function(...) {
+  st <- list(clutchTsPct = ck(low), clutchUsgPct = ck(high, "games"), usciScore = ck(mid),
+             unassistedFgmPct = ck(high, "fgm"), shotBreakdownRimPct = ck(high),
+             cDwpaHybrid = ck(low, "games"), cDwpaEvent = ck(mid, "games"),
+             cDwpaOnCourt = ck(high, "games"),
+             poaNavigation = ck(low, "events"), versatilityScore = ck(high, "events"))
+  list(settings = list(grid_test = c(5, 10, 15)), stats = modifyList(st, list(...)))
+}
+relc <- cd_ss_reliability(methodology, clutch_results = study())
+many <- list(season = "2026-27", profiles = lapply(seq_len(24), function(i) {
+  p <- clutch_profile(as.character(i), ts = 40 + i)
+  p$clutchGames <- if (i <= 2) 14L else 15L + i
+  p$clutchUsgPct <- 10 + i; p$usciScore <- 50 + i; p$unassistedFgmPct <- 30 + i
+  p$shotBreakdown$rim <- list(fga = 20L, fgm = 4L + i %% 3L, pct = 40 + i)
+  p$shotBreakdown$mid <- list(fga = 9L, fgm = 5L, pct = 55.6)
+  p$shotBreakdown$three <- list(fga = 9L, fgm = 5L, pct = 55.6)
+  p
+}))
+ms <- attach_clutch_defense_standard_scores(many, CD_SS_CLUTCH_STATS, relc, list())
+sts <- ms$standard_scores$stats
+ok("10. curve under 0.5 -> hidden, unit from the curve",
+   sts$clutchTsPct$status == "hidden" && sts$clutchTsPct$sample_unit == "clutch_fga")
+ok("10. curve reaching 0.5 only -> early_read at its crossing, fields null",
+   sts$usciScore$status == "early_read" && sts$usciScore$sample_minimum == 10 &&
+   all(is.na(unlist(lapply(ms$profiles, function(p) p[cd_ss_field_names("usciScore")])))))
+ok("10. curve reaching 0.7 -> ranked at its crossing, sample read from the profile",
+   sts$clutchUsgPct$status == "ranked" && sts$clutchUsgPct$sample_minimum == 15 &&
+   sts$clutchUsgPct$peer_groups$league == 22L &&
+   all(is.na(vapply(ms$profiles[1:2], function(p) as.numeric(p$clutchUsgPctPercentileLeague), 1))))
+ok("10. clutch makes are the sum of the three zones",
+   sts$unassistedFgmPct$status == "ranked" && sts$unassistedFgmPct$peer_groups$league == 16L)
+ok("10. zone accuracy uses the zone's own attempts",
+   sts$shotBreakdownRimPct$status == "ranked" && sts$shotBreakdownRimPct$peer_groups$league == 24L)
+ok("10. a stat missing from the study stays pending_335", sts$clutchPpp$status == "pending_335")
+ok("10. c-dWPA follows its own curves, and cDwpa follows the hybrid's",
+   sts$cDwpaHybrid$status == "hidden" && sts$cDwpa$status == "hidden" &&
+   sts$cDwpaEvent$status == "early_read" && sts$cDwpaOnCourt$status == "ranked")
+ok("10. hidden c-dWPA has no score and no minimum",
+   all(is.na(unlist(lapply(ms$profiles, function(p) p[unlist(lapply(c("cDwpa", "cDwpaHybrid"), cd_ss_field_names))])))) &&
+   all(vapply(sts[c("cDwpa", "cDwpaHybrid")], function(s) is.null(s$sample_minimum) || is.na(s$sample_minimum), NA)))
+dq <- attach_clutch_defense_standard_scores(def_payload, CD_SS_DEFENSE_STATS, relc, samples)$standard_scores$stats
+ok("10. defense: poaNavigation hidden; versatilityScore waits while matchupEvents is not published",
+   dq$poaNavigation$status == "hidden" && dq$versatilityScore$status == "pending_335")
+with_ev <- def_payload
+with_ev$profiles <- lapply(seq_len(n), function(i) c(def_profiles[[i]], list(matchupEvents = if (i <= 4) 14L else 15L)))
+ok("10. defense: versatilityScore ranked once matchupEvents is there",
+   { v <- attach_clutch_defense_standard_scores(with_ev, CD_SS_DEFENSE_STATS, relc, samples)$standard_scores$stats$versatilityScore
+     v$status == "ranked" && v$peer_groups$league == n - 4L })
+
+# 11. owner decisions on top of the committed clutch study (front-office#383)
+research <- file.path(REPO_ROOT, "docs", "research")
+cl_study <- fromJSON(file.path(research, "clutch_reliability_study_results.json"), simplifyVector = FALSE)
+decided <- fromJSON(file.path(research, CD_SS_CLUTCH_DECISIONS_FILE), simplifyVector = FALSE)
+mrow <- function(r, k) r$minimums[r$minimums$source == "clutch_study" & r$minimums$key == k, ]
+own <- cd_ss_reliability(methodology, clutch_results = cl_study)
+shown <- cd_ss_reliability(methodology, clutch_results = cl_study, owner_decisions = decided)
+dk <- vapply(decided$decisions, `[[`, "", "key")
+ok("11. the study alone ranks clutch usage from 6 games and navigation from 60 events",
+   mrow(own, "clutchUsgPct")$ranked_minimum == 6 && mrow(own, "poaNavigation")$ranked_minimum == 60)
+ok("11. with the owner's decisions: 7 games and 100 events, dated 2027-01-01",
+   setequal(dk, c("clutchUsgPct", "poaNavigation")) &&
+   all(vapply(decided$decisions, function(d) d$date == "2027-01-01", NA)) &&
+   mrow(shown, "clutchUsgPct")$ranked_minimum == 7 && mrow(shown, "poaNavigation")$ranked_minimum == 100)
+ok("11. every other figure keeps the study's minimums",
+   identical(own$minimums[!own$minimums$key %in% dk, ], shown$minimums[!shown$minimums$key %in% dk, ]))
+ss <- attach_clutch_defense_standard_scores(many, CD_SS_CLUTCH_STATS, shown, list())$standard_scores$stats$clutchUsgPct
+r7 <- Filter(function(p) p$n == 7, cl_study$stats$clutchUsgPct$split_half)[[1]]$r
+ok("11. the score block carries 7 and the agreement measured at 7",
+   ss$status == "ranked" && ss$sample_minimum == 7 && isTRUE(all.equal(ss$split_half_agreement, r7, tolerance = 1e-4)))
+ev_def <- def_payload
+ev_def$profiles <- lapply(seq_len(n), function(i) c(def_profiles[[i]], list(matchupEvents = if (i <= 4) 99L else 100L)))
+pn <- attach_clutch_defense_standard_scores(ev_def, CD_SS_DEFENSE_STATS, shown, samples)
+nav <- function(f) vapply(pn$profiles, function(p) as.numeric(p[[paste0("poaNavigation", f)]]), 1)
+ok("11. navigation at 99 events has neither a league nor a position percentile; at 100 it has both",
+   pn$standard_scores$stats$poaNavigation$sample_minimum == 100 &&
+   all(is.na(nav("PercentileLeague")[1:4])) && all(is.na(nav("PercentilePosition")[1:4])) &&
+   all(!is.na(nav("PercentileLeague")[-(1:4)])) && any(!is.na(nav("PercentilePosition")[-(1:4)])))
+with_decision <- function(...) {
+  x <- decided
+  x$decisions[[1]] <- modifyList(x$decisions[[1]], list(...), keep.null = TRUE)
+  tryCatch({ cd_ss_reliability(methodology, clutch_results = cl_study, owner_decisions = x); "accepted" }, error = conditionMessage)
+}
+ok("11. a decision for an unknown figure stops", grepl("no such stat", with_decision(key = "nope")))
+ok("11. a decision made on an older verdict stops", grepl("the study now says", with_decision(study_minimum = 5)))
+ok("11. a decision looser than the study stops", grepl("not stricter", with_decision(minimum = 5)))
+ok("11. a minimum the curve never measured stops", grepl("not at the ranked bar", with_decision(minimum = 7.5)))
+ok("11. a decision without a reason stops", grepl("date and a reason", with_decision(reason = "")))
+in_block <- methodology
+in_block$clutch <- c(cl_study[c("settings", "stats")], list(owner_decisions = decided$decisions))
+ok("11. the published clutch block carries the same decisions when the files are not given",
+   identical(cd_ss_reliability(in_block)$minimums, shown$minimums))
+mfile <- tempfile("cdss_m_", fileext = ".json"); write_json(methodology, mfile, auto_unbox = TRUE, na = "null")
+nofile <- suppressMessages(cd_ss_attach_from_files(many, CD_SS_CLUTCH_STATS, mfile, NULL, NULL,
+  file.path(research, "clutch_reliability_study_results.json"), decisions_json = tempfile()))
+ok("11. without the decisions file everything waits; the study's looser minimum is not published",
+   all(vapply(nofile$standard_scores$stats, function(s) s$status == "pending_335", NA)))
+
 # 8. idempotent
 again <- attach_clutch_defense_standard_scores(dout, CD_SS_DEFENSE_STATS, rel, samples)
 attr(again, "cd_sources") <- NULL; d2 <- dout; attr(d2, "cd_sources") <- NULL
@@ -192,7 +294,13 @@ ok("8. idempotent", identical(again, d2))
 # 9. the tool on published-style files
 td <- tempfile("cdss_"); dir.create(td)
 json_out <- function(x, p) write_json(x, p, pretty = TRUE, auto_unbox = TRUE, na = "null")
-json_out(def_payload, file.path(td, "defensive_metrics.json"))
+# Published by the builder: a rim entry the tool must leave alone, and two stats
+# it scores.
+pub_rim <- list(z_type = "plain", lower_is_better = TRUE, sample_unit = "opp_shots_on_floor",
+                status = "early_read")
+pub_payload <- c(def_payload[setdiff(names(def_payload), "profiles")],
+                 list(standard_scores = list(stats = list(rimDeterrenceIndex = pub_rim))), def_payload["profiles"])
+json_out(pub_payload, file.path(td, "defensive_metrics.json"))
 json_out(list(season = "2026-27", throughDate = "2026-12-07", generatedAt = "x", minDefGames = 5L,
               medianTeamGames = 20L,
               profiles = list(clutch_profile("5001", ts = NA, dwpa = -0), clutch_profile("5002"))),
@@ -208,16 +316,19 @@ rc <- system2(file.path(R.home("bin"), "Rscript"),
 after <- lapply(c("defensive_metrics.json", "clutch_leverage_metrics.json"),
                 function(f) readLines(file.path(td, f)))
 is_subseq <- function(a, b) { j <- 1L; for (l in b) if (j <= length(a) && l == a[j]) j <- j + 1L; j > length(a) }
-ok("9. tool keeps every old line in order (defense)", is_subseq(before[[1]], after[[1]]))
 ok("9. tool keeps every old line in order (clutch, -0 and null kept)",
    is_subseq(before[[2]], after[[2]]) && any(grepl('"cDwpa": -0,', after[[2]], fixed = TRUE)))
 pd <- fromJSON(file.path(td, "defensive_metrics.json"), simplifyVector = FALSE)
-ok("9. tool output carries the block and ranked rim fields",
-   pd$standard_scores$stats$rimDfgDelta$status == "ranked" &&
-   !is.null(pd$profiles[[1]]$rimDfgDeltaPercentileLeague))
-pd2 <- fromJSON(file.path(td, "defensive_metrics.json"))
-ok("9. tool output equals the in-memory step",
-   identical(pd2$profiles$rimDfgDeltaZLeague, got("rimDfgDeltaZLeague")))
+ps <- pd$standard_scores$stats
+ok("9. tool keeps the builder's rim entry and adds no rim score",
+   identical(ps$rimDeterrenceIndex, pub_rim) && is.null(ps$rimDfgDelta) &&
+   !any(grepl("^rim.*(Percentile|Z)(League|Position)$", names(pd$profiles[[1]]))))
+ok("9. tool scores poaNavigation and versatilityScore",
+   all(c("poaNavigation", "versatilityScore") %in% names(ps)) &&
+   all(vapply(ps[c("poaNavigation", "versatilityScore")], `[[`, "", "sample_unit") == "matchup_events"))
+ok("9. tool changes no published profile value (defense)",
+   { raw <- fromJSON(paste(before[[1]], collapse = "\n"), simplifyVector = FALSE)$profiles
+     all(mapply(function(a, b) identical(a, b[names(a)]), raw, pd$profiles)) })
 
 cat(sprintf("\n%d passed, %d failed\n", passes, failures))
 if (failures > 0L) quit(status = 1L)

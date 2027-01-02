@@ -170,9 +170,13 @@ rapm_cur_poss <- if (!is.null(rapm_cur)) setNames(as.numeric(rapm_cur$def_posses
 # cd_ss_reliability -> derive_reliability_minimums). Missing study files stop
 # the stage: without them no status can be given, and nothing is shown instead.
 study_json <- file.path(dirname(config_path), "docs", "research", "defensive_reliability_study_results.json")
-for (f in c(WEB_JSON_LEADER_METHODOLOGY, study_json)) if (!file.exists(f)) stop("Missing reliability study file ", f)
+clutch_study_json <- file.path(dirname(config_path), "docs", "research", "clutch_reliability_study_results.json")
+clutch_decisions_json <- file.path(dirname(clutch_study_json), CD_SS_CLUTCH_DECISIONS_FILE)
+for (f in c(WEB_JSON_LEADER_METHODOLOGY, study_json, clutch_study_json, clutch_decisions_json)) if (!file.exists(f)) stop("Missing reliability study file ", f)
 reliability <- cd_ss_reliability(jsonlite::fromJSON(WEB_JSON_LEADER_METHODOLOGY, simplifyVector = FALSE),
-                                 jsonlite::fromJSON(study_json, simplifyVector = FALSE))
+                                 jsonlite::fromJSON(study_json, simplifyVector = FALSE),
+                                 jsonlite::fromJSON(clutch_study_json, simplifyVector = FALSE),
+                                 jsonlite::fromJSON(clutch_decisions_json, simplifyVector = FALSE))
 min_row <- function(source, key) {
   m <- reliability$minimums
   r <- m[m$source == source & m$key == key, , drop = FALSE]
@@ -436,6 +440,9 @@ for (i in seq_len(nrow(players_df))) {
     dRapm = d_rapm_gate$value,
     dRapmStatus = d_rapm_gate$status,
     dRapmSample = as.integer(d_rapm_sample),
+    # Blocks, steals and fouls behind matchupDist, versatilityScore and
+    # poaNavigation: their sample (front-office#383).
+    matchupEvents = if (is.null(m_row)) 0L else as.integer(m_row$n_events),
     matchupDist = if (has_matchups) list(
       pgPct = m_pg_pct,
       sgPct = m_sg_pct,

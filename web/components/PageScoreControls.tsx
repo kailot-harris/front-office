@@ -46,7 +46,7 @@ export function PageScoreControls({
   }
   if (groups.earlyRead.length > 0) parts.push(`Early read (greyed, no percentile): ${names(groups.earlyRead)}.`);
   if (groups.pending.length > 0) {
-    parts.push(`Not ranked yet, waiting for a minimum sample from the reliability study: ${names(groups.pending)}.`);
+    parts.push(`Not ranked yet, waiting for a minimum sample or for player sample counts: ${names(groups.pending)}.`);
   }
   if (groups.hidden.length > 0) {
     parts.push(`Not ranked, below 0.5 split-half agreement: ${names(groups.hidden)}.`);

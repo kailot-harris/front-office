@@ -18,9 +18,11 @@ import { PageScoreControls } from '@/components/PageScoreControls';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 import type { DefensiveProfile } from '@/lib/defenseTypes';
 import type { ClutchProfile } from '@/lib/clutchTypes';
+import type { ClutchReliabilityStudy } from '@/lib/leaderMethodologyTypes';
 import {
   CLUTCH_SCORE_STATS,
   DEFENSE_SCORE_STATS,
+  AWAITING_SAMPLES_TEXT,
   pageStandardScoreMethodRows,
   pageStatScore,
   pageStatusGroups,
@@ -82,6 +84,27 @@ describe('page score helpers', () => {
     const rows = pageStandardScoreMethodRows(DEFENSE_SCORE_STATS, defenseBlock);
     expect(rows.map((r) => r.key)).toEqual(DEFENSE_SCORE_STATS.map((s) => s.key).filter((k) => k in defenseBlock.stats));
     expect(pageStandardScoreMethodRows(DEFENSE_SCORE_STATS, null)).toEqual([]);
+  });
+
+  it('a pending stat the study settled shows its minimum, not "no reliability curve yet"', () => {
+    const study = (
+      JSON.parse(fs.readFileSync(path.join(DATA, 'leader_methodology.json'), 'utf8')) as { clutch: ClutchReliabilityStudy }
+    ).clutch;
+    const block = {
+      ...defenseBlock,
+      stats: {
+        ...defenseBlock.stats,
+        poaNavigation: { ...defenseBlock.stats.poaNavigation, status: 'pending_335' as const, sample_minimum: null },
+      },
+    };
+    const nav = (s?: ClutchReliabilityStudy) =>
+      pageStandardScoreMethodRows(DEFENSE_SCORE_STATS, block, s).find((r) => r.key === 'poaNavigation');
+    const decided = study.owner_decisions.find((d) => d.key === 'poaNavigation')?.minimum;
+    expect(nav(study)).toMatchObject({ statusText: AWAITING_SAMPLES_TEXT, minimumText: `${decided} matchup events` });
+    expect(nav({ ...study, owner_decisions: [] })?.minimumText).toBe(
+      `${study.stats.poaNavigation.ranked_minimum} matchup events`,
+    );
+    expect(nav()).toMatchObject({ statusText: 'Pending: no reliability curve yet', minimumText: 'Not set yet' });
   });
 });
 

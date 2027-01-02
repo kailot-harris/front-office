@@ -39,6 +39,8 @@ export interface DefensiveProfile {
   dRapmStatus: DefenseReliabilityStatus;
   /** Defensive possessions in that fit (the rule's sample). */
   dRapmSample: number;
+  /** Blocks, steals and fouls behind matchupDist (front-office#383); absent in older files. */
+  matchupEvents?: number;
   matchupDist: MatchupDist | null;
   // ZS-1 percentile (1 dp) and z (2 dp) within the league and the G/F/C group
   // (front-office#383). null unless the stat is ranked in the payload's

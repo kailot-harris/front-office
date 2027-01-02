@@ -564,7 +564,8 @@ build_clutch_dataset <- function(proj_players_file = WEB_JSON_PROJECTIONS_SEASON
     clutch_payload, CD_SS_CLUTCH_STATS,
     methodology_json = WEB_JSON_LEADER_METHODOLOGY,
     defensive_json = file.path(.THIS_DIR, "docs", "research", "defensive_reliability_study_results.json"),
-    leaders_json = WEB_JSON_PLAYER_LEADERS)
+    leaders_json = WEB_JSON_PLAYER_LEADERS,
+    clutch_json = file.path(.THIS_DIR, "docs", "research", "clutch_reliability_study_results.json"))
   attr(clutch_payload, "cd_sources") <- NULL
   jsonlite::write_json(clutch_payload, output_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
   cat(sprintf(">>> [SUCCESS] Wrote %d Clutch profiles to '%s'.\n", length(clutch_profiles), output_json))

@@ -157,6 +157,25 @@ if (!is.null(D)) {
   ok("owner decisions listed", length(D$owner_decisions_needed) >= 1L)
 }
 
+# 5. Clutch and matchup measures (front-office#383)
+cl_path <- file.path(REPO_ROOT, lm_env$LM_CLUTCH_STUDY_REPO_PATH)
+K <- payload$clutch
+ok("clutch block present exactly when the clutch study JSON exists", identical(file.exists(cl_path), !is.null(K)))
+if (!is.null(K)) {
+  cl <- jsonlite::fromJSON(cl_path, simplifyVector = FALSE)
+  ok("clutch source_sha256 matches the clutch study JSON", identical(K$source_sha256, cfg_env$nba_lifecycle_sha256(cl_path)))
+  ok("clutch study ran in full with at least 1000 resamples", identical(K$run, "full") && K$n_boot >= 1000)
+  held <- grepl("_as_published$", names(cl$stats))
+  ok("clutch curves, crossings and verdicts copied from the study", identical(K$stats, cl$stats[!held]))
+  od <- jsonlite::fromJSON(file.path(REPO_ROOT, lm_env$LM_CLUTCH_DECISIONS_REPO_PATH), simplifyVector = FALSE)
+  ok("clutch owner decisions copied from their file, apart from the study's stats",
+     identical(K$owner_decisions, od$decisions))
+  no_dec <- tryCatch(lm_env$lm_build_clutch(cl_path, cfg_env$nba_lifecycle_sha256, tempfile()), error = conditionMessage)
+  ok("the clutch block is not built without the decisions file", is.character(no_dec) && grepl("owner decisions missing", no_dec))
+  ok("the win probability curves are the corrected ones only", any(held) &&
+     setequal(grep("^cDwpa", names(K$stats), value = TRUE), c("cDwpaHybrid", "cDwpaOnCourt", "cDwpaEvent")))
+}
+
 cat(sprintf("\n%d checks, %d failure(s).\n", checks, failures))
 if (failures > 0L) quit(status = 1L)
 cat("ALL CHECKS PASSED\n")

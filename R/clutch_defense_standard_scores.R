@@ -10,11 +10,12 @@
 # top-level `standard_scores` block. No existing value changes.
 #
 # Reliability rule (owner, 2026-12-09): a stat is ranked only when its
-# split-half curve (leader_methodology.json `stats`, `rapm`, `defensive`, or
-# docs/research/defensive_reliability_study_results.json) reaches 0.7, and a
+# split-half curve (leader_methodology.json `stats`, `rapm`, `defensive`,
+# `clutch`, or docs/research/defensive_reliability_study_results.json and
+# clutch_reliability_study_results.json) reaches 0.7, and a
 # player only when his sample is at or above that minimum (season minimum =
 # per-half n). Curve tops out between 0.5 and 0.7: early_read; below 0.5:
-# hidden. A stat with no curve in either study is pending_335. A stat whose
+# hidden. A stat with no curve in any study is pending_335. A stat whose
 # curve needs a per-player sample that no published file of the same season
 # holds is also pending_335 (unless the curve never reaches 0.5: then it is
 # hidden for every sample). Fields are null unless the stat is ranked, the
@@ -41,11 +42,12 @@ CD_SS_SKEW_TRANSFORM <- "normal_score"
 #   declared   z_type from the inventory
 #   lower      lower_is_better
 #   unit       sample unit (the curve's unit when a curve exists)
-#   curve      list(source = "defensive_study" | "rapm" | "leader_study",
-#              key = curve key) or NULL (no curve: pending_335)
-#   sample     where the per-player sample comes from: "leaders_minutes"
-#              (player_leaders.json season_totals.players$min) or NULL (no
-#              published file holds it)
+#   curve      list(source = "defensive_study" | "clutch_study" | "rapm" |
+#              "leader_study", key = curve key) or NULL (no curve: pending_335)
+#   sample     where the per-player sample comes from: the name of a `samples`
+#              vector ("leaders_minutes": player_leaders.json
+#              season_totals.players$min), a list of profile paths whose values
+#              are added up, or NULL (no published file holds it)
 #   anchor     profile key the four fields go after (before, if it is the
 #              profile's last key)
 #   pct_scale  divisor turning a 0-100 rate into a fraction (logit only)
@@ -58,34 +60,49 @@ cd_ss_spec <- function(key, path, declared, lower, unit, curve = NULL,
        attempts = attempts)
 }
 
-# Clutch tab (N-068 to N-076). No clutch split-half curve exists in either
-# study, so every stat is pending_335 today. Units are the inventory's.
+# Clutch tab (N-068 to N-076). Curves: the clutch study (front-office#383,
+# docs/research/clutch_reliability_study.md). Units are the curves' own; each
+# player's sample is on his profile.
+cd_ss_clutch_spec <- function(key, path, declared, unit, sample, lower = FALSE,
+                              curve = key, ...) {
+  cd_ss_spec(key, path, declared, lower, unit,
+             curve = list(source = "clutch_study", key = curve), sample = sample, ...)
+}
+CD_SS_ZONES <- c("rim", "mid", "three")
+CD_SS_CLUTCH_FGA <- list("clutchFga")
+CD_SS_CLUTCH_GAMES <- list("clutchGames")
+CD_SS_CLUTCH_FGM <- lapply(CD_SS_ZONES, function(z) c("shotBreakdown", z, "fgm"))
+cd_ss_zone_spec <- function(key, zone) {
+  cd_ss_clutch_spec(key, c("shotBreakdown", zone, "pct"), "logit", "zone_fga",
+                    list(c("shotBreakdown", zone, "fga")), pct_scale = 100,
+                    attempts = c("shotBreakdown", zone, "fga"))
+}
 CD_SS_CLUTCH_STATS <- list(
-  cd_ss_spec("clutchTsPct", "clutchTsPct", "logit", FALSE, "clutch_fga",
-             pct_scale = 100, attempts = "clutchFga"),
-  cd_ss_spec("tsDelta", "tsDelta", "plain", FALSE, "clutch_fga"),
-  cd_ss_spec("clutchUsgPct", "clutchUsgPct", "logit", FALSE, "clutch_minutes",
-             pct_scale = 100),
-  cd_ss_spec("usciScore", "usciScore", "normal_score", FALSE, "clutch_fga"),
-  cd_ss_spec("unassistedFgmPct", "unassistedFgmPct", "logit", FALSE, "clutch_fgm",
-             pct_scale = 100),
-  cd_ss_spec("clutchPpp", "clutchPpp", "plain", FALSE, "clutch_possessions"),
+  cd_ss_clutch_spec("clutchTsPct", "clutchTsPct", "logit", "clutch_fga", CD_SS_CLUTCH_FGA,
+                    pct_scale = 100, attempts = "clutchFga"),
+  cd_ss_clutch_spec("tsDelta", "tsDelta", "plain", "clutch_fga", CD_SS_CLUTCH_FGA),
+  cd_ss_clutch_spec("clutchUsgPct", "clutchUsgPct", "logit", "clutch_games", CD_SS_CLUTCH_GAMES,
+                    pct_scale = 100),
+  cd_ss_clutch_spec("usciScore", "usciScore", "normal_score", "clutch_fga", CD_SS_CLUTCH_FGA),
+  cd_ss_clutch_spec("unassistedFgmPct", "unassistedFgmPct", "logit", "clutch_fgm",
+                    CD_SS_CLUTCH_FGM, pct_scale = 100),
+  cd_ss_clutch_spec("clutchPpp", "clutchPpp", "plain", "clutch_fga", CD_SS_CLUTCH_FGA),
   # tovFragility = clutch TOV% minus season TOV%: higher means more turnovers
   # under pressure.
-  cd_ss_spec("tovFragility", "tovFragility", "plain", TRUE, "clutch_possessions"),
-  cd_ss_spec("cDwpa", "cDwpa", "plain", FALSE, "clutch_defensive_possessions"),
-  cd_ss_spec("cDwpaEvent", c("cDwpaEvent", "est"), "plain", FALSE,
-             "clutch_defensive_possessions"),
-  cd_ss_spec("cDwpaOnCourt", c("cDwpaOnCourt", "est"), "plain", FALSE,
-             "clutch_defensive_possessions"),
-  cd_ss_spec("cDwpaHybrid", c("cDwpaHybrid", "est"), "plain", FALSE,
-             "clutch_defensive_possessions"),
-  cd_ss_spec("shotBreakdownRimPct", c("shotBreakdown", "rim", "pct"), "logit", FALSE,
-             "zone_fga", pct_scale = 100, attempts = c("shotBreakdown", "rim", "fga")),
-  cd_ss_spec("shotBreakdownMidPct", c("shotBreakdown", "mid", "pct"), "logit", FALSE,
-             "zone_fga", pct_scale = 100, attempts = c("shotBreakdown", "mid", "fga")),
-  cd_ss_spec("shotBreakdownThreePct", c("shotBreakdown", "three", "pct"), "logit", FALSE,
-             "zone_fga", pct_scale = 100, attempts = c("shotBreakdown", "three", "fga"))
+  cd_ss_clutch_spec("tovFragility", "tovFragility", "plain", "clutch_fga", CD_SS_CLUTCH_FGA,
+                    lower = TRUE),
+  # cDwpa repeats cDwpaHybrid's value, so it reads the same curve.
+  cd_ss_clutch_spec("cDwpa", "cDwpa", "plain", "clutch_games", CD_SS_CLUTCH_GAMES,
+                    curve = "cDwpaHybrid"),
+  cd_ss_clutch_spec("cDwpaEvent", c("cDwpaEvent", "est"), "plain", "clutch_games",
+                    CD_SS_CLUTCH_GAMES),
+  cd_ss_clutch_spec("cDwpaOnCourt", c("cDwpaOnCourt", "est"), "plain", "clutch_games",
+                    CD_SS_CLUTCH_GAMES),
+  cd_ss_clutch_spec("cDwpaHybrid", c("cDwpaHybrid", "est"), "plain", "clutch_games",
+                    CD_SS_CLUTCH_GAMES),
+  cd_ss_zone_spec("shotBreakdownRimPct", "rim"),
+  cd_ss_zone_spec("shotBreakdownMidPct", "mid"),
+  cd_ss_zone_spec("shotBreakdownThreePct", "three")
 )
 names(CD_SS_CLUTCH_STATS) <- vapply(CD_SS_CLUTCH_STATS, `[[`, character(1), "key")
 
@@ -104,9 +121,15 @@ CD_SS_DEFENSE_STATS <- list(
   cd_ss_spec("rimDeterrenceIndex", "rimDeterrenceIndex", "normal_score", FALSE, "minutes",
              curve = list(source = "defensive_study", key = "rim_deterrence_index"),
              sample = "leaders_minutes"),
-  cd_ss_spec("poaNavigation", "poaNavigation", "plain", FALSE, "matchup_possessions"),
-  cd_ss_spec("versatilityScore", "versatilityScore", "normal_score", FALSE,
-             "matchup_possessions")
+  # Curves: clutch and matchup study, matchup events per half, measured without
+  # the position prior (and, for poaNavigation, without the dRAPM term). The
+  # builder publishes each player's events as matchupEvents.
+  cd_ss_spec("poaNavigation", "poaNavigation", "plain", FALSE, "matchup_events",
+             curve = list(source = "clutch_study", key = "poaNavigation"),
+             sample = list("matchupEvents")),
+  cd_ss_spec("versatilityScore", "versatilityScore", "normal_score", FALSE, "matchup_events",
+             curve = list(source = "clutch_study", key = "versatilityScore"),
+             sample = list("matchupEvents"))
 )
 names(CD_SS_DEFENSE_STATS) <- vapply(CD_SS_DEFENSE_STATS, `[[`, character(1), "key")
 
@@ -144,10 +167,16 @@ cd_ss_get <- function(profile, path) {
 # ---- Minimums and curves from the studies -----------------------------------
 
 # list(minimums = derive_reliability_minimums() rows, curves = named list of
-# data.frame(n, r) keyed "<source>:<key>"). `defensive_results` (the separate
-# results file) replaces methodology$defensive when given.
-cd_ss_reliability <- function(methodology, defensive_results = NULL) {
-  mins <- derive_reliability_minimums(methodology, defensive_results)
+# data.frame(n, r) keyed "<source>:<key>"). `defensive_results` and
+# `clutch_results` (the separate results files) replace methodology$defensive
+# and methodology$clutch when given. `owner_decisions` is the parsed
+# CD_SS_CLUTCH_DECISIONS_FILE; when it is NULL, the clutch block's own copy
+# (methodology$clutch$owner_decisions) is used with that block's curves. With
+# neither, the minimums are the study's own.
+CD_SS_CLUTCH_DECISIONS_FILE <- "clutch_reliability_owner_decisions.json"
+cd_ss_reliability <- function(methodology, defensive_results = NULL, clutch_results = NULL,
+                              owner_decisions = NULL) {
+  mins <- derive_reliability_minimums(methodology, defensive_results, clutch_results)
   curves <- list()
   for (key in names(methodology$stats)) {
     curves[[paste0("leader_study:", key)]] <- ss_curve_df(methodology$stats[[key]]$split_half, key)
@@ -165,6 +194,16 @@ cd_ss_reliability <- function(methodology, defensive_results = NULL) {
   for (key in names(dfn$stats)) {
     curves[[paste0("defensive_study:", key)]] <- ss_curve_df(dfn$stats[[key]]$split_half, key)
   }
+  cls <- if (!is.null(clutch_results)) clutch_results else methodology$clutch
+  for (key in names(cls$stats)) {
+    curves[[paste0("clutch_study:", key)]] <- ss_curve_df(cls$stats[[key]]$split_half, key)
+  }
+  if (is.null(owner_decisions) && is.null(clutch_results) && length(cls$owner_decisions)) {
+    owner_decisions <- list(decisions = cls$owner_decisions)
+  }
+  if (!is.null(owner_decisions)) {
+    mins <- ss_apply_owner_decisions(mins, curves, owner_decisions, "clutch_study")
+  }
   list(minimums = mins, curves = curves)
 }
 
@@ -174,6 +213,19 @@ cd_ss_minimums_row <- function(spec, reliability) {
   m <- reliability$minimums
   row <- m[m$key == spec$curve$key & m$source == spec$curve$source, , drop = FALSE]
   if (nrow(row) == 1L) row else NULL
+}
+
+# Each profile's sample for one spec, aligned with `profiles`; NULL when no
+# source holds it. Profile paths are added up: NA when any part is missing.
+cd_ss_sample <- function(spec, profiles, ids, samples) {
+  if (is.null(spec$sample)) return(NULL)
+  if (!is.list(spec$sample)) {
+    smp <- samples[[spec$sample]]
+    return(if (is.null(smp)) NULL else unname(smp[ids]))
+  }
+  parts <- lapply(spec$sample, function(path) vapply(profiles, cd_ss_get, numeric(1), path = path))
+  out <- Reduce(`+`, parts)
+  if (all(is.na(out))) NULL else out
 }
 
 # Per-player season minutes from a parsed player_leaders.json (column lists
@@ -239,7 +291,7 @@ attach_clutch_defense_standard_scores <- function(payload, specs, reliability,
   for (spec in specs) {
     x <- vapply(profiles, cd_ss_get, numeric(1), path = spec$path)
     mrow <- cd_ss_minimums_row(spec, reliability)
-    smp <- if (is.null(spec$sample)) NULL else samples[[spec$sample]]
+    smp <- cd_ss_sample(spec, profiles, ids, samples)
     scores <- data.frame(percentile_league = rep(NA_real_, n), z_league = NA_real_,
                          percentile_position = NA_real_, z_position = NA_real_)
     groups <- empty_groups
@@ -249,7 +301,7 @@ attach_clutch_defense_standard_scores <- function(payload, specs, reliability,
 
     if (is.null(mrow)) {
       meta <- standard_score_stat_meta(z_type, spec$lower, groups, spec$unit, NULL)
-      src <- if (is.null(spec$curve)) "pending_335: no split-half curve in either study"
+      src <- if (is.null(spec$curve)) "pending_335: no split-half curve in any study"
              else sprintf("pending_335: curve %s not found in the studies", curve_txt)
     } else if (is.null(smp) && !is.na(mrow$early_read_minimum)) {
       # The curve has a bar, but no published file holds the sample.
@@ -257,7 +309,7 @@ attach_clutch_defense_standard_scores <- function(payload, specs, reliability,
       src <- sprintf("pending_335: curve %s, but no published per-player sample in %s",
                      curve_txt, spec$unit)
     } else {
-      sample <- if (is.null(smp)) rep(NA_real_, n) else unname(smp[ids])
+      sample <- if (is.null(smp)) rep(NA_real_, n) else smp
       ranked_min <- mrow$ranked_minimum
       xs <- x / spec$pct_scale
       att <- if (is.null(spec$attempts)) sample
@@ -362,13 +414,23 @@ cd_ss_read_json <- function(path) {
 #   methodology_json  web/public/data/leader_methodology.json
 #   defensive_json    docs/research/defensive_reliability_study_results.json
 #   leaders_json      web/public/data/player_leaders.json
+#   clutch_json       docs/research/clutch_reliability_study_results.json
+#   decisions_json    docs/research/clutch_reliability_owner_decisions.json; by
+#                     default beside clutch_json. Missing while the study is
+#                     there counts as a missing study: the study's looser
+#                     minimums are never published in its place.
 cd_ss_attach_from_files <- function(payload, specs, methodology_json, defensive_json,
-                                    leaders_json) {
+                                    leaders_json, clutch_json = NULL,
+                                    decisions_json = if (!is.null(clutch_json))
+                                      file.path(dirname(clutch_json), CD_SS_CLUTCH_DECISIONS_FILE)) {
   rd <- function(p) if (!is.null(p) && file.exists(p)) jsonlite::fromJSON(p, simplifyVector = FALSE) else NULL
   reliability <- tryCatch({
     m <- rd(methodology_json)
     if (is.null(m)) stop("missing ", methodology_json)
-    cd_ss_reliability(m, rd(defensive_json))
+    cl <- rd(clutch_json)
+    od <- if (!is.null(cl)) rd(decisions_json)
+    if (!is.null(cl) && is.null(od)) stop("missing ", decisions_json)
+    cd_ss_reliability(m, rd(defensive_json), cl, od)
   }, error = function(e) {
     message(">>> standard scores: no reliability minimums (", conditionMessage(e),
             "); every stat is pending_335")

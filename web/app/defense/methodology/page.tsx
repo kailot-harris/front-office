@@ -2,6 +2,7 @@ import React from 'react';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
 import { AdjustedDefenceStudySection } from '@/components/AdjustedDefenceStudySection';
 import { PageStandardScoresSection, readStandardScoresBlock } from '@/components/PageStandardScoresSection';
+import { ClutchReliabilitySection, readClutchReliability } from '@/components/ClutchReliabilitySection';
 import { DEFENSE_SCORE_STATS } from '@/lib/standardScoreDisplay';
 
 export const metadata = {
@@ -12,6 +13,7 @@ export const metadata = {
 
 export default async function DefenseMethodologyPage() {
   const standardScores = await readStandardScoresBlock('defensive_metrics.json');
+  const reliability = await readClutchReliability();
   return (
     <MethodologyPage title="Defense: methodology" backHref="/defense/" backLabel="Back to Defense">
       <MethodologySection id="overview" title="What the page measures">
@@ -117,7 +119,19 @@ export default async function DefenseMethodologyPage() {
       <MethodologySection id="adjusted-defence-study" title="Adjusted deterrence and contest: study result">
         <AdjustedDefenceStudySection />
       </MethodologySection>
-      <PageStandardScoresSection stats={DEFENSE_SCORE_STATS} block={standardScores} pageName="Defense" />
+      <ClutchReliabilitySection
+        study={reliability}
+        group="Defense"
+        block={standardScores}
+        note={
+          <p>
+            The sample is the blocks, steals and fouls a player was credited with against an identified opponent. The position-based
+            starting estimate, and the D-RAPM part of screen navigation, were left out of both halves, because a figure
+            common to both halves would raise their agreement without measuring the player.
+          </p>
+        }
+      />
+      <PageStandardScoresSection stats={DEFENSE_SCORE_STATS} block={standardScores} study={reliability} pageName="Defense" />
     </MethodologyPage>
   );
 }

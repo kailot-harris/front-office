@@ -6,6 +6,7 @@ import { ClutchProfile, CLUTCH_MIN_FGA } from '@/lib/clutchTypes';
 import { MethodologySection } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { PageStandardScoresSection, readStandardScoresBlock } from '@/components/PageStandardScoresSection';
+import { ClutchReliabilitySection, readClutchReliability } from '@/components/ClutchReliabilitySection';
 import { CLUTCH_SCORE_STATS } from '@/lib/standardScoreDisplay';
 import { SeasonWindow, splitSeasonPayload } from '@/lib/seasonWindow';
 
@@ -43,6 +44,7 @@ export const metadata = {
 export default async function ClutchMethodologyPage() {
   const { seasonWindow, minDefGames, medianTeamGames, qualifiedCount, playerCount } = await getClutchMeta();
   const standardScores = await readStandardScoresBlock('clutch_leverage_metrics.json');
+  const reliability = await readClutchReliability();
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
@@ -96,7 +98,18 @@ export default async function ClutchMethodologyPage() {
             <span className="text-slate-200 font-semibold">Clutch dWPA:</span> Hybrid Empirical Bayes defensive &Delta;WP per clutch game (50% credited steals/blocks/DREBs/fouls + 50% 5-man on-court stops) with a 90%, 95% or 99% CI (selectable on the Clutch page).
           </p>
         </MethodologySection>
-        <PageStandardScoresSection stats={CLUTCH_SCORE_STATS} block={standardScores} pageName="Clutch" />
+        <ClutchReliabilitySection
+          study={reliability}
+          group="Clutch"
+          block={standardScores}
+          note={
+            <p>
+              c-dWPA is measured here on the corrected figure. An earlier version of the published figure left out the sign of
+              the score margin for the moment before each play, which made it wrong when the home team trailed.
+            </p>
+          }
+        />
+        <PageStandardScoresSection stats={CLUTCH_SCORE_STATS} block={standardScores} study={reliability} pageName="Clutch" />
       </div>
     </div>
   );

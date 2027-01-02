@@ -182,6 +182,51 @@ export interface LeaderMethodologyPayload {
   rapm: LeaderRapmStudy;
   /** Defensive measures (front-office#335 RS-1); absent until that study is built in. */
   defensive?: DefensiveReliabilityStudy;
+  /** Clutch and matchup measures (front-office#383); absent until that study is built in. */
+  clutch?: ClutchReliabilityStudy;
+}
+
+/** One curve of the clutch and matchup study, as tools/clutch_reliability_study.R wrote it. */
+export interface ClutchReliabilityStat {
+  label: string;
+  group: 'Clutch' | 'Defense';
+  unit: string;
+  unit_label: string;
+  verdict: string;
+  ranked_minimum: number | null;
+  early_read_minimum: number | null;
+  max_r: number | null;
+  max_r_n: number | null;
+  last_n: number | null;
+  last_n_players: number | null;
+  crossings: { split_half: LeaderCrossing[]; rest_of_season: LeaderCrossing[] };
+}
+
+/** One entry of docs/research/clutch_reliability_owner_decisions.json. */
+export interface ClutchOwnerDecision {
+  key: string;
+  figure: string;
+  date: string;
+  study_status: 'ranked' | 'early_read';
+  study_minimum: number;
+  status: 'ranked' | 'early_read' | 'hidden';
+  minimum: number | null;
+  reason: string;
+}
+
+/** Built from docs/research/clutch_reliability_study_results.json by tools/build_leader_methodology.R. */
+export interface ClutchReliabilityStudy {
+  issue: string;
+  run: string;
+  run_date: string;
+  n_boot: number;
+  source_path: string;
+  source_sha256: string;
+  settings: { seasons: number[]; seed: number; min_players_per_point: number };
+  halving_method: string;
+  stats: Record<string, ClutchReliabilityStat>;
+  /** What the site shows where the owner chose a stricter setting; `stats` keep the study's own verdicts. */
+  owner_decisions: ClutchOwnerDecision[];
 }
 
 // ---------------------------------------------------------------------------
