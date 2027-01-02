@@ -101,6 +101,7 @@ DM_DESCRIPTIONS <- list(
   "offseason_draft.json"             = "Draft picks and prospects (Offseason Moves page).",
   "offseason_teams.json"             = "Each team's offseason additions, departures and projected change in wins (Offseason Moves page).",
   "offseason_transactions.json"      = "Offseason trades, signings and releases (Offseason Moves page).",
+  "trade_catalog.json"               = "In-season trades, signings and waiver claims, one record per deal.",
   "player_dna_profiles.json"         = "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
   "player_leaders.json"              = "Season player leaderboards.",
   "player_wpa.json"                  = "Season win probability added per player: offense, defense and on-floor shared parts with neutral values (Players page and player panel).",
@@ -192,7 +193,9 @@ DM_SPEC <- list(
   "offseason_teams.json"             = list(builder = "build_offseason_dataset.R",  max_lag_days = 0L,
     static_reason = "2026 off-season team-moves snapshot (labeled in the UI per NBA#193): the move set is frozen; only its baseline wins are re-derived per run, so it carries no game-date coverage."),
   "offseason_transactions.json"      = list(builder = "build_offseason_dataset.R",  max_lag_days = 0L,
-    static_reason = "Hand-curated 2026 off-season transaction catalog; an input to build_offseason_dataset.R, not a per-run output.")
+    static_reason = "Hand-curated 2026 off-season transaction catalog; an input to build_offseason_dataset.R, not a per-run output."),
+  "trade_catalog.json"               = list(builder = "validate_trade_catalog.R",   max_lag_days = 0L,
+    static_reason = "Hand-committed in-season move catalog, changed only when a move is recorded; checked by tools/validate_trade_catalog.R, not a per-run output.")
 )
 
 # Subdirectory datasets (NBA_analytics#305). Each subdirectory of the data dir

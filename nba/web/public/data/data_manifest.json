@@ -454,6 +454,21 @@
       "static_reason": null,
       "lifecycle": "live"
     },
+    "trade_catalog.json": {
+      "description": "In-season trades, signings and waiver claims, one record per deal.",
+      "generated_at": "2026-12-31T16:15:32Z",
+      "through_date": null,
+      "through_date_source": "static",
+      "stamp_source": "manifest:content_hash",
+      "content_sha256": "37528a36f4b30eaa2cf4b56d51ac9bbaf8d1299077fe351d056b9c3c1c3aef77",
+      "coverage_note": null,
+      "source_season": "2026-27",
+      "builder": "validate_trade_catalog.R",
+      "max_lag_days": 0,
+      "static": true,
+      "static_reason": "Hand-committed in-season move catalog, changed only when a move is recorded; checked by tools/validate_trade_catalog.R, not a per-run output.",
+      "lifecycle": "live"
+    },
     "variant_comparison.json": {
       "description": "Side-by-side results of alternative model versions (Model Variants page).",
       "generated_at": "2027-01-01T14:11:37Z",
