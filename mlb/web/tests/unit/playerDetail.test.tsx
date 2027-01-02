@@ -18,9 +18,8 @@ import {
 import { PlayerPanelBody } from '@/components/playerDetail/PlayerPanel';
 import { PlayerName, playerPanelHref } from '@/components/playerDetail/PlayerName';
 import { PlayerDetailHost } from '@/components/playerDetail/PlayerDetailContext';
-import type { PlayerProjection, PlayerSpatialIndexEntry } from '@/lib/types';
+import type { PlayerProjection } from '@/lib/types';
 import type { PlayerDnaCatalog } from '@/lib/playerDnaTypes';
-import type { ClutchCatalog } from '@/lib/clutchTypes';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -30,17 +29,11 @@ const read = <T,>(f: string) => JSON.parse(readFileSync(path.join(dataDir, f), '
 const payloads: PlayerPayloads = {
   projections: read<PlayerProjection[]>('projections_season_players.json'),
   dna: read<PlayerDnaCatalog>('player_dna_profiles.json'),
-  clutch: read<ClutchCatalog>('clutch_leverage_metrics.json'),
-  spatialIndex: read<PlayerSpatialIndexEntry[]>('spatial_index.json'),
 };
 const dnaIds = new Set(payloads.dna!.profiles.map((p) => p.playerId));
-const clutchIds = new Set(payloads.clutch!.profiles.map((p) => p.playerId));
 
-const full = payloads.projections!.find(
-  (p) => p.team !== 'MLB' && dnaIds.has(p.player_id) && clutchIds.has(p.player_id),
-)!;
+const full = payloads.projections!.find((p) => p.team !== 'MLB' && dnaIds.has(p.player_id))!;
 const noDna = payloads.projections!.find((p) => !dnaIds.has(p.player_id) && p.team !== 'MLB')!;
-const noClutch = payloads.projections!.find((p) => !clutchIds.has(p.player_id))!;
 const mlbTeam = payloads.projections!.find((p) => p.team === 'MLB');
 
 let host: HTMLDivElement;
@@ -52,7 +45,7 @@ const renderEl = (el: JSX.Element) => {
 };
 
 beforeEach(() => {
-  // Spatial files are not needed here; a failed fetch shows the section's error line.
+  // The payloads are passed in; nothing here needs the network.
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, json: async () => null })));
   clearPlayerPayloadCache();
   host = document.createElement('div');
@@ -95,8 +88,6 @@ describe('buildPlayerDetail', () => {
     expect(d.team).toBe(full.team);
     expect(d.projection).not.toBeNull();
     expect(d.dna).not.toBeNull();
-    expect(d.clutch).not.toBeNull();
-    expect(d.spatial?.player_id).toBe(full.player_id);
   });
 
   it('leaves out the Play Style section for a player with no play style profile', () => {
@@ -106,21 +97,15 @@ describe('buildPlayerDetail', () => {
     expect(d.projection).not.toBeNull();
   });
 
-  it('leaves out the Clutch section for a player with no clutch profile', () => {
-    expect(buildPlayerDetail(noClutch.player_id, payloads)!.clutch).toBeNull();
-  });
-
   it('leaves out every section whose payload failed to load', () => {
-    const d = buildPlayerDetail(full.player_id, { projections: payloads.projections, dna: null, clutch: null, spatialIndex: null })!;
+    const d = buildPlayerDetail(full.player_id, { projections: payloads.projections, dna: null })!;
     expect(d.dna).toBeNull();
-    expect(d.clutch).toBeNull();
-    expect(d.spatial).toBeNull();
     expect(d.projection).not.toBeNull();
   });
 
   it('names a player from the play style profile when projections are missing', () => {
     const p = payloads.dna!.profiles[0];
-    const d = buildPlayerDetail(p.playerId, { projections: null, dna: payloads.dna, clutch: null, spatialIndex: null })!;
+    const d = buildPlayerDetail(p.playerId, { projections: null, dna: payloads.dna })!;
     expect(d.name).toBe(p.playerName);
     expect(d.projection).toBeNull();
   });
@@ -135,7 +120,7 @@ describe('buildPlayerDetail', () => {
 describe('PlayerPanelBody', () => {
   it('renders each section with data and the team page link as a TeamLink outside any button or link', () => {
     renderEl(<PlayerPanelBody detail={buildPlayerDetail(full.player_id, payloads)!} />);
-    for (const s of ['rating', 'dna', 'clutch', 'spatial']) {
+    for (const s of ['rating', 'dna']) {
       expect(host.querySelector(`[data-testid="player-section-${s}"]`), s).not.toBeNull();
     }
     const link = host.querySelector('[data-testid="player-team-link"] a[data-team-link]') as HTMLAnchorElement;
@@ -154,7 +139,7 @@ describe('PlayerPanelBody', () => {
   });
 
   it('omits everything but the rating when only projections loaded', () => {
-    const d = buildPlayerDetail(full.player_id, { projections: payloads.projections, dna: null, clutch: null, spatialIndex: null })!;
+    const d = buildPlayerDetail(full.player_id, { projections: payloads.projections, dna: null })!;
     renderEl(<PlayerPanelBody detail={d} />);
     expect(host.querySelectorAll('section[data-testid^="player-section-"]')).toHaveLength(1);
   });

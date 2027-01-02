@@ -83,8 +83,8 @@ export default function MethodologyHubPage() {
         <p>
           Toggle between 630 Batters and 649 Pitchers (SP/RP) with Hierarchical{' '}
           <GlossaryTerm term="Empirical Bayes" /> Pooled Rates, Tom Tango&apos;s{' '}
-          <GlossaryTerm term="Marcel Projection">Marcel</GlossaryTerm> Counting Projections, Statistical Outlier
-          Flags, and Interactive Spatial Spray &amp; Strike Zone Maps for every player.
+          <GlossaryTerm term="Marcel Projection">Marcel</GlossaryTerm> Counting Projections, and Statistical
+          Outlier Flags. Each player&apos;s spray chart or strike zone map is under construction.
         </p>
       </MethodologySection>
 
@@ -101,17 +101,15 @@ export default function MethodologyHubPage() {
 
       <MethodologySection id="spatial" title="Spatial">
         <p>
-          Trajectory modeling across batted ball spray coordinates, 3D strike zone heatmaps, aerodynamic pitch
-          movement (<GlossaryTerm term="IVB" /> vs. <GlossaryTerm term="HB" />), and defensive shift alignment
-          penalties.
+          Under construction. The charts came from two days of April 2024, not the 2026 season, and are off the site
+          while they are rebuilt.
         </p>
       </MethodologySection>
 
       <MethodologySection id="clutch" title="Clutch">
         <p>
-          Filtering blowout garbage time to evaluate batter pressure <GlossaryTerm term="wOBA" /> resilience, 2-out
-          RISP conversion, Win Probability Added (<GlossaryTerm term="WPA" />), and reliever inherited runner
-          stranding (IRS%).
+          Under construction. Late-game hitting, leverage, win probability and inherited-runner figures are off the
+          site while they are rebuilt from sources we can cite.
         </p>
       </MethodologySection>
 

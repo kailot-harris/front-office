@@ -7,7 +7,7 @@ import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
-import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
+import { topTenOnly, type PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
@@ -27,7 +27,7 @@ function getPlayerLeaders(): PlayerLeadersPayload | null {
 export const metadata: Metadata = {
   title: 'Batter & Pitcher Projections',
   description:
-    '630 batters and 649 pitchers with Hierarchical Empirical Bayes pooled rates, Marcel counting projections, and spatial spray/strike-zone maps.',
+    '630 batters and 649 pitchers with Hierarchical Empirical Bayes pooled rates and Marcel counting projections.',
 };
 
 // Only the first screen's worth of rows is serialized into the generated HTML
@@ -50,7 +50,7 @@ export default function PlayersPage() {
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(leaders)} source={DATA_SOURCES.players} />
             <p className="text-slate-400 text-sm mt-1">
-              Players: batters and pitchers, with adjusted rates, projections and spray charts.{' '}
+              Players: batters and pitchers, with adjusted rates and projections.{' '}
               <MethodologyLink href="/methodology/#players" />
             </p>
             <div className="max-w-xl mt-4">
@@ -59,8 +59,8 @@ export default function PlayersPage() {
                 batters, <GlossaryTerm term="xFIP" /> for pitchers. &quot;Pooled&quot; columns apply{' '}
                 <GlossaryTerm term="Empirical Bayes" /> shrinkage toward the league average, which
                 pulls small-sample players closer to a typical rate and matters most for anyone
-                with limited playing time. Select a player to open their panel: projection, play style profile, clutch
-                profile and spray chart or strike-zone map.
+                with limited playing time. Select a player to open their panel: projection and play style
+                profile.
               </HowToRead>
             </div>
           </div>
@@ -73,7 +73,7 @@ export default function PlayersPage() {
       <ScoreViewProvider>
         <ScoreViewSwitcher />
         <PlayerDetailProvider>
-          <LeagueLeadersPanel data={leaders} />
+          <LeagueLeadersPanel data={leaders && topTenOnly(leaders)} />
 
           <PlayersClient players={players} />
         </PlayerDetailProvider>

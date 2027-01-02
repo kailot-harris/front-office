@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { PlayerProjection, PlayerSpatialIndexEntry } from '@/lib/types';
+import { PlayerProjection } from '@/lib/types';
 import {
   Search,
   AlertTriangle,
@@ -11,9 +11,6 @@ import {
   UserCheck,
   Shield,
   Zap,
-  ChevronRight,
-  Compass,
-  Crosshair,
   Download,
 } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
@@ -38,8 +35,7 @@ interface PlayersClientProps {
 }
 
 export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPlayers }) => {
-  // Picking a player opens the shared player panel (front-office#285); its spray
-  // chart / strike zone section replaces the old inline map row.
+  // Picking a player opens the shared player panel (front-office#285).
   const panel = usePlayerDetail();
   const activePlayerId = panel?.activeId ?? null;
   const openPlayer = (playerId: string) => panel?.openPlayer(playerId);
@@ -108,25 +104,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
   const [sortBy, setSortBy] = useState<keyof PlayerProjection>('stat1_pooled');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
-  // Statcast-tracked flags for the name column (Issue #72); the maps load in the panel.
-  const [spatialIndex, setSpatialIndex] = useState<Record<string, PlayerSpatialIndexEntry>>({});
   const { scrollRef: tableScrollRef, showScrollHint, onScroll: handleTableScroll } = useTableScrollHint<HTMLDivElement>();
-
-  useEffect(() => {
-    fetch(`${BASE_PATH}/data/spatial_index.json`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to fetch spatial index');
-        return res.json();
-      })
-      .then((data: PlayerSpatialIndexEntry[]) => {
-        const indexMap: Record<string, PlayerSpatialIndexEntry> = {};
-        for (const item of data) {
-          indexMap[item.player_id] = item;
-        }
-        setSpatialIndex(indexMap);
-      })
-      .catch((err) => console.warn('Could not load spatial index:', err));
-  }, []);
 
   const batters = useMemo(() => players.filter((p) => p.player_type === 'Batter'), [players]);
   const pitchers = useMemo(() => players.filter((p) => p.player_type === 'Pitcher'), [players]);
@@ -510,7 +488,6 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
             <thead>
               <tr className="border-b border-slate-800 bg-surface/90 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 <th className="py-3.5 px-4 sticky left-0 z-20 bg-surface border-r border-slate-800">Player</th>
-                <th className="py-3.5 px-3 text-center hidden sm:table-cell">Spatial Map</th>
                 <th className="py-3.5 px-3">Club / Role</th>
                 <th
                   aria-sort={sortBy === 'proj_workload' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
@@ -690,42 +667,11 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
                       >
                         <div className="font-bold text-white flex items-center gap-1.5">
                           <PlayerName id={p.player_id} name={p.player_name} />
-                          {spatialIndex[p.player_id]?.is_statcast_tracked && (
-                            <span
-                              className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"
-                              title="Verified Statcast Tracked"
-                            />
-                          )}
                         </div>
                         <div className="text-[11px] text-slate-400 font-mono">
                           Age {p.age} • Obs {p.observed_workload}{' '}
                           {p.player_type === 'Batter' ? 'PA' : 'IP'}
                         </div>
-                      </td>
-                      <td className="py-3 px-3 text-center hidden sm:table-cell">
-                        <button
-                          type="button"
-                          aria-haspopup="dialog"
-                          aria-label={`${p.player_type === 'Batter' ? 'Spray chart' : 'Strike zone'} for ${p.player_name}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openPlayer(p.player_id);
-                          }}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium transition-all ${
-                            isExpanded
-                              ? 'bg-indigo-600 text-fo-on-accent shadow-lg shadow-indigo-600/30 font-bold'
-                              : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60'
-                          }`}
-                          title={p.player_type === 'Batter' ? 'View Hit Spray Chart' : 'View Strike Zone Pitches'}
-                        >
-                          {p.player_type === 'Batter' ? (
-                            <Compass className="w-3.5 h-3.5 text-emerald-400" />
-                          ) : (
-                            <Crosshair className="w-3.5 h-3.5 text-indigo-400" />
-                          )}
-                          <span>{p.player_type === 'Batter' ? 'Spray' : 'Zone'}</span>
-                          <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-                        </button>
                       </td>
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2">

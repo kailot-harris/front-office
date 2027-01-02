@@ -3,29 +3,25 @@
 /**
  * Player content for the shared detail panel (front-office#285, spec decision 9).
  *
- * It replaces the per-page player cards: the Players page's inline spray chart and
- * strike zone row, and the selected-player cards on Play Style and Clutch. Every
+ * It replaces the per-page player cards, such as the selected-player card on Play Style. Every
  * section is built from a published payload (see playerDetailData.ts) and is left out
  * when the player has no data for it. MLB publishes no defensive payload, so there is
  * no Defense section. The panel is 480px wide on desktop, so everything is one column;
  * PANEL_REFLOW_CSS folds the shared components' wide-page grids back.
  */
 import React from 'react';
-import { Activity, AlertCircle, BarChart3, Compass, Crosshair, Dna, Flame, Loader2, Sparkles } from 'lucide-react';
+import { Activity, AlertCircle, BarChart3, Dna, Loader2, Sparkles } from 'lucide-react';
 import { DetailPanel } from '@/components/fo-shared/DetailPanel';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { DnaTeamBadge } from '@/components/DnaTeamBadge';
 import { SkillFingerprintPolygon } from '@/components/SkillFingerprintPolygon';
 import { PeerCompCard } from '@/components/PeerCompCard';
-import { LeverageDistributionBar } from '@/components/LeverageDistributionBar';
-import { FiremanLeaderboardCard } from '@/components/FiremanLeaderboardCard';
-import { PlayerSpatialDropdown } from '@/components/PlayerSpatialDropdown';
+import { PlayerFiguresUnderConstruction } from '@/components/PlayerFiguresUnderConstruction';
 import { MLB_TEAMS_METADATA } from '@/lib/teams';
 import { MULTI_TEAM_LABEL, MULTI_TEAM_NOTE } from '@/lib/playerDnaTypes';
 import {
   usePlayerDetailData,
-  usePlayerSpatialMap,
   type PlayerDetail,
 } from '@/components/playerDetail/playerDetailData';
 import { percentileHeaderLabel } from '@/components/fo-shared';
@@ -44,7 +40,6 @@ const PANEL_REFLOW_CSS = `
 const rate = (isBatter: boolean, v: number) =>
   isBatter ? `.${Math.round(v * 1000).toString().padStart(3, '0')}` : v.toFixed(2);
 const signedFixed = (v: number, digits: number) => (v > 0 ? `+${v.toFixed(digits)}` : v.toFixed(digits));
-const signedRaw = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 
 function Section({
   id,
@@ -268,78 +263,17 @@ function DnaSection({ detail }: { detail: PlayerDetail }) {
   );
 }
 
-/** Clutch: clutch_leverage_metrics.json (the Clutch page's focus card and its two side cards). */
-function ClutchSection({ detail }: { detail: PlayerDetail }) {
-  if (!detail.clutch) return null;
-  const { profile } = detail.clutch;
-  const isBatter = profile.playerType === 'Batter';
-  const goodDelta = profile.deltaClutch != null && (isBatter ? profile.deltaClutch >= 0 : profile.deltaClutch <= 0);
-  const wins = (v: number | null) => (v == null ? '—' : `${signedFixed(v, 2)} Wins`);
+/**
+ * Stands where the clutch and spray chart / strike zone sections were, until they are rebuilt.
+ * Play Style's own "Clutch" rating comes from a separate FanGraphs column and stays.
+ */
+function UnderConstructionSection({ detail }: { detail: PlayerDetail }) {
+  const maps = detail.playerType === 'Batter' ? 'spray charts' : 'strike zone maps';
   return (
-    <Section id="clutch" title="Clutch" icon={<Flame className="w-3.5 h-3.5 text-rose-400" />}>
-      <p className="text-xs font-mono text-slate-400">
-        {profile.avgLeverageIndex != null ? `${profile.avgLeverageIndex.toFixed(2)} pLI` : '— pLI'}
-      </p>
-      <div className="p-3 bg-surface/80 rounded-xl border border-rose-500/30 flex items-center justify-between gap-3">
-        <div>
-          <span className="text-[11px] uppercase font-mono font-bold text-slate-400 block">Classified Leverage Role</span>
-          <span className="text-sm font-bold text-rose-300 font-mono">{profile.clutchArchetype}</span>
-        </div>
-        <div className="text-right font-mono">
-          <span className="text-xl font-black text-rose-400" data-testid="clutch-score">
-            {signedRaw(profile.clutchScore)}
-          </span>
-          <span className="text-[11px] text-slate-400 block font-bold">TANGO CLUTCH</span>
-        </div>
-        <Sparkles className="w-5 h-5 text-rose-400 flex-shrink-0" />
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        <Tile label={profile.baseMetricLabel} value={profile.baseMetricVal != null ? profile.baseMetricVal.toFixed(3) : '—'} />
-        <Tile
-          label={profile.clutchMetricLabel}
-          value={profile.clutchMetricVal != null ? profile.clutchMetricVal.toFixed(3) : '—'}
-          tone="text-sky-400"
-        />
-        <Tile
-          label="Pressure Delta"
-          value={profile.deltaClutch == null ? '—' : signedRaw(profile.deltaClutch)}
-          tone={goodDelta ? 'text-emerald-400' : 'text-rose-400'}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-        <div className="bg-surface/80 p-2.5 rounded-xl border border-slate-800/60">
-          <span className="text-[11px] text-slate-400 block">Total Season WPA</span>
-          <span className="text-base font-bold text-white">{wins(profile.wpaTotal)}</span>
-        </div>
-        <div className="bg-surface/80 p-2.5 rounded-xl border border-slate-800/60">
-          <span className="text-[11px] text-slate-400 block">High-Leverage WPA (LI &ge; 1.5)</span>
-          <span className="text-base font-bold text-rose-400">{wins(profile.highLiWpa)}</span>
-        </div>
-      </div>
-      <LeverageDistributionBar breakdown={profile.leverageBreakdown} avgLeverageIndex={profile.avgLeverageIndex} />
-      <FiremanLeaderboardCard profile={profile} />
-    </Section>
-  );
-}
-
-/** Spray chart (batters) or strike zone (pitchers): spatial/<id>.json, listed in spatial_index.json. */
-function SpatialSection({ detail }: { detail: PlayerDetail }) {
-  const entry = detail.spatial;
-  const { map, error } = usePlayerSpatialMap(entry ? detail.id : null);
-  if (!entry) return null;
-  const isBatter = entry.player_type === 'Batter';
-  return (
-    <Section
-      id="spatial"
-      title={isBatter ? 'Spray chart' : 'Strike zone & arsenal'}
-      icon={isBatter ? <Compass className="w-3.5 h-3.5 text-emerald-400" /> : <Crosshair className="w-3.5 h-3.5 text-indigo-400" />}
-    >
-      {error ? (
-        <p className="text-xs text-slate-400">The spatial file for this player could not be loaded.</p>
-      ) : (
-        <PlayerSpatialDropdown player={entry} spatialData={map} />
-      )}
-    </Section>
+    <PlayerFiguresUnderConstruction>
+      Leverage splits, win probability added and {maps} are off this site while we rebuild them from sources we can
+      cite.
+    </PlayerFiguresUnderConstruction>
   );
 }
 
@@ -367,8 +301,7 @@ export const PlayerPanelBody: React.FC<PlayerPanelBodyProps> = ({ detail }) => {
       <style>{PANEL_REFLOW_CSS}</style>
       <RatingSection detail={detail} />
       <DnaSection detail={detail} />
-      <ClutchSection detail={detail} />
-      <SpatialSection detail={detail} />
+      <UnderConstructionSection detail={detail} />
       {detail.team && teamName && (
         <p className="text-sm" data-testid="player-team-link">
           <TeamLink team={detail.team} className="font-semibold text-accent-400">

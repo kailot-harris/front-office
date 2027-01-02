@@ -15,15 +15,18 @@
  * are mapped onto it through the `mlbam_id` column of projections_season_players.json
  * (see useMlbamPlayerId); a row that does not map stays plain text.
  *
+ * clutch_leverage_metrics.json, spatial_index.json and spatial/<id>.json are not read: they
+ * still hold generated numbers, and stay off the site until they are rebuilt (see
+ * PlayerFiguresUnderConstruction).
+ *
  * A section is null when the player has no row in its payload, or when every field the
  * section would show is null; the panel leaves null sections out. MLB publishes no
  * defensive payload, so there is no Defense section.
  */
 import { useEffect, useState } from 'react';
 import { BASE_PATH } from '@/lib/basePath';
-import type { PlayerProjection, PlayerSpatialIndexEntry, PlayerSpatialMap } from '@/lib/types';
+import type { PlayerProjection } from '@/lib/types';
 import type { DnaCategory, DnaDimension, DnaPlayerType, PlayerDnaCatalog, PlayerDnaProfile } from '@/lib/playerDnaTypes';
-import type { ClutchCatalog, ClutchProfile } from '@/lib/clutchTypes';
 import { teamPageCode } from '@/components/teamPage/TeamLink';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 
@@ -32,12 +35,7 @@ export const PLAYER_PAYLOADS = {
   projections: 'projections_season_players.json',
   projectionScores: 'projections_season_players.standard_scores.json',
   dna: 'player_dna_profiles.json',
-  clutch: 'clutch_leverage_metrics.json',
-  spatialIndex: 'spatial_index.json',
 } as const;
-
-/** Per-player spatial file (listed in spatial_index.json). */
-export const spatialFile = (id: string) => `spatial/${id}.json`;
 
 /** True for an id in the panel's scheme (B_<n> or P_<n>); placeholders such as DEPTH_LAD are not players. */
 export function isPlayerId(id: string | number | null | undefined): id is string {
@@ -48,8 +46,6 @@ export function isPlayerId(id: string | number | null | undefined): id is string
 export interface PlayerPayloads {
   projections: PlayerProjection[] | null;
   dna: PlayerDnaCatalog | null;
-  clutch: ClutchCatalog | null;
-  spatialIndex: PlayerSpatialIndexEntry[] | null;
   /** ZS-1 block for the projections (front-office#385); optional so older callers still type-check. */
   projectionScores?: StandardScoresBlock | null;
 }
@@ -74,9 +70,6 @@ export interface PlayerDetail {
     dimensions: DnaDimension[];
     categories: DnaCategory[];
   } | null;
-  clutch: { profile: ClutchProfile } | null;
-  /** Spray chart or strike zone: spatial/<id>.json exists (listed in spatial_index.json). */
-  spatial: PlayerSpatialIndexEntry | null;
 }
 
 const allNull = (values: unknown[]) => values.every((v) => v === null || v === undefined);
@@ -92,37 +85,20 @@ export function dnaIsEmpty(p: PlayerDnaProfile): boolean {
   );
 }
 
-/** True when a clutch profile has no leverage sample at all (every rate and WPA value null). */
-export function clutchIsEmpty(p: ClutchProfile): boolean {
-  const lb = p.leverageBreakdown ?? { lowPct: null, medPct: null, highPct: null, extremePct: null };
-  return (
-    allNull([p.baseMetricVal, p.clutchMetricVal, p.deltaClutch, p.wpaTotal, p.highLiWpa, p.avgLeverageIndex]) &&
-    allNull([lb.lowPct, lb.medPct, lb.highPct, lb.extremePct]) &&
-    !p.firemanStats
-  );
-}
-
 /** Builds the panel's view of one player. Returns null when no payload knows the id. */
 export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerDetail | null {
   const projection = payloads.projections?.find((p) => p.player_id === id) ?? null;
   const dnaProfile = payloads.dna?.profiles.find((p) => p.playerId === id) ?? null;
-  const clutchProfile = payloads.clutch?.profiles.find((p) => p.playerId === id) ?? null;
-  const spatial = payloads.spatialIndex?.find((s) => s.player_id === id) ?? null;
 
   const named = projection
     ? { name: projection.player_name, team: projection.team, position: projection.position, type: projection.player_type }
     : dnaProfile
       ? { name: dnaProfile.playerName, team: dnaProfile.team, position: dnaProfile.position, type: dnaProfile.playerType }
-      : clutchProfile
-        ? { name: clutchProfile.playerName, team: clutchProfile.team, position: clutchProfile.position, type: clutchProfile.playerType }
-        : spatial
-          ? { name: spatial.player_name, team: spatial.team, position: spatial.position, type: spatial.player_type }
-          : null;
+      : null;
   if (!named) return null;
 
-  // Projections list a player with no single club as "MLB"; fall back to the play style or Clutch club.
-  const team =
-    teamPageCode(named.team) ?? teamPageCode(dnaProfile?.team) ?? teamPageCode(clutchProfile?.team) ?? null;
+  // Projections list a player with no single club as "MLB"; fall back to the play style club.
+  const team = teamPageCode(named.team) ?? teamPageCode(dnaProfile?.team) ?? null;
 
   const dnaPayload = payloads.dna;
   return {
@@ -144,8 +120,6 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
             categories: dnaPayload.categories?.[dnaProfile.playerType] ?? [],
           }
         : null,
-    clutch: clutchProfile && !clutchIsEmpty(clutchProfile) ? { profile: clutchProfile } : null,
-    spatial,
   };
 }
 
@@ -174,11 +148,9 @@ export function clearPlayerPayloadCache(): void {
 }
 
 export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
-  const [projections, dna, clutch, spatialIndex, projectionScores] = await Promise.all([
+  const [projections, dna, projectionScores] = await Promise.all([
     fetchPlayerJson(PLAYER_PAYLOADS.projections),
     fetchPlayerJson(PLAYER_PAYLOADS.dna),
-    fetchPlayerJson(PLAYER_PAYLOADS.clutch),
-    fetchPlayerJson(PLAYER_PAYLOADS.spatialIndex),
     fetchPlayerJson(PLAYER_PAYLOADS.projectionScores),
   ]);
   const withProfiles = (v: unknown) =>
@@ -188,8 +160,6 @@ export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
   return {
     projections: rows(projections) as PlayerProjection[] | null,
     dna: withProfiles(dna) as PlayerDnaCatalog | null,
-    clutch: withProfiles(clutch) as ClutchCatalog | null,
-    spatialIndex: Array.isArray(spatialIndex) ? (spatialIndex as PlayerSpatialIndexEntry[]) : null,
     projectionScores:
       projectionScores && typeof projectionScores === 'object' &&
       (projectionScores as { standard_scores?: { stats?: unknown } }).standard_scores?.stats
@@ -283,33 +253,5 @@ export function usePlayerDetailData(id: string | null): PlayerDetailState {
     };
   }, [id]);
 
-  return state;
-}
-
-export interface SpatialMapState {
-  map: PlayerSpatialMap | null;
-  loading: boolean;
-  error: boolean;
-}
-
-/** Fetches spatial/<id>.json for the panel's spray chart or strike zone. */
-export function usePlayerSpatialMap(id: string | null): SpatialMapState {
-  const [state, setState] = useState<SpatialMapState>({ map: null, loading: !!id, error: false });
-  useEffect(() => {
-    if (!id) {
-      setState({ map: null, loading: false, error: false });
-      return undefined;
-    }
-    let cancelled = false;
-    setState({ map: null, loading: true, error: false });
-    fetchPlayerJson(spatialFile(id)).then((v) => {
-      if (cancelled) return;
-      const ok = v && typeof v === 'object' ? (v as PlayerSpatialMap) : null;
-      setState({ map: ok, loading: false, error: !ok });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
   return state;
 }

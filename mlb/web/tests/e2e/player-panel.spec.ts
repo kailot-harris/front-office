@@ -19,16 +19,10 @@ const projections = dataFile('projections_season_players.json') as {
   team: string;
 }[];
 const dnaIds = new Set((dataFile('player_dna_profiles.json') as { profiles: { playerId: string }[] }).profiles.map((p) => p.playerId));
-const clutchIds = new Set(
-  (dataFile('clutch_leverage_metrics.json') as { profiles: { playerId: string }[] }).profiles.map((p) => p.playerId),
-);
-const spatialIds = new Set((dataFile('spatial_index.json') as { player_id: string }[]).map((s) => s.player_id));
 
 /** A player on one club with every section, and one with no play style profile (that section is left out). */
 const fullPlayer =
-  projections.find(
-    (p) => p.team !== 'MLB' && dnaIds.has(p.player_id) && clutchIds.has(p.player_id) && spatialIds.has(p.player_id),
-  ) ?? projections[0];
+  projections.find((p) => p.team !== 'MLB' && dnaIds.has(p.player_id)) ?? projections[0];
 const noDnaPlayer = projections.find((p) => !dnaIds.has(p.player_id));
 
 const panel = (page: Page) => page.getByTestId('detail-panel');
@@ -85,17 +79,22 @@ test.describe('player detail panel', () => {
     await expect(opener).toBeFocused();
   });
 
-  test('the Players table spray chart / strike zone button opens the panel at the spatial section', async ({ page }) => {
-    await page.goto('/players/', { waitUntil: 'networkidle' });
-    const row = page.getByTestId('players-row').first();
-    const id = await row.getAttribute('data-player-id');
-    await row.getByRole('button', { name: /^(Spray chart|Strike zone) for / }).click();
-    await expect(panel(page)).toHaveAttribute('data-detail-id', id!);
-    await expect(panel(page).getByTestId('player-section-spatial')).toBeVisible();
+  test('the clutch and spray chart figures are replaced by an under-construction note and never downloaded', async ({ page }) => {
+    const generated: string[] = [];
+    page.on('request', (r) => {
+      if (/clutch_leverage_metrics|spatial_index|\/data\/spatial\//.test(r.url())) generated.push(r.url());
+    });
+    await page.goto(`/players/?player=${fullPlayer.player_id}`, { waitUntil: 'networkidle' });
+    await waitForPlayerPanel(page, fullPlayer.player_id);
+    await expect(panel(page).getByTestId('player-figures-under-construction')).toBeVisible();
+    await page.goto('/clutch/', { waitUntil: 'networkidle' });
+    await expect(page.getByTestId('player-figures-under-construction')).toBeVisible();
+    await expect(page.locator('[data-player-open]')).toHaveCount(0);
+    expect(generated).toEqual([]);
   });
 
   test('a hub picker opens the panel instead of an inline card', async ({ page }) => {
-    for (const route of ['/player-dna/', '/clutch/']) {
+    for (const route of ['/player-dna/']) {
       await page.goto(route, { waitUntil: 'networkidle' });
       // No player card on load: the page shows the picker and the league chart only.
       await expect(panel(page)).toHaveCount(0);
@@ -118,7 +117,7 @@ test.describe('player detail panel', () => {
     await expect(panel(page)).toBeVisible();
     await expect(panel(page)).toHaveAttribute('data-detail-id', fullPlayer.player_id);
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText(fullPlayer.player_name);
-    for (const s of ['rating', 'dna', 'clutch', 'spatial']) {
+    for (const s of ['rating', 'dna']) {
       await expect(panel(page).getByTestId(`player-section-${s}`)).toBeVisible();
     }
     const teamLink = panel(page).getByTestId('player-team-link').getByRole('link');
@@ -172,7 +171,7 @@ test.describe('player detail panel', () => {
     await page.goto(`/players/?player=${fullPlayer.player_id}`, { waitUntil: 'networkidle' });
     await waitForPlayerPanel(page, fullPlayer.player_id);
     await expect(panel(page).getByTestId('player-panel')).toBeVisible();
-    await expect(panel(page).getByTestId('player-section-spatial').locator('svg').first()).toBeVisible();
+    await expect(panel(page).getByTestId('player-section-dna').locator('svg').first()).toBeVisible();
 
     const results = await new AxeBuilder({ page })
       .include('[data-testid="detail-panel"]')
@@ -195,7 +194,7 @@ test.describe('player detail panel', () => {
     await page.goto(`/players/?player=${fullPlayer.player_id}`, { waitUntil: 'networkidle' });
     await waitForPlayerPanel(page, fullPlayer.player_id);
     await expect(panel(page).getByTestId('player-panel')).toBeVisible();
-    await expect(panel(page).getByTestId('player-section-spatial').locator('svg').first()).toBeVisible();
+    await expect(panel(page).getByTestId('player-section-dna').locator('svg').first()).toBeVisible();
     await expect
       .poll(async () => {
         const b = await panel(page).boundingBox();
