@@ -292,7 +292,7 @@ try {
             # own letter on.
             $realRefresh = ${function:Invoke-LocalRefresh}
             $realGuard = ${function:Assert-ScheduledCheckoutSafety}
-            ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $true; Committed = $true } }
+            ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $true; Committed = $true; ModelReason = '1 newly final game(s)' } }
             ${function:Assert-ScheduledCheckoutSafety} = { }
             try {
                 foreach ($s in 'B', 'C') {
@@ -334,7 +334,7 @@ try {
                 Assert-That 'slot C, failed pipeline: still reported as the model refresh' ($out -match 'finished WITH FAILURES: nba-model-refresh\s') $out
 
                 # A slot that fails takes the real alert path and finds no webhook.
-                ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $false; Committed = $false } }
+                ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $false; Committed = $false; ModelReason = '' } }
                 $out = (Invoke-RefreshSlot -Slot B -Sports nba -SkipSync 6>&1 | Out-String)
                 Assert-That 'alerts: a forced slot failure finds no webhook to post to' ($out -match 'finished WITH FAILURES: nba' -and $out -match 'no Discord webhook configured') $out
                 Assert-That 'alerts: nothing was posted' ($script:posts -eq 0) "$script:posts post(s)"

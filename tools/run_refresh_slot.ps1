@@ -54,12 +54,29 @@
     its score on the site for hours while standings and playoff probabilities still
     described the world before the game.
 
-    So when a sport's refresh run COMMITS something (new finals were written),
-    and that sport is listed in $MODEL_REFRESH below, this script then runs
-    that sport's own daily pipeline and publish wrappers locally, the same
-    ones Task Scheduler runs for slot A, before dispatching the sync. A refresh
-    that found nothing new triggers nothing, so a quiet slot still takes
-    minutes. A slot with new NFL finals takes roughly 10-15 minutes longer.
+    So when a sport's refresh run reports NEWLY FINAL GAMES, and that sport is
+    listed in $MODEL_REFRESH below, this script then runs that sport's own
+    daily pipeline and publish wrappers locally, the same ones Task Scheduler
+    runs for slot A, before dispatching the sync. A slot with new NFL finals
+    takes roughly 10-15 minutes longer.
+
+    Changed files alone do not start it (NFL_analytics#547). They are still
+    committed, pushed and synced, but league leaders catching up or the
+    landing digest rolling to a new date used to start a full model refresh in
+    nights without a single new final. The number of new finals is read from
+    the "Newly completed games written: N" line every sport's refresh prints.
+    If that line is missing or unreadable, any changed file starts the model
+    refresh, as before, and the log says so. See Get-ModelRefreshReason.
+
+    STILL OWED. A model refresh that is due leaves a marker file,
+    <workspace>\.model-refresh-owed-<sport>, which is removed only after a
+    model refresh that succeeded. While it is there, every slot runs that
+    sport's model refresh even with no new final. Without it a failed refresh
+    would not be retried: its finals are already pushed, so the next slot
+    counts none. The marker sits beside .slot-running, outside every repo, so
+    it is never tracked, never dirties a checkout and survives a reboot. If it
+    cannot be read or written, the model refresh runs. To drop an owed refresh
+    by hand, delete the file.
 
     RE-APPLY AFTER THE MODEL REFRESH. The model refresh rebuilds the matchups
     JSON from scratch, and its rebuild only counts a game as completed once
@@ -297,6 +314,16 @@ $SLOT_MARKER    = Join-Path $WORKSPACE_ROOT '.slot-running'
 $ARCHIVE_MARKER = Join-Path $WORKSPACE_ROOT '.archive-running'
 $ARCHIVE_WAIT_MINUTES = 20
 
+# Finals a sport's refresh records but leaves out of its "Newly completed games
+# written: N" line: the file whose name in its "Files rewritten:" line means
+# one of them is new. Delete an entry once that sport's count covers them.
+#
+#   nfl: N counts the regular-season rows of matchups_current_week.json only.
+#        Playoff finals go to postseason.json, which the refresh rewrites only
+#        when a playoff game newly became final. See apply_results() and
+#        .rlr_refresh_postseason() in NFL_analytics tools/refresh_live_results.R.
+$UNCOUNTED_FINALS_FILE = @{ nfl = 'postseason.json' }
+
 # --- Helpers -------------------------------------------------------------
 
 function Get-LiveRunMarker {
@@ -450,13 +477,105 @@ function Get-RscriptPath {
     return ''
 }
 
+function Get-ModelRefreshReason {
+    <#
+        Why a sport's finished score refresh calls for a model refresh, or ''
+        when it does not. Output is what the refresh printed; FilesChanged
+        says whether it changed any listed file.
+
+        Anything this cannot read counts as a reason once files changed, so a
+        wording change in a sport repo costs an extra model refresh and never
+        silently stops them.
+
+        A corrected score is not a new final: every sport's refresh skips a
+        game that is already completed. The morning pipeline picks it up.
+    #>
+    param([string] $Sport, [string[]] $Output, [bool] $FilesChanged)
+
+    $counts = @($Output | Where-Object { $_ -match '^\s*Newly completed games written:' })
+    if ($counts.Count -ne 1 -or $counts[0] -notmatch ':\s*(\d{1,6})\s*$') {
+        if ($FilesChanged) { return 'count line of newly completed games missing or unreadable, and files changed' }
+        return ''
+    }
+    $n = [int] $Matches[1]
+    if ($n -gt 0) { return "$n newly final game(s)" }
+
+    $file = $UNCOUNTED_FINALS_FILE[$Sport]
+    if (-not $file -or -not $FilesChanged) { return '' }
+    $rewritten = @($Output | Where-Object { $_ -match '^\s*Files rewritten:\s*\S' })
+    if ($rewritten.Count -ne 1) {
+        return "`"Files rewritten`" line of the refresh missing or unreadable, and files changed"
+    }
+    $names = @(($rewritten[0] -replace '^\s*Files rewritten:', '') -split ',' | ForEach-Object { $_.Trim() })
+    if ($names -contains $file) { return "a final recorded in $file" }
+    return ''
+}
+
+function Get-OwedMarkerPath {
+    param([string] $Sport)
+    return (Join-Path $WORKSPACE_ROOT ".model-refresh-owed-$Sport")
+}
+
+function Get-OwedModelRefresh {
+    <#
+        Why this sport's model refresh is still owed, or '' when it is not.
+        Only "no such file" in a folder that can be written to means not owed:
+        if the marker cannot be looked up, or could not have been written by
+        an earlier slot, the answer is unknown and the refresh runs.
+    #>
+    param([string] $Sport)
+    $path = Get-OwedMarkerPath -Sport $Sport
+    try {
+        [void] [System.IO.File]::GetAttributes($path)
+        return 'an earlier model refresh is still owed'
+    }
+    catch {
+        $e = $_.Exception
+        if ($e.InnerException) { $e = $e.InnerException }
+        if ($e -isnot [System.IO.FileNotFoundException]) {
+            return "the owed marker cannot be read ($($e.Message))"
+        }
+    }
+    try {
+        [System.IO.File]::WriteAllText("$path.probe", '')
+        [System.IO.File]::Delete("$path.probe")
+    }
+    catch {
+        return "an owed marker could not have been written ($($_.Exception.Message))"
+    }
+    return ''
+}
+
+function Set-OwedModelRefresh {
+    <# The text is for people only; that the file exists is what counts. #>
+    param([string] $Sport, [string] $SlotName, [string] $Reason)
+    try {
+        $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+        [System.IO.File]::WriteAllText((Get-OwedMarkerPath -Sport $Sport), "$stamp slot-${SlotName}: $Reason")
+    }
+    catch {
+        Write-Step "  WARNING: could not write the $Sport owed marker: $($_.Exception.Message)"
+    }
+}
+
+function Clear-OwedModelRefresh {
+    param([string] $Sport)
+    try { [System.IO.File]::Delete((Get-OwedMarkerPath -Sport $Sport)) }
+    catch {
+        Write-Step "  WARNING: could not clear the $Sport owed marker, so the next slot refreshes again: $($_.Exception.Message)"
+    }
+}
+
 function Invoke-LocalRefresh {
     <#
         Runs one sport's tools/refresh_live_results.R in that sport's scratch
         worktree and pushes a commit if it wrote new results. Returns an object
-        with Ok (the refresh ran and anything it wrote is on origin/main) and
-        Committed (new results were pushed). Never throws for a sport-level
-        failure -- the caller decides whether one sport failing stops the slot.
+        with Ok (the refresh ran and anything it wrote is on origin/main),
+        Committed (changed files were pushed) and ModelReason (why the sport's
+        model refresh is due, '' when it is not; see Get-ModelRefreshReason).
+        ModelReason is also set when the push failed. Never throws for a
+        sport-level failure -- the caller decides whether one sport failing
+        stops the slot.
 
         The worktree is reset hard to origin/main first. That is safe here and
         nowhere else: it is this script's own scratch space, nothing else
@@ -475,7 +594,7 @@ function Invoke-LocalRefresh {
     $cfg     = $SPORT_REFRESH[$Sport]
     $repoDir = Join-Path $WORKSPACE_ROOT $cfg.Dir
     $wt      = Join-Path $REFRESH_WORKTREE_ROOT $Sport
-    $result  = [pscustomobject]@{ Ok = $false; Committed = $false }
+    $result  = [pscustomobject]@{ Ok = $false; Committed = $false; ModelReason = '' }
 
     if ($WhatIfOnly) {
         Write-Host "  would reset worktree '$wt' to origin/main of '$repoDir'"
@@ -522,9 +641,12 @@ function Invoke-LocalRefresh {
     $refreshArgs = @($cfg.Args)
     $renvBefore  = $env:RENV_CONFIG_AUTOLOADER_ENABLED
     $env:RENV_CONFIG_AUTOLOADER_ENABLED = 'FALSE'
+    $printed = New-Object System.Collections.Generic.List[string]
     Push-Location $wt
     try {
-        & $rscript 'tools/refresh_live_results.R' @refreshArgs | Out-Host
+        # Kept and still shown line by line, so the log reads as before.
+        & $rscript 'tools/refresh_live_results.R' @refreshArgs |
+            ForEach-Object { $printed.Add([string] $_); $_ } | Out-Host
         $rc = $LASTEXITCODE
     }
     finally {
@@ -536,9 +658,18 @@ function Invoke-LocalRefresh {
         return $result
     }
 
+    # NFL leaves a final in a week after its active week to its next full run.
+    foreach ($line in $printed) {
+        if ($line -match '^\s*Finals deferred\b.*:\s*(\d+)\s*$' -and $Matches[1] -notmatch '^0+$') {
+            Write-Step "  ${Sport}: $($Matches[1]) final(s) deferred to the morning run"
+        }
+    }
+
     $changed = & git -C $wt status --porcelain -- @($cfg.Paths)
-    if ([string]::IsNullOrWhiteSpace(($changed -join ''))) {
-        Write-Step "  ${Sport}: no newly finished games; nothing to commit"
+    $filesChanged = -not [string]::IsNullOrWhiteSpace(($changed -join ''))
+    $result.ModelReason = Get-ModelRefreshReason -Sport $Sport -Output $printed.ToArray() -FilesChanged $filesChanged
+    if (-not $filesChanged) {
+        Write-Step "  ${Sport}: no changed files; nothing to commit"
         $result.Ok = $true
         return $result
     }
@@ -996,7 +1127,7 @@ function Invoke-RefreshSlot {
     Write-Output "    sports:        $($plan.Sports -join ', ')"
     Write-Output "    refresh:       $(if ($HostedRefresh) { 'hosted workflow (-HostedRefresh)' } else { 'local, in ' + $REFRESH_WORKTREE_ROOT })"
     Write-Output "    publish:     $(if ($SkipSync) { 'NO (-SkipSync)' } else { 'yes, via ' + $SYNC_WORKFLOW })"
-    Write-Output "    model refresh: $(if ($SkipModelRefresh) { 'NO (-SkipModelRefresh)' } else { 'on new results, for ' + (@($MODEL_REFRESH.Keys) -join ', ') })"
+    Write-Output "    model refresh: $(if ($SkipModelRefresh) { 'NO (-SkipModelRefresh)' } else { 'on newly final games or when still owed, for ' + (@($MODEL_REFRESH.Keys) -join ', ') })"
     Write-Output "    git prompts:   off (#330): GIT_ASK_YESNO=$env:GIT_ASK_YESNO GIT_TERMINAL_PROMPT=$env:GIT_TERMINAL_PROMPT"
     if ($DryRun) { Write-Output "    MODE:          DRY RUN, nothing will be dispatched" }
     Write-Output ""
@@ -1006,7 +1137,7 @@ function Invoke-RefreshSlot {
     foreach ($sport in $plan.Sports) {
         $repo = $SPORT_REPOS[$sport]
         $wantsModel = (-not $SkipModelRefresh) -and $MODEL_REFRESH.Contains($sport)
-        $committed = $false
+        $reason = ''
 
         if ($HostedRefresh) {
             $headBefore = if ($wantsModel -and -not $DryRun) { Get-RemoteHead -Repo $repo } else { '' }
@@ -1016,48 +1147,60 @@ function Invoke-RefreshSlot {
                 -Workflow $REFRESH_WORKFLOW `
                 -WhatIfOnly:$DryRun
 
-            # The hosted refresh commits only when it wrote new finals, so a
-            # moved tip is the signal. Another push landing in the same minute
-            # would also move it; the cost of that false positive is one extra
-            # pipeline run.
+            # The hosted run's output is not read here, so there is no count
+            # of new finals: a moved tip is the signal. Any changed file or
+            # another push landing in the same minute also moves it; the cost
+            # of that false positive is one extra pipeline run.
             if ($ok -and $headBefore) {
                 $headAfter = Get-RemoteHead -Repo $repo
-                $committed = [bool] ($headAfter -and $headBefore -ne $headAfter)
+                if ($headAfter -and $headBefore -ne $headAfter) { $reason = 'the hosted refresh moved main' }
             }
         }
         else {
-            $refresh   = Invoke-LocalRefresh -Sport $sport -WhatIfOnly:$DryRun
-            $ok        = $refresh.Ok
-            $committed = $refresh.Committed
+            $refresh = Invoke-LocalRefresh -Sport $sport -WhatIfOnly:$DryRun
+            $ok      = $refresh.Ok
+            $reason  = $refresh.ModelReason
+        }
+
+        # Written before the model refresh starts, so a run that is killed
+        # half-way is owed too, and also when it cannot start in this slot
+        # (push failed, -SkipModelRefresh).
+        if ($reason -and $MODEL_REFRESH.Contains($sport)) {
+            Set-OwedModelRefresh -Sport $sport -SlotName $Slot -Reason $reason
         }
 
         if (-not $ok) { $failed += $sport; continue }
         if (-not $wantsModel) { continue }
 
         if ($DryRun) {
-            Write-Host "  if that refresh commits new results:"
+            $owed = Get-OwedModelRefresh -Sport $sport
+            if ($owed) { Write-Host "  whatever that refresh finds ($owed):" }
+            else { Write-Host "  if that refresh finds newly final games:" }
             [void] (Invoke-ModelRefresh -Sport $sport -WhatIfOnly)
             Write-Host "  then re-apply $sport live results after the model refresh (refresh_live_results.R again)"
             continue
         }
 
-        if ($committed) {
-            Write-Step "  $sport has new results; refreshing standings and playoff probabilities"
+        if (-not $reason) { $reason = Get-OwedModelRefresh -Sport $sport }
+        if ($reason) {
+            Write-Step "  ${sport}: $reason; refreshing standings and playoff probabilities"
             $modelOk = Invoke-ModelRefresh -Sport $sport -SlotName $Slot
-            if (-not $modelOk) {
+            if ($modelOk) { Clear-OwedModelRefresh -Sport $sport }
+            else {
                 $failed += if ($script:PublishBlocked) { "$sport-publish-blocked" } else { "$sport-model-refresh" }
             }
 
             # The model refresh rebuilds the matchups JSON from scratch and
             # drops the finals patched in above (see MODEL REFRESH ON NEW
             # RESULTS in the header), so patch them back in. Runs whether or
-            # not the model refresh succeeded; never re-runs the model refresh.
+            # not the model refresh succeeded; never re-runs the model refresh
+            # and never marks one as owed.
             Write-Step "  $sport re-applying live results after the model refresh"
             $reapply = Invoke-LocalRefresh -Sport $sport
             if (-not $reapply.Ok) { $failed += "$sport-reapply" }
         }
         else {
-            Write-Step "  $sport has no new results; model refresh not needed"
+            Write-Step "  ${sport}: no newly final games; model refresh skipped"
         }
     }
 
