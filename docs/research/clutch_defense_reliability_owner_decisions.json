@@ -1,0 +1,27 @@
+{
+  "issue": "kailot-harris/front-office#384",
+  "study": "docs/research/clutch_defense_reliability_study_results.json",
+  "note": "Owner decisions about what the site shows, kept apart from the study's own verdicts. A decision can only be stricter than the study. The builders read this file through ss_apply_owner_decisions() in R/standard_scores.R.",
+  "decisions": [
+    {
+      "key": "rimDfgDelta",
+      "figure": "Rim shooting allowed",
+      "date": "2027-01-01",
+      "study_status": "early_read",
+      "study_minimum": 1000,
+      "status": "hidden",
+      "minimum": null,
+      "reason": "It reached the early-read level only at the largest sample measured, and most of the study's other checks left it below that level."
+    },
+    {
+      "key": "versatilityScore",
+      "figure": "Versatility score",
+      "date": "2027-01-01",
+      "study_status": "early_read",
+      "study_minimum": 1000,
+      "status": "hidden",
+      "minimum": null,
+      "reason": "Much of its agreement comes from players being given a default position, and with all positions found by name it fell back below the early-read level at larger samples."
+    }
+  ]
+}

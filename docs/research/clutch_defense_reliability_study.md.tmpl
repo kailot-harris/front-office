@@ -1,0 +1,171 @@
+# Are WNBA clutch and defensive figures steady enough to rank players on? (front-office#{{settings.seed|%d}})
+
+Skill: {{settings.skill}}. Source commit: `{{audit.source_commit}}`. Rules commit: `{{audit.rules_commit}}`. Script: `tools/clutch_defense_reliability_study.R`, run {{run_date}}.
+
+Base: `origin/main`. Rules and three dated amendments: `docs/research/clutch_defense_reliability_rules.md`. Extends the leader-card study in `docs/research/leader_reliability_study.md`.
+
+## Answer
+
+**Study verdict:** {{counts.published|%d}} published figures: {{counts.rank|%d}} rank, {{counts.early|%d}} early read, {{counts.hidden|%d}} do not rank. No clutch or defensive figure is steady enough for a percentile and z-score yet.
+
+- **Early read: clutch points per game, from {{text.clutchPoints.minimum}} games played** ({{text.clutchPoints.at_minimum}} player-seasons). It fell short of the bar in {{text.clutchPoints.early_missed}} of resamples, and leaving out {{text.clutchPoints.lost_without}} drops it to "do not rank". Games with no clutch play count, with no points.
+- **Early read: opponents' shooting at the rim while she is on the floor, from {{text.rimDfgDelta.minimum}} rim shots** ({{text.rimDfgDelta.at_minimum}} players). **This one is fragile.** It clears the bar only at the largest sample, fell short in {{text.rimDfgDelta.early_missed}} of resamples, and most checks put it at "do not rank".
+- **Early read: shot-position mix (`versatilityScore`), from {{text.versatilityScore.minimum}} opponent shots.** **Also fragile.** With shooters' positions matched by name it is {{text.versatilityScore_named.at_minimum}} players, and that sets the status. It falls back under the bar at larger samples ({{named_late.a|%.2f}} and {{named_late.b|%.2f}}). The published form agrees more ({{text.versatilityScore.at_minimum}} players), but that is not a strength: the site gives many past shooters a default position, so the score largely records which seasons she played.
+- **Do not rank:** clutch shooting %, clutch points per attempt, rim attempts kept down, and defensive regularized plus-minus. None reached the early-read bar at any sample size.
+
+"Early read" means the site may show the figure greyed, with its sample count, and without a percentile.
+
+### Owner decision, {{owner.date}}
+
+Separate from the study's verdict above, which stays as measured. The owner chose not to show the two fragile figures as early reads:
+
+- **Rim shooting allowed: hidden.** {{owner.rimDfgDelta.reason}} ({{rim_checks.hidden|%d}} of {{rim_checks.run|%d}} checks put it at "do not rank".)
+- **Shot-position mix (`versatilityScore`): hidden.** {{owner.versatilityScore.reason}}
+- **Clutch points stay an early read** from {{text.clutchPoints.minimum}} games played.
+
+**Shown on the site after the decision:** {{shown.rank|%d}} rank, {{shown.early|%d}} early read, {{shown.hidden|%d}} hidden. The decision is in `docs/research/clutch_defense_reliability_owner_decisions.json`, and the site's builders read it from there.
+
+## Question
+
+Are a WNBA player's clutch and defensive figures steady enough to rank her on them?
+
+- **Primary:** the agreement (Pearson r) between two halves of a player's games, at n units in each half, and the first n that reaches each bar.
+- **Bars:** rank at r of {{settings.reference_bars.2|%.1f}} or more, early read from {{settings.reference_bars.1|%.1f}}, otherwise do not rank. The minimum shown is n per half, not twice n.
+- **Known before the rules were set:** the leader-card study had already hidden defensive plus-minus by single season; the matching NBA and NFL studies had hidden most clutch figures. No result from this study's own tables had been seen.
+
+## Data
+
+ESPN play-by-play and box scores (through the wehoop package) and WNBA Stats possession and shot files already held for the daily pipeline. Nothing was fetched. The script stops if a file is missing or its md5 differs from the rules file.
+
+- Regular seasons 2019 and 2021 to 2025 (WNBA teams only). 2020 (single-site season) and 2026 (the files stop in September) enter only in checks.
+- Clutch: {{data.clutch_plays|%d}} clutch plays by {{data.clutch_players|%d}} player-seasons, in {{rev.clutch_games|%d}} of the {{data.games|%d}} games read. Clutch time is the last five minutes of the fourth quarter or overtime with the score within five points.
+- Defense: {{data.possessions|%d}} possessions and {{data.shots|%d}} shots, {{data.rim_shots|%d}} of them ({{data.rim_share|%.0f}}%) at the rim.
+
+## Method
+
+Each player's games are put in order; odd games make one half and even games the other. Each half takes whole games until it holds n units. Defensive plus-minus differs: it is fitted on all games of each half, and a player counts at n if both halves hold at least n. Every figure uses that half's games only. Points with fewer than {{settings.min_players_per_point|%d}} players are left empty.
+
+- **Clutch figures** are tested by player-season, as the site publishes them. Clutch points are measured per game: at the same number of games, a total and a per-game figure order players the same way.
+- **Defensive figures** are career figures on the site (all seasons pooled), so the career figure is tested. The single-season form is a check.
+- **Position average removed.** Guards, forwards and centers have different averages, which alone would make the halves agree. The position average (and season average for clutch) is taken off each half first; the result without that step is a check.
+- **Second forms.** The site's clutch shooting figures count free throws as shots, and its shot-position mix uses a default position for shooters it cannot identify. Each was also measured in a corrected form, and the lower of the two results sets the status. The minimum is the first n at which both forms reached the bar.
+
+Intervals are percentile bootstrap at the usual ninety-five percent level, {{settings.n_boot|%d}} resamples of players (player-seasons for clutch), seed {{settings.seed|%d}}. The count is in the table.
+
+### Changes after the rules
+
+- **Amendment 1**, before any score: details of the script.
+- **Amendment 2**, after the first results: the rules did not say which minimum applies when the second form lowers a status. The later of the two is now used. This moved the `versatilityScore` minimum from {{stats.versatilityScore.primary_only_minimum|%d}} to {{text.versatilityScore.minimum}} shots; no status changed.
+- **Amendment 3**, after the results: one exploratory check (shots matched to the shooter's own team), which changes no status.
+
+## Verification
+
+- **Against production:** the study's tables were rebuilt as the site builds them and compared with the builders' own output: {{audit.production_check.clutch.players|%d}} clutch players, {{audit.production_check.defense.players|%d}} defensive players and {{audit.production_check.dRapm.players|%d}} plus-minus players, with no difference.
+- **Second derivation:** `tools/clutch_defense_reliability_second.R` recomputes {{second.figures|%d}} curve points from the raw files without the study's functions or saved tables. Largest difference {{second.largest_difference|%.4f}}; player counts differ at {{second.players_differ|%d}} points. Shared: the same raw files and the production ridge settings. A planted error was caught.
+- **Hand-check:** {{handcheck.read|%d}} of {{handcheck.drawn|%d}} drawn rows read ({{handcheck.plays|%d}} late-game plays and {{handcheck.shots|%d}} shots matched to possessions); {{handcheck.wrong|%d}} wrong. The reader was the agent session that ran the study, not a person and not an independent reader.
+- **Render check:** every figure here comes from the results file; `tools/clutch_defense_reliability_render.R --check` fails on a typed number, and its `--selftest` shows each check failing on a planted error.
+- **Independent review:** `docs/research/clutch_defense_reliability_review.md`.
+- **Look-ahead test and holdout:** not applicable; nothing is predicted.
+
+## Data quality
+
+- **Defenders missing:** {{data.possessions_short|%d}} of {{data.possessions|%d}} possessions ({{data.short_share|%.1f}}%) name fewer than five defenders. They are used with the defenders they name, except in defensive plus-minus, whose fit drops them.
+- **Free throws counted as shots:** the feed marks free throws as shooting plays, so the published clutch shooting % is a mix of free throws and field goals.
+- **Free-throw points:** the 2019 feed gives made free throws no points; the study counts one each.
+- **Shooter positions:** the site's player list covers 2026 only, and a shooter not on it is counted as a small forward. The position used differs from the box-score position for {{sc.site_position_differs|%d}} of {{sc.named_shooters_shots|%d}} shots ({{own.position_share|%.0f}}%).
+- **Own-team shots:** clocks are in whole seconds, so {{sc.shots_own_team|%d}} of {{sc.shots|%d}} shots ({{own.shot_share|%.1f}}%), and {{own.rim_share|%.1f}}% of rim shots, are matched to the neighbouring possession and counted against the shooter's own team.
+- **Player names:** {{audit.tables.player_matching.matched|%d}} of {{audit.tables.player_matching.players|%d}} players in the defensive files were matched to a box-score position. The others are left out of the curves.
+
+## Findings
+
+Columns with an interval read "r (interval) at n" or "n (r, interval; players)".
+
+| Figure | Counted in | Highest r | Players there | First n at early read | First n at rank | Final verdict |
+|---|---|---|---:|---|---|---|
+| Clutch points per game (`clutchPoints`) | games | {{text.clutchPoints.top}} | {{text.clutchPoints.top_players}} | {{text.clutchPoints.early}} | {{text.clutchPoints.ranked}} | {{text.clutchPoints.final}} |
+| Rim shooting allowed while on the floor (`rimDfgDelta`) | rim shots while on the floor | {{text.rimDfgDelta.top}} | {{text.rimDfgDelta.top_players}} | {{text.rimDfgDelta.early}} | {{text.rimDfgDelta.ranked}} | {{text.rimDfgDelta.final}} |
+| Shot-position mix, as published (`versatilityScore`) | opponent shots while on the floor | {{text.versatilityScore.top}} | {{text.versatilityScore.top_players}} | {{text.versatilityScore.early}} | {{text.versatilityScore.ranked}} | {{text.versatilityScore.final}} |
+| Shot-position mix, positions matched by name (second form) (`versatilityScore_named`) | opponent shots while on the floor | {{text.versatilityScore_named.top}} | {{text.versatilityScore_named.top_players}} | {{text.versatilityScore_named.early}} | {{text.versatilityScore_named.ranked}} | {{text.versatilityScore_named.final}} |
+| Rim attempts kept down (`rimDeterrenceIndex`) | defensive possessions | {{text.rimDeterrenceIndex.top}} | {{text.rimDeterrenceIndex.top_players}} | {{text.rimDeterrenceIndex.early}} | {{text.rimDeterrenceIndex.ranked}} | {{text.rimDeterrenceIndex.final}} |
+| Defensive regularized plus-minus (`dRapm`) | possessions per side | {{text.dRapm.top}} | {{text.dRapm.top_players}} | {{text.dRapm.early}} | {{text.dRapm.ranked}} | {{text.dRapm.final}} |
+| Clutch shooting %, as published (`clutchFgPct`) | shots and free throws in clutch time | {{text.clutchFgPct.top}} | {{text.clutchFgPct.top_players}} | {{text.clutchFgPct.early}} | {{text.clutchFgPct.ranked}} | {{text.clutchFgPct.final}} |
+| Clutch shooting %, field goals only (second form) (`clutchFgPct_fg`) | field-goal attempts in clutch time | {{text.clutchFgPct_fg.top}} | {{text.clutchFgPct_fg.top_players}} | {{text.clutchFgPct_fg.early}} | {{text.clutchFgPct_fg.ranked}} | {{text.clutchFgPct_fg.final}} |
+| Clutch points per attempt, as published (`clutchPpp`) | shots and free throws in clutch time | {{text.clutchPpp.top}} | {{text.clutchPpp.top_players}} | {{text.clutchPpp.early}} | {{text.clutchPpp.ranked}} | {{text.clutchPpp.final}} |
+| Clutch points per attempt, field goals only (second form) (`clutchPpp_fg`) | field-goal attempts in clutch time | {{text.clutchPpp_fg.top}} | {{text.clutchPpp_fg.top_players}} | {{text.clutchPpp_fg.early}} | {{text.clutchPpp_fg.ranked}} | {{text.clutchPpp_fg.final}} |
+
+The final verdict of a published figure is the lower of its two forms.
+
+### Checks
+
+Verdict under each change, with the highest r in brackets. "Not run" means the check does not apply.
+
+| Figure | Primary | Rest of games | Position average kept | Each season left out (range) | With 2020 | With 2026 | Single season | Centers / forwards / guards alone |
+|---|---|---|---|---|---|---|---|---|
+| `clutchPoints` | {{text.clutchPoints.verdict}} | {{text.clutchPoints.rest}} | {{text.clutchPoints.raw}} | {{text.clutchPoints.leave}} ({{text.clutchPoints.leave_range}}) | {{text.clutchPoints.with_2020}} | {{text.clutchPoints.with_2026}} | {{text.clutchPoints.season_alone}} | {{text.clutchPoints.c}} / {{text.clutchPoints.f}} / {{text.clutchPoints.g}} |
+| `rimDfgDelta` | {{text.rimDfgDelta.verdict}} | {{text.rimDfgDelta.rest}} | {{text.rimDfgDelta.raw}} | {{text.rimDfgDelta.leave}} ({{text.rimDfgDelta.leave_range}}) | {{text.rimDfgDelta.with_2020}} | {{text.rimDfgDelta.with_2026}} | {{text.rimDfgDelta.season_alone}} | {{text.rimDfgDelta.c}} / {{text.rimDfgDelta.f}} / {{text.rimDfgDelta.g}} |
+| `versatilityScore` | {{text.versatilityScore.verdict}} | {{text.versatilityScore.rest}} | {{text.versatilityScore.raw}} | {{text.versatilityScore.leave}} ({{text.versatilityScore.leave_range}}) | {{text.versatilityScore.with_2020}} | {{text.versatilityScore.with_2026}} | {{text.versatilityScore.season_alone}} | {{text.versatilityScore.c}} / {{text.versatilityScore.f}} / {{text.versatilityScore.g}} |
+| `versatilityScore_named` | {{text.versatilityScore_named.verdict}} | {{text.versatilityScore_named.rest}} | {{text.versatilityScore_named.raw}} | {{text.versatilityScore_named.leave}} ({{text.versatilityScore_named.leave_range}}) | {{text.versatilityScore_named.with_2020}} | {{text.versatilityScore_named.with_2026}} | {{text.versatilityScore_named.season_alone}} | {{text.versatilityScore_named.c}} / {{text.versatilityScore_named.f}} / {{text.versatilityScore_named.g}} |
+| `rimDeterrenceIndex` | {{text.rimDeterrenceIndex.verdict}} | {{text.rimDeterrenceIndex.rest}} | {{text.rimDeterrenceIndex.raw}} | {{text.rimDeterrenceIndex.leave}} ({{text.rimDeterrenceIndex.leave_range}}) | {{text.rimDeterrenceIndex.with_2020}} | {{text.rimDeterrenceIndex.with_2026}} | {{text.rimDeterrenceIndex.season_alone}} | {{text.rimDeterrenceIndex.c}} / {{text.rimDeterrenceIndex.f}} / {{text.rimDeterrenceIndex.g}} |
+| `dRapm` | {{text.dRapm.verdict}} | {{text.dRapm.rest}} | {{text.dRapm.raw}} | {{text.dRapm.leave}} ({{text.dRapm.leave_range}}) | {{text.dRapm.with_2020}} | {{text.dRapm.with_2026}} | {{text.dRapm.season_alone}} | {{text.dRapm.c}} / {{text.dRapm.f}} / {{text.dRapm.g}} |
+| `clutchFgPct` | {{text.clutchFgPct.verdict}} | {{text.clutchFgPct.rest}} | {{text.clutchFgPct.raw}} | {{text.clutchFgPct.leave}} ({{text.clutchFgPct.leave_range}}) | {{text.clutchFgPct.with_2020}} | {{text.clutchFgPct.with_2026}} | {{text.clutchFgPct.season_alone}} | {{text.clutchFgPct.c}} / {{text.clutchFgPct.f}} / {{text.clutchFgPct.g}} |
+| `clutchFgPct_fg` | {{text.clutchFgPct_fg.verdict}} | {{text.clutchFgPct_fg.rest}} | {{text.clutchFgPct_fg.raw}} | {{text.clutchFgPct_fg.leave}} ({{text.clutchFgPct_fg.leave_range}}) | {{text.clutchFgPct_fg.with_2020}} | {{text.clutchFgPct_fg.with_2026}} | {{text.clutchFgPct_fg.season_alone}} | {{text.clutchFgPct_fg.c}} / {{text.clutchFgPct_fg.f}} / {{text.clutchFgPct_fg.g}} |
+| `clutchPpp` | {{text.clutchPpp.verdict}} | {{text.clutchPpp.rest}} | {{text.clutchPpp.raw}} | {{text.clutchPpp.leave}} ({{text.clutchPpp.leave_range}}) | {{text.clutchPpp.with_2020}} | {{text.clutchPpp.with_2026}} | {{text.clutchPpp.season_alone}} | {{text.clutchPpp.c}} / {{text.clutchPpp.f}} / {{text.clutchPpp.g}} |
+| `clutchPpp_fg` | {{text.clutchPpp_fg.verdict}} | {{text.clutchPpp_fg.rest}} | {{text.clutchPpp_fg.raw}} | {{text.clutchPpp_fg.leave}} ({{text.clutchPpp_fg.leave_range}}) | {{text.clutchPpp_fg.with_2020}} | {{text.clutchPpp_fg.with_2026}} | {{text.clutchPpp_fg.season_alone}} | {{text.clutchPpp_fg.c}} / {{text.clutchPpp_fg.f}} / {{text.clutchPpp_fg.g}} |
+
+Checks that give another answer than the primary:
+
+- **Clutch points:** "do not rank" without {{text.clutchPoints.lost_without}}. All other checks agree.
+- **Rim shooting allowed:** "do not rank" for the rest of the games, with the position average kept, with 2020 or 2026 added, by single season, for each position alone, and without any one of {{text.rimDfgDelta.lost_without}}.
+- **Shot-position mix, as published:** "early read" for the rest of the games and without 2019; "do not rank" by single season and for centers alone.
+- **Shot-position mix, by name:** "do not rank" for the rest of the games, by single season, for centers alone, and without any one of {{text.versatilityScore_named.lost_without}}.
+- **Rim attempts kept down:** the site counts her missed games as off the floor. That form reaches {{stats.rimDeterrenceIndex.checks.site_team_totals.max_r|%.2f}}, also "do not rank".
+
+**Exploratory (not in the rules):** with own-team shots removed, rim shooting allowed falls from {{own.rim.study|%.3f}} to {{own.rim.without|%.3f}} at {{text.rimDfgDelta.minimum}} rim shots and would be "do not rank" (highest {{own.rim_top|%.3f}}). The shot-position mix barely moves ({{own.vers.study|%.3f}} to {{own.vers.without|%.3f}}; by name {{own.named.study|%.3f}} to {{own.named.without|%.3f}}).
+
+**Exploratory checks by the independent reviewer (not in the rules; no status changes).** Figures: `docs/research/clutch_defense_reliability_review_checks.json`.
+
+- **Rim shooting allowed, other ways to split the games:** over {{rev.rim_random.splits|%d}} random splits at {{text.rimDfgDelta.minimum}} rim shots the mean r is {{rev.rim_random.mean_r|%.2f}} (middle ninety percent {{rev.rim_random.lo|%.2f}} to {{rev.rim_random.hi|%.2f}}). Only {{rev.rim_random.share_reaching|%.0f}}% of them reach the early-read bar.
+- **Clutch points, other ways to split the games:** over {{rev.points_random.splits|%d}} random splits at {{text.clutchPoints.minimum}} games the mean r is {{rev.points_random.mean_r|%.2f}} (range {{rev.points_random.lo|%.2f}} to {{rev.points_random.hi|%.2f}}), and {{rev.points_random.share_reaching|%.0f}}% reach the bar.
+- **Shot-position mix, default positions:** the default covers {{rev.default_position.share_first_season|%.0f}}% of shots in 2019 and {{rev.default_position.share_last_season|%.0f}}% in 2025. A player's share of such shots has a split-half r of {{rev.default_position.split_half_r|%.2f}} and a correlation of {{rev.default_position.correlation_with_score|%.2f}} with the published score. With it removed, the published form falls from {{rev.default_position.score_r|%.2f}} to {{rev.default_position.score_r_after_removal|%.2f}}.
+- **Shot-position mix, seasons played:** with the league's shooter mix of her seasons removed, r is {{rev.season_mix.published_r|%.2f}} as published and {{rev.season_mix.named_r|%.2f}} by name, both "do not rank".
+
+### Detail
+
+Spearman-Brown is the agreement expected from both halves together; it does not set a status.
+
+| Figure | Spearman-Brown at the highest r | Largest n (players) | Interval of first n at early read | Resamples short of early read | Halves with no figure |
+|---|---:|---|---|---:|---:|
+| `clutchPoints` | {{text.clutchPoints.top_sb}} | {{text.clutchPoints.last}} | {{text.clutchPoints.early_interval}} | {{text.clutchPoints.early_missed}} | {{text.clutchPoints.missing}} |
+| `rimDfgDelta` | {{text.rimDfgDelta.top_sb}} | {{text.rimDfgDelta.last}} | {{text.rimDfgDelta.early_interval}} | {{text.rimDfgDelta.early_missed}} | {{text.rimDfgDelta.missing}} |
+| `versatilityScore` | {{text.versatilityScore.top_sb}} | {{text.versatilityScore.last}} | {{text.versatilityScore.early_interval}} | {{text.versatilityScore.early_missed}} | {{text.versatilityScore.missing}} |
+| `versatilityScore_named` | {{text.versatilityScore_named.top_sb}} | {{text.versatilityScore_named.last}} | {{text.versatilityScore_named.early_interval}} | {{text.versatilityScore_named.early_missed}} | {{text.versatilityScore_named.missing}} |
+| `rimDeterrenceIndex` | {{text.rimDeterrenceIndex.top_sb}} | {{text.rimDeterrenceIndex.last}} | {{text.rimDeterrenceIndex.early_interval}} | {{text.rimDeterrenceIndex.early_missed}} | {{text.rimDeterrenceIndex.missing}} |
+| `dRapm` | {{text.dRapm.top_sb}} | {{text.dRapm.last}} | {{text.dRapm.early_interval}} | {{text.dRapm.early_missed}} | {{text.dRapm.missing}} |
+| `clutchFgPct` | {{text.clutchFgPct.top_sb}} | {{text.clutchFgPct.last}} | {{text.clutchFgPct.early_interval}} | {{text.clutchFgPct.early_missed}} | {{text.clutchFgPct.missing}} |
+| `clutchFgPct_fg` | {{text.clutchFgPct_fg.top_sb}} | {{text.clutchFgPct_fg.last}} | {{text.clutchFgPct_fg.early_interval}} | {{text.clutchFgPct_fg.early_missed}} | {{text.clutchFgPct_fg.missing}} |
+| `clutchPpp` | {{text.clutchPpp.top_sb}} | {{text.clutchPpp.last}} | {{text.clutchPpp.early_interval}} | {{text.clutchPpp.early_missed}} | {{text.clutchPpp.missing}} |
+| `clutchPpp_fg` | {{text.clutchPpp_fg.top_sb}} | {{text.clutchPpp_fg.last}} | {{text.clutchPpp_fg.early_interval}} | {{text.clutchPpp_fg.early_missed}} | {{text.clutchPpp_fg.missing}} |
+
+## What could be shown
+
+- Clutch points as an early read, greyed, with the sample count. The two fragile defensive figures stay hidden by the owner decision above. Neither page has a score view today.
+- A clutch-points early read needs the number of games played per player, which that page's data does not hold yet. It should show points per game; the page now shows a season total.
+
+## Limits
+
+- "While on the floor" describes five players together. It does not show what one defender did.
+- The defensive results are for career samples. By single season none of the three shot-based figures reaches a bar.
+- A player appears in several seasons of the clutch figures, so those intervals may be a little narrow.
+- The checks for one position alone end below {{text.rimDfgDelta.minimum}} rim shots, where the full group first reaches the bar, so they could not have confirmed it.
+- Few players reach the largest defensive samples, and they are long-serving regulars.
+
+## Not checked
+
+- No person or independent reader has read the hand-check sample; the session that ran the study did.
+- Whether names in the defensive files were matched to the right player beyond the site's own list, which agrees for {{audit.tables.player_matching.agree|%d}} of {{audit.tables.player_matching.also_in_crosswalk|%d}} shared players.
+- The playoffs.
+- Fabrication guard: {{runs.guard.violations|%d}} violations. {{runs.guard.allowed|%d}} hits in the study script, all seeded draws that write no site data, are covered by an owner-approved entry in the front-office list. Files under `docs/research` are not scanned by it.
+
+## Reproduce
+
+`Rscript tools/clutch_defense_reliability_study.R` from the repo root. `CDR_ROOT` points at the folder that holds the data; `CDR_N_BOOT` shrinks the resamples for a smoke run.

@@ -50,6 +50,7 @@ RUN_TESTS_DIR <- c(
   "tests/test_player_leaders_standard_scores.R",
   "tests/test_projection_standard_scores.R",
   "tests/test_clutch_defense_standard_scores.R",
+  "tests/test_clutch_defense_reliability.R",  # front-office#384 study helpers (synthetic data, no cache)
   "tests/test_live_wp.R",
   "tests/test_wpa.R",
   "tests/test_flow_athlete_check.R",   # WNBA#421 flow athlete id guard (temp folders only)

@@ -44,8 +44,8 @@ export interface DefensiveProfile {
   /** Sample size of opponent attempts tracked */
   matchupSample: number;
   matchupDist: MatchupDist;
-  // ZS-1 percentile and z fields (front-office#384). pending_335 today (no WNBA
-  // defensive split-half study), so always null. Block:
+  // ZS-1 percentile and z fields (front-office#384). No defense stat
+  // is ranked (all are hidden), so always null. Block:
   // defensive_metrics.standard_scores.json.
   dRapmPercentileLeague?: number | null;
   dRapmZLeague?: number | null;

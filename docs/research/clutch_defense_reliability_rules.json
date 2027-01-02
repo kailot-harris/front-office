@@ -1,0 +1,259 @@
+{
+  "name": "clutch_defense_reliability",
+  "skill": "stat-study v1.3",
+  "issue": 384,
+  "issue_repo": "kailot-harris/front-office",
+  "seed": 384,
+  "date": "2027-01-01",
+  "base": "origin/main 7f43abd27c62f1fcc0486f3449d0aee21394896a",
+  "question": "Are a WNBA player's clutch and defensive figures steady enough to rank her on them?",
+  "unit": "clutch figures: player-season; defensive figures: player, over all seasons pooled, as the site publishes them",
+  "population": "WNBA regular season, WNBA teams only (no exhibition teams)",
+  "seasons": [
+    2019,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "season_left_out": "2020 (bubble season), added back in one check",
+  "season_in_progress": "2026 (the file stops on 2026-09-12), added in one check",
+  "halves": "Games in date order (defensive files have no date: game id order); odd = half A, even = half B, counted over the games in which the player has a row in the table. Each half is walked in whole games until its cumulative units reach n. Defensive RAPM: the league's games are numbered in game id order, one ridge fit on the odd and one on the even games, and n is the smallest of the player's four offensive and defensive possession counts.",
+  "primary": "Split-half Pearson r by n units per half after subtracting the position-group mean (G, F, C; and season for player-seasons) from each half, and the first grid value at which it reaches each bar",
+  "secondary": [
+    "plain r without centring",
+    "rest-of-sample r (first n units against the remaining games)",
+    "Spearman-Brown figure at 2n",
+    "defensive figures by player-season",
+    "the two field-goal-only clutch figures",
+    "versatility with shooter positions matched by name"
+  ],
+  "checks": [
+    "uncentred r",
+    "rest of sample",
+    "each season left out in turn",
+    "2020 added",
+    "2026 to date added",
+    "each position alone",
+    "player-season form of the three shot-based defensive figures",
+    "rim deterrence with the site's own team totals (team games she missed count as off the floor)"
+  ],
+  "status_rules": [
+    "The primary curve gives the status and the minimum.",
+    "clutchFgPct and clutchPpp: ranked or early read only if the field-goal-only figure also reaches that bar; otherwise the lower of the two.",
+    "rimDeterrenceIndex: the lower status of the primary and the site-total form.",
+    "versatilityScore: the lower status of the published and the name-matched form.",
+    "Other checks are reported and do not change a status; one that gives a different status is named."
+  ],
+  "blocks": "player-season (clutch), player (defense)",
+  "smallest_difference": "n/a (reliability study)",
+  "n_boot": 1000,
+  "min_players_per_point": 30,
+  "known_scores": [
+    "leader_reliability_study_results.json (issue 267): field-goal % r 0.56 at 100 attempts, 3-point % 0.04 at 50, defensive RAPM by single season r 0.14 to 0.18 up to 500 possessions per side and 0.31 at 1,000 (hidden)",
+    "NBA study front-office#383: clutch efficiency figures hidden (highest r 0.15 to 0.48), versatility hidden (0.37)",
+    "NFL study front-office#386: clutch figures hidden",
+    "No figure from this study's own tables has been seen; row counts, missing values and box-score agreement have"
+  ],
+  "grids": {
+    "clutch_attempts": [
+      3,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40
+    ],
+    "clutch_fga": [
+      3,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30
+    ],
+    "games": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ],
+    "rim_shots": [
+      10,
+      25,
+      50,
+      100,
+      150,
+      200,
+      300,
+      400,
+      500,
+      600,
+      800,
+      1000
+    ],
+    "defensive_possessions": [
+      100,
+      250,
+      500,
+      750,
+      1000,
+      1500,
+      2000,
+      2500,
+      3000,
+      4000,
+      5000
+    ],
+    "defended_shots": [
+      20,
+      50,
+      100,
+      250,
+      500,
+      750,
+      1000,
+      1500,
+      2000,
+      2500,
+      3000,
+      4000
+    ],
+    "possessions_per_side": [
+      50,
+      100,
+      250,
+      500,
+      750,
+      1000,
+      1500,
+      2000,
+      2500,
+      3000,
+      3500,
+      4000
+    ]
+  },
+  "bars": {
+    "ranked": 0.7,
+    "early_read": 0.5,
+    "rule": "first grid value of n per half at which the primary r reaches the bar; below 0.5 everywhere = hidden"
+  },
+  "stats": [
+    {
+      "key": "clutchFgPct",
+      "label": "Clutch field-goal %",
+      "grid": "clutch_attempts",
+      "table": "clutch",
+      "definition": "as published: made shooting plays / shooting plays x 100 in clutch time; the feed counts free throws as shooting plays"
+    },
+    {
+      "key": "clutchPpp",
+      "label": "Clutch points per attempt",
+      "grid": "clutch_attempts",
+      "table": "clutch",
+      "definition": "as published: points / shooting plays in clutch time, free throws included in both"
+    },
+    {
+      "key": "clutchPoints",
+      "label": "Clutch points",
+      "grid": "games",
+      "table": "clutch",
+      "definition": "clutch points per game played (at a fixed number of games a total and a per-game figure order players the same way)"
+    },
+    {
+      "key": "clutchFgPct_fg",
+      "label": "Clutch field-goal %, field goals only",
+      "grid": "clutch_fga",
+      "table": "clutch",
+      "definition": "made field goals / field-goal attempts x 100; free throws left out"
+    },
+    {
+      "key": "clutchPpp_fg",
+      "label": "Clutch points per attempt, field goals only",
+      "grid": "clutch_fga",
+      "table": "clutch",
+      "definition": "points on field goals / field-goal attempts; free throws left out"
+    },
+    {
+      "key": "rimDfgDelta",
+      "label": "Rim field-goal % allowed vs league",
+      "grid": "rim_shots",
+      "table": "defense",
+      "definition": "made / attempted shots of 4 feet or less while on the floor x 100, minus the league figure (a constant)"
+    },
+    {
+      "key": "rimDeterrenceIndex",
+      "label": "Rim deterrence index",
+      "grid": "defensive_possessions",
+      "table": "defense",
+      "definition": "max(0, team rim attempts per 100 possessions with him off the floor minus the same with him on), same half's games"
+    },
+    {
+      "key": "versatilityScore",
+      "label": "Versatility score",
+      "grid": "defended_shots",
+      "table": "defense",
+      "definition": "entropy of the shooter-position shares of shots taken while on the floor / log 5 x 100; shooter positions as published (a shooter missing from the id crosswalk counts as SF)"
+    },
+    {
+      "key": "versatilityScore_named",
+      "label": "Versatility score, all shooters' positions found by name",
+      "grid": "defended_shots",
+      "table": "defense",
+      "definition": "the same with shooter positions matched by player name instead of the crosswalk; shooters without a match left out"
+    },
+    {
+      "key": "dRapm",
+      "label": "Defensive RAPM",
+      "grid": "possessions_per_side",
+      "table": "rapm",
+      "definition": "defensive coefficient x -100 of the production ridge fit, fitted on each half's games"
+    }
+  ],
+  "clutch_window": "fourth quarter or overtime, 5:00 or less on the clock, score within 5 after the play (as build_clutch_dataset.R)",
+  "points_rule": "a made free throw = 1 point, another made shot = score_value (the 2019 feed gives made free throws a score_value of 0)",
+  "rehearsal": "Synthetic tables (tests/test_clutch_defense_reliability.R) and a walk through the script with every measured total replaced by random numbers, kept outside the repository",
+  "source": {
+    "name": "ESPN play-by-play and box scores through wehoop; WNBA Stats possessions and shots",
+    "permission": "files already held for the daily pipeline; nothing fetched"
+  },
+  "data_files": [
+    {
+      "file": "audit/review-494/base/wnba/cache/wnba_espn_pbp_cache.rds",
+      "bytes": 29794411,
+      "md5": "47e2f33199e1b081ea00e4ac5f5064fc"
+    },
+    {
+      "file": "audit/review-494/base/wnba/cache/wnba_pbp_cache.rds",
+      "bytes": 3482855,
+      "md5": "549ae3850a1da733724d618abe429bfd"
+    },
+    {
+      "file": "audit/review-494/base/wnba/cache/wnba_shots_cache.rds",
+      "bytes": 5355377,
+      "md5": "25349e1d3bf88608e780277a9ce5c18b"
+    },
+    {
+      "file": "audit/review-494/base/wnba/cache/player_box_scores_cache.rds",
+      "bytes": 1107649,
+      "md5": "5a8ff04a3a1c51fa19c6175d9fc2631b"
+    },
+    {
+      "file": "audit/review-494/base/wnba/cache/player_id_crosswalk.rds",
+      "bytes": 8885,
+      "md5": "df496e57a3b9fc3bc93c02e9b1182a0d"
+    }
+  ]
+}

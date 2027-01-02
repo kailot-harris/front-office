@@ -200,6 +200,18 @@ export type StandardScoreMethodRow = SharedStandardScoreMethodRow<'leaders' | 'p
 
 const methodRow = standardScoreMethodRow;
 
+/** One entry of docs/research/clutch_defense_reliability_owner_decisions.json: a stat shown more strictly than its study allows. */
+export interface StandardScoreOwnerDecision {
+  key: string;
+  date: string;
+  study_status: 'ranked' | 'early_read';
+  status: 'ranked' | 'early_read' | 'hidden';
+  reason: string;
+}
+
+/** Both columns for a stat a decision hides; its study did reach a level, so "None reached" would be wrong. */
+export const HIDDEN_BY_DECISION_TEXT = 'Hidden by decision';
+
 /** Labels for the Clutch and Defense stats (clutch_leverage_metrics / defensive_metrics). */
 export const PROFILE_STAT_LABELS: Record<string, string> = {
   clutchFgPct: 'Clutch field-goal %',
@@ -219,9 +231,14 @@ export const PROFILE_STAT_LABELS: Record<string, string> = {
 export function standardScoreMethodRows(
   leaders: { cards: Pick<LeaderCard, 'key' | 'label' | 'unit_label'>[]; block: StandardScoresBlock | null } | null,
   projections: StandardScoresBlock | null,
-  profiles: { clutch?: StandardScoresBlock | null; defense?: StandardScoresBlock | null } = {},
+  profiles: {
+    clutch?: StandardScoresBlock | null;
+    defense?: StandardScoresBlock | null;
+    decisions?: StandardScoreOwnerDecision[];
+  } = {},
 ): StandardScoreMethodRow[] {
   const rows: StandardScoreMethodRow[] = [];
+  const hiddenByDecision = new Set((profiles.decisions ?? []).filter((d) => d.status === 'hidden').map((d) => d.key));
   if (leaders?.block?.stats) {
     const cards = new Map(leaders.cards.map((c) => [c.key, c]));
     const ordered = [
@@ -243,7 +260,12 @@ export function standardScoreMethodRows(
     const block = profiles[source];
     if (!block?.stats) continue;
     for (const [key, meta] of Object.entries(block.stats)) {
-      rows.push(methodRow(key, PROFILE_STAT_LABELS[key] ?? key, meta, source, null));
+      const row = methodRow(key, PROFILE_STAT_LABELS[key] ?? key, meta, source, null);
+      rows.push(
+        meta.status === 'hidden' && hiddenByDecision.has(key)
+          ? { ...row, statusText: HIDDEN_BY_DECISION_TEXT, minimumText: HIDDEN_BY_DECISION_TEXT }
+          : row,
+      );
     }
   }
   return rows;

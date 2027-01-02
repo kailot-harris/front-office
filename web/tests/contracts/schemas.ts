@@ -496,7 +496,7 @@ export const ClutchProfileSchema = z
     clutchFgPct: pct.nullable(),
     clutchScoringPlays: z.number().int().min(0).nullable(),
     clutchPpp: finiteNumber.min(0).nullable(),
-    // ZS-1 fields (front-office#384); pending_335 today, so null.
+    // ZS-1 fields (front-office#384); none is ranked today, so null.
     clutchFgPctPercentileLeague: ssPercentile.optional(),
     clutchFgPctZLeague: ssZ.optional(),
     clutchFgPctPercentilePosition: ssPercentile.optional(),
@@ -592,7 +592,7 @@ export const DefensiveProfileSchema = z
         cPct: pct,
       })
       .strict(),
-    // ZS-1 fields (front-office#384); pending_335 today, so null.
+    // ZS-1 fields (front-office#384); none is ranked today, so null.
     dRapmPercentileLeague: ssPercentile.optional(),
     dRapmZLeague: ssZ.optional(),
     dRapmPercentilePosition: ssPercentile.optional(),
