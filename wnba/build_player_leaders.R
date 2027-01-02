@@ -4,7 +4,9 @@
 # Writes web/public/data/player_leaders.json, read by the leaders panel at the
 # top of /players. One card per stat, grouped as scoring, shooting, playmaking,
 # rebounding, defense and impact; each card carries the top 10 for All, Guards,
-# Forwards and Centers, its own through date and a noise-note flag.
+# Forwards and Centers, its own through date and a noise-note flag. Each ranked
+# card also lists every qualified player (`views`, rows that index the `players`
+# table; WNBA_analytics#426), in the shape NBA publishes.
 #
 # INPUTS (real caches only; a missing box-score input stops the stage):
 #   cache/player_box_scores_cache.rds  player box scores (filtered to season)
@@ -527,6 +529,67 @@ pl_rank_rows <- function(df, lower_is_better) {
 # One standard-score field of row i (NA, written as null, when absent).
 .pl_ss_num <- function(df, col, i) if (col %in% names(df)) df[[col]][i] else NA_real_
 
+# ------------------------------------------------------------------------------
+# Every qualified player of a ranked card (WNBA_analytics#426)
+# ------------------------------------------------------------------------------
+# One view is enough: the position lists use the same minimum and percentile pool
+# as the overall list, so a page filters the rows by position_group.
+PL_VIEW_KEY <- "all.all.all"
+PL_PLAYER_FIELDS <- c("player_id", "player", "team", "position", "position_group")
+PL_VIEW_ROW_FIELDS <- c("p", "rank", "value", "sample", "required",
+                        "percentile_position", "z_position", "percentile_league", "z_league")
+
+# A card's qualified players, rounded as in the top 10 (.pl_leader_list).
+.pl_qualified <- function(q) {
+  out <- data.frame(q[PL_PLAYER_FIELDS], rank = as.numeric(q$rank), value = .pl_round(q$value),
+                    sample = .pl_round(q$sample, 1L), required = .pl_round(q$required, 1L), stringsAsFactors = FALSE)
+  out[PL_SS_ROW_FIELDS] <- q[PL_SS_ROW_FIELDS]
+  out
+}
+
+# Move each card's `qualified` frame into `views`, with one shared player table.
+pl_pack_views <- function(cards) {
+  all_rows <- do.call(rbind, lapply(unname(cards), function(cd) cd[["qualified"]][PL_PLAYER_FIELDS]))
+  tab <- NULL  # no ranked card: an empty table
+  if (!is.null(all_rows)) {
+    tab <- all_rows[!duplicated(all_rows$player_id), , drop = FALSE]
+    tab <- tab[order(tab$player_id, method = "radix"), , drop = FALSE]
+  }
+  for (i in seq_along(cards)) {
+    q <- cards[[i]][["qualified"]]  # [[ ]]: $ would also match qualified_count
+    cards[[i]]$qualified <- NULL
+    if (is.null(q)) next
+    q$p <- match(q$player_id, tab$player_id) - 1
+    m <- as.matrix(q[PL_VIEW_ROW_FIELDS])
+    cards[[i]]$views <- stats::setNames(
+      list(list(count = nrow(q), rows = lapply(seq_len(nrow(q)), function(r) unname(m[r, ])))), PL_VIEW_KEY)
+  }
+  list(cards = cards, players = list(fields = PL_PLAYER_FIELDS,
+    rows = lapply(seq_len(NROW(tab)), function(r) unlist(tab[r, ], use.names = FALSE))))
+}
+
+# Turn a published card's rows back into `qualified`, so a copied card is packed
+# again with the new player table.
+pl_unpack_views <- function(card, players) {
+  rows <- card$views[[PL_VIEW_KEY]]$rows
+  if (is.null(rows)) return(card)
+  card$views <- NULL
+  num <- function(i) vapply(rows, function(r) if (is.null(r[[i]])) NA_real_ else as.numeric(r[[i]]), NA_real_)
+  m <- lapply(seq_along(PL_VIEW_ROW_FIELDS), num)
+  who <- players$rows[m[[1]] + 1]
+  txt <- function(i) vapply(who, function(r) if (is.null(r[[i]])) NA_character_ else as.character(r[[i]]), NA_character_)
+  q <- c(lapply(seq_along(PL_PLAYER_FIELDS), txt), m[-1])
+  card$qualified <- as.data.frame(stats::setNames(q, c(PL_PLAYER_FIELDS, PL_VIEW_ROW_FIELDS[-1])), stringsAsFactors = FALSE)
+  card
+}
+
+# The impact cards of a published payload, ready to pass back to pl_build_payload().
+pl_copied_impact <- function(payload) {
+  impact <- Filter(function(cd) identical(cd$group, "impact"), payload$cards)
+  names(impact) <- vapply(impact, `[[`, "", "key")
+  lapply(impact, pl_unpack_views, payload$players)
+}
+
 # Assemble a card from a candidate frame (player_id, player, team, position,
 # value, sample, team_games_played) for stat `st`.
 pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
@@ -572,6 +635,8 @@ pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
               format(minimum, big.mark = ","), PL_UNIT_LABELS[[st$unit]],
               if (is.na(floor_min)) "" else sprintf(" and %s minutes", format(floor_min, big.mark = ",")))),
     candidates = nrow(cand), qualified_count = counts, leaders = leaders,
+    # Internal: pl_build_payload packs these rows into `views`.
+    qualified = if (identical(ss$meta$status, "ranked")) .pl_qualified(q),
     # Internal: this card's standard_scores block entry; pl_build_payload moves
     # it into the block and drops it from the card.
     ss_meta = ss$meta)
@@ -718,7 +783,11 @@ pl_methods <- function() {
     study_source_commit = LEADERS_STUDY_SOURCE_COMMIT,
     base_games = LEADERS_FULL_SEASON_GAMES,
     minimums = unname(mins),
-    nulls = "Values that cannot be supported are null with a reason; nothing is imputed or synthesised.")
+    nulls = "Values that cannot be supported are null with a reason; nothing is imputed or synthesised.",
+    qualified_rows = paste0("Each ranked card also lists every player who meets the card's own minimum, not only the top 10 ",
+      "(WNBA_analytics#426): views, one array per player in the order ", paste(PL_VIEW_ROW_FIELDS, collapse = ", "),
+      ", where p is the player's place in the players table, counted from 0. A player past the percentile minimum ",
+      "but short of the card's own minimum counts in the percentiles and has no row."))
 }
 
 .pl_cols <- function(df) lapply(as.list(df), function(x) I(if (is.numeric(x)) round(x, 4) else x))
@@ -733,6 +802,7 @@ pl_build_payload <- function(totals, team_games, game_ids, impact_cards, sources
   cards <- unname(all_cards[order_keys[order_keys %in% names(all_cards)]])
   ss_block <- pl_standard_scores_block(cards, as.character(season), prev_standard_scores)
   cards <- lapply(cards, function(cd) { cd$ss_meta <- NULL; pl_ss_fill_rows(cd) })
+  packed <- pl_pack_views(cards)
   tg <- team_games[order(team_games$team), , drop = FALSE]
   list(
     schema_version = PL_SCHEMA_VERSION,
@@ -741,7 +811,7 @@ pl_build_payload <- function(totals, team_games, game_ids, impact_cards, sources
     through_date = through,
     position_filters = lapply(PL_POSITIONS, function(p) list(key = p, label = PL_POSITION_LABELS[[p]])),
     groups = PL_GROUPS,
-    cards = cards,
+    cards = packed$cards,
     methods = pl_methods(),
     sources = sources,
     season_totals = list(
@@ -750,6 +820,7 @@ pl_build_payload <- function(totals, team_games, game_ids, impact_cards, sources
       game_ids = I(sort(unique(as.character(game_ids)))),
       team_games = .pl_cols(tg),
       players = .pl_cols(totals[order(totals$player_id), , drop = FALSE])),
+    players = packed$players,
     standard_scores = ss_block)
 }
 
@@ -889,8 +960,7 @@ pl_refresh_leaders <- function(path, matchups, fetch_summary = pl_espn_fetch_sum
   g <- do.call(rbind, batches)
   players <- pl_add_games(tot$players, g)
   team_games <- pl_add_team_games(tot$team_games, do.call(rbind, teams))
-  impact <- Filter(function(cd) identical(cd$group, "impact"), payload$cards)
-  names(impact) <- vapply(impact, `[[`, "", "key")
+  impact <- pl_copied_impact(payload)
   sources <- payload$sources
   sources$evening_refresh <- sprintf("%d game(s) added from ESPN's public game summary by tools/refresh_live_results.R", length(batches))
   season <- suppressWarnings(as.integer(payload$season))

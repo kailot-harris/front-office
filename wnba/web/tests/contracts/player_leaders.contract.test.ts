@@ -15,6 +15,7 @@ import path from 'path';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { DATA_DIR } from '../helpers/datasets';
+import { LEADER_VIEW_ROW_FIELDS, type LeaderCard, type PlayerLeadersPayload } from '../../lib/playerLeadersTypes';
 
 const FILE = path.join(DATA_DIR, 'player_leaders.json');
 const RAW = fs.readFileSync(FILE, 'utf-8');
@@ -83,6 +84,45 @@ const StandardScoreStatSchema = z
   })
   .strict();
 
+const percentile = z.number().gt(0).lt(100).nullable();
+const zScore = z.number().finite().nullable();
+
+// Every qualified player of a ranked card (WNBA_analytics#426), in LEADER_VIEW_ROW_FIELDS order.
+const ViewRowSchema = z.tuple([
+  z.number().int().min(0),
+  z.number().int().min(1),
+  z.number().finite(),
+  z.number().nonnegative(),
+  z.number().nonnegative(),
+  percentile,
+  zScore,
+  percentile,
+  zScore,
+]);
+const ViewsSchema = z
+  .object({ 'all.all.all': z.object({ count: z.number().int().min(0), rows: z.array(ViewRowSchema) }).strict() })
+  .strict();
+const PlayerTableSchema = z
+  .object({
+    fields: z.tuple([
+      z.literal('player_id'),
+      z.literal('player'),
+      z.literal('team'),
+      z.literal('position'),
+      z.literal('position_group'),
+    ]),
+    rows: z.array(
+      z.tuple([
+        z.string().min(1),
+        z.string().min(1),
+        z.string().min(2),
+        z.string().nullable(),
+        z.enum(['G', 'F', 'C']).nullable(),
+      ]),
+    ),
+  })
+  .strict();
+
 const CardSchema = z
   .object({
     key: z.string(),
@@ -107,6 +147,7 @@ const CardSchema = z
     candidates: z.number().int().nonnegative(),
     qualified_count: z.object({ all: z.number().int(), G: z.number().int(), F: z.number().int(), C: z.number().int() }).strict(),
     leaders: z.object({ all: z.array(RowSchema), G: z.array(RowSchema), F: z.array(RowSchema), C: z.array(RowSchema) }).strict(),
+    views: ViewsSchema.optional(),
   })
   .strict();
 
@@ -126,6 +167,7 @@ const PayloadSchema = z
       position_note: z.string().min(1),
       study_source_commit: z.string().regex(/^[0-9a-f]{40}$/),
       base_games: z.number().int(),
+      qualified_rows: z.string().min(1),
       minimums: z.array(z.object({ key: z.string(), minimum_full_season: z.number(), constant: z.string() }).passthrough()),
     }).passthrough(),
     sources: z.record(z.string()),
@@ -135,6 +177,7 @@ const PayloadSchema = z
       team_games: z.object({ team_id: z.array(z.string()), team: z.array(z.string()), games: z.array(z.number()) }).strict(),
       players: z.record(z.array(z.union([z.string(), z.number(), z.null()]))),
     }).strict(),
+    players: PlayerTableSchema,
     standard_scores: z.object({
       convention_version: z.literal(1),
       season: z.string().regex(/^\d{4}$/),
@@ -259,5 +302,69 @@ describe('player_leaders.json', () => {
 
   it('carries no betting vocabulary', () => {
     expect(RAW).not.toMatch(FORBIDDEN_BETTING_RE);
+  });
+});
+
+describe('every qualified player of a ranked card (WNBA_analytics#426)', () => {
+  const data = DATA as PlayerLeadersPayload;
+  const stats = DATA.standard_scores.stats as Record<string, z.infer<typeof StandardScoreStatSchema>>;
+  const ranked = data.cards.filter((c) => stats[c.key].status === 'ranked');
+  const table = data.players?.rows ?? [];
+  const rowsOf = (c: LeaderCard) => c.views?.['all.all.all'].rows ?? [];
+  const col = (name: (typeof LEADER_VIEW_ROW_FIELDS)[number]) => LEADER_VIEW_ROW_FIELDS.indexOf(name);
+
+  it('ranked cards have one row per qualified player, overall and per position; no other card has rows', () => {
+    expect(ranked.length).toBeGreaterThan(0);
+    for (const c of ranked) {
+      const rows = rowsOf(c);
+      expect(c.views?.['all.all.all'].count, c.key).toBe(c.qualified_count.all);
+      expect(new Set(rows.map((r) => r[0])).size, c.key).toBe(rows.length);
+      const count = (g: string) => rows.filter((r) => table[r[0]]?.[4] === g).length;
+      expect({ all: rows.length, G: count('G'), F: count('F'), C: count('C') }, c.key).toEqual(c.qualified_count);
+    }
+    for (const c of data.cards) if (!ranked.includes(c)) expect(c.views, c.key).toBeUndefined();
+  });
+
+  it('the first ten rows, overall and per position, are the top 10 the card already shows', () => {
+    for (const c of ranked) {
+      for (const p of POSITIONS) {
+        const inList = rowsOf(c).filter((r) => p === 'all' || table[r[0]]?.[4] === p);
+        // Ranks inside a position list start again at 1, so they are compared in `all` only.
+        const fields = LEADER_VIEW_ROW_FIELDS.slice(p === 'all' ? 1 : 2);
+        const first = inList.slice(0, 10).map((r) => {
+          const [player_id, player, team, position, position_group] = table[r[0]] ?? [];
+          return { player_id, player, team, position, position_group, ...Object.fromEntries(fields.map((f) => [f, r[col(f)]])) };
+        });
+        const shown = c.leaders[p].map((r) => {
+          const { team_games_played, key, rank, ...rest } = r;
+          void team_games_played;
+          void key;
+          return p === 'all' ? { ...rest, rank } : rest;
+        });
+        expect(first, `${c.key}/${p}`).toEqual(shown);
+      }
+    }
+  });
+
+  it('a position figure is there exactly when the group has 10 or more', () => {
+    for (const c of ranked) {
+      const sizes = stats[c.key].peer_groups.position as Record<string, number>;
+      expect(rowsOf(c).length, c.key).toBeGreaterThan(0);
+      for (const r of rowsOf(c)) {
+        const [, name, , , group] = table[r[0]] ?? [];
+        const big = group != null && (sizes[group] ?? 0) >= 10;
+        expect(r[col('percentile_position')] !== null, `${c.key} ${name}`).toBe(big);
+        expect(r[col('z_position')] !== null, `${c.key} ${name}`).toBe(big);
+        expect(r[col('percentile_league')], `${c.key} ${name}`).not.toBeNull();
+      }
+    }
+  });
+
+  it('the player table is sorted by id, without repeats or players nobody points at', () => {
+    const ids = table.map((r) => r[0]);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids).toEqual([...new Set(ids)].sort());
+    const used = new Set(ranked.flatMap((c) => rowsOf(c).map((r) => r[0])));
+    expect(used.size).toBe(ids.length);
   });
 });

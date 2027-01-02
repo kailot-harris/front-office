@@ -6,7 +6,7 @@ import { PlayersClient } from '@/components/PlayersClient';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
-import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
+import { topTenOnly, type PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { DataStamp } from '@/components/DataStamp';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { ScoreViewProvider } from '@/components/fo-shared/ScoreViewContext';
@@ -86,7 +86,7 @@ export default function PlayersPage() {
           <ScoreViewSwitcher />
 
           <LeagueLeadersPanel
-            data={leaders}
+            data={leaders && topTenOnly(leaders)}
             roster={players.map((p) => ({ player_id: p.player_id, player_name: p.player_name, team: p.team }))}
           />
 

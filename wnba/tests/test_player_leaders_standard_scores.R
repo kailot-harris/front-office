@@ -14,6 +14,8 @@
 #   6. 0-100 rates enter the logit as fractions
 #   7. the payload has one standard_scores block, one entry per card, and no
 #      internal ss_meta left on the cards; JSON writes nulls
+#  10. every qualified player of a ranked card has a row, and no other card has
+#      rows; 11. the rows survive the evening refresh (WNBA_analytics#426)
 #
 # Usage: Rscript tests/test_player_leaders_standard_scores.R
 # ==============================================================================
@@ -202,6 +204,93 @@ if (file.exists(pub_path)) {
   }
   ok("at least one top-10 row is an outlier on its position z", outl > 0L)
 }
+
+cat("10. every qualified player of a ranked card has a row (WNBA_analytics#426)\n")
+# 16 G, 16 F, 8 C, every team with 22 games, so the points bar is 6 x 22 / 44 = 3 games. G15 and F15
+# (2 games) are in the percentile pool but under the card's bar; G16 (1 game) is under both.
+pool <- ple$pl_empty_totals()[rep(NA_integer_, 40L), ]
+rownames(pool) <- NULL
+pool$player_id <- c(sprintf("G%02d", 1:16), sprintf("F%02d", 1:16), sprintf("C%02d", 1:8))
+pool$player <- paste("Name", pool$player_id)
+pool$position <- substr(pool$player_id, 1, 1)
+pool$team_id <- rep(c("1", "2"), 20); pool$team <- rep(c("NY", "CON"), 20)
+pool$last_game_date <- "2026-05-14"; pool$last_game_id <- "1"
+pool$games <- ifelse(pool$player_id %in% c("G15", "F15"), 2, ifelse(pool$player_id == "G16", 1, 10))
+for (i in seq_along(ple$PL_SUM_FIELDS)[-1]) pool[[ple$PL_SUM_FIELDS[i]]] <- pool$games * ((seq_len(40) * (i + 2)) %% 41 + 1)
+pool$ctx_missing_games <- 1  # rates are then null, so their cards have nobody qualified
+pool$pts <- pool$games * c(30 - 1:16, 29.5 - 1:16, 12.25 - 1:8)
+pool_tg <- data.frame(team_id = c("1", "2"), team = c("NY", "CON"), games = c(22, 22), stringsAsFactors = FALSE)
+read_back <- function(x) jsonlite::fromJSON(ple$pl_json_text(x), simplifyVector = FALSE)
+card_in <- function(file, key) Filter(function(x) x$key == key, file$cards)[[1]]
+rows_of <- function(file, key) card_in(file, key)$views$all.all.all$rows
+# The player id behind each row of a card: `p` counts from 0 in the file's player table.
+who <- function(file, key) vapply(rows_of(file, key), function(r) file$players$rows[[r[[1]] + 1]][[1]], "")
+pf_built <- ple$pl_build_payload(pool, pool_tg, "1", impact, list(player_box = "fixture"))
+pf <- read_back(pf_built)
+pc <- card_in(pf, "pts"); prow <- rows_of(pf, "pts"); pid <- who(pf, "pts")
+pcol <- function(i) vapply(prow, function(r) if (is.null(r[[i]])) NA_real_ else as.numeric(r[[i]]), 0)
+in_pool <- setdiff(pool$player_id, "G16"); qualified <- setdiff(in_pool, c("G15", "F15"))
+ok("rows = count = qualified_count = 37, one per qualified player",
+   length(prow) == 37L && identical(pc$views$all.all.all$count, 37L) && identical(pc$qualified_count$all, 37L) &&
+   !anyDuplicated(pid) && setequal(pid, qualified))
+ok("rows per group equal the card's own G / F / C counts",
+   length(pid) > 0 && all(vapply(c("G", "F", "C"), function(g) sum(substr(pid, 1, 1) == g) == pc$qualified_count[[g]], NA)))
+ok("nine columns per row; the table has NBA's first five player fields",
+   length(prow) > 0 && all(lengths(prow) == 9L) &&
+   identical(unlist(pf$players$fields), c("player_id", "player", "team", "position", "position_group")))
+# Mid-rank percentile worked out here, without the builder's own functions.
+avg <- setNames(pool$pts / pool$games, pool$player_id)
+by_hand <- function(ids, among) vapply(ids, function(id) {
+  v <- avg[among(id)]
+  round(100 * (sum(v < avg[[id]]) + 0.5 * sum(v == avg[[id]])) / length(v), 1)
+}, 0, USE.NAMES = FALSE)
+is_c <- substr(pid, 1, 1) == "C"
+ok("league percentile: mid-rank among everyone past the percentile minimum",
+   length(pid) > 0 && isTRUE(all.equal(pcol(8), by_hand(pid, function(id) in_pool))))
+ok("position percentile: the same within the player's own group",
+   length(pid) > 0 && isTRUE(all.equal(pcol(6)[!is_c],
+     by_hand(pid[!is_c], function(id) in_pool[substr(in_pool, 1, 1) == substr(id, 1, 1)]))))
+ok("a group under 10 has no position figure and keeps its league figure",
+   sum(is_c) == 8L && all(is.na(pcol(6)[is_c])) && all(is.na(pcol(7)[is_c])) && all(is.finite(pcol(8)[is_c])))
+same_as_list <- function(p) {
+  top <- pc$leaders[[p]]
+  at <- match(vapply(top, `[[`, "", "player_id"), pid)
+  f <- c("value", "sample", "required", "percentile_position", "z_position", "percentile_league", "z_league")
+  length(top) > 0 && !anyNA(at) && !is.unsorted(at) && all(mapply(function(i, k)
+    isTRUE(all.equal(pcol(i)[at], vapply(top, function(r) as.numeric(r[[k]] %||% NA), 0))), 3:9, f))
+}
+ok("each top 10 (all, G, F, C) is in the rows, in order, figure for figure",
+   all(vapply(c("all", "G", "F", "C"), same_as_list, NA)) && identical(pcol(2)[1:10], as.numeric(1:10)))
+st <- vapply(pf$standard_scores$stats, `[[`, "", "status")
+has_rows <- vapply(names(st), function(k) !is.null(card_in(pf, k)$views), NA)
+ok("only ranked cards have rows: none on early_read or hidden cards",
+   any(st == "ranked") && any(st != "ranked") && identical(unname(has_rows), unname(st == "ranked")))
+ok("a ranked card with nobody qualified says so with zero rows",
+   identical(st[["usg_pct"]], "ranked") && identical(card_in(pf, "usg_pct")$views$all.all.all, list(count = 0L, rows = list())))
+used <- unique(unlist(lapply(names(st), function(k) who(pf, k))))
+ok("the table holds each player in a row once, sorted by id",
+   length(used) > 0 && identical(vapply(pf$players$rows, `[[`, "", 1L), sort(used, method = "radix")))
+ok("no card keeps the internal qualified rows",
+   !any(vapply(pf$cards, function(cd) "qualified" %in% names(cd), NA)))
+
+cat("11. rows still name the right players after an evening refresh (WNBA_analytics#426)\n")
+# RAPM cards are copied through by the refresh. As if total RAPM were ranked: its rows use the file's table.
+with_rows <- pf
+i_tr <- which(vapply(with_rows$cards, `[[`, "", "key") == "total_rapm")
+with_rows$cards[[i_tr]]$views <- pc$views
+rp <- tempfile(fileext = ".json"); ple$pl_write_payload(with_rows, rp)
+fx <- jsonlite::fromJSON(file.path(REPO_ROOT, "tests", "fixtures", "espn_summary_401856890.json"), simplifyVector = FALSE)
+# One team game is played on the fixture's ESPN team ids, so its 1-game players qualify at once.
+ref <- ple$pl_refresh_leaders(rp, data.frame(game_id = "401856890", game_date = "2026-05-15", is_completed = TRUE),
+                              fetch_summary = function(id) fx)
+after <- read_back(jsonlite::fromJSON(rp, simplifyVector = FALSE))
+ok("the refresh adds players ahead of the old ones, and each row still names its card's leaders",
+   identical(ref$status, "updated") && length(after$players$rows) > length(pf$players$rows) &&
+   !identical(after$players$rows[[1]], pf$players$rows[[1]]) &&
+   identical(who(after, "pts")[1:10], vapply(card_in(after, "pts")$leaders$all, `[[`, "", "player_id")))
+ok("a copied card's rows follow its players to their new places in the table",
+   length(pid) > 0 && identical(who(after, "total_rapm"), pid) &&
+   identical(lapply(rows_of(after, "total_rapm"), `[`, -1), lapply(prow, `[`, -1)))
 
 cat(sprintf("\n%d passed, %d failed\n", passes, failures))
 if (failures > 0L) quit(status = 1L)
