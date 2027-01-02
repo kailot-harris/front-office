@@ -28,15 +28,16 @@ if (length(tests) == 0L) {
 rscript <- file.path(R.home("bin"), "Rscript")
 
 # Two files at a time (R_TEST_WORKERS, default 2), each in its own R process as before, so the step
-# takes about half as long; the step's 20-minute limit is unchanged (scheduled CI timed out on
-# 2026-12-23 and 2026-12-24, front-office#519).
+# takes about half as long (scheduled CI timed out on 2026-12-23 and 2026-12-24, front-office#519).
+# The step's limit is 35 minutes: a step sharing the CI machine runs up to about 4 times slower
+# (NBA_analytics#733).
 # - Order: the other files in sorted order, then the SERIAL files, each alone, in sorted order.
 #   SERIAL files write into the checkout (cache/, web/public/media/ ...) or read what another test
 #   writes there; running them last keeps them from holding up the queue and keeps every other
 #   file from seeing what they write. How the list was made: the note above SERIAL.
 # - Output: "started <file>" when a file starts; its whole output, then its time, when it ends.
 #   Every 60 s, the files still running. A process that crashes counts as a failure.
-# - Time: once R_TEST_BUDGET_SECS (default 1140, one minute under the step's limit) have passed,
+# - Time: once R_TEST_BUDGET_SECS (default 2040, one minute under the step's limit) have passed,
 #   the files still running are named with the end of their output, stopped and failed, and the
 #   files never started are listed, so a timeout says where the time went.
 # How SERIAL was made (2026-12-25): every test file was run alone, in order, on a fresh checkout
@@ -67,7 +68,7 @@ num_env <- function(name, default) {
   if (is.na(v) || v < 1) stop(name, " must be a number >= 1", call. = FALSE)
   v
 }
-workers <- as.integer(num_env("R_TEST_WORKERS", "2")); budget <- num_env("R_TEST_BUDGET_SECS", "1140")
+workers <- as.integer(num_env("R_TEST_WORKERS", "2")); budget <- num_env("R_TEST_BUDGET_SECS", "2040")
 
 tests <- c(setdiff(tests, SERIAL), intersect(tests, SERIAL))
 results <- data.frame(file = tests, status = NA_integer_, seconds = NA_real_, stringsAsFactors = FALSE)

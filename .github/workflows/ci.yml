@@ -537,5 +537,5 @@ jobs:
           Rscript .github/scripts/install-deps.R
 
       - name: Run R tests
-        timeout-minutes: 20
+        timeout-minutes: 35
         run: Rscript .github/scripts/run-tests.R
