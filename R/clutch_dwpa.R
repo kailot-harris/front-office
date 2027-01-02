@@ -112,7 +112,9 @@ compute_clutch_pbp_dwp <- function(pbp) {
     ) %>%
     dplyr::ungroup()
 
-  df$wp_before <- wp_home_parametric(df$margin, df$pre_t_rem, df$pre_poss_home)
+  # `margin` is absolute (the within-5-points filter below); the model needs the home lead, sign kept.
+  df$pre_margin <- df$pre_home_score - df$pre_away_score
+  df$wp_before <- wp_home_parametric(df$pre_margin, df$pre_t_rem, df$pre_poss_home)
   df$wp_after <- wp_home_parametric(df$post_margin, df$t_rem, df$post_poss_home)
   df$dwp_home <- df$wp_after - df$wp_before
   df$def_is_home <- !df$off_is_home
