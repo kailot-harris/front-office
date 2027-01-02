@@ -536,6 +536,13 @@ jobs:
           mkdir -p "$R_LIBS_USER"
           Rscript .github/scripts/install-deps.R
 
+      # The checkout above holds one commit and no origin/main.
+      # tests/test_projection_snapshots.R compares the saved projection copies
+      # with main, and fails in CI when it cannot see main (#726).
+      - name: Fetch main for the saved projection copies check
+        timeout-minutes: 5
+        run: git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+
       - name: Run R tests
         timeout-minutes: 35
         run: Rscript .github/scripts/run-tests.R

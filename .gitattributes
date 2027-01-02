@@ -32,3 +32,6 @@ web/tests/unit/stopStreaks.test.ts -text
 # Aggregator gate 5/6 checks vendored by tools/fo-contract-checks/sync.mjs (front-office#357).
 # Byte-for-byte copies (sha256 in tools/fo-contract-checks/manifest.json), so git must not touch line endings.
 tools/fo-contract-checks/** -text
+# Dated copies of the published projections (tools/save_snapshot.R). Their sha256 is in each
+# season's manifest.csv, so git must not touch line endings.
+data/snapshots/** -text
