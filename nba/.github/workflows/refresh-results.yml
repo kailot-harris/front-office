@@ -90,4 +90,5 @@ jobs:
           scoreboard. Scores, plus the grading and slate counts that follow
           mechanically from them - no prediction was recomputed and no model
           was re-fit."
-          git push
+          # Not a bare push: main can move while this job runs (#728).
+          bash tools/push_refresh_commit.sh
