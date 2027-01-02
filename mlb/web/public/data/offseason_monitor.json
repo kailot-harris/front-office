@@ -1,13 +1,22 @@
 {
   "version": "2026-2027.1.0",
-  "lastPublished": "2027-01-01T12:00:28Z",
-  "currentWeekNumber": 9,
-  "baselineAsOfDate": "2026-12-31T12:00:37Z",
+  "lastPublished": "2027-01-02T12:00:29Z",
+  "currentWeekNumber": 10,
+  "baselineAsOfDate": "2027-01-01T12:00:28Z",
   "elapsedDaysSinceLastPublish": 1,
   "leagueOperatingStatus": "NORMAL",
   "freezeDayCount": null,
   "activePhase": "Arbitration Exchange & Hearings",
   "availableEditions": [
+    {
+      "weekNumber": 10,
+      "weekStartDate": "2027-01-02",
+      "weekEndDate": "2027-01-08",
+      "publishDate": "2027-01-02",
+      "isQuietWeek": true,
+      "isFrozenWeek": false,
+      "isArchived": false
+    },
     {
       "weekNumber": 9,
       "weekStartDate": "2026-12-26",
@@ -51,7 +60,7 @@
       "publishDate": "2026-12-04",
       "isQuietWeek": false,
       "isFrozenWeek": false,
-      "isArchived": false
+      "isArchived": true
     },
     {
       "weekNumber": 4,
@@ -92,10 +101,10 @@
   ],
   "editions": [
     {
-      "weekNumber": 9,
-      "weekStartDate": "2026-12-26",
-      "weekEndDate": "2027-01-01",
-      "publishDate": "2027-01-01",
+      "weekNumber": 10,
+      "weekStartDate": "2027-01-02",
+      "weekEndDate": "2027-01-08",
+      "publishDate": "2027-01-02",
       "isQuietWeek": true,
       "isFrozenWeek": false,
       "freezeDayCount": null,
@@ -150,6 +159,62 @@
         "30 Club Official Media Portals",
         "Credited Beat Outlets (MLB Trade Rumors, Athletic, ESPN)"
       ]
+    },
+    {
+      "weekNumber": 9,
+      "weekStartDate": "2026-12-26",
+      "weekEndDate": "2027-01-01",
+      "publishDate": "2027-01-01",
+      "isQuietWeek": true,
+      "isFrozenWeek": false,
+      "freezeDayCount": null,
+      "freezeStartDate": null,
+      "stateOfPlay": "Quiet week: 0 confirmed state transitions recorded.",
+      "totalConfirmedCount": 0,
+      "confirmedChanges": [],
+      "reportedClaims": [],
+      "expiredClaims": [],
+      "laborEvents": [],
+      "upcomingMilestones": [
+        {
+          "date": "2026-11-02",
+          "event": "Deadline to exercise contract options and extend qualifying offers",
+          "status": "Confirmed"
+        },
+        {
+          "date": "2026-11-17",
+          "event": "Deadline to accept/reject qualifying offers (4:00 p.m. ET)",
+          "status": "Confirmed"
+        },
+        {
+          "date": "2026-11-17",
+          "event": "MLB Owners Meetings begin",
+          "status": "Confirmed"
+        },
+        {
+          "date": "2026-12-01",
+          "event": "Collective Bargaining Agreement expires (11:59 p.m. ET)",
+          "status": "Confirmed"
+        },
+        {
+          "date": "2026-12-07",
+          "event": "Winter Meetings, San Diego (conditional on CBA)",
+          "status": "Tentative"
+        }
+      ],
+      "modelPriorImpact": {
+        "hasChanges": false,
+        "summary": "No change to 2027 baseline Marcel priors."
+      },
+      "winterLeagueNotes": [
+        {
+          "playerName": "Jackson Chourio",
+          "mlbTeam": "MIL",
+          "league": "AFL",
+          "notes": "Participating in instructional development program."
+        }
+      ],
+      "sourcesVisited": ["MLB Official Transaction Wire (statsapi.mlb.com)", "30 Club Official Media Portals", "Credited Beat Outlets (MLB Trade Rumors, Athletic, ESPN)"]
     },
     {
       "weekNumber": 8,
@@ -285,668 +350,6 @@
           "priorValue": "TOR",
           "newValue": "677",
           "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=677&transactionIds=952192"
-        }
-      ],
-      "reportedClaims": [],
-      "expiredClaims": [],
-      "laborEvents": [],
-      "upcomingMilestones": [
-        {
-          "date": "2026-11-02",
-          "event": "Deadline to exercise contract options and extend qualifying offers",
-          "status": "Confirmed"
-        },
-        {
-          "date": "2026-11-17",
-          "event": "Deadline to accept/reject qualifying offers (4:00 p.m. ET)",
-          "status": "Confirmed"
-        },
-        {
-          "date": "2026-11-17",
-          "event": "MLB Owners Meetings begin",
-          "status": "Confirmed"
-        },
-        {
-          "date": "2026-12-01",
-          "event": "Collective Bargaining Agreement expires (11:59 p.m. ET)",
-          "status": "Confirmed"
-        },
-        {
-          "date": "2026-12-07",
-          "event": "Winter Meetings, San Diego (conditional on CBA)",
-          "status": "Tentative"
-        }
-      ],
-      "modelPriorImpact": {
-        "hasChanges": false,
-        "summary": "No change to 2027 baseline Marcel priors."
-      },
-      "winterLeagueNotes": [
-        {
-          "playerName": "Jackson Chourio",
-          "mlbTeam": "MIL",
-          "league": "AFL",
-          "notes": "Participating in instructional development program."
-        }
-      ],
-      "sourcesVisited": ["MLB Official Transaction Wire (statsapi.mlb.com)", "30 Club Official Media Portals", "Credited Beat Outlets (MLB Trade Rumors, Athletic, ESPN)"]
-    },
-    {
-      "weekNumber": 5,
-      "weekStartDate": "2026-11-28",
-      "weekEndDate": "2026-12-04",
-      "publishDate": "2026-12-04",
-      "isQuietWeek": false,
-      "isFrozenWeek": false,
-      "freezeDayCount": null,
-      "freezeStartDate": null,
-      "stateOfPlay": "55 confirmed state transitions recorded across 18 club(s) (55 40-man roster moves, 0 minor-league moves). By transaction type: 28 Free agent signing, 15 Designated for Assignment, 5 Trade, 4 Waiver Claim, 1 Free Agency, 1 Outright, 1 Release. Notable moves: Clay Holmes (FA, Free agent signing), Cole Sulser (FA, Free agent signing), César Prieto (STL, Designated for Assignment).",
-      "totalConfirmedCount": 55,
-      "confirmedChanges": [
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Clay Holmes",
-          "playerId": "P_13649",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=119&transactionIds=951564"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Cole Sulser",
-          "playerId": "P_15256",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=113&transactionIds=951620"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "STL",
-          "playerName": "César Prieto",
-          "playerId": "B_30163",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=138&transactionIds=951640"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Kevin Gausman",
-          "playerId": "P_14107",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=116&transactionIds=951470"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Myles Straw",
-          "playerId": "B_17620",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=118&transactionIds=951530"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "ATH",
-          "playerName": "Carlos Cortes",
-          "playerId": "B_21842",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=133&transactionIds=951569"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "PIT",
-          "playerName": "Tyler Callihan",
-          "playerId": "B_27497",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=134&transactionIds=951546"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "CIN",
-          "playerName": "Paxton Schultz",
-          "playerId": "P_25501",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=113&transactionIds=951625"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Nick Pivetta",
-          "playerId": "P_15454",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=120&transactionIds=951614"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Gage Workman",
-          "playerId": "B_27573",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "FREE_AGENT",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=135&transactionIds=951639"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "DET",
-          "playerName": "Brenan Hanifee",
-          "playerId": "P_22304",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=116&transactionIds=951636"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "COL",
-          "playerName": "Blas Castaño",
-          "playerId": "P_26117",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=115&transactionIds=951538"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Aaron Civale",
-          "playerId": "P_19479",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=111&transactionIds=951561"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Matt Waldron",
-          "playerId": "P_25550",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "FREE_AGENT",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=120&transactionIds=951628"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Luis Arraez",
-          "playerId": "B_18568",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=147&transactionIds=951563"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Jeffrey Springs",
-          "playerId": "P_17677",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=139&transactionIds=951524"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Daulton Varsho",
-          "playerId": "B_19918",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=143&transactionIds=951536"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "MIL",
-          "playerName": "Garrett Stallings",
-          "playerId": "P_27485",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=158&transactionIds=951605"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Jimmy Herget",
-          "playerId": "P_17556",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=113&transactionIds=951619"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "JP Sears",
-          "playerId": "P_23429",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=134&transactionIds=951547"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "CHC",
-          "playerName": "Justin Dean",
-          "playerId": "B_25005",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=112&transactionIds=951616"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Craig Kimbrel",
-          "playerId": "P_6655",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=118&transactionIds=951527"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Randal Grichuk",
-          "playerId": "B_10243",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=146&transactionIds=951562"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "PIT",
-          "playerName": "Brandan Bidois",
-          "playerId": "P_28052",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=146&transactionIds=951567"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Michael Soroka",
-          "playerId": "P_18383",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=158&transactionIds=951604"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "FA",
-          "playerName": "Kenley Jansen",
-          "playerId": "P_3096",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=137&transactionIds=951492"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "MIN",
-          "playerName": "Garrett Acton",
-          "playerId": "P_27583",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENCY",
-          "priorValue": "40_MAN",
-          "newValue": "FREE_AGENT",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=142&transactionIds=951637"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "PIT",
-          "playerName": "Nolan Hoffman",
-          "playerId": "P_23381",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "TRADE",
-          "priorValue": "None",
-          "newValue": "PIT",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=118&transactionIds=951525"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "COL",
-          "playerName": "Rikuu Nishida",
-          "playerId": "B_33795",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "TRADE",
-          "priorValue": "CHW",
-          "newValue": "COL",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=145&transactionIds=951537"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "TOR",
-          "playerName": "Carson Seymour",
-          "playerId": "P_30084",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "TRADE",
-          "priorValue": "SF",
-          "newValue": "TOR",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=141&transactionIds=951607"
-        },
-        {
-          "date": "2026-12-01",
-          "team": "HOU",
-          "playerName": "Garrett Stallings",
-          "playerId": "P_27485",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "TRADE",
-          "priorValue": "MIL",
-          "newValue": "HOU",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=117&transactionIds=951634"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "FA",
-          "playerName": "Luke Raley",
-          "playerId": "B_19354",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=140&transactionIds=951432"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "FA",
-          "playerName": "Cedric Mullins",
-          "playerId": "B_17929",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=140&transactionIds=951419"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "FA",
-          "playerName": "Griffin Canning",
-          "playerId": "P_19867",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=138&transactionIds=951463"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "FA",
-          "playerName": "Joe Rock",
-          "playerId": "P_30016",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "FREE_AGENT",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=133&transactionIds=951441"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "FA",
-          "playerName": "Nick Martinez",
-          "playerId": "P_12730",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=145&transactionIds=951429"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "FA",
-          "playerName": "Connor Wong",
-          "playerId": "B_19896",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=134&transactionIds=951461"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "FA",
-          "playerName": "Tyrone Taylor",
-          "playerId": "B_13675",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=145&transactionIds=951434"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "ARI",
-          "playerName": "Tyler Locklear",
-          "playerId": "B_31396",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "RELEASE",
-          "priorValue": "40_MAN",
-          "newValue": "FREE_AGENT",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=109&transactionIds=951458"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "CHW",
-          "playerName": "Rikuu Nishida",
-          "playerId": "B_33795",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=145&transactionIds=951435"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "ATL",
-          "playerName": "José Tena",
-          "playerId": "B_23691",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "WAIVER_CLAIM",
-          "priorValue": "CLE",
-          "newValue": "ATL",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=144&transactionIds=951443"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "NYY",
-          "playerName": "Philip Abner",
-          "playerId": "P_33821",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "WAIVER_CLAIM",
-          "priorValue": "WSH",
-          "newValue": "NYY",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=147&transactionIds=951437"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "LAA",
-          "playerName": "Brett Kerry",
-          "playerId": "P_29826",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "OUTRIGHT",
-          "priorValue": "40_MAN",
-          "newValue": "MINOR_LEAGUE",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=561&transactionIds=951444"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "SEA",
-          "playerName": "Jack Anderson",
-          "playerId": "P_30086",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "WAIVER_CLAIM",
-          "priorValue": "NYM",
-          "newValue": "SEA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=136&transactionIds=951428"
-        },
-        {
-          "date": "2026-11-30",
-          "team": "ATH",
-          "playerName": "Robert Stock",
-          "playerId": "P_6576",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "WAIVER_CLAIM",
-          "priorValue": "NYM",
-          "newValue": "ATH",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=133&transactionIds=951440"
-        },
-        {
-          "date": "2026-11-28",
-          "team": "FA",
-          "playerName": "Foster Griffin",
-          "playerId": "P_16432",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=114&transactionIds=951388"
-        },
-        {
-          "date": "2026-11-28",
-          "team": "FA",
-          "playerName": "Tyler Mahle",
-          "playerId": "P_16358",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=144&transactionIds=951338"
-        },
-        {
-          "date": "2026-11-28",
-          "team": "FA",
-          "playerName": "Luis Robert Jr.",
-          "playerId": "B_20043",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=110&transactionIds=951339"
-        },
-        {
-          "date": "2026-11-29",
-          "team": "FA",
-          "playerName": "Gary Sánchez",
-          "playerId": "B_11442",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=146&transactionIds=951398"
-        },
-        {
-          "date": "2026-11-27",
-          "team": "FA",
-          "playerName": "Luis Gil",
-          "playerId": "P_21052",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=116&transactionIds=951281"
-        },
-        {
-          "date": "2026-11-27",
-          "team": "DET",
-          "playerName": "Beau Brieske",
-          "playerId": "P_26079",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=116&transactionIds=951282"
-        },
-        {
-          "date": "2026-11-27",
-          "team": "FA",
-          "playerName": "JoJo Romero",
-          "playerId": "P_19574",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=135&transactionIds=951260"
-        },
-        {
-          "date": "2026-11-27",
-          "team": "DET",
-          "playerName": "Tsung-Che Cheng",
-          "playerId": "B_28344",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "DFA",
-          "priorValue": "40_MAN",
-          "newValue": "DFA",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=116&transactionIds=951283"
-        },
-        {
-          "date": "2026-11-27",
-          "team": "FA",
-          "playerName": "David Peterson",
-          "playerId": "P_20302",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "FREE_AGENT_SIGNING",
-          "priorValue": "FREE_AGENT",
-          "newValue": "40_MAN",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=115&transactionIds=951315"
-        },
-        {
-          "date": "2026-11-27",
-          "team": "ARI",
-          "playerName": "Henry Davis",
-          "playerId": "B_29617",
-          "rosterTier": "MAJOR_40_MAN",
-          "transactionType": "TRADE",
-          "priorValue": "PIT",
-          "newValue": "ARI",
-          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=109&transactionIds=951271"
         }
       ],
       "reportedClaims": [],
