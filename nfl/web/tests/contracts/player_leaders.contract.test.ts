@@ -12,7 +12,8 @@ import fs from 'fs';
 import path from 'path';
 import { z } from 'zod';
 import { REPO_WEB_ROOT, loadRaw } from '../helpers/datasets';
-import type { PlayerLeadersPayload } from '../../lib/playerLeadersTypes';
+import { topTenMismatches, withTopTenRows } from '../helpers/leaderRows';
+import { LEADER_VIEW_ROW_FIELDS, type PlayerLeadersPayload } from '../../lib/playerLeadersTypes';
 import { standardScoresBlockSchema } from './schemas';
 
 const FILE = 'player_leaders.json';
@@ -44,6 +45,40 @@ const row = z
   })
   .strict();
 
+const groupOfPlayer = z.enum(['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'DB']);
+const percentile = z.number().gt(0).lt(100).nullable();
+const zScore = z.number().finite().nullable();
+
+// Every qualified player of a ranked card (NFL_analytics#476), in LEADER_VIEW_ROW_FIELDS order.
+const viewRow = z.tuple([
+  z.number().int().min(0),
+  z.number().int().min(1),
+  z.number().finite(),
+  z.number().nonnegative(),
+  z.number().nonnegative(),
+  percentile,
+  zScore,
+  percentile,
+  zScore,
+]);
+const views = z
+  .object({ 'all.all.all': z.object({ count: z.number().int().min(0), rows: z.array(viewRow) }).strict() })
+  .strict();
+const playerTable = z
+  .object({
+    fields: z.tuple([
+      z.literal('player_id'),
+      z.literal('player'),
+      z.literal('team'),
+      z.literal('position'),
+      z.literal('position_group'),
+    ]),
+    rows: z.array(
+      z.tuple([z.string().min(1), z.string().min(1), z.string().min(2), z.string().nullable(), groupOfPlayer.nullable()]),
+    ),
+  })
+  .strict();
+
 const card = z
   .object({
     key: z.string().min(1),
@@ -72,6 +107,7 @@ const card = z
     excluded_no_value: z.number().int().min(0),
     notes: z.string().nullable(),
     leaders: z.array(row).max(10),
+    views: views.optional(),
   })
   .strict();
 
@@ -115,6 +151,7 @@ const payloadSchema = z
         minimums: z.array(minimumRow),
         diagnostics: z.record(z.union([z.number(), z.string(), z.null()])),
         nulls: z.string(),
+        qualified_rows: z.string().min(1).optional(),
         percentiles_and_z_scores: z.string().min(1),
         position_groups: z
           .object({
@@ -126,6 +163,7 @@ const payloadSchema = z
       })
       .strict(),
     sources: z.record(z.string()),
+    players: playerTable.optional(),
     standard_scores: standardScoresBlockSchema,
   })
   .strict();
@@ -328,5 +366,68 @@ describe('percentile and z-score fields (front-office#386)', () => {
     expect(m.LB).toContain('OLB');
     expect(m.DL).toEqual(expect.arrayContaining(['DE', 'DT', 'NT', 'EDGE']));
     expect(m.DB).toEqual(expect.arrayContaining(['CB', 'S', 'FS', 'SS']));
+  });
+});
+
+describe('every qualified player of a ranked card (NFL_analytics#476)', () => {
+  const block = (data as PlayerLeadersPayload & { standard_scores: z.infer<typeof standardScoresBlockSchema> })
+    .standard_scores;
+  const ranked = data.cards.filter((c) => block.stats[c.key].status === 'ranked');
+  const table = data.players?.rows ?? [];
+  const col = (name: (typeof LEADER_VIEW_ROW_FIELDS)[number]) => LEADER_VIEW_ROW_FIELDS.indexOf(name);
+  // A file written before the builder had these rows has none, and a run whose inputs are
+  // behind publishes that file again (ldr_keep_published), so "none at all" is valid too.
+  const hasRows = data.players !== undefined;
+
+  it('the file has the rows, the player table and the note on them, or none of the three', () => {
+    expect(data.methods.qualified_rows !== undefined).toBe(hasRows);
+    expect(data.cards.filter((c) => c.views).map((c) => c.key)).toEqual(hasRows ? ranked.map((c) => c.key) : []);
+  });
+
+  it.runIf(hasRows)('ranked cards have one row per qualified player; no other card has rows', () => {
+    expect(ranked.length).toBeGreaterThan(0);
+    for (const c of ranked) {
+      const view = c.views?.['all.all.all'];
+      expect(view?.count, c.key).toBe(c.qualified_count);
+      expect(view?.rows.length, c.key).toBe(c.qualified_count);
+      expect(new Set(view?.rows.map((r) => r[0])).size, c.key).toBe(c.qualified_count);
+    }
+    for (const c of data.cards) if (!ranked.includes(c)) expect(c.views, c.key).toBeUndefined();
+  });
+
+  it('the first ten rows are the top 10 the card already shows', () => {
+    expect(topTenMismatches(data)).toEqual([]);
+  });
+
+  it('a file whose top 10 and rows come from different builds is reported', () => {
+    const whole = withTopTenRows(data, ranked.map((c) => c.key));
+    expect(topTenMismatches(whole)).toEqual([]);
+    const mixed = structuredClone(whole);
+    const c = mixed.cards.find((x) => x.key === ranked[0].key)!;
+    c.leaders[0].value += 1;
+    expect(topTenMismatches(mixed)).toEqual([expect.stringContaining(`${c.key} #1:`)]);
+  });
+
+  it.runIf(hasRows)('a position figure is there exactly when the group has 10 or more', () => {
+    for (const c of ranked) {
+      const sizes = block.stats[c.key].peer_groups.position as Record<string, number> | undefined;
+      const rows = c.views?.['all.all.all'].rows ?? [];
+      expect(rows.length, c.key).toBeGreaterThan(0);
+      for (const r of rows) {
+        const group = table[r[0]]?.[4];
+        const big = group != null && (sizes?.[group] ?? 0) >= 10;
+        expect(r[col('percentile_position')] !== null, `${c.key} ${table[r[0]]?.[1]}`).toBe(big);
+        expect(r[col('z_position')] !== null, `${c.key} ${table[r[0]]?.[1]}`).toBe(big);
+        expect(r[col('percentile_league')], `${c.key} ${table[r[0]]?.[1]}`).not.toBeNull();
+      }
+    }
+  });
+
+  it.runIf(hasRows)('the player table is sorted by id, without repeats or players nobody points at', () => {
+    const ids = table.map((r) => r[0]);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids).toEqual([...new Set(ids)].sort());
+    const used = new Set(ranked.flatMap((c) => (c.views?.['all.all.all'].rows ?? []).map((r) => r[0])));
+    expect(used.size).toBe(ids.length);
   });
 });

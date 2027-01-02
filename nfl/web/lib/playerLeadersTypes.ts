@@ -30,6 +30,47 @@ export interface LeaderRow {
   team_games_played: number;
 }
 
+/**
+ * Order of one row of a card's `views` (LDR_VIEW_ROW_FIELDS in build_player_leaders.R,
+ * the same nine as NBA's). `p` counts from 0 in the payload's `players.rows`.
+ */
+export const LEADER_VIEW_ROW_FIELDS = [
+  'p',
+  'rank',
+  'value',
+  'sample',
+  'required',
+  'percentile_position',
+  'z_position',
+  'percentile_league',
+  'z_league',
+] as const;
+
+export type LeaderViewRow = [
+  p: number,
+  rank: number,
+  value: number,
+  sample: number,
+  required: number,
+  percentile_position: number | null,
+  z_position: number | null,
+  percentile_league: number | null,
+  z_league: number | null,
+];
+
+/** Every qualified player of a ranked card (NFL_analytics#476), in rank order. */
+export interface LeaderView {
+  /** Equals the card's qualified_count. */
+  count: number;
+  rows: LeaderViewRow[];
+}
+
+/** The players behind every view row: player_id, player, team, position, position_group. */
+export interface LeaderPlayerTable {
+  fields: ['player_id', 'player', 'team', 'position', 'position_group'];
+  rows: [string, string, string, string | null, string | null][];
+}
+
 export interface LeaderCard {
   key: string;
   label: string;
@@ -57,6 +98,8 @@ export interface LeaderCard {
   excluded_no_value: number;
   notes: string | null;
   leaders: LeaderRow[];
+  /** Ranked cards only: early-read, hidden and unmeasured stats have no rows. */
+  views?: { 'all.all.all': LeaderView };
 }
 
 export interface LeaderMinimumRow {
@@ -87,6 +130,7 @@ export interface PlayerLeadersMethods {
   minimums: LeaderMinimumRow[];
   diagnostics: Record<string, number | string | null>;
   nulls: string;
+  qualified_rows?: string;
 }
 
 export interface PlayerLeadersPayload {
@@ -99,4 +143,21 @@ export interface PlayerLeadersPayload {
   cards: LeaderCard[];
   methods: PlayerLeadersMethods;
   sources: Record<string, string>;
+  players?: LeaderPlayerTable;
+}
+
+/**
+ * The payload without the player table and the rows behind it, for a page that shows
+ * only the top 10: client component props are written into the page's HTML.
+ */
+export function topTenOnly(payload: PlayerLeadersPayload): PlayerLeadersPayload {
+  const { players, ...rest } = payload;
+  void players;
+  return {
+    ...rest,
+    cards: payload.cards.map(({ views, ...card }) => {
+      void views;
+      return card;
+    }),
+  };
 }
