@@ -457,6 +457,27 @@ const DiagnosticsBlockSchema = z
   })
   .strict();
 
+// Weekly-vs-game-day cadence split (.build_cadence_split() in
+// accuracy_governance.R; DiagnosticsCadenceSplit in lib/types.ts). The writer
+// omits the whole key until a resolved genuine forecast is dated on or after
+// the cutover, and writes `weekly: null` when none is dated before it.
+const DiagnosticsCadenceSummarySchema = z
+  .object({
+    games: z.number().int().positive(),
+    overallAccuracy: prob,
+    brierScore: num.min(0).max(1),
+    logLoss: nonNeg, // rounded to 4 places, so a near-certain correct call is 0
+  })
+  .strict();
+
+const DiagnosticsCadenceSplitSchema = z
+  .object({
+    cutoverDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    weekly: DiagnosticsCadenceSummarySchema.nullable(),
+    gameDay: DiagnosticsCadenceSummarySchema.nullable(),
+  })
+  .strict();
+
 export const ModelDiagnosticsSchema = z
   .object({
     generated_at: z.string().optional(),
@@ -474,6 +495,7 @@ export const ModelDiagnosticsSchema = z
     classification: ClassificationSchema.optional(),
     genuineForecast: DiagnosticsBlockSchema.optional(),
     historicalBacktest: DiagnosticsBlockSchema.nullable().optional(),
+    cadenceSplit: DiagnosticsCadenceSplitSchema.nullable().optional(),
     rowCounts: z
       .object({
         resolvedTotal: z.number().int().min(0),
