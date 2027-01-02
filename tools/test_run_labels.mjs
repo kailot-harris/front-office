@@ -103,6 +103,72 @@ test('detectUnansweredRuns enforces 10-0+ default threshold and detects home & a
   assert.equal(runs8[0].team, 'home');
 });
 
+// Feed rows whose running score drops and then recovers (NBA_analytics#687). Scores are
+// [home, away]; a row marked true is a made basket, any other row only carries the score.
+const scoreRows = (rows) =>
+  rows.map(([homeScore, awayScore, scoring = false], order) => ({ ...makePlay(order, { homeScore, awayScore }), scoring }));
+const runSummary = (rows, options) => detectUnansweredRuns(scoreRows(rows), options).map((r) => [r.team, r.points, r.startIdx, r.endIdx]);
+
+test('a score that drops and recovers does not turn a 6-0 run into a 10-0 run', () => {
+  const rows = [
+    [49, 55, true],
+    [51, 55, true],
+    [49, 55],
+    [51, 55],
+    [49, 55],
+    [51, 55],
+    [53, 55, true],
+    [55, 55, true],
+    [55, 56, true],
+  ];
+  assert.deepEqual(runSummary(rows, { minPoints: 6 }), [['home', 6, 1, 7]]);
+  assert.deepEqual(runSummary(rows).filter(([team]) => team === 'home'), []);
+});
+
+test('the other team dropping and recovering does not end a run', () => {
+  const rows = [
+    [20, 30, true],
+    [25, 30, true],
+    [25, 28],
+    [25, 30],
+    [31, 30, true],
+    [31, 32, true],
+  ];
+  assert.deepEqual(runSummary(rows), [['home', 11, 1, 4]]);
+});
+
+test('both scores dropping and recovering together does not end a run', () => {
+  const rows = [
+    [20, 30, true],
+    [25, 30, true],
+    [20, 28],
+    [25, 30],
+    [31, 30, true],
+    [31, 32, true],
+  ];
+  assert.deepEqual(runSummary(rows), [['home', 11, 1, 4]]);
+});
+
+test('a basket shown too early on another row does not end the other run', () => {
+  const rows = [
+    [20, 30, true],
+    [25, 30, true],
+    [25, 32],
+    [25, 30],
+    [31, 30, true],
+    [31, 32, true],
+  ];
+  assert.deepEqual(runSummary(rows), [['home', 11, 1, 4]]);
+});
+
+test('real games whose stored score drops and recovers list no false 10-0 run', () => {
+  // 401937097 is a real 8-0 run and 401937101 a real 4-0 run, counted from the made baskets.
+  for (const id of ['401937097', '401937101']) {
+    const { plays } = JSON.parse(readFileSync(join(ROOT, 'nba', 'web', 'public', 'data', 'flow', `${id}.json`), 'utf8'));
+    assert.deepEqual(detectUnansweredRuns(plays), [], id);
+  }
+});
+
 test('detectUnansweredRuns is strictly causal at every upToIndex (zero lookahead)', () => {
   const plays = [
     makePlay(0, { homeScore: 0, awayScore: 0, homeWp: 0.50 }),
