@@ -4,7 +4,9 @@
 # Writes web/public/data/player_leaders.json, read by the leaders panel at the
 # top of /players. One card per stat, grouped by position group (Passing,
 # Rushing, Receiving, Defense, Impact); each card carries its top 10, its own
-# through date and a noise-note flag. There is no position filter (#230).
+# through date and a noise-note flag; a ranked card also lists every qualified
+# player (`views`, rows pointing into `players`, NFL_analytics#476).
+# There is no position filter (#230).
 #
 # INPUTS (current season, regular season only; nothing from a past season):
 #   play-by-play       CACHE_DNA_PBP (nflreadr::load_pbp, refreshed by Stage 14.1)
@@ -332,6 +334,62 @@ ldr_rank_rows <- function(df, lower_is_better) {
     z_position = .ldr_ss_num(df, "z_position", i)))
 }
 
+# ------------------------------------------------------------------------------
+# Every qualified player of a ranked card (NFL_analytics#476)
+# ------------------------------------------------------------------------------
+# NBA's card.views shape: a row is an array in LDR_VIEW_ROW_FIELDS order and `p` counts
+# from 0 in the file's one player table. NFL has one view; a page filters positions itself.
+LDR_VIEW_KEY <- "all.all.all"
+LDR_PLAYER_FIELDS <- c("player_id", "player", "team", "position", "position_group")
+LDR_VIEW_ROW_FIELDS <- c("p", "rank", "value", "sample", "required",
+                         "percentile_position", "z_position", "percentile_league", "z_league")
+
+# Qualified rows (ldr_rank_rows() output) as the columns the table and the views need,
+# rounded as in the top 10.
+.ldr_qualified <- function(q) {
+  out <- data.frame(q[LDR_PLAYER_FIELDS], rank = as.numeric(q$rank), value = .ldr_round(q$value),
+                    sample = .ldr_round(q$sample, 1L), required = .ldr_round(q$required, 1L), stringsAsFactors = FALSE)
+  out[LDR_SS_FIELDS] <- q[LDR_SS_FIELDS]
+  out
+}
+
+# Cards -> list(cards with `views` in place of the internal `qualified`, players = the table).
+# A player has one table row, from the first card that lists him.
+ldr_pack_views <- function(cards) {
+  all_rows <- do.call(rbind, lapply(unname(cards), function(cd) cd[["qualified"]][LDR_PLAYER_FIELDS]))
+  tab <- NULL  # no ranked card, as early in a season: an empty table
+  if (!is.null(all_rows)) {
+    tab <- all_rows[!duplicated(all_rows$player_id), , drop = FALSE]
+    tab <- tab[order(tab$player_id, method = "radix"), , drop = FALSE]
+  }
+  for (i in seq_along(cards)) {
+    q <- cards[[i]][["qualified"]]  # [[ ]]: $ would also match qualified_count
+    cards[[i]]$qualified <- NULL
+    if (is.null(q)) next
+    q$p <- match(q$player_id, tab$player_id) - 1
+    m <- as.matrix(q[LDR_VIEW_ROW_FIELDS])
+    cards[[i]]$views <- stats::setNames(
+      list(list(count = nrow(q), rows = lapply(seq_len(nrow(q)), function(r) unname(m[r, ])))), LDR_VIEW_KEY)
+  }
+  list(cards = cards, players = list(
+    fields = LDR_PLAYER_FIELDS,
+    rows = lapply(seq_len(NROW(tab)), function(r) unlist(tab[r, ], use.names = FALSE))))
+}
+
+# The reverse, for a published card the evening refresh copies through: its `p` belongs to
+# the old file's table, so it is packed again with the new one.
+ldr_unpack_views <- function(card, players) {
+  rows <- card$views[[LDR_VIEW_KEY]]$rows
+  if (is.null(rows)) return(card)
+  card$views <- NULL
+  col <- function(rs, i, na) vapply(rs, function(r) r[[i]] %||% na, na)
+  m <- lapply(seq_along(LDR_VIEW_ROW_FIELDS), function(i) col(lapply(rows, lapply, function(v) if (!is.null(v)) as.numeric(v)), i, NA_real_))
+  who <- players$rows[m[[1]] + 1]
+  q <- c(lapply(seq_along(LDR_PLAYER_FIELDS), function(i) col(who, i, NA_character_)), m[-1])
+  card$qualified <- as.data.frame(stats::setNames(q, c(LDR_PLAYER_FIELDS, LDR_VIEW_ROW_FIELDS[-1])), stringsAsFactors = FALSE)
+  card
+}
+
 # One standard-score field of row i (NA, written as null, when absent).
 .ldr_ss_num <- function(df, col, i) if (col %in% names(df)) df[[col]][i] else NA_real_
 
@@ -385,6 +443,8 @@ ldr_card <- function(st, cand, tg, through, ident, unavailable_reason = NULL, no
     candidates = nrow(cand), qualified_count = nrow(q), excluded_no_value = sum(missing_value),
     notes = notes,
     leaders = .ldr_leader_list(q, st$key),
+    # Internal: ldr_pack_views() turns these into `views`. Ranked cards only.
+    qualified = if (identical(ss$meta$status, "ranked")) .ldr_qualified(q),
     # Internal: this card's standard_scores entry; ldr_split_standard_scores()
     # moves it into the block and drops it from the card.
     ss_meta = ss$meta)
@@ -605,13 +665,23 @@ ldr_methods <- function(diag = list()) {
       "own minimum. Stats that never reach 0.7 (early read or hidden) and stats the study has not measured ",
       "(pending) publish no percentile or z-score. Each stat's status, z-score type and minimum are in the ",
       "standard_scores block."),
+    qualified_rows = paste0(
+      "Each ranked card also lists every player who meets the card's own minimum, not only the top 10 ",
+      "(NFL_analytics#476): views, one array per player in the order ", paste(LDR_VIEW_ROW_FIELDS, collapse = ", "),
+      ", where p is the player's place in the players table, counted from 0. A player past the percentile minimum ",
+      "but short of the card's own minimum counts in the percentiles and has no row."),
     position_groups = ps_position_groups())
 }
 
 ldr_build_payload <- function(cards, diag, sources, now = Sys.time(), season = CURRENT_SEASON,
-                              prev_standard_scores = NULL) {
+                              prev_standard_scores = NULL, players = NULL) {
   split <- ldr_split_standard_scores(cards, prev_standard_scores)
   cards <- split$cards
+  # `players` is given when the cards are packed already (the evening refresh).
+  if (is.null(players)) {
+    packed <- ldr_pack_views(cards)
+    cards <- packed$cards; players <- packed$players
+  }
   thr <- unlist(lapply(cards, `[[`, "through_date"))
   list(
     schema_version = LDR_SCHEMA_VERSION,
@@ -623,10 +693,25 @@ ldr_build_payload <- function(cards, diag, sources, now = Sys.time(), season = C
     cards = unname(cards),
     methods = ldr_methods(diag),
     sources = sources,
+    players = players,
     standard_scores = ps_block(season, split$stats))
 }
 
+# jsonlite prints a vector on one line but a list one value per line. Rows read back from a
+# file are lists, so they become vectors again here: one row per line whoever writes the file.
+.ldr_rows_as_vectors <- function(rows, na) lapply(rows, function(r) {
+  if (is.list(r)) vapply(r, function(v) if (is.null(v)) na else as.vector(v, typeof(na)), na) else r
+})
+
 ldr_json_text <- function(payload) {
+  if (!is.null(payload$players)) {
+    payload$players$fields <- unlist(payload$players$fields)
+    payload$players$rows <- .ldr_rows_as_vectors(payload$players$rows, NA_character_)
+    for (i in seq_along(payload$cards)) {
+      rows <- payload$cards[[i]]$views[[LDR_VIEW_KEY]]$rows
+      if (length(rows)) payload$cards[[i]]$views[[LDR_VIEW_KEY]]$rows <- .ldr_rows_as_vectors(rows, NA_real_)
+    }
+  }
   as.character(jsonlite::toJSON(payload, auto_unbox = TRUE, pretty = TRUE,
                                 null = "null", na = "null", digits = NA))
 }
@@ -794,15 +879,17 @@ ldr_refresh_leaders <- function(path = WEB_JSON_PLAYER_LEADERS, season = CURRENT
     why <- ldr_step_back(old, list(season = season, methods = list(diagnostics = built$diag),
                                    through_date = if (length(thr)) max(thr)))
     if (!is.null(why)) return(list(status = sprintf("kept_published: %s", why), file = NULL))
-    # Round-trip new cards through JSON so they compare like the file's cards.
     built_split <- ldr_split_standard_scores(unname(built$cards), old$standard_scores$stats)
-    new_cards <- .ldr_cards_by_key(jsonlite::fromJSON(ldr_json_text(built_split$cards), simplifyVector = FALSE))
+    new_cards <- .ldr_cards_by_key(built_split$cards)
     keep_old <- model_keys
     if (!is.null(inp$pfr_errors$rush)) keep_old <- c(keep_old, "rush_yac")
     if (!is.null(inp$pfr_errors$def)) keep_old <- c(keep_old, "pressures")
-    for (k in keep_old) if (!is.null(old_cards[[k]])) new_cards[[k]] <- old_cards[[k]]
+    for (k in keep_old) if (!is.null(old_cards[[k]])) new_cards[[k]] <- ldr_unpack_views(old_cards[[k]], old$players)
     new_cards <- new_cards[intersect(names(LDR_STATS), names(new_cards))]
-    if (identical(unname(new_cards), unname(old_cards[names(new_cards)])) &&
+    # Round-trip through JSON so the cards and the player table compare like the file's.
+    packed <- jsonlite::fromJSON(ldr_json_text(ldr_pack_views(unname(new_cards))), simplifyVector = FALSE)
+    new_cards <- .ldr_cards_by_key(packed$cards)
+    if (identical(unname(new_cards), unname(old_cards[names(new_cards)])) && identical(packed$players, old$players) &&
         length(new_cards) == length(old_cards)) {
       return(list(status = "up_to_date", file = NULL))
     }
@@ -813,7 +900,7 @@ ldr_refresh_leaders <- function(path = WEB_JSON_PLAYER_LEADERS, season = CURRENT
       "; total EPA%s copied from the 09:00 run"), format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
       if (length(keep_old) > 1) sprintf(" and %s", paste(setdiff(keep_old, model_keys), collapse = ", ")) else "")
     # Block entries: rebuilt cards from this run, copied cards from the file.
-    payload <- ldr_build_payload(unname(new_cards), built$diag, sources, now, season,
+    payload <- ldr_build_payload(unname(new_cards), built$diag, sources, now, season, players = packed$players,
                                  prev_standard_scores = c(built_split$stats[setdiff(names(built_split$stats), keep_old)],
                                                           old$standard_scores$stats[intersect(keep_old, names(old$standard_scores$stats %||% list()))]))
     ldr_write_payload(payload, path)

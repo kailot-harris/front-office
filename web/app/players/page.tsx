@@ -1,4 +1,5 @@
 import { getClutchData, getPlayerLeaders, getPlayerWpa, getQbProfiles, getQbProfileScores } from '@/lib/data';
+import { topTenOnly } from '@/lib/playerLeadersTypes';
 import { attachQbIds } from '@/components/playerDetail/playerIds';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
@@ -30,7 +31,7 @@ export default function PlayersPage() {
         {/* One player panel for the page: leader and table names open it in place. */}
         <PlayerDetailProvider>
           <ScoreViewSwitcher className="mb-4" />
-          <LeagueLeadersPanel data={leaders} />
+          <LeagueLeadersPanel data={leaders && topTenOnly(leaders)} />
           <PlayersClient initialQbs={qbsWithIds} dataGeneratedAt={generatedAtOf(qbs, leaders)} qbScores={qbScores} />
           <WpaSeasonSection data={wpa} />
         </PlayerDetailProvider>

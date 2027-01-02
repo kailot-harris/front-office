@@ -15,6 +15,9 @@
 #         refresh_live_results() still patches final scores
 #   PL-11 pipeline stage: inputs with fewer games than the published file never
 #         replace its cards, nor does the evening refresh (NFL_analytics#555)
+#   PL-12 every qualified player of a ranked card has a row, and no other card has rows
+#         (NFL_analytics#476)
+#   PL-13 those rows name the right players after a refresh, a copied card or a kept file
 #
 # Usage: Rscript tests/test_player_leaders.R
 # ==============================================================================
@@ -354,6 +357,128 @@ early <- function(rel) { x <- fetch3(rel); if ("game_id" %in% names(x)) x[!x$gam
 ev <- ldr_refresh_leaders(sp, SEASON, fetch = early)
 ok("PL-11l without counts in the file, an evening refresh with an earlier last date leaves it alone",
    grepl("^kept_published: the games ended", ev$status) && identical(readBin(sp, "raw", file.size(sp)), bytes))
+
+# ---------------------------------------------------------------------------
+# PL-12 every qualified player of a ranked card, in the file (NFL_analytics#476)
+# ---------------------------------------------------------------------------
+# A pool big enough for percentiles: 13 RB, 13 QB, 4 WR (a group under 10), every team with 10 games,
+# so the card's bar is 8 x 10 / 17 = 4.7 games. RB13 and QB13 (3 games) are in the percentile pool but
+# under the card's bar; RB12 (1 game) is under both.
+pool <- data.frame(player_id = c(sprintf("RB%02d", 1:13), sprintf("QB%02d", 1:13), sprintf("WR%02d", 1:4)),
+                   position = rep(c("RB", "QB", "WR"), c(13, 13, 4)), stringsAsFactors = FALSE)
+pool$value <- c(100 - 4 * 1:13, 40 - 3 * 1:13 + 0.25, 12 - 1:4 + 0.5)
+pool$sample <- ifelse(pool$player_id %in% c("RB13", "QB13"), 3, ifelse(pool$player_id == "RB12", 1, 9))
+pool$team <- rep(c("A", "B"), 15)
+pool_ident <- data.frame(player_id = pool$player_id, player_display_name = paste("Name", pool$player_id),
+                         position = pool$position, stringsAsFactors = FALSE)
+pool_card <- function(k) ldr_card(LDR_STATS[[k]], pool[c("player_id", "value", "sample", "team")], c(A = 10, B = 10),
+                                  "2026-11-20", pool_ident)
+# The player id behind each row of a card: `p` counts from 0 in the file's player table.
+who <- function(file, key) {
+  cd <- Filter(function(x) x$key == key, file$cards)[[1]]
+  vapply(cd$views$all.all.all$rows %||% list(), function(r) file$players$rows[[r[[1]] + 1]][[1]], "")
+}
+card_in <- function(file, key) Filter(function(x) x$key == key, file$cards)[[1]]
+read_back <- function(payload) fromJSON(ldr_json_text(payload), simplifyVector = FALSE)
+pf <- read_back(ldr_build_payload(c(C[setdiff(names(C), "rush_ypg")], list(rush_ypg = pool_card("rush_ypg"))),
+                                  built$diag, list(), season = SEASON))
+rc12 <- card_in(pf, "rush_ypg"); v12 <- rc12$views$all.all.all; rows12 <- v12$rows %||% list()
+col12 <- function(i) vapply(rows12, function(r) if (is.null(r[[i]])) NA_real_ else as.numeric(r[[i]]), 0)
+elig <- setdiff(pool$player_id, "RB12"); shown <- setdiff(elig, c("RB13", "QB13"))
+ok("PL-12a a ranked card has a row for every qualified player: rows = count = qualified_count = 27",
+   length(rows12) == 27L && identical(v12$count, 27L) && identical(rc12$qualified_count, 27L) &&
+     setequal(who(pf, "rush_ypg"), shown))
+ok("PL-12b rows have NBA's nine columns and the table its first five player fields",
+   length(rows12) > 0 && all(lengths(rows12) == 9L) &&
+     identical(unlist(pf$players$fields), c("player_id", "player", "team", "position", "position_group")))
+# Mid-rank percentile worked out here, without the builder's own functions.
+pct_by_hand <- function(ids, among) vapply(ids, function(id) {
+  x <- pool$value[pool$player_id == id]; v <- pool$value[pool$player_id %in% among]
+  round(100 * (sum(v < x) + 0.5 * sum(v == x)) / length(v), 1)
+}, 0, USE.NAMES = FALSE)
+ids12 <- who(pf, "rush_ypg")
+pos_of <- function(id) pool$position[match(id, pool$player_id)]
+ok("PL-12c league percentile: mid-rank among everyone past the percentile minimum",
+   length(ids12) > 0 && near(col12(8), pct_by_hand(ids12, elig)))
+ok("PL-12d position percentile: the same among the player's own group",
+   length(ids12) > 0 && near(col12(6)[pos_of(ids12) != "WR"],
+     unlist(lapply(ids12[pos_of(ids12) != "WR"], function(id) pct_by_hand(id, elig[pos_of(elig) == pos_of(id)])))))
+ok("PL-12e a group under 10 has no position figure and keeps its league figure",
+   sum(pos_of(ids12) == "WR") == 4L && all(is.na(col12(6)[pos_of(ids12) == "WR"])) &&
+     all(is.na(col12(7)[pos_of(ids12) == "WR"])) && all(is.finite(col12(8)[pos_of(ids12) == "WR"])))
+top12 <- rc12$leaders; tcol <- function(f) vapply(top12, function(r) as.numeric(r[[f]] %||% NA), 0)
+ok("PL-12f the first ten rows are the card's top 10, figure for figure",
+   length(rows12) > 10 && identical(who(pf, "rush_ypg")[1:10], vapply(top12, `[[`, "", "player_id")) &&
+     all(mapply(function(i, f) isTRUE(all.equal(col12(i)[1:10], tcol(f))), 2:9,
+                c("rank", "value", "sample", "required", "percentile_position", "z_position", "percentile_league", "z_league"))))
+st12 <- vapply(pf$standard_scores$stats, `[[`, "", "status")
+ok("PL-12g only ranked cards have rows: none on early_read, hidden or pending cards",
+   setequal(names(Filter(function(cd) !is.null(cd$views), .ldr_cards_by_key(pf$cards))), names(st12)[st12 == "ranked"]) &&
+     any(st12 == "ranked") && any(st12 != "ranked"))
+ok("PL-12h the table holds each player in a row once, sorted by id",
+   identical(vapply(pf$players$rows %||% list(), `[[`, "", 1L),
+             sort(unique(unlist(lapply(names(st12), function(k) who(pf, k)))), method = "radix")) &&
+     length(pf$players$rows) > 0)
+txt12 <- strsplit(ldr_json_text(pf), "\n", fixed = TRUE)[[1]]
+ok("PL-12i a file read back and written again keeps one row per line",
+   sum(grepl("^ *\\[[0-9]+, [0-9]+, .*\\],?$", txt12)) >= 27L)
+none <- read_back(ldr_build_payload(list(rush_ypg = ldr_card(LDR_STATS$rush_ypg, NULL, c(A = 10), NULL, pool_ident)),
+                                    list(), list(), season = SEASON))
+ok("PL-12j a ranked card with nobody qualified says so with zero rows",
+   identical(none$cards[[1]]$views$all.all.all, list(count = 0L, rows = list())) && identical(none$players$rows, list()))
+
+# ---------------------------------------------------------------------------
+# PL-13 the rows still name the right players after a refresh or a kept file
+# ---------------------------------------------------------------------------
+sp <- file.path(d, "rows.json")
+read_sp <- function() fromJSON(sp, simplifyVector = FALSE)
+fetch_of <- function(inp) function(rel) inp[[names(Filter(function(p) identical(p, rel), ldr_release_paths(SEASON)))]]
+stage_at <- function(inputs, at) invisible(capture.output(suppressWarnings(
+  run_build_player_leaders(SEASON, sp, inputs = inputs, now = as.POSIXct(at, tz = "UTC")))))
+# AA1 sorts before every other id, so every index in the table moves by one.
+INP4 <- INP
+INP4$pbp <- rbind(pbp, pass(G2[1], G2[2], G2[3], G2[4], "A", 12, "AA1", "WR2", 0.4, 1))
+INP4$pstats <- rbind(pstats, ps_row("AA1", "Early Name", "QB", 2L, G2[1], "A", passing_yards = 10))
+INP4$snaps <- rbind(snaps, snap("pAA1", G2[1], 2L, "A", 5))
+INP4$players <- rbind(players, data.frame(gsis_id = "AA1", pfr_id = "pAA1", display_name = "Early Name", position = "QB"))
+stage_at(INP, "2026-11-25 07:00:00")
+before <- read_sp()
+# As if total EPA, which the refresh copies through, were ranked too: its rows use the file's table.
+with_rows <- before
+i_te <- which(vapply(with_rows$cards, `[[`, "", "key") == "total_epa")
+with_rows$cards[[i_te]]$views <- card_in(before, "pass_ypg")$views
+ldr_write_payload(with_rows, sp)
+ev <- ldr_refresh_leaders(sp, SEASON, fetch = fetch_of(INP4)); after <- read_sp()
+ok("PL-13a after a refresh that adds a player, each row names its card's leaders",
+   identical(ev$status, "updated") && "AA1" %in% who(after, "pass_ypg") &&
+     identical(who(after, "pass_ypg"), vapply(card_in(after, "pass_ypg")$leaders, `[[`, "", "player_id")))
+ok("PL-13b a copied card's rows follow its players to their new places in the table",
+   length(who(before, "pass_ypg")) == 2L && identical(who(after, "total_epa"), who(before, "pass_ypg")))
+ok("PL-13c the same refresh again is up to date", identical(ldr_refresh_leaders(sp, SEASON, fetch = fetch_of(INP4))$status, "up_to_date"))
+renamed <- INP4; renamed$pstats$player_display_name[renamed$pstats$player_id == "RB1"] <- "Running Back Jr."
+ok("PL-13d a changed name reaches the table",
+   identical(ldr_refresh_leaders(sp, SEASON, fetch = fetch_of(renamed))$status, "updated") &&
+     "Running Back Jr." %in% vapply(read_sp()$players$rows %||% list(), `[[`, "", 2L))
+kept13 <- read_sp()
+stage_at(without(INP4, c("pbp", "pstats"), G2[1]), "2026-11-26 09:00:00")
+ok("PL-13e a kept file keeps its rows and its player table together",
+   length(kept13$players$rows) > 0 && identical(read_sp()$players, kept13$players) && identical(read_sp()$cards, kept13$cards))
+# A file from before the rows existed. Same games and figures: only the rows are missing.
+stage_at(INP4, "2026-11-26 10:00:00"); full13 <- read_sp()
+bare <- full13; bare$players <- NULL; bare$methods$qualified_rows <- NULL
+bare$cards <- lapply(bare$cards, function(cd) { cd$views <- NULL; cd })
+same_rows <- function(file) length(full13$players$rows) > 0 && identical(file$players, full13$players) &&
+  identical(file$cards, full13$cards) && identical(file$methods$qualified_rows, full13$methods$qualified_rows)
+ldr_write_payload(bare, sp)
+ev <- ldr_refresh_leaders(sp, SEASON, fetch = fetch_of(INP4))
+ok("PL-13f a refresh adds the rows to a file without them, though no figure changed",
+   identical(ev$status, "updated") && same_rows(read_sp()))
+ok("PL-13g the refresh after that is up to date", identical(ldr_refresh_leaders(sp, SEASON, fetch = fetch_of(INP4))$status, "up_to_date"))
+ldr_write_payload(bare, sp); stage_at(INP4, "2026-11-26 11:00:00")
+ok("PL-13h the pipeline stage adds them too", same_rows(read_sp()))
+ldr_write_payload(bare, sp); stage_at(without(INP4, c("pbp", "pstats"), G2[1]), "2026-11-26 12:00:00"); kept13 <- read_sp()
+ok("PL-13i a file without rows that is kept has none of the three parts",
+   !is.null(kept13$sources$kept) && is.null(kept13$players) && is.null(kept13$methods$qualified_rows) && identical(kept13$cards, bare$cards))
 unlink(d, recursive = TRUE)
 
 if (failures > 0) { cat(sprintf("\n%d failure(s)\n", failures)); quit(status = 1L) }
