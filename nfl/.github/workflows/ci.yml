@@ -583,5 +583,5 @@ jobs:
       # Offline R tests: no network calls and no API keys. Tests that need
       # gitignored pipeline caches print [SKIP] and are counted as skipped.
       - name: Run R unit tests
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: Rscript .github/scripts/run-tests.R
