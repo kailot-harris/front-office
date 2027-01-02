@@ -25,6 +25,19 @@ export default function ClutchMethodologyPage() {
           prevent small-sample distortion.
         </p>
       </MethodologySection>
+
+      <MethodologySection id="reliability" title="How repeatable the figures are">
+        <p>
+          We split each player&rsquo;s games in half and compared the two halves (2019 and 2021&ndash;2025). Agreement
+          of 0.7 or more earns a percentile and ranking; 0.5 to 0.7 is an early read; below 0.5 gets neither.
+        </p>
+        <p>
+          <strong>Clutch points</strong> per game is an early read from 14 games played: agreement is 0.52 there
+          and never reaches 0.7. <strong>Clutch FG%</strong> and <strong>points per attempt</strong> stay below 0.5 at
+          every sample size we could test, so we cannot tell a high or low figure here apart from chance swings. No
+          figure on this page carries a percentile.
+        </p>
+      </MethodologySection>
     </MethodologyPage>
   );
 }

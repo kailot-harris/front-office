@@ -15,6 +15,7 @@ import {
   projectionScore,
   rawOutlierMarker,
   standardScoreMethodRows,
+  type StandardScoreOwnerDecision,
   type LeaderRowWithScores,
   type PlayerLeadersWithScores,
 } from '@/lib/standardScoreDisplay';
@@ -262,19 +263,48 @@ describe('rawOutlierMarker (kept for parity; the WNBA raw view keeps the old pil
 });
 
 describe('standardScoreMethodRows', () => {
-  it('adds the Clutch and Defense blocks after the projections, all pending', () => {
+  it('adds the Clutch and Defense blocks after the projections, each with its study status after the owner decisions', () => {
     const clutch = readJson<{ standard_scores: StandardScoresBlock }>('clutch_leverage_metrics.standard_scores.json').standard_scores;
     const defense = readJson<{ standard_scores: StandardScoresBlock }>('defensive_metrics.standard_scores.json').standard_scores;
-    const rows = standardScoreMethodRows({ cards: leaders.cards, block: leadersBlock }, projBlock, { clutch, defense });
+    const { decisions } = readJson<{ decisions: StandardScoreOwnerDecision[] }>(
+      '../../../docs/research/clutch_defense_reliability_owner_decisions.json',
+    );
+    const rows = standardScoreMethodRows({ cards: leaders.cards, block: leadersBlock }, projBlock, { clutch, defense, decisions });
     const tail = rows.filter((r) => r.source === 'clutch' || r.source === 'defense');
     expect(tail.map((r) => r.key)).toEqual([
       'clutchFgPct', 'clutchPpp', 'clutchPoints', 'dRapm', 'rimDfgDelta', 'rimDeterrenceIndex', 'versatilityScore',
     ]);
+    expect(Object.fromEntries(tail.map((r) => [r.key, [r.status, r.minimumText]]))).toEqual({
+      clutchFgPct: ['hidden', 'None reached'],
+      clutchPpp: ['hidden', 'None reached'],
+      clutchPoints: ['early_read', '14 games'],
+      dRapm: ['hidden', 'None reached'],
+      rimDfgDelta: ['hidden', 'Hidden by decision'],
+      rimDeterrenceIndex: ['hidden', 'None reached'],
+      versatilityScore: ['hidden', 'Hidden by decision'],
+    });
     for (const r of tail) {
-      expect(r.status).toBe('pending_335');
-      expect(r.statusText).toBe('Pending: no reliability curve yet');
       expect(r.label).not.toBe(r.key);
+      if (r.status === 'hidden') {
+        expect(r.statusText).toBe(
+          decisions.some((d) => d.key === r.key) ? 'Hidden by decision' : 'Hidden: below 0.5 split-half agreement',
+        );
+      }
     }
+  });
+
+  it('takes "Hidden by decision" from the decisions only: without them, or for a stat not hidden, the study text stays', () => {
+    const defense = readJson<{ standard_scores: StandardScoresBlock }>('defensive_metrics.standard_scores.json').standard_scores;
+    const text = (profiles: Parameters<typeof standardScoreMethodRows>[2], key: string) =>
+      standardScoreMethodRows(null, null, profiles).find((r) => r.key === key)?.minimumText;
+    const hide = (key: string): StandardScoreOwnerDecision => ({
+      key, date: '2027-01-01', study_status: 'early_read', status: 'hidden', reason: 'test',
+    });
+    expect(text({ defense }, 'rimDfgDelta')).toBe('None reached');
+    expect(text({ defense, decisions: [hide('dRapm')] }, 'dRapm')).toBe('Hidden by decision');
+    expect(text({ defense, decisions: [hide('dRapm')] }, 'rimDfgDelta')).toBe('None reached');
+    const ranked = { ...defense, stats: { dRapm: { ...defense.stats.dRapm, status: 'ranked' as const, sample_minimum: 500 } } };
+    expect(text({ defense: ranked, decisions: [hide('dRapm')] }, 'dRapm')).toMatch(/^500 /);
   });
 
   it('lists every stat of both published blocks with status, z type and minimum', () => {

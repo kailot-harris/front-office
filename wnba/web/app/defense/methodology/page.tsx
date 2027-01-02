@@ -36,6 +36,21 @@ export default function DefenseMethodologyPage() {
           Y: Rim DFG% Delta (Top = Elite Rim Fortress &amp; Suppression)
         </p>
       </MethodologySection>
+
+      <MethodologySection id="reliability" title="How repeatable the figures are">
+        <p>
+          We split each player&rsquo;s games in half and compared the two halves, pooling 2019 and 2021&ndash;2025.
+          Agreement of 0.7 or more earns a percentile and ranking; 0.5 to 0.7 is an early read; below 0.5 gets neither.
+        </p>
+        <p>
+          <strong>Rim DFG% delta</strong> reached 0.5 only at 1,000 rim shots while the player is on the floor
+          (agreement 0.51), and it falls below 0.5 in most of our checks. The <strong>versatility</strong> score
+          reached 0.54 at 1,000 opponent shots with shooters matched to positions by name, then fell back below 0.5
+          at larger samples. On January 1, 2027 we decided neither is steady enough to show as an early read.{' '}
+          <strong>Rim deterrence</strong> and <strong>defensive RAPM</strong> stay below 0.5 at every sample size we
+          could test. No figure on this page carries a percentile.
+        </p>
+      </MethodologySection>
     </MethodologyPage>
   );
 }

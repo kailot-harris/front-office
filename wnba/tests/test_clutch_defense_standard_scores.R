@@ -6,12 +6,14 @@
 # R/clutch_defense_standard_scores.R and tools/attach_clutch_defense_standard_scores.R:
 #   1. every profile gains the four fields per listed stat; the block lists
 #      every stat (3 Clutch, 4 Defense)
-#   2. the WNBA specs have no curve: every stat pending_335, fields null
+#   2. a study that lacks the curves of the WNBA specs: pending_335, fields null;
+#      the committed study: early_read or hidden as its final_status says;
+#      with the owner's decisions file on top, only stricter
 #   3. a ranked curve (test spec): minimum = first grid n with r >= 0.7,
 #      split-half r at that n, percentile and z match the ZS-1 helpers over the
 #      qualified pool (league and G/F/C); below the minimum or no sample -> null
 #   4. a curve between 0.5 and 0.7: early_read; below 0.5: hidden
-#   5. a curve that needs a sample no file holds: pending_335
+#   5. a ranked curve that needs a sample no file holds: pending_335
 #   6. a position group under 10 -> null for that group only
 #   7. position comes from the projection file by player id, then the profile
 #   8. existing keys keep their values and order; fields sit after their value
@@ -93,7 +95,7 @@ minutes <- setNames(c(rep(300, n - 4), 60, 74, 75, NA), ids)  # 37, 38 below; 40
 samples <- list(minutes = minutes)
 got_from <- function(profiles, f) vapply(profiles, function(p) as.numeric(p[[f]]), numeric(1))
 
-cat("1-2. WNBA specs: fields on every profile, every stat pending_335\n")
+cat("1-2. WNBA specs, study without their curves: every stat pending_335\n")
 wd <- attach_clutch_defense_standard_scores(def_profiles, CD_SS_DEFENSE_STATS, rel)
 ok("defense block lists the 4 inventory stats (W-054 to W-057)",
    identical(names(wd$block$standard_scores$stats),
@@ -144,13 +146,73 @@ ok("dRapm hidden (curve < 0.5), fields null",
 
 cat("5. no published sample\n")
 nos <- attach_clutch_defense_standard_scores(def_profiles, test_specs, rel)
-ok("rim stats pending_335 without a sample; dRapm still hidden",
+ok("ranked stat pending_335 without a sample; early_read and hidden need none",
    nos$block$standard_scores$stats$rimDfgDelta$status == "pending_335" &&
-   nos$block$standard_scores$stats$rimDeterrenceIndex$status == "pending_335" &&
+   nos$block$standard_scores$stats$rimDeterrenceIndex$status == "early_read" &&
    nos$block$standard_scores$stats$dRapm$status == "hidden")
 ok("no study at all -> every stat pending_335",
    all(vapply(attach_clutch_defense_standard_scores(def_profiles, test_specs, NULL, samples = samples)$block$standard_scores$stats,
               function(s) s$status == "pending_335", logical(1))))
+
+cat("5b. the committed study sets the status\n")
+study <- jsonlite::fromJSON(file.path(REPO_ROOT, "docs", "research", CD_SS_STUDY_FILE), simplifyVector = FALSE)
+lead <- jsonlite::fromJSON(file.path(REPO_ROOT, "docs", "research", "leader_reliability_study_results.json"), simplifyVector = FALSE)
+real <- cd_ss_reliability(lead, study)
+real_stats <- c(
+  attach_clutch_defense_standard_scores(def_profiles, CD_SS_DEFENSE_STATS, real)$block$standard_scores$stats,
+  attach_clutch_defense_standard_scores(def_profiles, CD_SS_CLUTCH_STATS, real)$block$standard_scores$stats)
+ok("no stat is pending_335 and each status equals the study's final_status",
+   all(vapply(names(real_stats), function(k) real_stats[[k]]$status == study$stats[[k]]$final_status, logical(1))))
+ok("early_read minimums equal the study's final_minimum; hidden stats have none",
+   all(vapply(names(real_stats), function(k) {
+     m <- real_stats[[k]]$sample_minimum
+     if (real_stats[[k]]$status == "hidden") is.na(m) else identical(as.numeric(m), as.numeric(study$stats[[k]]$final_minimum))
+   }, logical(1))))
+named_r <- Filter(function(p) p$n == 1000, study$stats$versatilityScore_named$split_half)[[1]]$r
+ok("versatilityScore publishes the lower agreement of its two forms",
+   isTRUE(all.equal(real_stats$versatilityScore$split_half_agreement, named_r)))
+planted <- study
+planted$stats$versatilityScore$final_status <- NULL
+ok("without the study's final_status the curve alone would rank versatilityScore",
+   !is.na(subset(cd_ss_reliability(lead, planted)$minimums, key == "versatilityScore")$ranked_minimum))
+
+cat("5c. the owner's decisions sit on top of the study\n")
+decided <- jsonlite::fromJSON(file.path(REPO_ROOT, "docs", "research", CD_SS_DECISIONS_FILE), simplifyVector = FALSE)
+shown <- cd_ss_reliability(lead, study, decided)
+shown_stats <- c(
+  attach_clutch_defense_standard_scores(def_profiles, CD_SS_DEFENSE_STATS, shown)$block$standard_scores$stats,
+  attach_clutch_defense_standard_scores(def_profiles, CD_SS_CLUTCH_STATS, shown)$block$standard_scores$stats)
+decided_keys <- vapply(decided$decisions, `[[`, character(1), "key")
+ok("the decisions are the two hidden defensive stats, dated 2027-01-01",
+   setequal(decided_keys, c("rimDfgDelta", "versatilityScore")) &&
+   all(vapply(decided$decisions, function(d) d$status == "hidden" && d$date == "2027-01-01", logical(1))))
+ok("decided stats are hidden with no minimum and no agreement",
+   all(vapply(shown_stats[decided_keys], function(s)
+     s$status == "hidden" && is.na(s$sample_minimum) && is.na(s$split_half_agreement), logical(1))))
+ok("every other stat keeps the study's entry; clutchPoints stays early_read from 14",
+   identical(shown_stats[setdiff(names(shown_stats), decided_keys)],
+             real_stats[setdiff(names(real_stats), decided_keys)]) &&
+   shown_stats$clutchPoints$status == "early_read" && shown_stats$clutchPoints$sample_minimum == 14)
+with_decision <- function(...) {
+  x <- decided
+  x$decisions[[1]] <- utils::modifyList(x$decisions[[1]], list(...), keep.null = TRUE)
+  tryCatch({ cd_ss_reliability(lead, study, x); "accepted" }, error = conditionMessage)
+}
+ok("a decision for a stat the study lacks stops", grepl("no such stat", with_decision(key = "nope")))
+ok("a decision made on an older verdict stops", grepl("the study now says", with_decision(study_minimum = 800)))
+ok("a decision looser than the study stops",
+   grepl("not stricter", with_decision(status = "ranked", minimum = 1000)) &&
+   grepl("not stricter", with_decision(status = "early_read", minimum = 800)))
+ok("a minimum the curve never measured stops",
+   grepl("not at the early_read bar", with_decision(status = "early_read", minimum = 1100)))
+ok("a decision without a reason stops", grepl("date and a reason", with_decision(reason = "")))
+no_file <- tempfile("cdss_nodec_"); dir.create(no_file)
+nd <- suppressMessages(cd_ss_attach_and_write(
+  def_profiles, CD_SS_DEFENSE_STATS, file.path(no_file, "defensive_metrics.json"),
+  file.path(REPO_ROOT, "docs", "research", "leader_reliability_study_results.json"), NULL,
+  decisions_json = file.path(no_file, "absent.json")))
+ok("a missing decisions file gives pending_335, never the study's looser status",
+   all(vapply(nd$block$standard_scores$stats, function(s) s$status == "pending_335", logical(1))))
 
 cat("6. small group\n")
 ok("C group (7) null, G and F published",

@@ -10,7 +10,7 @@
 import React from 'react';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 import type { LeaderCard } from '@/lib/playerLeadersTypes';
-import { standardScoreMethodRows } from '@/lib/standardScoreDisplay';
+import { HIDDEN_BY_DECISION_TEXT, standardScoreMethodRows, type StandardScoreOwnerDecision } from '@/lib/standardScoreDisplay';
 
 /** The published ZS-1 blocks the section reads (same name as NBA's LeaderMethodology type). */
 export interface StandardScoresMethodologyData {
@@ -18,6 +18,8 @@ export interface StandardScoresMethodologyData {
   projections: StandardScoresBlock | null;
   clutch?: StandardScoresBlock | null;
   defense?: StandardScoresBlock | null;
+  /** Stats shown more strictly than their study allows, from the owner decisions file. */
+  decisions?: StandardScoreOwnerDecision[];
 }
 
 const th = 'px-3 py-2 text-left font-semibold';
@@ -28,9 +30,11 @@ export function StandardScoresMethodology({ data }: { data: StandardScoresMethod
   const rows = standardScoreMethodRows(data.leaders, data.projections, {
     clutch: data.clutch ?? null,
     defense: data.defense ?? null,
+    decisions: data.decisions,
   });
   const threshold = data.leaders?.block?.outlier_abs_z ?? data.projections?.outlier_abs_z ?? 2;
   const projectionRows = rows.filter((r) => r.source === 'projections');
+  const decidedRows = rows.filter((r) => r.statusText === HIDDEN_BY_DECISION_TEXT);
   const pendingRows = rows.filter((r) => r.status === 'pending_335');
   return (
     <>
@@ -80,10 +84,16 @@ export function StandardScoresMethodology({ data }: { data: StandardScoresMethod
             applies; the percentile compares projections with other players&rsquo; projections.
           </li>
         )}
+        {decidedRows.length > 0 && (
+          <li data-testid="standard-scores-decided">
+            <strong className="text-slate-100">{HIDDEN_BY_DECISION_TEXT}:</strong> the study allowed the stat to be
+            shown, but we judged it not steady enough, so it gets no percentile. The methodology page for that stat
+            gives the figures.
+          </li>
+        )}
         {pendingRows.length > 0 && (
           <li data-testid="standard-scores-pending">
-            <strong className="text-slate-100">Pending:</strong> a stat with no reliability curve yet (the Clutch and
-            Defense profiles) publishes no percentile or z-score until its study is done.
+            <strong className="text-slate-100">Pending:</strong> a stat with no reliability curve yet publishes no percentile or z-score until its study is done.
           </li>
         )}
       </ul>

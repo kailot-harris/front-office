@@ -14,6 +14,8 @@
 #      pending_335 when the study has no curve for it, or "projection" for
 #      projected values (ranked with no split-half gate, owner decision
 #      2026-12-09). No number is picked by hand.
+# Both tables carry the owner's stricter choices from
+# docs/research/clutch_defense_reliability_owner_decisions.json.
 #
 # Minimums are the study grid n, in units per half; the season minimum equals
 # that per-half n (owner decision 2026-12-09), not 2n.
@@ -33,11 +35,17 @@ REPO_ROOT <- local({
 suppressPackageStartupMessages(library(jsonlite))
 options(width = 200)
 source(file.path(REPO_ROOT, "R", "standard_scores.R"))
+source(file.path(REPO_ROOT, "R", "clutch_defense_standard_scores.R"))
 
 study_path <- file.path(REPO_ROOT, "docs", "research", "leader_reliability_study_results.json")
 if (!file.exists(study_path)) stop("study file not found: ", study_path)
 study <- fromJSON(study_path, simplifyVector = FALSE)
-mins <- derive_reliability_minimums(study)
+cd_study_path <- file.path(REPO_ROOT, "docs", "research", CD_SS_STUDY_FILE)
+if (!file.exists(cd_study_path)) stop("study file not found: ", cd_study_path)
+decisions_path <- file.path(REPO_ROOT, "docs", "research", CD_SS_DECISIONS_FILE)
+if (!file.exists(decisions_path)) stop("owner decisions file not found: ", decisions_path)
+mins <- cd_ss_reliability(study, fromJSON(cd_study_path, simplifyVector = FALSE),
+                          fromJSON(decisions_path, simplifyVector = FALSE))$minimums
 
 # Players-hub rows of the WNBA inventory marked plain or transformed, in the
 # inventory's order. `curve` names the study curve the stat is ranked on (the
@@ -70,10 +78,10 @@ inventory <- data.frame(
 inventory$curve <- ifelse(grepl("^proj_", inventory$stat), "projection",
                    ifelse(inventory$stat %in% mins$key, inventory$stat, NA_character_))
 # dRapm on the Defense tab comes from the pooled 2019-2026 fit
-# (build_defense_dataset.R, cache/rapm_ratings.rds); the drapm curve is the
-# current-season leader fit. Different numbers, so no curve is borrowed.
+# (build_defense_dataset.R, cache/rapm_ratings.rds) and has its own curve in the
+# clutch and defensive study; the drapm curve is the current-season leader fit.
 inventory$note <- ifelse(inventory$stat == "dRapm",
-                         "pooled 2019-2026 fit; the drapm curve is per season",
+                         "pooled fit, own curve; the drapm curve is per season",
                   ifelse(inventory$curve %in% "projection",
                          "projection: ranked, no split-half gate", ""))
 

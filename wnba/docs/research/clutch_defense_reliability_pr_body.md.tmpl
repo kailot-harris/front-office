@@ -1,0 +1,54 @@
+Part of kailot-harris/front-office#{{settings.seed|%d}}.
+
+## What
+
+The WNBA clutch and defensive figures had no score status: they were waiting for a reliability study. This PR adds the study and sets every status from it, then applies two stricter owner decisions.
+
+**Study verdict:** {{counts.published|%d}} published figures: {{counts.rank|%d}} rank, {{counts.early|%d}} early read, {{counts.hidden|%d}} do not rank.
+
+**Shown after the owner's decision of {{owner.date}}:** {{shown.rank|%d}} rank, {{shown.early|%d}} early read, {{shown.hidden|%d}} hidden.
+
+- **Early reads in the study** (greyed with a sample count, no percentile): clutch points from {{text.clutchPoints.minimum}} games played; rim shooting allowed from {{text.rimDfgDelta.minimum}} rim shots on the floor; shot-position mix (`versatilityScore`) from {{text.versatilityScore.minimum}} opponent shots on the floor.
+- **Do not rank:** `clutchFgPct`, `clutchPpp`, `rimDeterrenceIndex`, `dRapm`.
+- **Owner decision: rim shooting allowed is hidden,** not an early read. {{owner.rimDfgDelta.reason}} ({{rim_checks.hidden|%d}} of {{rim_checks.run|%d}} checks; {{rev.rim_random.share_reaching|%.0f}}% of random splits reach the bar.)
+- **Owner decision: the shot-position mix is hidden,** not an early read. {{owner.versatilityScore.reason}} With the season effect removed, the name-matched form is {{rev.season_mix.named_r|%.2f}}.
+- **Clutch points stay an early read** from {{text.clutchPoints.minimum}} games.
+- **Builders:** `R/clutch_defense_standard_scores.R` and `R/standard_scores.R` read status and minimum from the study's results file, then the owner's decisions from `docs/research/clutch_defense_reliability_owner_decisions.json`; nothing is typed in. A decision that is looser than the study, or was made on a verdict the study no longer holds, stops the step. The two `.standard_scores.json` files change; the raw figures do not.
+- **Methodology:** the Clutch and Defense methodology pages say how repeatable each figure is. In the score table on the main methodology page, the stats hidden by the owner's decision read "Hidden by decision"; "None reached" stays for the stats the study itself hid. The page reads this at build time from the same decisions file the builder applies.
+- **Workflow folder:** this PR also adds one line to `.github/scripts/run-tests.R`, which puts the new test file `tests/test_clutch_defense_reliability.R` in the runner's list. Edits in that folder need the owner's yes.
+- **Frozen season files:** the two score files belong to the finished season, whose files are locked by content hash. Changing them without a new lock would have stopped the next weekly publish, so both are re-locked with `tools/freeze_season.R --replace` and a reason in `data/season_lifecycle.json`; the old hashes are kept there. `data_manifest.json` follows.
+
+Write-up: `docs/research/clutch_defense_reliability_study.md`. Source commit `{{audit.source_commit}}`, rules commit `{{audit.rules_commit}}`. Skill: {{settings.skill}}.
+
+## Checks
+
+- Second derivation: {{second.figures|%d}} curve points match, largest difference {{second.largest_difference|%.4f}}; a planted error was caught.
+- Hand-check: {{handcheck.read|%d}} of {{handcheck.drawn|%d}} drawn rows read, {{handcheck.wrong|%d}} wrong.
+- `Rscript tools/clutch_defense_reliability_render.R --check` passes; `--selftest` shows each of its checks failing on a planted error.
+- Independent review: `docs/research/clutch_defense_reliability_review.md`.
+- R tests: `test_clutch_defense_reliability.R` {{runs.clutch_defense_reliability|%d}}, `test_clutch_defense_standard_scores.R` {{runs.clutch_defense_standard_scores|%d}}, `test_standard_scores.R` {{runs.standard_scores|%d}} checks, none failed.
+- **Fabrication guard: passes** with the owner-approved list entry (kailot-harris/front-office#548 merged as `{{runs.guard.list_commit}}`). {{runs.guard.files|%d}} R files scanned, {{runs.guard.violations|%d}} violations. The entry covers {{runs.guard.allowed|%d}} hits, all in `tools/clutch_defense_reliability_study.R`: seeded resampling for the intervals, the seeded hand-check draw, and the noise used only by the rehearsal switch (off in the committed run). None writes site data. Files under `docs/research` and the web pages: not scanned.
+- Gate seven (standard scores): passed on both changed files.
+- The publisher's lifecycle check (assertion L): passes on this branch. Before the new lock, both score files' hashes differed from the recorded ones, which that check rejects.
+- `cd web && npm run prepush` passed in {{runs.prepush.seconds|%d}} seconds on {{runs.prepush.date}}: {{runs.prepush.vitest|%d}} vitest tests and {{runs.prepush.r_files|%d}} R test files.
+- Not checked: the full browser suite (CI runs it; locally only `players-standard-scores.spec.ts` ran, and passed, on a production build). No person or independent reader has read the hand-check sample; the session that ran the study did.
+
+## Merge danger
+
+**Door:** two-way. A revert restores the old "waiting for a study" status; no data is deleted.
+**Merge order:** none left; the front-office list entry has merged.
+**Blast radius:** the next daily run reads the new statuses when it rebuilds the two score files. No page shows these scores today, so the visible change is on the methodology pages (Clutch, Defense and the main score table). Independent of the NBA and NFL pull requests for the same epic.
+
+## Worth knowing
+
+- **Do not edit the excepted lines** in the study script without a new list entry: the fabrication guard would flag them again.
+- **If the study is run again** and either verdict changes, the builder stops trusting the decisions file and every score on both pages goes back to "waiting" until the owner's choice is confirmed.
+- **Found, not changed:** the published clutch shooting figures count free throws as shots. The site's player list covers 2026 only, so many past shooters get a default position. About {{own.shot_share|%.0f}}% of shots are counted against the shooter's own team through whole-second clocks.
+
+## Follow-ups
+
+- The Clutch and Defense pages have no score view. An early read for clutch points also needs games played per player in the data, and should show points per game, not the season total.
+
+Merge only with `tools/merge_when_green.sh <pr> <reviewed-head-sha>`, after the owner approves.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

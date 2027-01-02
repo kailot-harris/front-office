@@ -8,6 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { StandardScoresMethodology, type StandardScoresMethodologyData } from '@/components/StandardScoresMethodology';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
+import type { StandardScoreOwnerDecision } from '@/lib/standardScoreDisplay';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 
 function readDataJson<T>(file: string): T | null {
@@ -17,6 +18,15 @@ function readDataJson<T>(file: string): T | null {
     console.error(`Error reading ${file}:`, error);
     return null;
   }
+}
+
+/**
+ * The owner's decisions on the Clutch and Defense scores: the same file the R builder applies.
+ * Read at build time and not optional: without it a decided stat would wrongly read "None reached".
+ */
+function getOwnerDecisions(): StandardScoreOwnerDecision[] {
+  const file = path.join(process.cwd(), '..', 'docs', 'research', 'clutch_defense_reliability_owner_decisions.json');
+  return (JSON.parse(fs.readFileSync(file, 'utf8')) as { decisions: StandardScoreOwnerDecision[] }).decisions;
 }
 
 /**
@@ -33,6 +43,7 @@ function getStandardScores(): StandardScoresMethodologyData | null {
     projections: sidecar('projections_season_players.standard_scores.json'),
     clutch: sidecar('clutch_leverage_metrics.standard_scores.json'),
     defense: sidecar('defensive_metrics.standard_scores.json'),
+    decisions: getOwnerDecisions(),
   };
   if (!data.leaders?.block && !data.projections && !data.clutch && !data.defense) return null;
   return data;

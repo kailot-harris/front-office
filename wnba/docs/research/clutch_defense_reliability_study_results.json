@@ -1,0 +1,3973 @@
+{
+  "issue": "kailot-harris/front-office#384",
+  "extends": "NBA_analytics#253",
+  "run": "full",
+  "run_date": "2027-01-01",
+  "settings": {
+    "seasons": [2019, 2021, 2022, 2023, 2024, 2025],
+    "seed": 384,
+    "n_boot": 1000,
+    "reference_bars": [0.5, 0.7],
+    "min_players_per_point": 30,
+    "rapm_lambda": 900,
+    "skill": "stat-study v1.3",
+    "n_stats": 10,
+    "grid_clutch_attempts": [3, 5, 10, 15, 20, 25, 30, 35, 40],
+    "grid_clutch_fga": [3, 5, 10, 15, 20, 25, 30],
+    "grid_games": [2, 3, 4, 5, 6, 8, 10, 12, 14, 16],
+    "grid_rim_shots": [10, 25, 50, 100, 150, 200, 300, 400, 500, 600, 800, 1000],
+    "grid_defensive_possessions": [100, 250, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000, 5000],
+    "grid_defended_shots": [20, 50, 100, 250, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000],
+    "grid_possessions_per_side": [50, 100, 250, 500, 750, 1000, 1500, 2000, 2500, 3000, 3500, 4000]
+  },
+  "halving_method": "Games in date order (defensive files have no date: game id order); odd = half A, even = half B, counted over the games in which the player has a row in the table. Each half is walked in whole games until its cumulative units reach n. Defensive RAPM: the league's games are numbered in game id order, one ridge fit on the odd and one on the even games, and n is the smallest of the player's four offensive and defensive possession counts.",
+  "audit": {
+    "source_commit": "1b9f8aef8f086fcb9c7c9e09f1f8486b57724a88",
+    "rules_commit": "85dcfb9d368ad5a02f6fdc623c67c8e397948ea9",
+    "files": [
+      {
+        "file": "audit/review-494/base/wnba/cache/wnba_espn_pbp_cache.rds",
+        "bytes": 29794411,
+        "md5": "47e2f33199e1b081ea00e4ac5f5064fc"
+      },
+      {
+        "file": "audit/review-494/base/wnba/cache/wnba_pbp_cache.rds",
+        "bytes": 3482855,
+        "md5": "549ae3850a1da733724d618abe429bfd"
+      },
+      {
+        "file": "audit/review-494/base/wnba/cache/wnba_shots_cache.rds",
+        "bytes": 5355377,
+        "md5": "25349e1d3bf88608e780277a9ce5c18b"
+      },
+      {
+        "file": "audit/review-494/base/wnba/cache/player_box_scores_cache.rds",
+        "bytes": 1107649,
+        "md5": "5a8ff04a3a1c51fa19c6175d9fc2631b"
+      },
+      {
+        "file": "audit/review-494/base/wnba/cache/player_id_crosswalk.rds",
+        "bytes": 8885,
+        "md5": "df496e57a3b9fc3bc93c02e9b1182a0d"
+      }
+    ],
+    "tables": {
+      "play_by_play": {
+        "plays": 763018,
+        "games_other_teams": 7,
+        "duplicate_plays": 0
+      },
+      "clutch": [
+        {
+          "season": 2019,
+          "games": 202,
+          "shooting_plays": 34676,
+          "shooting_plays_without_player": 0,
+          "clock_or_score_missing": 0,
+          "clutch_plays": 1821,
+          "clutch_free_throws": 518,
+          "clutch_free_throw_points_missing_in_feed": 412,
+          "clutch_players": 120,
+          "player_games": 3919,
+          "clutch_player_games_without_box_score": 0,
+          "clutch_player_games_without_position": 0,
+          "games_without_box_score": 0
+        },
+        {
+          "season": 2020,
+          "games": 131,
+          "shooting_plays": 22706,
+          "shooting_plays_without_player": 0,
+          "clock_or_score_missing": 0,
+          "clutch_plays": 959,
+          "clutch_free_throws": 292,
+          "clutch_free_throw_points_missing_in_feed": 0,
+          "clutch_players": 110,
+          "player_games": 2497,
+          "clutch_player_games_without_box_score": 0,
+          "clutch_player_games_without_position": 0,
+          "games_without_box_score": 0
+        },
+        {
+          "season": 2021,
+          "games": 193,
+          "shooting_plays": 33049,
+          "shooting_plays_without_player": 0,
+          "clock_or_score_missing": 0,
+          "clutch_plays": 1799,
+          "clutch_free_throws": 497,
+          "clutch_free_throw_points_missing_in_feed": 0,
+          "clutch_players": 117,
+          "player_games": 3581,
+          "clutch_player_games_without_box_score": 0,
+          "clutch_player_games_without_position": 0,
+          "games_without_box_score": 0
+        },
+        {
+          "season": 2022,
+          "games": 217,
+          "shooting_plays": 37405,
+          "shooting_plays_without_player": 0,
+          "clock_or_score_missing": 0,
+          "clutch_plays": 1884,
+          "clutch_free_throws": 586,
+          "clutch_free_throw_points_missing_in_feed": 0,
+          "clutch_players": 117,
+          "player_games": 4104,
+          "clutch_player_games_without_box_score": 0,
+          "clutch_player_games_without_position": 0,
+          "games_without_box_score": 0
+        },
+        {
+          "season": 2023,
+          "games": 241,
+          "shooting_plays": 41871,
+          "shooting_plays_without_player": 0,
+          "clock_or_score_missing": 0,
+          "clutch_plays": 1930,
+          "clutch_free_throws": 583,
+          "clutch_free_throw_points_missing_in_feed": 0,
+          "clutch_players": 119,
+          "player_games": 4542,
+          "clutch_player_games_without_box_score": 0,
+          "clutch_player_games_without_position": 0,
+          "games_without_box_score": 0
+        },
+        {
+          "season": 2024,
+          "games": 241,
+          "shooting_plays": 41587,
+          "shooting_plays_without_player": 0,
+          "clock_or_score_missing": 0,
+          "clutch_plays": 2176,
+          "clutch_free_throws": 721,
+          "clutch_free_throw_points_missing_in_feed": 0,
+          "clutch_players": 116,
+          "player_games": 4513,
+          "clutch_player_games_without_box_score": 0,
+          "clutch_player_games_without_position": 0,
+          "games_without_box_score": 0
+        },
+        {
+          "season": 2025,
+          "games": 287,
+          "shooting_plays": 49106,
+          "shooting_plays_without_player": 0,
+          "clock_or_score_missing": 0,
+          "clutch_plays": 2256,
+          "clutch_free_throws": 700,
+          "clutch_free_throw_points_missing_in_feed": 0,
+          "clutch_players": 137,
+          "player_games": 5410,
+          "clutch_player_games_without_box_score": 0,
+          "clutch_player_games_without_position": 0,
+          "games_without_box_score": 0
+        },
+        {
+          "season": 2026,
+          "games": 301,
+          "shooting_plays": 53816,
+          "shooting_plays_without_player": 125,
+          "clock_or_score_missing": 0,
+          "clutch_plays": 2963,
+          "clutch_free_throws": 993,
+          "clutch_free_throw_points_missing_in_feed": 0,
+          "clutch_players": 167,
+          "player_games": 5974,
+          "clutch_player_games_without_box_score": 0,
+          "clutch_player_games_without_position": 0,
+          "games_without_box_score": 0
+        }
+      ],
+      "defense": [
+        {
+          "season": 2019,
+          "games": 204,
+          "possessions": 31969,
+          "possessions_with_a_defender_missing": 3047,
+          "shots": 27978,
+          "shots_without_possession": 0,
+          "rim_shots": 10035,
+          "shots_by_players_outside_crosswalk": 12883,
+          "shots_without_name_match": 495,
+          "defender_games": 3623,
+          "defender_games_without_position": 84
+        },
+        {
+          "season": 2020,
+          "games": 132,
+          "possessions": 21159,
+          "possessions_with_a_defender_missing": 2408,
+          "shots": 18006,
+          "shots_without_possession": 0,
+          "rim_shots": 5338,
+          "shots_by_players_outside_crosswalk": 6820,
+          "shots_without_name_match": 0,
+          "defender_games": 2239,
+          "defender_games_without_position": 0
+        },
+        {
+          "season": 2021,
+          "games": 192,
+          "possessions": 30380,
+          "possessions_with_a_defender_missing": 2012,
+          "shots": 26269,
+          "shots_without_possession": 0,
+          "rim_shots": 9640,
+          "shots_by_players_outside_crosswalk": 9077,
+          "shots_without_name_match": 78,
+          "defender_games": 3325,
+          "defender_games_without_position": 25
+        },
+        {
+          "season": 2022,
+          "games": 216,
+          "possessions": 34430,
+          "possessions_with_a_defender_missing": 5070,
+          "shots": 29374,
+          "shots_without_possession": 0,
+          "rim_shots": 11346,
+          "shots_by_players_outside_crosswalk": 7956,
+          "shots_without_name_match": 395,
+          "defender_games": 3491,
+          "defender_games_without_position": 69
+        },
+        {
+          "season": 2023,
+          "games": 240,
+          "possessions": 38197,
+          "possessions_with_a_defender_missing": 4286,
+          "shots": 32809,
+          "shots_without_possession": 0,
+          "rim_shots": 12221,
+          "shots_by_players_outside_crosswalk": 4947,
+          "shots_without_name_match": 114,
+          "defender_games": 4022,
+          "defender_games_without_position": 22
+        },
+        {
+          "season": 2024,
+          "games": 240,
+          "possessions": 38037,
+          "possessions_with_a_defender_missing": 5719,
+          "shots": 32760,
+          "shots_without_possession": 0,
+          "rim_shots": 12274,
+          "shots_by_players_outside_crosswalk": 3007,
+          "shots_without_name_match": 147,
+          "defender_games": 3830,
+          "defender_games_without_position": 32
+        },
+        {
+          "season": 2025,
+          "games": 286,
+          "possessions": 44589,
+          "possessions_with_a_defender_missing": 9777,
+          "shots": 38535,
+          "shots_without_possession": 0,
+          "rim_shots": 14352,
+          "shots_by_players_outside_crosswalk": 2160,
+          "shots_without_name_match": 153,
+          "defender_games": 4216,
+          "defender_games_without_position": 25
+        },
+        {
+          "season": 2026,
+          "games": 202,
+          "possessions": 32265,
+          "possessions_with_a_defender_missing": 1123,
+          "shots": 41149,
+          "shots_without_possession": 13543,
+          "rim_shots": 16673,
+          "shots_by_players_outside_crosswalk": 191,
+          "shots_without_name_match": 262,
+          "defender_games": 3869,
+          "defender_games_without_position": 47
+        }
+      ],
+      "player_matching": {
+        "players": 429,
+        "ambiguous": 6,
+        "matched": 421,
+        "no match": 1,
+        "two people": 1,
+        "also_in_crosswalk": 234,
+        "agree": 234
+      }
+    },
+    "production_check": {
+      "clutch": {
+        "players": 116,
+        "unmatched": 0,
+        "clutchFga": 0,
+        "clutchFgPct": 0,
+        "clutchPpp": 0,
+        "clutchPoints": 0
+      },
+      "defense": {
+        "players": 201,
+        "not_in_crosswalk": 0,
+        "rim_sample": 0,
+        "shot_sample": 0,
+        "rimDfgDelta": 0,
+        "rimDeterrenceIndex": 0,
+        "versatilityScore": 0
+      },
+      "dRapm": {
+        "players": 206,
+        "not_matched": 0,
+        "largest_gap": 0,
+        "share_within_0.01": 1
+      }
+    }
+  },
+  "stats": {
+    "clutchFgPct": {
+      "label": "Clutch field-goal %",
+      "group": "Clutch",
+      "unit": "clutch_attempts",
+      "unit_label": "clutch attempts",
+      "grid_setting": "grid_clutch_attempts",
+      "level": "player-season",
+      "status": "measured",
+      "centred": true,
+      "split_half": [
+        {
+          "n": 3,
+          "n_players": 461,
+          "n_missing": 0,
+          "mean_realised_units": 4.2549,
+          "r": 0.02,
+          "r_lo": -0.077,
+          "r_hi": 0.1076,
+          "r_uncentred": 0.0147,
+          "sb_sample": 6,
+          "r_sb": 0.0392
+        },
+        {
+          "n": 5,
+          "n_players": 351,
+          "n_missing": 0,
+          "mean_realised_units": 6.312,
+          "r": 0.0924,
+          "r_lo": -0.0144,
+          "r_hi": 0.2029,
+          "r_uncentred": 0.0907,
+          "sb_sample": 10,
+          "r_sb": 0.1691
+        },
+        {
+          "n": 10,
+          "n_players": 181,
+          "n_missing": 0,
+          "mean_realised_units": 11.4724,
+          "r": 0.0296,
+          "r_lo": -0.1122,
+          "r_hi": 0.1792,
+          "r_uncentred": 0.0687,
+          "sb_sample": 20,
+          "r_sb": 0.0574
+        },
+        {
+          "n": 15,
+          "n_players": 100,
+          "n_missing": 0,
+          "mean_realised_units": 16.665,
+          "r": 0.0894,
+          "r_lo": -0.0881,
+          "r_hi": 0.2703,
+          "r_uncentred": 0.074,
+          "sb_sample": 30,
+          "r_sb": 0.1642
+        },
+        {
+          "n": 20,
+          "n_players": 47,
+          "n_missing": 0,
+          "mean_realised_units": 21.9787,
+          "r": 0.2927,
+          "r_lo": -0.0136,
+          "r_hi": 0.5251,
+          "r_uncentred": 0.1957,
+          "sb_sample": 40,
+          "r_sb": 0.4528
+        },
+        {
+          "n": 25,
+          "n_players": 16,
+          "n_missing": 0,
+          "mean_realised_units": 26.75,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 50
+        },
+        {
+          "n": 30,
+          "n_players": 7,
+          "n_missing": 0,
+          "mean_realised_units": 31.5714,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 60
+        },
+        {
+          "n": 35,
+          "n_players": 2,
+          "n_missing": 0,
+          "mean_realised_units": 36.5,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 70
+        },
+        {
+          "n": 40,
+          "n_players": 0,
+          "n_missing": 0,
+          "mean_realised_units": null,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 80
+        }
+      ],
+      "crossings": {
+        "split_half": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": 20,
+            "hi": null,
+            "share_not_reached": 0.954
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 0.999
+          }
+        ],
+        "rest_of_season": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 0.994
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 0.999
+          }
+        ]
+      },
+      "rest_of_season": [
+        {
+          "n": 3,
+          "n_players": 479,
+          "n_missing": 0,
+          "mean_realised_units": 11.5501,
+          "r": 0.0639,
+          "r_lo": -0.0308,
+          "r_hi": 0.1533
+        },
+        {
+          "n": 5,
+          "n_players": 383,
+          "n_missing": 0,
+          "mean_realised_units": 13.3864,
+          "r": 0.0447,
+          "r_lo": -0.0636,
+          "r_hi": 0.1563
+        },
+        {
+          "n": 10,
+          "n_players": 212,
+          "n_missing": 0,
+          "mean_realised_units": 18.1156,
+          "r": 0.2362,
+          "r_lo": 0.0938,
+          "r_hi": 0.3672
+        },
+        {
+          "n": 15,
+          "n_players": 117,
+          "n_missing": 0,
+          "mean_realised_units": 22.5684,
+          "r": 0.2741,
+          "r_lo": 0.0918,
+          "r_hi": 0.4335
+        },
+        {
+          "n": 20,
+          "n_players": 68,
+          "n_missing": 0,
+          "mean_realised_units": 25.7426,
+          "r": 0.1547,
+          "r_lo": -0.0853,
+          "r_hi": 0.3821
+        },
+        {
+          "n": 25,
+          "n_players": 30,
+          "n_missing": 0,
+          "mean_realised_units": 30.1,
+          "r": -0.0525,
+          "r_lo": -0.4171,
+          "r_hi": 0.3372
+        },
+        {
+          "n": 30,
+          "n_players": 11,
+          "n_missing": 0,
+          "mean_realised_units": 34.6818,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        },
+        {
+          "n": 35,
+          "n_players": 4,
+          "n_missing": 0,
+          "mean_realised_units": 38.75,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        },
+        {
+          "n": 40,
+          "n_players": 1,
+          "n_missing": 0,
+          "mean_realised_units": 44,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        }
+      ],
+      "verdict": "hidden",
+      "ranked_minimum": null,
+      "early_read_minimum": null,
+      "stays_above_ranked": null,
+      "stays_above_early": null,
+      "max_r": 0.2927,
+      "max_r_n": 20,
+      "last_n": 20,
+      "last_n_players": 47,
+      "checks": {
+        "uncentred": {
+          "status": "hidden",
+          "max_r": 0.1957,
+          "max_r_n": 20,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "leave_one_season_out": [
+          {
+            "left_out": 2019,
+            "status": "hidden",
+            "max_r": 0.2736,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2021,
+            "status": "hidden",
+            "max_r": 0.287,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2022,
+            "status": "hidden",
+            "max_r": 0.325,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2023,
+            "status": "hidden",
+            "max_r": 0.3587,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2024,
+            "status": "hidden",
+            "max_r": 0.1211,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2025,
+            "status": "hidden",
+            "max_r": 0.3639,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null
+          }
+        ],
+        "leave_one_statuses": "hidden",
+        "with_2020": {
+          "status": "hidden",
+          "max_r": 0.2927,
+          "max_r_n": 20,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "with_2026": {
+          "status": "hidden",
+          "max_r": 0.2055,
+          "max_r_n": 20,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "each_position_alone": {
+          "C": {
+            "status": "hidden",
+            "max_r": -0.0764,
+            "max_r_n": 3,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 5
+          },
+          "F": {
+            "status": "hidden",
+            "max_r": 0.0541,
+            "max_r_n": 5,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 10
+          },
+          "G": {
+            "status": "hidden",
+            "max_r": 0.1492,
+            "max_r_n": 5,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 15
+          }
+        },
+        "rest_of_season": {
+          "status": "hidden",
+          "max_r": 0.2741,
+          "max_r_n": 15,
+          "ranked_n": null,
+          "early_n": null
+        }
+      },
+      "companion_status": "hidden",
+      "final_status": "hidden"
+    },
+    "clutchPpp": {
+      "label": "Clutch points per attempt",
+      "group": "Clutch",
+      "unit": "clutch_attempts",
+      "unit_label": "clutch attempts",
+      "grid_setting": "grid_clutch_attempts",
+      "level": "player-season",
+      "status": "measured",
+      "centred": true,
+      "split_half": [
+        {
+          "n": 3,
+          "n_players": 461,
+          "n_missing": 0,
+          "mean_realised_units": 4.2549,
+          "r": 0.0265,
+          "r_lo": -0.0701,
+          "r_hi": 0.1159,
+          "r_uncentred": 0.0221,
+          "sb_sample": 6,
+          "r_sb": 0.0517
+        },
+        {
+          "n": 5,
+          "n_players": 351,
+          "n_missing": 0,
+          "mean_realised_units": 6.312,
+          "r": 0.078,
+          "r_lo": -0.0217,
+          "r_hi": 0.1847,
+          "r_uncentred": 0.0703,
+          "sb_sample": 10,
+          "r_sb": 0.1447
+        },
+        {
+          "n": 10,
+          "n_players": 181,
+          "n_missing": 0,
+          "mean_realised_units": 11.4724,
+          "r": 0.0128,
+          "r_lo": -0.1544,
+          "r_hi": 0.1769,
+          "r_uncentred": 0.0451,
+          "sb_sample": 20,
+          "r_sb": 0.0253
+        },
+        {
+          "n": 15,
+          "n_players": 100,
+          "n_missing": 0,
+          "mean_realised_units": 16.665,
+          "r": 0.0221,
+          "r_lo": -0.203,
+          "r_hi": 0.247,
+          "r_uncentred": 0.0076,
+          "sb_sample": 30,
+          "r_sb": 0.0432
+        },
+        {
+          "n": 20,
+          "n_players": 47,
+          "n_missing": 0,
+          "mean_realised_units": 21.9787,
+          "r": 0.1087,
+          "r_lo": -0.2424,
+          "r_hi": 0.4056,
+          "r_uncentred": 0.1024,
+          "sb_sample": 40,
+          "r_sb": 0.1961
+        },
+        {
+          "n": 25,
+          "n_players": 16,
+          "n_missing": 0,
+          "mean_realised_units": 26.75,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 50
+        },
+        {
+          "n": 30,
+          "n_players": 7,
+          "n_missing": 0,
+          "mean_realised_units": 31.5714,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 60
+        },
+        {
+          "n": 35,
+          "n_players": 2,
+          "n_missing": 0,
+          "mean_realised_units": 36.5,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 70
+        },
+        {
+          "n": 40,
+          "n_players": 0,
+          "n_missing": 0,
+          "mean_realised_units": null,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 80
+        }
+      ],
+      "crossings": {
+        "split_half": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 0.993
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ],
+        "rest_of_season": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 0.981
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ]
+      },
+      "rest_of_season": [
+        {
+          "n": 3,
+          "n_players": 479,
+          "n_missing": 0,
+          "mean_realised_units": 11.5501,
+          "r": 0.0477,
+          "r_lo": -0.0432,
+          "r_hi": 0.1422
+        },
+        {
+          "n": 5,
+          "n_players": 383,
+          "n_missing": 0,
+          "mean_realised_units": 13.3864,
+          "r": -0.0033,
+          "r_lo": -0.1027,
+          "r_hi": 0.1045
+        },
+        {
+          "n": 10,
+          "n_players": 212,
+          "n_missing": 0,
+          "mean_realised_units": 18.1156,
+          "r": 0.0579,
+          "r_lo": -0.0721,
+          "r_hi": 0.1924
+        },
+        {
+          "n": 15,
+          "n_players": 117,
+          "n_missing": 0,
+          "mean_realised_units": 22.5684,
+          "r": 0.1397,
+          "r_lo": -0.0481,
+          "r_hi": 0.3386
+        },
+        {
+          "n": 20,
+          "n_players": 68,
+          "n_missing": 0,
+          "mean_realised_units": 25.7426,
+          "r": 0.2474,
+          "r_lo": -0.0235,
+          "r_hi": 0.483
+        },
+        {
+          "n": 25,
+          "n_players": 30,
+          "n_missing": 0,
+          "mean_realised_units": 30.1,
+          "r": -0.2433,
+          "r_lo": -0.5579,
+          "r_hi": 0.1151
+        },
+        {
+          "n": 30,
+          "n_players": 11,
+          "n_missing": 0,
+          "mean_realised_units": 34.6818,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        },
+        {
+          "n": 35,
+          "n_players": 4,
+          "n_missing": 0,
+          "mean_realised_units": 38.75,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        },
+        {
+          "n": 40,
+          "n_players": 1,
+          "n_missing": 0,
+          "mean_realised_units": 44,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        }
+      ],
+      "verdict": "hidden",
+      "ranked_minimum": null,
+      "early_read_minimum": null,
+      "stays_above_ranked": null,
+      "stays_above_early": null,
+      "max_r": 0.1087,
+      "max_r_n": 20,
+      "last_n": 20,
+      "last_n_players": 47,
+      "checks": {
+        "uncentred": {
+          "status": "hidden",
+          "max_r": 0.1024,
+          "max_r_n": 20,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "leave_one_season_out": [
+          {
+            "left_out": 2019,
+            "status": "hidden",
+            "max_r": 0.0913,
+            "max_r_n": 5,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2021,
+            "status": "hidden",
+            "max_r": 0.1626,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2022,
+            "status": "hidden",
+            "max_r": 0.1078,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2023,
+            "status": "hidden",
+            "max_r": 0.228,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2024,
+            "status": "hidden",
+            "max_r": 0.1027,
+            "max_r_n": 5,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2025,
+            "status": "hidden",
+            "max_r": 0.089,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null
+          }
+        ],
+        "leave_one_statuses": "hidden",
+        "with_2020": {
+          "status": "hidden",
+          "max_r": 0.1087,
+          "max_r_n": 20,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "with_2026": {
+          "status": "hidden",
+          "max_r": 0.1488,
+          "max_r_n": 20,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "each_position_alone": {
+          "C": {
+            "status": "hidden",
+            "max_r": -0.115,
+            "max_r_n": 5,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 5
+          },
+          "F": {
+            "status": "hidden",
+            "max_r": -0.0021,
+            "max_r_n": 3,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 10
+          },
+          "G": {
+            "status": "hidden",
+            "max_r": 0.1595,
+            "max_r_n": 5,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 15
+          }
+        },
+        "rest_of_season": {
+          "status": "hidden",
+          "max_r": 0.2474,
+          "max_r_n": 20,
+          "ranked_n": null,
+          "early_n": null
+        }
+      },
+      "companion_status": "hidden",
+      "final_status": "hidden"
+    },
+    "clutchPoints": {
+      "label": "Clutch points",
+      "group": "Clutch",
+      "unit": "games",
+      "unit_label": "games",
+      "grid_setting": "grid_games",
+      "level": "player-season",
+      "status": "measured",
+      "centred": true,
+      "split_half": [
+        {
+          "n": 2,
+          "n_players": 921,
+          "n_missing": 0,
+          "mean_realised_units": 2,
+          "r": 0.1735,
+          "r_lo": 0.0989,
+          "r_hi": 0.2578,
+          "r_uncentred": 0.1664,
+          "sb_sample": 4,
+          "r_sb": 0.2957
+        },
+        {
+          "n": 3,
+          "n_players": 895,
+          "n_missing": 0,
+          "mean_realised_units": 3,
+          "r": 0.274,
+          "r_lo": 0.2,
+          "r_hi": 0.3496,
+          "r_uncentred": 0.2767,
+          "sb_sample": 6,
+          "r_sb": 0.4301
+        },
+        {
+          "n": 4,
+          "n_players": 870,
+          "n_missing": 0,
+          "mean_realised_units": 4,
+          "r": 0.3317,
+          "r_lo": 0.2634,
+          "r_hi": 0.4091,
+          "r_uncentred": 0.3384,
+          "sb_sample": 8,
+          "r_sb": 0.4982
+        },
+        {
+          "n": 5,
+          "n_players": 844,
+          "n_missing": 0,
+          "mean_realised_units": 5,
+          "r": 0.3894,
+          "r_lo": 0.3159,
+          "r_hi": 0.464,
+          "r_uncentred": 0.3947,
+          "sb_sample": 10,
+          "r_sb": 0.5605
+        },
+        {
+          "n": 6,
+          "n_players": 820,
+          "n_missing": 0,
+          "mean_realised_units": 6,
+          "r": 0.4134,
+          "r_lo": 0.3447,
+          "r_hi": 0.4878,
+          "r_uncentred": 0.4139,
+          "sb_sample": 12,
+          "r_sb": 0.585
+        },
+        {
+          "n": 8,
+          "n_players": 774,
+          "n_missing": 0,
+          "mean_realised_units": 8,
+          "r": 0.4594,
+          "r_lo": 0.3951,
+          "r_hi": 0.5258,
+          "r_uncentred": 0.4564,
+          "sb_sample": 16,
+          "r_sb": 0.6296
+        },
+        {
+          "n": 10,
+          "n_players": 721,
+          "n_missing": 0,
+          "mean_realised_units": 10,
+          "r": 0.4622,
+          "r_lo": 0.3951,
+          "r_hi": 0.5274,
+          "r_uncentred": 0.4584,
+          "sb_sample": 20,
+          "r_sb": 0.6322
+        },
+        {
+          "n": 12,
+          "n_players": 658,
+          "n_missing": 0,
+          "mean_realised_units": 12,
+          "r": 0.4806,
+          "r_lo": 0.4154,
+          "r_hi": 0.5427,
+          "r_uncentred": 0.4768,
+          "sb_sample": 24,
+          "r_sb": 0.6492
+        },
+        {
+          "n": 14,
+          "n_players": 575,
+          "n_missing": 0,
+          "mean_realised_units": 14,
+          "r": 0.5158,
+          "r_lo": 0.4503,
+          "r_hi": 0.582,
+          "r_uncentred": 0.5145,
+          "sb_sample": 28,
+          "r_sb": 0.6806
+        },
+        {
+          "n": 16,
+          "n_players": 438,
+          "n_missing": 0,
+          "mean_realised_units": 16,
+          "r": 0.5268,
+          "r_lo": 0.4472,
+          "r_hi": 0.6019,
+          "r_uncentred": 0.5301,
+          "sb_sample": 32,
+          "r_sb": 0.69
+        }
+      ],
+      "crossings": {
+        "split_half": [
+          {
+            "bar": 0.5,
+            "point": 14,
+            "lo": 8,
+            "hi": null,
+            "share_not_reached": 0.2
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ],
+        "rest_of_season": [
+          {
+            "bar": 0.5,
+            "point": 10,
+            "lo": 4,
+            "hi": 16,
+            "share_not_reached": 0.017
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 0.999
+          }
+        ]
+      },
+      "rest_of_season": [
+        {
+          "n": 2,
+          "n_players": 921,
+          "n_missing": 0,
+          "mean_realised_units": 14.0999,
+          "r": 0.3611,
+          "r_lo": 0.2913,
+          "r_hi": 0.4348
+        },
+        {
+          "n": 3,
+          "n_players": 895,
+          "n_missing": 0,
+          "mean_realised_units": 14.4441,
+          "r": 0.4206,
+          "r_lo": 0.3488,
+          "r_hi": 0.4958
+        },
+        {
+          "n": 4,
+          "n_players": 870,
+          "n_missing": 0,
+          "mean_realised_units": 14.769,
+          "r": 0.4501,
+          "r_lo": 0.3772,
+          "r_hi": 0.5134
+        },
+        {
+          "n": 5,
+          "n_players": 844,
+          "n_missing": 0,
+          "mean_realised_units": 15.0918,
+          "r": 0.4696,
+          "r_lo": 0.4045,
+          "r_hi": 0.5296
+        },
+        {
+          "n": 6,
+          "n_players": 820,
+          "n_missing": 0,
+          "mean_realised_units": 15.3793,
+          "r": 0.4898,
+          "r_lo": 0.4228,
+          "r_hi": 0.5476
+        },
+        {
+          "n": 8,
+          "n_players": 774,
+          "n_missing": 0,
+          "mean_realised_units": 15.8921,
+          "r": 0.4797,
+          "r_lo": 0.4153,
+          "r_hi": 0.5413
+        },
+        {
+          "n": 10,
+          "n_players": 721,
+          "n_missing": 0,
+          "mean_realised_units": 16.4189,
+          "r": 0.5013,
+          "r_lo": 0.4328,
+          "r_hi": 0.5648
+        },
+        {
+          "n": 12,
+          "n_players": 658,
+          "n_missing": 0,
+          "mean_realised_units": 16.9688,
+          "r": 0.5229,
+          "r_lo": 0.4504,
+          "r_hi": 0.5905
+        },
+        {
+          "n": 14,
+          "n_players": 575,
+          "n_missing": 0,
+          "mean_realised_units": 17.5765,
+          "r": 0.5285,
+          "r_lo": 0.453,
+          "r_hi": 0.5965
+        },
+        {
+          "n": 16,
+          "n_players": 438,
+          "n_missing": 0,
+          "mean_realised_units": 18.4132,
+          "r": 0.5829,
+          "r_lo": 0.5047,
+          "r_hi": 0.6546
+        }
+      ],
+      "verdict": "early_read",
+      "ranked_minimum": null,
+      "early_read_minimum": 14,
+      "stays_above_ranked": null,
+      "stays_above_early": true,
+      "max_r": 0.5268,
+      "max_r_n": 16,
+      "last_n": 16,
+      "last_n_players": 438,
+      "checks": {
+        "uncentred": {
+          "status": "early_read",
+          "max_r": 0.5301,
+          "max_r_n": 16,
+          "ranked_n": null,
+          "early_n": 14
+        },
+        "leave_one_season_out": [
+          {
+            "left_out": 2019,
+            "status": "early_read",
+            "max_r": 0.5343,
+            "max_r_n": 16,
+            "ranked_n": null,
+            "early_n": 14
+          },
+          {
+            "left_out": 2021,
+            "status": "early_read",
+            "max_r": 0.5343,
+            "max_r_n": 16,
+            "ranked_n": null,
+            "early_n": 14
+          },
+          {
+            "left_out": 2022,
+            "status": "early_read",
+            "max_r": 0.5236,
+            "max_r_n": 14,
+            "ranked_n": null,
+            "early_n": 14
+          },
+          {
+            "left_out": 2023,
+            "status": "early_read",
+            "max_r": 0.5446,
+            "max_r_n": 16,
+            "ranked_n": null,
+            "early_n": 14
+          },
+          {
+            "left_out": 2024,
+            "status": "early_read",
+            "max_r": 0.5295,
+            "max_r_n": 16,
+            "ranked_n": null,
+            "early_n": 14
+          },
+          {
+            "left_out": 2025,
+            "status": "hidden",
+            "max_r": 0.4954,
+            "max_r_n": 16,
+            "ranked_n": null,
+            "early_n": null
+          }
+        ],
+        "leave_one_statuses": "early_read, hidden",
+        "with_2020": {
+          "status": "early_read",
+          "max_r": 0.5268,
+          "max_r_n": 16,
+          "ranked_n": null,
+          "early_n": 14
+        },
+        "with_2026": {
+          "status": "early_read",
+          "max_r": 0.5439,
+          "max_r_n": 16,
+          "ranked_n": null,
+          "early_n": 14
+        },
+        "each_position_alone": {
+          "C": {
+            "status": "early_read",
+            "max_r": 0.5562,
+            "max_r_n": 14,
+            "ranked_n": null,
+            "early_n": 12,
+            "last_n": 16
+          },
+          "F": {
+            "status": "early_read",
+            "max_r": 0.5707,
+            "max_r_n": 16,
+            "ranked_n": null,
+            "early_n": 10,
+            "last_n": 16
+          },
+          "G": {
+            "status": "early_read",
+            "max_r": 0.5122,
+            "max_r_n": 16,
+            "ranked_n": null,
+            "early_n": 14,
+            "last_n": 16
+          }
+        },
+        "rest_of_season": {
+          "status": "early_read",
+          "max_r": 0.5829,
+          "max_r_n": 16,
+          "ranked_n": null,
+          "early_n": 10
+        }
+      },
+      "final_status": "early_read",
+      "final_minimum": 14
+    },
+    "clutchFgPct_fg": {
+      "label": "Clutch field-goal %, field goals only",
+      "group": "Clutch",
+      "unit": "clutch_fga",
+      "unit_label": "clutch field-goal attempts",
+      "grid_setting": "grid_clutch_fga",
+      "level": "player-season",
+      "status": "measured",
+      "centred": true,
+      "split_half": [
+        {
+          "n": 3,
+          "n_players": 402,
+          "n_missing": 0,
+          "mean_realised_units": 3.7575,
+          "r": 0.0227,
+          "r_lo": -0.0711,
+          "r_hi": 0.1201,
+          "r_uncentred": 0.0293,
+          "sb_sample": 6,
+          "r_sb": 0.0443
+        },
+        {
+          "n": 5,
+          "n_players": 262,
+          "n_missing": 0,
+          "mean_realised_units": 5.8779,
+          "r": 0.0994,
+          "r_lo": -0.0072,
+          "r_hi": 0.2174,
+          "r_uncentred": 0.1268,
+          "sb_sample": 10,
+          "r_sb": 0.1808
+        },
+        {
+          "n": 10,
+          "n_players": 105,
+          "n_missing": 0,
+          "mean_realised_units": 11.1286,
+          "r": 0.218,
+          "r_lo": 0.0292,
+          "r_hi": 0.4053,
+          "r_uncentred": 0.2941,
+          "sb_sample": 20,
+          "r_sb": 0.3579
+        },
+        {
+          "n": 15,
+          "n_players": 33,
+          "n_missing": 0,
+          "mean_realised_units": 15.8636,
+          "r": -0.2834,
+          "r_lo": -0.5498,
+          "r_hi": 0.0726,
+          "r_uncentred": 0.1486,
+          "sb_sample": 30,
+          "r_sb": -0.791
+        },
+        {
+          "n": 20,
+          "n_players": 10,
+          "n_missing": 0,
+          "mean_realised_units": 21.5,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 40
+        },
+        {
+          "n": 25,
+          "n_players": 2,
+          "n_missing": 0,
+          "mean_realised_units": 25.5,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 50
+        },
+        {
+          "n": 30,
+          "n_players": 0,
+          "n_missing": 0,
+          "mean_realised_units": null,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 60
+        }
+      ],
+      "crossings": {
+        "split_half": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ],
+        "rest_of_season": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 0.994
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ]
+      },
+      "rest_of_season": [
+        {
+          "n": 3,
+          "n_players": 433,
+          "n_missing": 0,
+          "mean_realised_units": 8.5774,
+          "r": 0.1374,
+          "r_lo": 0.0478,
+          "r_hi": 0.2272
+        },
+        {
+          "n": 5,
+          "n_players": 309,
+          "n_missing": 0,
+          "mean_realised_units": 10.3981,
+          "r": 0.1301,
+          "r_lo": 0.028,
+          "r_hi": 0.2334
+        },
+        {
+          "n": 10,
+          "n_players": 126,
+          "n_missing": 0,
+          "mean_realised_units": 14.9563,
+          "r": 0.2364,
+          "r_lo": 0.0598,
+          "r_hi": 0.3818
+        },
+        {
+          "n": 15,
+          "n_players": 45,
+          "n_missing": 0,
+          "mean_realised_units": 19.6111,
+          "r": 0.1107,
+          "r_lo": -0.1618,
+          "r_hi": 0.4151
+        },
+        {
+          "n": 20,
+          "n_players": 15,
+          "n_missing": 0,
+          "mean_realised_units": 23.7333,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        },
+        {
+          "n": 25,
+          "n_players": 1,
+          "n_missing": 0,
+          "mean_realised_units": 28.5,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        },
+        {
+          "n": 30,
+          "n_players": 0,
+          "n_missing": 0,
+          "mean_realised_units": null,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        }
+      ],
+      "verdict": "hidden",
+      "ranked_minimum": null,
+      "early_read_minimum": null,
+      "stays_above_ranked": null,
+      "stays_above_early": null,
+      "max_r": 0.218,
+      "max_r_n": 10,
+      "last_n": 15,
+      "last_n_players": 33,
+      "checks": {
+        "uncentred": {
+          "status": "hidden",
+          "max_r": 0.2941,
+          "max_r_n": 10,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "leave_one_season_out": [
+          {
+            "left_out": 2019,
+            "status": "hidden",
+            "max_r": 0.2255,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2021,
+            "status": "hidden",
+            "max_r": 0.2748,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2022,
+            "status": "hidden",
+            "max_r": 0.2154,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2023,
+            "status": "hidden",
+            "max_r": 0.2046,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2024,
+            "status": "hidden",
+            "max_r": 0.1657,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2025,
+            "status": "hidden",
+            "max_r": 0.2177,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          }
+        ],
+        "leave_one_statuses": "hidden",
+        "with_2020": {
+          "status": "hidden",
+          "max_r": 0.218,
+          "max_r_n": 10,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "with_2026": {
+          "status": "hidden",
+          "max_r": 0.2456,
+          "max_r_n": 10,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "each_position_alone": {
+          "C": {
+            "status": "hidden",
+            "max_r": 0.0343,
+            "max_r_n": 3,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 3
+          },
+          "F": {
+            "status": "hidden",
+            "max_r": -0.0413,
+            "max_r_n": 5,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 5
+          },
+          "G": {
+            "status": "hidden",
+            "max_r": 0.2071,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 10
+          }
+        },
+        "rest_of_season": {
+          "status": "hidden",
+          "max_r": 0.2364,
+          "max_r_n": 10,
+          "ranked_n": null,
+          "early_n": null
+        }
+      },
+      "final_status": "hidden"
+    },
+    "clutchPpp_fg": {
+      "label": "Clutch points per attempt, field goals only",
+      "group": "Clutch",
+      "unit": "clutch_fga",
+      "unit_label": "clutch field-goal attempts",
+      "grid_setting": "grid_clutch_fga",
+      "level": "player-season",
+      "status": "measured",
+      "centred": true,
+      "split_half": [
+        {
+          "n": 3,
+          "n_players": 402,
+          "n_missing": 0,
+          "mean_realised_units": 3.7575,
+          "r": 0.0207,
+          "r_lo": -0.0808,
+          "r_hi": 0.1261,
+          "r_uncentred": 0.0148,
+          "sb_sample": 6,
+          "r_sb": 0.0406
+        },
+        {
+          "n": 5,
+          "n_players": 262,
+          "n_missing": 0,
+          "mean_realised_units": 5.8779,
+          "r": 0.0798,
+          "r_lo": -0.0318,
+          "r_hi": 0.1971,
+          "r_uncentred": 0.0822,
+          "sb_sample": 10,
+          "r_sb": 0.1478
+        },
+        {
+          "n": 10,
+          "n_players": 105,
+          "n_missing": 0,
+          "mean_realised_units": 11.1286,
+          "r": 0.167,
+          "r_lo": -0.0315,
+          "r_hi": 0.3659,
+          "r_uncentred": 0.2068,
+          "sb_sample": 20,
+          "r_sb": 0.2862
+        },
+        {
+          "n": 15,
+          "n_players": 33,
+          "n_missing": 0,
+          "mean_realised_units": 15.8636,
+          "r": -0.4537,
+          "r_lo": -0.6916,
+          "r_hi": -0.0813,
+          "r_uncentred": -0.1049,
+          "sb_sample": 30,
+          "r_sb": -1.6609
+        },
+        {
+          "n": 20,
+          "n_players": 10,
+          "n_missing": 0,
+          "mean_realised_units": 21.5,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 40
+        },
+        {
+          "n": 25,
+          "n_players": 2,
+          "n_missing": 0,
+          "mean_realised_units": 25.5,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 50
+        },
+        {
+          "n": 30,
+          "n_players": 0,
+          "n_missing": 0,
+          "mean_realised_units": null,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 60
+        }
+      ],
+      "crossings": {
+        "split_half": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ],
+        "rest_of_season": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 0.999
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ]
+      },
+      "rest_of_season": [
+        {
+          "n": 3,
+          "n_players": 433,
+          "n_missing": 0,
+          "mean_realised_units": 8.5774,
+          "r": 0.0612,
+          "r_lo": -0.0275,
+          "r_hi": 0.1619
+        },
+        {
+          "n": 5,
+          "n_players": 309,
+          "n_missing": 0,
+          "mean_realised_units": 10.3981,
+          "r": 0.0487,
+          "r_lo": -0.056,
+          "r_hi": 0.1621
+        },
+        {
+          "n": 10,
+          "n_players": 126,
+          "n_missing": 0,
+          "mean_realised_units": 14.9563,
+          "r": 0.1476,
+          "r_lo": -0.0402,
+          "r_hi": 0.3082
+        },
+        {
+          "n": 15,
+          "n_players": 45,
+          "n_missing": 0,
+          "mean_realised_units": 19.6111,
+          "r": 0.0433,
+          "r_lo": -0.2274,
+          "r_hi": 0.3503
+        },
+        {
+          "n": 20,
+          "n_players": 15,
+          "n_missing": 0,
+          "mean_realised_units": 23.7333,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        },
+        {
+          "n": 25,
+          "n_players": 1,
+          "n_missing": 0,
+          "mean_realised_units": 28.5,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        },
+        {
+          "n": 30,
+          "n_players": 0,
+          "n_missing": 0,
+          "mean_realised_units": null,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        }
+      ],
+      "verdict": "hidden",
+      "ranked_minimum": null,
+      "early_read_minimum": null,
+      "stays_above_ranked": null,
+      "stays_above_early": null,
+      "max_r": 0.167,
+      "max_r_n": 10,
+      "last_n": 15,
+      "last_n_players": 33,
+      "checks": {
+        "uncentred": {
+          "status": "hidden",
+          "max_r": 0.2068,
+          "max_r_n": 10,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "leave_one_season_out": [
+          {
+            "left_out": 2019,
+            "status": "hidden",
+            "max_r": 0.2005,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2021,
+            "status": "hidden",
+            "max_r": 0.2149,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2022,
+            "status": "hidden",
+            "max_r": 0.1545,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2023,
+            "status": "hidden",
+            "max_r": 0.1743,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2024,
+            "status": "hidden",
+            "max_r": 0.1022,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2025,
+            "status": "hidden",
+            "max_r": 0.1554,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null
+          }
+        ],
+        "leave_one_statuses": "hidden",
+        "with_2020": {
+          "status": "hidden",
+          "max_r": 0.167,
+          "max_r_n": 10,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "with_2026": {
+          "status": "hidden",
+          "max_r": 0.2131,
+          "max_r_n": 10,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "each_position_alone": {
+          "C": {
+            "status": "hidden",
+            "max_r": -0.0325,
+            "max_r_n": 3,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 3
+          },
+          "F": {
+            "status": "hidden",
+            "max_r": -0.0948,
+            "max_r_n": 3,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 5
+          },
+          "G": {
+            "status": "hidden",
+            "max_r": 0.1695,
+            "max_r_n": 5,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 10
+          }
+        },
+        "rest_of_season": {
+          "status": "hidden",
+          "max_r": 0.1476,
+          "max_r_n": 10,
+          "ranked_n": null,
+          "early_n": null
+        }
+      },
+      "final_status": "hidden"
+    },
+    "rimDfgDelta": {
+      "label": "Rim field-goal % allowed vs league",
+      "group": "Defense",
+      "unit": "rim_shots",
+      "unit_label": "rim shots while on the floor",
+      "grid_setting": "grid_rim_shots",
+      "level": "player, seasons pooled",
+      "status": "measured",
+      "centred": true,
+      "split_half": [
+        {
+          "n": 10,
+          "n_players": 321,
+          "n_missing": 6,
+          "mean_realised_units": 16.6495,
+          "r": 0.0951,
+          "r_lo": -0.0033,
+          "r_hi": 0.1966,
+          "r_uncentred": 0.0969,
+          "sb_sample": 20,
+          "r_sb": 0.1737
+        },
+        {
+          "n": 25,
+          "n_players": 298,
+          "n_missing": 5,
+          "mean_realised_units": 31.8255,
+          "r": 0.0492,
+          "r_lo": -0.0635,
+          "r_hi": 0.1642,
+          "r_uncentred": 0.0497,
+          "sb_sample": 50,
+          "r_sb": 0.0938
+        },
+        {
+          "n": 50,
+          "n_players": 263,
+          "n_missing": 4,
+          "mean_realised_units": 57.3783,
+          "r": 0.0015,
+          "r_lo": -0.117,
+          "r_hi": 0.133,
+          "r_uncentred": -0.0056,
+          "sb_sample": 100,
+          "r_sb": 0.003
+        },
+        {
+          "n": 100,
+          "n_players": 229,
+          "n_missing": 4,
+          "mean_realised_units": 107.2489,
+          "r": 0.1751,
+          "r_lo": 0.0482,
+          "r_hi": 0.2963,
+          "r_uncentred": 0.1692,
+          "sb_sample": 200,
+          "r_sb": 0.2979
+        },
+        {
+          "n": 150,
+          "n_players": 195,
+          "n_missing": 4,
+          "mean_realised_units": 158.0564,
+          "r": 0.1723,
+          "r_lo": 0.0419,
+          "r_hi": 0.2958,
+          "r_uncentred": 0.1624,
+          "sb_sample": 300,
+          "r_sb": 0.294
+        },
+        {
+          "n": 200,
+          "n_players": 173,
+          "n_missing": 3,
+          "mean_realised_units": 207.7139,
+          "r": 0.2637,
+          "r_lo": 0.12,
+          "r_hi": 0.3901,
+          "r_uncentred": 0.2632,
+          "sb_sample": 400,
+          "r_sb": 0.4173
+        },
+        {
+          "n": 300,
+          "n_players": 146,
+          "n_missing": 2,
+          "mean_realised_units": 308.0753,
+          "r": 0.2936,
+          "r_lo": 0.1635,
+          "r_hi": 0.4241,
+          "r_uncentred": 0.2844,
+          "sb_sample": 600,
+          "r_sb": 0.4539
+        },
+        {
+          "n": 400,
+          "n_players": 127,
+          "n_missing": 0,
+          "mean_realised_units": 409.2008,
+          "r": 0.3902,
+          "r_lo": 0.27,
+          "r_hi": 0.5103,
+          "r_uncentred": 0.3821,
+          "sb_sample": 800,
+          "r_sb": 0.5613
+        },
+        {
+          "n": 500,
+          "n_players": 104,
+          "n_missing": 0,
+          "mean_realised_units": 508.8365,
+          "r": 0.3929,
+          "r_lo": 0.2442,
+          "r_hi": 0.5321,
+          "r_uncentred": 0.3779,
+          "sb_sample": 1000,
+          "r_sb": 0.5641
+        },
+        {
+          "n": 600,
+          "n_players": 94,
+          "n_missing": 0,
+          "mean_realised_units": 608.8564,
+          "r": 0.4362,
+          "r_lo": 0.284,
+          "r_hi": 0.5773,
+          "r_uncentred": 0.4033,
+          "sb_sample": 1200,
+          "r_sb": 0.6075
+        },
+        {
+          "n": 800,
+          "n_players": 73,
+          "n_missing": 0,
+          "mean_realised_units": 809.1712,
+          "r": 0.3913,
+          "r_lo": 0.2164,
+          "r_hi": 0.5555,
+          "r_uncentred": 0.3645,
+          "sb_sample": 1600,
+          "r_sb": 0.5625
+        },
+        {
+          "n": 1000,
+          "n_players": 46,
+          "n_missing": 0,
+          "mean_realised_units": 1009.837,
+          "r": 0.507,
+          "r_lo": 0.3111,
+          "r_hi": 0.6724,
+          "r_uncentred": 0.4835,
+          "sb_sample": 2000,
+          "r_sb": 0.6729
+        }
+      ],
+      "crossings": {
+        "split_half": [
+          {
+            "bar": 0.5,
+            "point": 1000,
+            "lo": 400,
+            "hi": null,
+            "share_not_reached": 0.404
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 0.991
+          }
+        ],
+        "rest_of_season": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ]
+      },
+      "rest_of_season": [
+        {
+          "n": 10,
+          "n_players": 321,
+          "n_missing": 0,
+          "mean_realised_units": 463.6651,
+          "r": 0.1627,
+          "r_lo": 0.0662,
+          "r_hi": 0.2644
+        },
+        {
+          "n": 25,
+          "n_players": 300,
+          "n_missing": 0,
+          "mean_realised_units": 494.8267,
+          "r": 0.1904,
+          "r_lo": 0.0738,
+          "r_hi": 0.3009
+        },
+        {
+          "n": 50,
+          "n_players": 271,
+          "n_missing": 0,
+          "mean_realised_units": 543.7841,
+          "r": 0.0908,
+          "r_lo": -0.0248,
+          "r_hi": 0.2076
+        },
+        {
+          "n": 100,
+          "n_players": 236,
+          "n_missing": 0,
+          "mean_realised_units": 612.9047,
+          "r": 0.1109,
+          "r_lo": -0.0056,
+          "r_hi": 0.2374
+        },
+        {
+          "n": 150,
+          "n_players": 199,
+          "n_missing": 0,
+          "mean_realised_units": 703.7688,
+          "r": 0.1459,
+          "r_lo": 0.0246,
+          "r_hi": 0.2759
+        },
+        {
+          "n": 200,
+          "n_players": 173,
+          "n_missing": 0,
+          "mean_realised_units": 782.6272,
+          "r": 0.1986,
+          "r_lo": 0.0713,
+          "r_hi": 0.3251
+        },
+        {
+          "n": 300,
+          "n_players": 151,
+          "n_missing": 0,
+          "mean_realised_units": 859.2119,
+          "r": 0.1731,
+          "r_lo": 0.0138,
+          "r_hi": 0.3218
+        },
+        {
+          "n": 400,
+          "n_players": 131,
+          "n_missing": 0,
+          "mean_realised_units": 938.4656,
+          "r": 0.1214,
+          "r_lo": -0.0325,
+          "r_hi": 0.2778
+        },
+        {
+          "n": 500,
+          "n_players": 107,
+          "n_missing": 0,
+          "mean_realised_units": 1048.5561,
+          "r": 0.1016,
+          "r_lo": -0.0734,
+          "r_hi": 0.2764
+        },
+        {
+          "n": 600,
+          "n_players": 97,
+          "n_missing": 0,
+          "mean_realised_units": 1101.6546,
+          "r": 0.1193,
+          "r_lo": -0.0476,
+          "r_hi": 0.3011
+        },
+        {
+          "n": 800,
+          "n_players": 75,
+          "n_missing": 0,
+          "mean_realised_units": 1224.8333,
+          "r": 0.1678,
+          "r_lo": -0.0267,
+          "r_hi": 0.3755
+        },
+        {
+          "n": 1000,
+          "n_players": 50,
+          "n_missing": 0,
+          "mean_realised_units": 1380.83,
+          "r": 0.1653,
+          "r_lo": -0.0281,
+          "r_hi": 0.3683
+        }
+      ],
+      "verdict": "early_read",
+      "ranked_minimum": null,
+      "early_read_minimum": 1000,
+      "stays_above_ranked": null,
+      "stays_above_early": true,
+      "max_r": 0.507,
+      "max_r_n": 1000,
+      "last_n": 1000,
+      "last_n_players": 46,
+      "checks": {
+        "uncentred": {
+          "status": "hidden",
+          "max_r": 0.4835,
+          "max_r_n": 1000,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "leave_one_season_out": [
+          {
+            "left_out": 2019,
+            "status": "hidden",
+            "max_r": 0.4703,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2021,
+            "status": "hidden",
+            "max_r": 0.4946,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2022,
+            "status": "early_read",
+            "max_r": 0.5525,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": 600
+          },
+          {
+            "left_out": 2023,
+            "status": "early_read",
+            "max_r": 0.687,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": 800
+          },
+          {
+            "left_out": 2024,
+            "status": "hidden",
+            "max_r": 0.4822,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2025,
+            "status": "early_read",
+            "max_r": 0.55,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": 1000
+          }
+        ],
+        "leave_one_statuses": "early_read, hidden",
+        "with_2020": {
+          "status": "hidden",
+          "max_r": 0.4904,
+          "max_r_n": 1000,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "with_2026": {
+          "status": "hidden",
+          "max_r": 0.4672,
+          "max_r_n": 1000,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "each_position_alone": {
+          "C": {
+            "status": "hidden",
+            "max_r": 0.083,
+            "max_r_n": 10,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 50
+          },
+          "F": {
+            "status": "hidden",
+            "max_r": 0.4607,
+            "max_r_n": 600,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 600
+          },
+          "G": {
+            "status": "hidden",
+            "max_r": 0.464,
+            "max_r_n": 800,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 800
+          }
+        },
+        "by_player_season": {
+          "status": "hidden",
+          "max_r": 0.4301,
+          "max_r_n": 300,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "rest_of_season": {
+          "status": "hidden",
+          "max_r": 0.1986,
+          "max_r_n": 200,
+          "ranked_n": null,
+          "early_n": null
+        }
+      },
+      "final_status": "early_read",
+      "final_minimum": 1000
+    },
+    "rimDeterrenceIndex": {
+      "label": "Rim deterrence index",
+      "group": "Defense",
+      "unit": "defensive_possessions",
+      "unit_label": "defensive possessions",
+      "grid_setting": "grid_defensive_possessions",
+      "level": "player, seasons pooled",
+      "status": "measured",
+      "centred": true,
+      "split_half": [
+        {
+          "n": 100,
+          "n_players": 290,
+          "n_missing": 5,
+          "mean_realised_units": 120.2121,
+          "r": 0.0242,
+          "r_lo": -0.0847,
+          "r_hi": 0.1623,
+          "r_uncentred": 0.0226,
+          "sb_sample": 200,
+          "r_sb": 0.0473
+        },
+        {
+          "n": 250,
+          "n_players": 246,
+          "n_missing": 4,
+          "mean_realised_units": 272.7947,
+          "r": 0.0426,
+          "r_lo": -0.0833,
+          "r_hi": 0.1806,
+          "r_uncentred": 0.0577,
+          "sb_sample": 500,
+          "r_sb": 0.0817
+        },
+        {
+          "n": 500,
+          "n_players": 197,
+          "n_missing": 4,
+          "mean_realised_units": 524.3401,
+          "r": 0.0042,
+          "r_lo": -0.1312,
+          "r_hi": 0.153,
+          "r_uncentred": 0.0161,
+          "sb_sample": 1000,
+          "r_sb": 0.0084
+        },
+        {
+          "n": 750,
+          "n_players": 164,
+          "n_missing": 3,
+          "mean_realised_units": 773.6555,
+          "r": 0.0496,
+          "r_lo": -0.1052,
+          "r_hi": 0.2232,
+          "r_uncentred": 0.0386,
+          "sb_sample": 1500,
+          "r_sb": 0.0945
+        },
+        {
+          "n": 1000,
+          "n_players": 143,
+          "n_missing": 1,
+          "mean_realised_units": 1024.2902,
+          "r": 0.1091,
+          "r_lo": -0.0868,
+          "r_hi": 0.2972,
+          "r_uncentred": 0.0892,
+          "sb_sample": 2000,
+          "r_sb": 0.1968
+        },
+        {
+          "n": 1500,
+          "n_players": 109,
+          "n_missing": 0,
+          "mean_realised_units": 1527.3716,
+          "r": -0.0054,
+          "r_lo": -0.2333,
+          "r_hi": 0.2311,
+          "r_uncentred": 0.0148,
+          "sb_sample": 3000,
+          "r_sb": -0.0109
+        },
+        {
+          "n": 2000,
+          "n_players": 88,
+          "n_missing": 0,
+          "mean_realised_units": 2028.2216,
+          "r": -0.0686,
+          "r_lo": -0.2589,
+          "r_hi": 0.163,
+          "r_uncentred": -0.0486,
+          "sb_sample": 4000,
+          "r_sb": -0.1473
+        },
+        {
+          "n": 2500,
+          "n_players": 71,
+          "n_missing": 0,
+          "mean_realised_units": 2531.662,
+          "r": 0.0225,
+          "r_lo": -0.1422,
+          "r_hi": 0.2176,
+          "r_uncentred": 0.0187,
+          "sb_sample": 5000,
+          "r_sb": 0.044
+        },
+        {
+          "n": 3000,
+          "n_players": 52,
+          "n_missing": 0,
+          "mean_realised_units": 3028.8173,
+          "r": 0.1796,
+          "r_lo": -0.1146,
+          "r_hi": 0.5151,
+          "r_uncentred": 0.188,
+          "sb_sample": 6000,
+          "r_sb": 0.3046
+        },
+        {
+          "n": 4000,
+          "n_players": 30,
+          "n_missing": 0,
+          "mean_realised_units": 4031.7,
+          "r": -0.1826,
+          "r_lo": -0.3438,
+          "r_hi": 0.0308,
+          "r_uncentred": -0.1774,
+          "sb_sample": 8000,
+          "r_sb": -0.4469
+        },
+        {
+          "n": 5000,
+          "n_players": 12,
+          "n_missing": 0,
+          "mean_realised_units": 5031.3333,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 10000
+        }
+      ],
+      "crossings": {
+        "split_half": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": 3000,
+            "hi": null,
+            "share_not_reached": 0.97
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 0.999
+          }
+        ],
+        "rest_of_season": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ]
+      },
+      "rest_of_season": [
+        {
+          "n": 100,
+          "n_players": 292,
+          "n_missing": 0,
+          "mean_realised_units": 1588.0428,
+          "r": 0.0029,
+          "r_lo": -0.13,
+          "r_hi": 0.1661
+        },
+        {
+          "n": 250,
+          "n_players": 250,
+          "n_missing": 0,
+          "mean_realised_units": 1826.458,
+          "r": -0.166,
+          "r_lo": -0.2345,
+          "r_hi": -0.0875
+        },
+        {
+          "n": 500,
+          "n_players": 199,
+          "n_missing": 0,
+          "mean_realised_units": 2199.4698,
+          "r": -0.1281,
+          "r_lo": -0.2121,
+          "r_hi": -0.0328
+        },
+        {
+          "n": 750,
+          "n_players": 165,
+          "n_missing": 0,
+          "mean_realised_units": 2527.1545,
+          "r": -0.1209,
+          "r_lo": -0.2134,
+          "r_hi": -0.0212
+        },
+        {
+          "n": 1000,
+          "n_players": 147,
+          "n_missing": 0,
+          "mean_realised_units": 2727.2007,
+          "r": -0.1486,
+          "r_lo": -0.2473,
+          "r_hi": -0.0378
+        },
+        {
+          "n": 1500,
+          "n_players": 113,
+          "n_missing": 0,
+          "mean_realised_units": 3179.4646,
+          "r": -0.1381,
+          "r_lo": -0.2547,
+          "r_hi": 0.0265
+        },
+        {
+          "n": 2000,
+          "n_players": 91,
+          "n_missing": 0,
+          "mean_realised_units": 3529.2692,
+          "r": -0.0431,
+          "r_lo": -0.1989,
+          "r_hi": 0.158
+        },
+        {
+          "n": 2500,
+          "n_players": 72,
+          "n_missing": 0,
+          "mean_realised_units": 3870.1319,
+          "r": -0.0695,
+          "r_lo": -0.2502,
+          "r_hi": 0.1691
+        },
+        {
+          "n": 3000,
+          "n_players": 53,
+          "n_missing": 0,
+          "mean_realised_units": 4259.1038,
+          "r": -0.1549,
+          "r_lo": -0.3849,
+          "r_hi": 0.127
+        },
+        {
+          "n": 4000,
+          "n_players": 30,
+          "n_missing": 0,
+          "mean_realised_units": 4855.6,
+          "r": -0.1852,
+          "r_lo": -0.4714,
+          "r_hi": 0.1549
+        },
+        {
+          "n": 5000,
+          "n_players": 12,
+          "n_missing": 0,
+          "mean_realised_units": 5424.6667,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        }
+      ],
+      "verdict": "hidden",
+      "ranked_minimum": null,
+      "early_read_minimum": null,
+      "stays_above_ranked": null,
+      "stays_above_early": null,
+      "max_r": 0.1796,
+      "max_r_n": 3000,
+      "last_n": 4000,
+      "last_n_players": 30,
+      "checks": {
+        "uncentred": {
+          "status": "hidden",
+          "max_r": 0.188,
+          "max_r_n": 3000,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "leave_one_season_out": [
+          {
+            "left_out": 2019,
+            "status": "hidden",
+            "max_r": 0.0623,
+            "max_r_n": 100,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2021,
+            "status": "hidden",
+            "max_r": 0.1632,
+            "max_r_n": 2500,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2022,
+            "status": "hidden",
+            "max_r": 0.1774,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2023,
+            "status": "hidden",
+            "max_r": 0.1397,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2024,
+            "status": "hidden",
+            "max_r": 0.1013,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2025,
+            "status": "hidden",
+            "max_r": 0.1755,
+            "max_r_n": 3000,
+            "ranked_n": null,
+            "early_n": null
+          }
+        ],
+        "leave_one_statuses": "hidden",
+        "with_2020": {
+          "status": "hidden",
+          "max_r": 0.1551,
+          "max_r_n": 1500,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "with_2026": {
+          "status": "hidden",
+          "max_r": 0.2161,
+          "max_r_n": 3000,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "each_position_alone": {
+          "C": {
+            "status": "hidden",
+            "max_r": -0.0779,
+            "max_r_n": 100,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 100
+          },
+          "F": {
+            "status": "hidden",
+            "max_r": 0.0901,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 2000
+          },
+          "G": {
+            "status": "hidden",
+            "max_r": 0.0502,
+            "max_r_n": 250,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 2500
+          }
+        },
+        "by_player_season": {
+          "status": "hidden",
+          "max_r": 0.0351,
+          "max_r_n": 100,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "site_team_totals": {
+          "status": "hidden",
+          "max_r": 0.4815,
+          "max_r_n": 3000,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "rest_of_season": {
+          "status": "hidden",
+          "max_r": 0.0029,
+          "max_r_n": 100,
+          "ranked_n": null,
+          "early_n": null
+        }
+      },
+      "companion_status": "hidden",
+      "final_status": "hidden"
+    },
+    "versatilityScore": {
+      "label": "Versatility score",
+      "group": "Defense",
+      "unit": "defended_shots",
+      "unit_label": "opponent shots while on the floor",
+      "grid_setting": "grid_defended_shots",
+      "level": "player, seasons pooled",
+      "status": "measured",
+      "centred": true,
+      "split_half": [
+        {
+          "n": 20,
+          "n_players": 326,
+          "n_missing": 6,
+          "mean_realised_units": 37.2684,
+          "r": 0.2776,
+          "r_lo": 0.1449,
+          "r_hi": 0.4088,
+          "r_uncentred": 0.2705,
+          "sb_sample": 40,
+          "r_sb": 0.4345
+        },
+        {
+          "n": 50,
+          "n_players": 303,
+          "n_missing": 5,
+          "mean_realised_units": 67.3696,
+          "r": 0.3007,
+          "r_lo": 0.2004,
+          "r_hi": 0.3986,
+          "r_uncentred": 0.3012,
+          "sb_sample": 100,
+          "r_sb": 0.4624
+        },
+        {
+          "n": 100,
+          "n_players": 278,
+          "n_missing": 5,
+          "mean_realised_units": 118.0737,
+          "r": 0.4666,
+          "r_lo": 0.3659,
+          "r_hi": 0.5548,
+          "r_uncentred": 0.4708,
+          "sb_sample": 200,
+          "r_sb": 0.6363
+        },
+        {
+          "n": 250,
+          "n_players": 238,
+          "n_missing": 4,
+          "mean_realised_units": 270.3782,
+          "r": 0.5602,
+          "r_lo": 0.4675,
+          "r_hi": 0.644,
+          "r_uncentred": 0.567,
+          "sb_sample": 500,
+          "r_sb": 0.7181
+        },
+        {
+          "n": 500,
+          "n_players": 179,
+          "n_missing": 4,
+          "mean_realised_units": 522.2095,
+          "r": 0.6152,
+          "r_lo": 0.5159,
+          "r_hi": 0.6997,
+          "r_uncentred": 0.6181,
+          "sb_sample": 1000,
+          "r_sb": 0.7618
+        },
+        {
+          "n": 750,
+          "n_players": 154,
+          "n_missing": 2,
+          "mean_realised_units": 770.9286,
+          "r": 0.7634,
+          "r_lo": 0.6933,
+          "r_hi": 0.8263,
+          "r_uncentred": 0.7566,
+          "sb_sample": 1500,
+          "r_sb": 0.8658
+        },
+        {
+          "n": 1000,
+          "n_players": 130,
+          "n_missing": 1,
+          "mean_realised_units": 1021.7077,
+          "r": 0.7767,
+          "r_lo": 0.7028,
+          "r_hi": 0.8433,
+          "r_uncentred": 0.7644,
+          "sb_sample": 2000,
+          "r_sb": 0.8743
+        },
+        {
+          "n": 1500,
+          "n_players": 98,
+          "n_missing": 0,
+          "mean_realised_units": 1523.3878,
+          "r": 0.7671,
+          "r_lo": 0.6816,
+          "r_hi": 0.8406,
+          "r_uncentred": 0.7643,
+          "sb_sample": 3000,
+          "r_sb": 0.8682
+        },
+        {
+          "n": 2000,
+          "n_players": 76,
+          "n_missing": 0,
+          "mean_realised_units": 2025.875,
+          "r": 0.7446,
+          "r_lo": 0.642,
+          "r_hi": 0.835,
+          "r_uncentred": 0.7516,
+          "sb_sample": 4000,
+          "r_sb": 0.8536
+        },
+        {
+          "n": 2500,
+          "n_players": 53,
+          "n_missing": 0,
+          "mean_realised_units": 2524.7264,
+          "r": 0.6615,
+          "r_lo": 0.5003,
+          "r_hi": 0.7966,
+          "r_uncentred": 0.6674,
+          "sb_sample": 5000,
+          "r_sb": 0.7962
+        },
+        {
+          "n": 3000,
+          "n_players": 41,
+          "n_missing": 0,
+          "mean_realised_units": 3025.9634,
+          "r": 0.585,
+          "r_lo": 0.3999,
+          "r_hi": 0.7584,
+          "r_uncentred": 0.5749,
+          "sb_sample": 6000,
+          "r_sb": 0.7382
+        },
+        {
+          "n": 4000,
+          "n_players": 16,
+          "n_missing": 0,
+          "mean_realised_units": 4023.5,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 8000
+        }
+      ],
+      "crossings": {
+        "split_half": [
+          {
+            "bar": 0.5,
+            "point": 250,
+            "lo": 100,
+            "hi": 500,
+            "share_not_reached": 0
+          },
+          {
+            "bar": 0.7,
+            "point": 750,
+            "lo": 750,
+            "hi": 1000,
+            "share_not_reached": 0.006
+          }
+        ],
+        "rest_of_season": [
+          {
+            "bar": 0.5,
+            "point": 2000,
+            "lo": 500,
+            "hi": null,
+            "share_not_reached": 0.085
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": 2000,
+            "hi": null,
+            "share_not_reached": 0.971
+          }
+        ]
+      },
+      "rest_of_season": [
+        {
+          "n": 20,
+          "n_players": 327,
+          "n_missing": 0,
+          "mean_realised_units": 1228.4434,
+          "r": 0.1288,
+          "r_lo": 0.0109,
+          "r_hi": 0.2404
+        },
+        {
+          "n": 50,
+          "n_players": 304,
+          "n_missing": 0,
+          "mean_realised_units": 1318.4671,
+          "r": 0.1574,
+          "r_lo": 0.0718,
+          "r_hi": 0.2443
+        },
+        {
+          "n": 100,
+          "n_players": 281,
+          "n_missing": 0,
+          "mean_realised_units": 1419.242,
+          "r": 0.2318,
+          "r_lo": 0.1262,
+          "r_hi": 0.3365
+        },
+        {
+          "n": 250,
+          "n_players": 243,
+          "n_missing": 0,
+          "mean_realised_units": 1613.5,
+          "r": 0.3732,
+          "r_lo": 0.2804,
+          "r_hi": 0.4661
+        },
+        {
+          "n": 500,
+          "n_players": 181,
+          "n_missing": 0,
+          "mean_realised_units": 2038.6464,
+          "r": 0.4062,
+          "r_lo": 0.3071,
+          "r_hi": 0.5007
+        },
+        {
+          "n": 750,
+          "n_players": 156,
+          "n_missing": 0,
+          "mean_realised_units": 2263.9519,
+          "r": 0.3812,
+          "r_lo": 0.2868,
+          "r_hi": 0.4687
+        },
+        {
+          "n": 1000,
+          "n_players": 134,
+          "n_missing": 0,
+          "mean_realised_units": 2491.5336,
+          "r": 0.373,
+          "r_lo": 0.2776,
+          "r_hi": 0.473
+        },
+        {
+          "n": 1500,
+          "n_players": 100,
+          "n_missing": 0,
+          "mean_realised_units": 2919.28,
+          "r": 0.4107,
+          "r_lo": 0.2934,
+          "r_hi": 0.5265
+        },
+        {
+          "n": 2000,
+          "n_players": 78,
+          "n_missing": 0,
+          "mean_realised_units": 3243.4103,
+          "r": 0.5752,
+          "r_lo": 0.4593,
+          "r_hi": 0.701
+        },
+        {
+          "n": 2500,
+          "n_players": 56,
+          "n_missing": 0,
+          "mean_realised_units": 3617.2054,
+          "r": 0.3531,
+          "r_lo": 0.1162,
+          "r_hi": 0.5826
+        },
+        {
+          "n": 3000,
+          "n_players": 42,
+          "n_missing": 0,
+          "mean_realised_units": 3894.5952,
+          "r": 0.3238,
+          "r_lo": 0.1084,
+          "r_hi": 0.5509
+        },
+        {
+          "n": 4000,
+          "n_players": 16,
+          "n_missing": 0,
+          "mean_realised_units": 4565.5938,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        }
+      ],
+      "verdict": "ranked",
+      "ranked_minimum": 750,
+      "early_read_minimum": 250,
+      "stays_above_ranked": false,
+      "stays_above_early": true,
+      "max_r": 0.7767,
+      "max_r_n": 1000,
+      "last_n": 3000,
+      "last_n_players": 41,
+      "checks": {
+        "uncentred": {
+          "status": "ranked",
+          "max_r": 0.7644,
+          "max_r_n": 1000,
+          "ranked_n": 750,
+          "early_n": 250
+        },
+        "leave_one_season_out": [
+          {
+            "left_out": 2019,
+            "status": "early_read",
+            "max_r": 0.6242,
+            "max_r_n": 1500,
+            "ranked_n": null,
+            "early_n": 750
+          },
+          {
+            "left_out": 2021,
+            "status": "ranked",
+            "max_r": 0.8139,
+            "max_r_n": 1000,
+            "ranked_n": 750,
+            "early_n": 250
+          },
+          {
+            "left_out": 2022,
+            "status": "ranked",
+            "max_r": 0.8105,
+            "max_r_n": 1000,
+            "ranked_n": 750,
+            "early_n": 100
+          },
+          {
+            "left_out": 2023,
+            "status": "ranked",
+            "max_r": 0.756,
+            "max_r_n": 1000,
+            "ranked_n": 750,
+            "early_n": 250
+          },
+          {
+            "left_out": 2024,
+            "status": "ranked",
+            "max_r": 0.7291,
+            "max_r_n": 1500,
+            "ranked_n": 1500,
+            "early_n": 250
+          },
+          {
+            "left_out": 2025,
+            "status": "ranked",
+            "max_r": 0.7093,
+            "max_r_n": 1500,
+            "ranked_n": 1500,
+            "early_n": 500
+          }
+        ],
+        "leave_one_statuses": "early_read, ranked",
+        "with_2020": {
+          "status": "ranked",
+          "max_r": 0.7754,
+          "max_r_n": 1500,
+          "ranked_n": 750,
+          "early_n": 250
+        },
+        "with_2026": {
+          "status": "ranked",
+          "max_r": 0.8175,
+          "max_r_n": 1500,
+          "ranked_n": 750,
+          "early_n": 250
+        },
+        "each_position_alone": {
+          "C": {
+            "status": "hidden",
+            "max_r": 0.4701,
+            "max_r_n": 100,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 100
+          },
+          "F": {
+            "status": "ranked",
+            "max_r": 0.7363,
+            "max_r_n": 750,
+            "ranked_n": 750,
+            "early_n": 250,
+            "last_n": 1500
+          },
+          "G": {
+            "status": "ranked",
+            "max_r": 0.8207,
+            "max_r_n": 1500,
+            "ranked_n": 750,
+            "early_n": 250,
+            "last_n": 2000
+          }
+        },
+        "by_player_season": {
+          "status": "hidden",
+          "max_r": 0.1223,
+          "max_r_n": 20,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "rest_of_season": {
+          "status": "early_read",
+          "max_r": 0.5752,
+          "max_r_n": 2000,
+          "ranked_n": null,
+          "early_n": 2000
+        }
+      },
+      "companion_status": "early_read",
+      "final_status": "early_read",
+      "final_minimum": 1000,
+      "primary_only_minimum": 250
+    },
+    "versatilityScore_named": {
+      "label": "Versatility score, all shooters' positions found by name",
+      "group": "Defense",
+      "unit": "defended_shots",
+      "unit_label": "opponent shots while on the floor",
+      "grid_setting": "grid_defended_shots",
+      "level": "player, seasons pooled",
+      "status": "measured",
+      "centred": true,
+      "split_half": [
+        {
+          "n": 20,
+          "n_players": 326,
+          "n_missing": 6,
+          "mean_realised_units": 36.9755,
+          "r": 0.1373,
+          "r_lo": 0.0176,
+          "r_hi": 0.2634,
+          "r_uncentred": 0.1277,
+          "sb_sample": 40,
+          "r_sb": 0.2414
+        },
+        {
+          "n": 50,
+          "n_players": 303,
+          "n_missing": 5,
+          "mean_realised_units": 66.8779,
+          "r": 0.038,
+          "r_lo": -0.1294,
+          "r_hi": 0.2038,
+          "r_uncentred": 0.0423,
+          "sb_sample": 100,
+          "r_sb": 0.0733
+        },
+        {
+          "n": 100,
+          "n_players": 278,
+          "n_missing": 5,
+          "mean_realised_units": 117.3867,
+          "r": -0.0574,
+          "r_lo": -0.1581,
+          "r_hi": 0.0536,
+          "r_uncentred": -0.0624,
+          "sb_sample": 200,
+          "r_sb": -0.1217
+        },
+        {
+          "n": 250,
+          "n_players": 236,
+          "n_missing": 4,
+          "mean_realised_units": 269.447,
+          "r": 0.2276,
+          "r_lo": 0.1033,
+          "r_hi": 0.3523,
+          "r_uncentred": 0.2389,
+          "sb_sample": 500,
+          "r_sb": 0.3708
+        },
+        {
+          "n": 500,
+          "n_players": 178,
+          "n_missing": 4,
+          "mean_realised_units": 520.9803,
+          "r": 0.3824,
+          "r_lo": 0.2331,
+          "r_hi": 0.5095,
+          "r_uncentred": 0.39,
+          "sb_sample": 1000,
+          "r_sb": 0.5533
+        },
+        {
+          "n": 750,
+          "n_players": 154,
+          "n_missing": 2,
+          "mean_realised_units": 771.3571,
+          "r": 0.477,
+          "r_lo": 0.3725,
+          "r_hi": 0.5736,
+          "r_uncentred": 0.4779,
+          "sb_sample": 1500,
+          "r_sb": 0.6459
+        },
+        {
+          "n": 1000,
+          "n_players": 130,
+          "n_missing": 1,
+          "mean_realised_units": 1021.5077,
+          "r": 0.5448,
+          "r_lo": 0.4251,
+          "r_hi": 0.6487,
+          "r_uncentred": 0.5335,
+          "sb_sample": 2000,
+          "r_sb": 0.7053
+        },
+        {
+          "n": 1500,
+          "n_players": 97,
+          "n_missing": 0,
+          "mean_realised_units": 1524.232,
+          "r": 0.6179,
+          "r_lo": 0.4782,
+          "r_hi": 0.7272,
+          "r_uncentred": 0.6186,
+          "sb_sample": 3000,
+          "r_sb": 0.7639
+        },
+        {
+          "n": 2000,
+          "n_players": 76,
+          "n_missing": 0,
+          "mean_realised_units": 2023.0132,
+          "r": 0.508,
+          "r_lo": 0.334,
+          "r_hi": 0.6643,
+          "r_uncentred": 0.5235,
+          "sb_sample": 4000,
+          "r_sb": 0.6737
+        },
+        {
+          "n": 2500,
+          "n_players": 53,
+          "n_missing": 0,
+          "mean_realised_units": 2522.7642,
+          "r": 0.3909,
+          "r_lo": 0.181,
+          "r_hi": 0.5901,
+          "r_uncentred": 0.3992,
+          "sb_sample": 5000,
+          "r_sb": 0.5621
+        },
+        {
+          "n": 3000,
+          "n_players": 41,
+          "n_missing": 0,
+          "mean_realised_units": 3023.4146,
+          "r": 0.4429,
+          "r_lo": 0.2292,
+          "r_hi": 0.6384,
+          "r_uncentred": 0.4441,
+          "sb_sample": 6000,
+          "r_sb": 0.614
+        },
+        {
+          "n": 4000,
+          "n_players": 16,
+          "n_missing": 0,
+          "mean_realised_units": 4032.6562,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 8000
+        }
+      ],
+      "crossings": {
+        "split_half": [
+          {
+            "bar": 0.5,
+            "point": 1000,
+            "lo": 500,
+            "hi": 2000,
+            "share_not_reached": 0.021
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": 1500,
+            "hi": null,
+            "share_not_reached": 0.92
+          }
+        ],
+        "rest_of_season": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ]
+      },
+      "rest_of_season": [
+        {
+          "n": 20,
+          "n_players": 327,
+          "n_missing": 0,
+          "mean_realised_units": 1219.292,
+          "r": -0.113,
+          "r_lo": -0.202,
+          "r_hi": -0.0067
+        },
+        {
+          "n": 50,
+          "n_players": 304,
+          "n_missing": 0,
+          "mean_realised_units": 1308.6628,
+          "r": -0.0225,
+          "r_lo": -0.0901,
+          "r_hi": 0.0604
+        },
+        {
+          "n": 100,
+          "n_players": 281,
+          "n_missing": 0,
+          "mean_realised_units": 1408.7331,
+          "r": 0.0129,
+          "r_lo": -0.079,
+          "r_hi": 0.1215
+        },
+        {
+          "n": 250,
+          "n_players": 241,
+          "n_missing": 0,
+          "mean_realised_units": 1613,
+          "r": 0.1182,
+          "r_lo": -0.0159,
+          "r_hi": 0.2497
+        },
+        {
+          "n": 500,
+          "n_players": 181,
+          "n_missing": 0,
+          "mean_realised_units": 2024.1906,
+          "r": 0.247,
+          "r_lo": 0.1058,
+          "r_hi": 0.3755
+        },
+        {
+          "n": 750,
+          "n_players": 156,
+          "n_missing": 0,
+          "mean_realised_units": 2248.2724,
+          "r": 0.2403,
+          "r_lo": 0.0834,
+          "r_hi": 0.3766
+        },
+        {
+          "n": 1000,
+          "n_players": 133,
+          "n_missing": 0,
+          "mean_realised_units": 2485.3571,
+          "r": 0.1242,
+          "r_lo": -0.0541,
+          "r_hi": 0.279
+        },
+        {
+          "n": 1500,
+          "n_players": 98,
+          "n_missing": 0,
+          "mean_realised_units": 2927.7755,
+          "r": 0.0678,
+          "r_lo": -0.1439,
+          "r_hi": 0.2718
+        },
+        {
+          "n": 2000,
+          "n_players": 77,
+          "n_missing": 0,
+          "mean_realised_units": 3238.3571,
+          "r": -0.198,
+          "r_lo": -0.4434,
+          "r_hi": 0.0372
+        },
+        {
+          "n": 2500,
+          "n_players": 55,
+          "n_missing": 0,
+          "mean_realised_units": 3613.8091,
+          "r": -0.1928,
+          "r_lo": -0.4574,
+          "r_hi": 0.0893
+        },
+        {
+          "n": 3000,
+          "n_players": 42,
+          "n_missing": 0,
+          "mean_realised_units": 3869.9048,
+          "r": -0.1221,
+          "r_lo": -0.4051,
+          "r_hi": 0.1614
+        },
+        {
+          "n": 4000,
+          "n_players": 16,
+          "n_missing": 0,
+          "mean_realised_units": 4535.3438,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null
+        }
+      ],
+      "verdict": "early_read",
+      "ranked_minimum": null,
+      "early_read_minimum": 1000,
+      "stays_above_ranked": null,
+      "stays_above_early": false,
+      "max_r": 0.6179,
+      "max_r_n": 1500,
+      "last_n": 3000,
+      "last_n_players": 41,
+      "checks": {
+        "uncentred": {
+          "status": "early_read",
+          "max_r": 0.6186,
+          "max_r_n": 1500,
+          "ranked_n": null,
+          "early_n": 1000
+        },
+        "leave_one_season_out": [
+          {
+            "left_out": 2019,
+            "status": "hidden",
+            "max_r": 0.444,
+            "max_r_n": 1500,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2021,
+            "status": "early_read",
+            "max_r": 0.5653,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": 1000
+          },
+          {
+            "left_out": 2022,
+            "status": "hidden",
+            "max_r": 0.4868,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2023,
+            "status": "hidden",
+            "max_r": 0.4927,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2024,
+            "status": "early_read",
+            "max_r": 0.6549,
+            "max_r_n": 1500,
+            "ranked_n": null,
+            "early_n": 1000
+          },
+          {
+            "left_out": 2025,
+            "status": "early_read",
+            "max_r": 0.6041,
+            "max_r_n": 1500,
+            "ranked_n": null,
+            "early_n": 1000
+          }
+        ],
+        "leave_one_statuses": "early_read, hidden",
+        "with_2020": {
+          "status": "early_read",
+          "max_r": 0.5356,
+          "max_r_n": 1000,
+          "ranked_n": null,
+          "early_n": 1000
+        },
+        "with_2026": {
+          "status": "early_read",
+          "max_r": 0.5621,
+          "max_r_n": 1500,
+          "ranked_n": null,
+          "early_n": 1000
+        },
+        "each_position_alone": {
+          "C": {
+            "status": "hidden",
+            "max_r": 0.1003,
+            "max_r_n": 20,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 100
+          },
+          "F": {
+            "status": "early_read",
+            "max_r": 0.6217,
+            "max_r_n": 1500,
+            "ranked_n": null,
+            "early_n": 1000,
+            "last_n": 1500
+          },
+          "G": {
+            "status": "early_read",
+            "max_r": 0.6045,
+            "max_r_n": 2000,
+            "ranked_n": null,
+            "early_n": 1000,
+            "last_n": 2000
+          }
+        },
+        "by_player_season": {
+          "status": "hidden",
+          "max_r": 0.2101,
+          "max_r_n": 500,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "rest_of_season": {
+          "status": "hidden",
+          "max_r": 0.247,
+          "max_r_n": 500,
+          "ranked_n": null,
+          "early_n": null
+        }
+      },
+      "final_status": "early_read",
+      "final_minimum": 1000
+    },
+    "dRapm": {
+      "label": "Defensive RAPM",
+      "group": "Defense",
+      "unit": "possessions_per_side",
+      "unit_label": "possessions per side",
+      "grid_setting": "grid_possessions_per_side",
+      "level": "player, seasons pooled",
+      "status": "measured",
+      "centred": true,
+      "split_half": [
+        {
+          "n": 50,
+          "n_players": 298,
+          "n_missing": 5,
+          "mean_realised_units": 1411.8255,
+          "r": 0.2164,
+          "r_lo": 0.0936,
+          "r_hi": 0.3435,
+          "r_uncentred": 0.2177,
+          "sb_sample": 100,
+          "r_sb": 0.3558
+        },
+        {
+          "n": 100,
+          "n_players": 276,
+          "n_missing": 5,
+          "mean_realised_units": 1518.4348,
+          "r": 0.2128,
+          "r_lo": 0.0858,
+          "r_hi": 0.3413,
+          "r_uncentred": 0.2144,
+          "sb_sample": 200,
+          "r_sb": 0.3509
+        },
+        {
+          "n": 250,
+          "n_players": 235,
+          "n_missing": 4,
+          "mean_realised_units": 1753.1064,
+          "r": 0.242,
+          "r_lo": 0.1087,
+          "r_hi": 0.3791,
+          "r_uncentred": 0.2431,
+          "sb_sample": 500,
+          "r_sb": 0.3896
+        },
+        {
+          "n": 500,
+          "n_players": 180,
+          "n_missing": 4,
+          "mean_realised_units": 2175.0444,
+          "r": 0.2652,
+          "r_lo": 0.1085,
+          "r_hi": 0.4209,
+          "r_uncentred": 0.2584,
+          "sb_sample": 1000,
+          "r_sb": 0.4192
+        },
+        {
+          "n": 750,
+          "n_players": 162,
+          "n_missing": 2,
+          "mean_realised_units": 2353.3827,
+          "r": 0.23,
+          "r_lo": 0.0476,
+          "r_hi": 0.3948,
+          "r_uncentred": 0.2208,
+          "sb_sample": 1500,
+          "r_sb": 0.374
+        },
+        {
+          "n": 1000,
+          "n_players": 136,
+          "n_missing": 1,
+          "mean_realised_units": 2639.0147,
+          "r": 0.2668,
+          "r_lo": 0.1006,
+          "r_hi": 0.422,
+          "r_uncentred": 0.2602,
+          "sb_sample": 2000,
+          "r_sb": 0.4212
+        },
+        {
+          "n": 1500,
+          "n_players": 103,
+          "n_missing": 0,
+          "mean_realised_units": 3085.3689,
+          "r": 0.248,
+          "r_lo": 0.0293,
+          "r_hi": 0.4356,
+          "r_uncentred": 0.2387,
+          "sb_sample": 3000,
+          "r_sb": 0.3975
+        },
+        {
+          "n": 2000,
+          "n_players": 84,
+          "n_missing": 0,
+          "mean_realised_units": 3373.631,
+          "r": 0.1486,
+          "r_lo": -0.1042,
+          "r_hi": 0.4014,
+          "r_uncentred": 0.1929,
+          "sb_sample": 4000,
+          "r_sb": 0.2588
+        },
+        {
+          "n": 2500,
+          "n_players": 64,
+          "n_missing": 0,
+          "mean_realised_units": 3731.3906,
+          "r": 0.1193,
+          "r_lo": -0.1474,
+          "r_hi": 0.3882,
+          "r_uncentred": 0.1562,
+          "sb_sample": 5000,
+          "r_sb": 0.2132
+        },
+        {
+          "n": 3000,
+          "n_players": 47,
+          "n_missing": 0,
+          "mean_realised_units": 4088.4681,
+          "r": 0.2497,
+          "r_lo": -0.0811,
+          "r_hi": 0.5383,
+          "r_uncentred": 0.2787,
+          "sb_sample": 6000,
+          "r_sb": 0.3996
+        },
+        {
+          "n": 3500,
+          "n_players": 31,
+          "n_missing": 0,
+          "mean_realised_units": 4483.8387,
+          "r": 0.0143,
+          "r_lo": -0.4245,
+          "r_hi": 0.4463,
+          "r_uncentred": 0.1675,
+          "sb_sample": 7000,
+          "r_sb": 0.0282
+        },
+        {
+          "n": 4000,
+          "n_players": 23,
+          "n_missing": 0,
+          "mean_realised_units": 4702.5217,
+          "r": null,
+          "r_lo": null,
+          "r_hi": null,
+          "sb_sample": 8000
+        }
+      ],
+      "crossings": {
+        "split_half": [
+          {
+            "bar": 0.5,
+            "point": null,
+            "lo": 3000,
+            "hi": null,
+            "share_not_reached": 0.946
+          },
+          {
+            "bar": 0.7,
+            "point": null,
+            "lo": null,
+            "hi": null,
+            "share_not_reached": 1
+          }
+        ]
+      },
+      "verdict": "hidden",
+      "ranked_minimum": null,
+      "early_read_minimum": null,
+      "stays_above_ranked": null,
+      "stays_above_early": null,
+      "max_r": 0.2668,
+      "max_r_n": 1000,
+      "last_n": 3500,
+      "last_n_players": 31,
+      "checks": {
+        "uncentred": {
+          "status": "hidden",
+          "max_r": 0.2787,
+          "max_r_n": 3000,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "leave_one_season_out": [
+          {
+            "left_out": 2019,
+            "status": "hidden",
+            "max_r": 0.3105,
+            "max_r_n": 500,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2021,
+            "status": "hidden",
+            "max_r": 0.2405,
+            "max_r_n": 500,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2022,
+            "status": "hidden",
+            "max_r": 0.2482,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2023,
+            "status": "hidden",
+            "max_r": 0.1424,
+            "max_r_n": 250,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2024,
+            "status": "hidden",
+            "max_r": 0.3028,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          },
+          {
+            "left_out": 2025,
+            "status": "hidden",
+            "max_r": 0.2428,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null
+          }
+        ],
+        "leave_one_statuses": "hidden",
+        "with_2020": {
+          "status": "hidden",
+          "max_r": 0.294,
+          "max_r_n": 500,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "with_2026": {
+          "status": "hidden",
+          "max_r": 0.285,
+          "max_r_n": 1500,
+          "ranked_n": null,
+          "early_n": null
+        },
+        "each_position_alone": {
+          "C": {
+            "status": "hidden",
+            "max_r": 0.4078,
+            "max_r_n": 50,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 100
+          },
+          "F": {
+            "status": "hidden",
+            "max_r": 0.3441,
+            "max_r_n": 1000,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 2000
+          },
+          "G": {
+            "status": "hidden",
+            "max_r": 0.2393,
+            "max_r_n": 250,
+            "ranked_n": null,
+            "early_n": null,
+            "last_n": 2500
+          }
+        }
+      },
+      "final_status": "hidden"
+    }
+  },
+  "runtime_minutes": 0.3737
+}

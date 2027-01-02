@@ -2,6 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { STANDARD_SCORE_STATUS_TEXT, type StandardScoreStatus } from '../../components/fo-shared/standardScores';
+import { HIDDEN_BY_DECISION_TEXT, type StandardScoreOwnerDecision } from '../../lib/standardScoreDisplay';
 import { DEEP_LINK_TEST_TIMEOUT_MS, gotoPlayerDeepLink } from './playerDeepLink';
 
 /**
@@ -178,5 +180,20 @@ test('the methodology page lists every stat with status, z type and minimum', as
   await expect(table.locator('tbody tr')).toHaveCount(keys.length);
   await expect(table.getByTestId('standard-score-row-pts')).toContainText(`${BLOCK.stats.pts.sample_minimum} games played`);
   await expect(table.getByTestId('standard-score-row-proj_pra')).toContainText('No sample gate (projection)');
-  await expect(table.getByTestId('standard-score-row-rimDfgDelta')).toContainText('Pending');
+  // Statuses come from the published blocks, so a new study result does not break this check.
+  const studied = { ...clutch.stats, ...defense.stats } as Record<string, { status: StandardScoreStatus }>;
+  // A stat the owner hid says so; "None reached" would contradict the study's own figures.
+  const { decisions } = read('../../../docs/research/clutch_defense_reliability_owner_decisions.json') as {
+    decisions: StandardScoreOwnerDecision[];
+  };
+  const hiddenByDecision = new Set(decisions.filter((d) => d.status === 'hidden').map((d) => d.key));
+  for (const [key, meta] of Object.entries(studied)) {
+    const row = table.getByTestId(`standard-score-row-${key}`);
+    if (hiddenByDecision.has(key)) {
+      await expect(row).toContainText(HIDDEN_BY_DECISION_TEXT);
+      await expect(row).not.toContainText('None reached');
+    } else {
+      await expect(row).toContainText(STANDARD_SCORE_STATUS_TEXT[meta.status]);
+    }
+  }
 });

@@ -23,8 +23,8 @@ export interface ClutchProfile {
   clutchFgPct: number | null;
   clutchScoringPlays: number | null;
   clutchPpp: number | null;
-  // ZS-1 percentile and z fields (front-office#384). pending_335 today (no
-  // clutch split-half curve), so always null. Block:
+  // ZS-1 percentile and z fields (front-office#384). No clutch stat is
+  // ranked (early read or hidden), so always null. Block:
   // clutch_leverage_metrics.standard_scores.json.
   clutchFgPctPercentileLeague?: number | null;
   clutchFgPctZLeague?: number | null;
